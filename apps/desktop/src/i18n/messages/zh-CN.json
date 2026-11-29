@@ -4797,7 +4797,7 @@
     "defaultMessage": "停止钩子"
   },
   "settings.agentLoop.operations.threshold.label": {
-    "defaultMessage": "阈值 %"
+    "defaultMessage": "阈值 %（0 = 关闭）"
   },
   "settings.agentLoop.operations.tokenLimit.label": {
     "defaultMessage": "词元上限"

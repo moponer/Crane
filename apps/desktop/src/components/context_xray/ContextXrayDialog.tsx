@@ -208,19 +208,21 @@ export function ContextXrayDialog({
             ) : (
               !error && <ReportSkeleton />
             )}
-            <div className="flex justify-end">
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                shape="pill"
-                onClick={handleCompact}
-                disabled={compactDisabled}
-              >
-                <ScrollText className="size-3.5" />
-                {intl.formatMessage(i18n.compactNow)}
-              </Button>
-            </div>
+            {!report?.providerManagesContext && (
+              <div className="flex justify-end">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  shape="pill"
+                  onClick={handleCompact}
+                  disabled={compactDisabled}
+                >
+                  <ScrollText className="size-3.5" />
+                  {intl.formatMessage(i18n.compactNow)}
+                </Button>
+              </div>
+            )}
           </div>
         </div>
       </DialogContent>

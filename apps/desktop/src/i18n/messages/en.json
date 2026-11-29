@@ -4239,7 +4239,7 @@
     "defaultMessage": "Stop hooks"
   },
   "settings.agentLoop.operations.threshold.label": {
-    "defaultMessage": "Threshold %"
+    "defaultMessage": "Threshold % (0 = off)"
   },
   "settings.agentLoop.operations.tokenLimit.label": {
     "defaultMessage": "Token limit"

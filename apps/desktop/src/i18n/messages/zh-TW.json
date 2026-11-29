@@ -4797,7 +4797,7 @@
     "defaultMessage": "停止掛鉤"
   },
   "settings.agentLoop.operations.threshold.label": {
-    "defaultMessage": "閾值 %"
+    "defaultMessage": "閾值 %（0 = 關閉）"
   },
   "settings.agentLoop.operations.tokenLimit.label": {
     "defaultMessage": "詞元上限"

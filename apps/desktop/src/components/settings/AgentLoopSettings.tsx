@@ -103,7 +103,7 @@ const i18n = defineMessages({
   },
   thresholdLabel: {
     id: 'settings.agentLoop.operations.threshold.label',
-    defaultMessage: 'Threshold %',
+    defaultMessage: 'Threshold % (0 = off)',
   },
   tokenLimitLabel: {
     id: 'settings.agentLoop.operations.tokenLimit.label',
@@ -443,7 +443,7 @@ export default function AgentLoopSettings() {
               <NumberInput
                 label={intl.formatMessage(i18n.thresholdLabel)}
                 value={numbers.compactionThreshold}
-                min={1}
+                min={0}
                 max={99}
                 step={0.1}
                 onChange={(value) => setNumber('compactionThreshold', value)}
@@ -451,7 +451,7 @@ export default function AgentLoopSettings() {
                   saveNumber(
                     'compactionThreshold',
                     'GOOSE_AUTO_COMPACT_THRESHOLD',
-                    1,
+                    0,
                     99,
                     (value) => value / 100,
                     false

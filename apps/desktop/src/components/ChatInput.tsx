@@ -21,6 +21,7 @@ import { toastError } from '../toasts';
 import MentionPopover, { DisplayItemWithMatch } from './MentionPopover';
 import { ContextWindowIndicator } from './bottom_menu/ContextWindowIndicator';
 import { ContextXrayDialog } from './context_xray/ContextXrayDialog';
+import { useConfig } from './ConfigContext';
 import { DroppedFile, useFileDrop } from '../hooks/useFileDrop';
 import { Recipe } from '../recipe';
 import { MessageQueue, QueuedMessage } from './MessageQueue';
@@ -271,6 +272,24 @@ export default function ChatInput({
   const wasQueueProcessingBlockedRef = useRef(queueProcessingBlocked);
   isSubmissionBusyRef.current = isSubmissionBusy;
   queueProcessingBlockedRef.current = queueProcessingBlocked;
+
+  // Manual compaction is implemented by the engine's `/compact` slash command, so
+  // the entry point is only meaningful while slash commands are enabled.
+  const { read: readConfig } = useConfig();
+  const [slashCommandsEnabled, setSlashCommandsEnabled] = useState(true);
+  useEffect(() => {
+    let active = true;
+    readConfig('GOOSE_SLASH_COMMANDS_ENABLED', false)
+      .then((value) => {
+        if (active) setSlashCommandsEnabled(typeof value === 'boolean' ? value : true);
+      })
+      .catch(() => {
+        /* keep the permissive default */
+      });
+    return () => {
+      active = false;
+    };
+  }, [readConfig]);
 
   // Queue functionality - ephemeral, only exists in memory for this chat instance
   const [queuedMessages, setQueuedMessages] = useState<QueuedMessage[]>([]);
@@ -1886,7 +1905,7 @@ export default function ChatInput({
             sessionId={sessionId}
             totalTokens={totalTokens || 0}
             onCompact={() => handleSubmit({ msg: MANUAL_COMPACT_TRIGGER, images: [] })}
-            compactDisabled={!totalTokens || isLoading}
+            compactDisabled={!totalTokens || isLoading || !slashCommandsEnabled}
           />
         )}
         <MentionPopover
