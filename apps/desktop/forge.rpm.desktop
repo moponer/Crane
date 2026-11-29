@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Crane
+Exec=/usr/lib/Crane/Crane %U
+Icon=/usr/share/pixmaps/Crane.png
+Terminal=false
+Type=Application
+Categories=Development;
+MimeType=x-scheme-handler/crane;

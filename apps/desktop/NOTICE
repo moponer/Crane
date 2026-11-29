@@ -1,0 +1,20 @@
+Crane
+Copyright 2026 the Crane authors
+
+This product includes software developed by the Goose project
+(AAIF / Agentic AI Foundation, https://github.com/aaif-goose/goose),
+licensed under the Apache License, Version 2.0.
+
+This application is a fork of goose v1.61.1 (ui/desktop), modified by the
+Crane project. Summary of modifications:
+
+  * Rebranding: product name, icons, deep-link scheme (goose:// -> crane://),
+    package identity (appId dev.crane.desktop), window/tray/menu strings.
+  * Update feed: upstream automatic-update endpoints removed; updates are
+    disabled until Crane operates its own release channel.
+  * Engine: the unmodified goose engine binary (goose serve) is loaded at
+    runtime; see next/goose.lock.json for the pinned version.
+  * User-facing copy: localized brand wording across all supported locales.
+
+The engine, MCP tooling, and the ACP protocol implementation remain
+copyrighted by their upstream authors under Apache-2.0.

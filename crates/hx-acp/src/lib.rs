@@ -1,0 +1,354 @@
+//! ACP（Agent Client Protocol）客户端骨架。
+//!
+//! 形态照抄 goose 官方文档（`goose acp` 走 stdio，NDJSON 承载 JSON-RPC）：
+//! 我们的应用起一个 `goose acp` 子进程，向它发 `initialize` / `session/new` /
+//! `session/prompt`，从 `session/update` 通知里拿流式文本与工具事件。
+//!
+//! 这一版只做**传输层**：请求/响应按 id 配对、通知按通道分发、权限请求先按
+//! 官方示例的保守策略「取消」。UI 接线与真实事件模型是下一步。
+//!
+//! 设计边界：
+//! - 不发明协议字段。字段名以 ACP v1 参考为准：
+//!   https://agentclientprotocol.com/protocol/v1/overview
+//! - 一个客户端实例对应一个 goose 进程；进程生命周期由调用方持有。
+//! - stderr 不解析，原样转发给日志（goose 用它输出诊断）。
+
+use std::collections::HashMap;
+use std::path::{Path, PathBuf};
+use std::process::Stdio;
+use std::sync::Arc;
+
+use serde_json::{json, Value};
+use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
+use tokio::process::{Child, ChildStdin, Command};
+use tokio::sync::{broadcast, oneshot, Mutex};
+
+/// 底座版本（与 `goose.lock.json` 保持一致）。
+pub const GOOSE_VERSION: &str = "1.61.1";
+
+/// 找 goose 可执行文件：`GOOSE_BIN` → 仓库/安装包内的 `vendor/goose/<ver>/` → PATH。
+///
+/// 产品化必须有 vendored 路径：用户机器上不该要求先装 goose CLI。
+pub fn resolve_goose_bin() -> String {
+    if let Ok(bin) = std::env::var("GOOSE_BIN") {
+        let trimmed = bin.trim();
+        if !trimmed.is_empty() {
+            return trimmed.to_string();
+        }
+    }
+    if let Some(path) = vendored_goose_bin() {
+        return path.to_string_lossy().into_owned();
+    }
+    if cfg!(windows) {
+        "goose-acp.exe".to_string()
+    } else {
+        "goose-acp".to_string()
+    }
+}
+
+pub fn vendored_goose_bin() -> Option<PathBuf> {
+    let mut roots: Vec<PathBuf> = Vec::new();
+    if let Ok(exe) = std::env::current_exe() {
+        let mut dir = exe.parent().map(Path::to_path_buf);
+        while let Some(mut current) = dir {
+            roots.push(current.clone());
+            if !current.pop() {
+                break;
+            }
+            dir = Some(current);
+        }
+    }
+    if let Ok(cwd) = std::env::current_dir() {
+        roots.push(cwd);
+    }
+    roots
+        .into_iter()
+        .find_map(|root| find_vendored_in(&root, GOOSE_VERSION))
+}
+
+fn find_vendored_in(root: &Path, version: &str) -> Option<PathBuf> {
+    let name = if cfg!(windows) {
+        "goose-acp.exe"
+    } else {
+        "goose-acp"
+    };
+    let candidate = root
+        .join("vendor")
+        .join("goose")
+        .join(version)
+        .join(name);
+    candidate.is_file().then_some(candidate)
+}
+
+/// 服务端 → 客户端的信封分类。
+#[derive(Debug, Clone, PartialEq)]
+pub enum Incoming {
+    /// 某个请求的响应（带 id、无 method）。
+    Response { id: u64, result: Value },
+    /// `session/update` 等通知（带 method、无 id）。
+    Notification { method: String, params: Value },
+    /// 服务端发起的请求（如 `session/requestPermission`，带 method 和 id）。
+    ServerRequest { id: u64, method: String, params: Value },
+    /// 无法归类的行（保留原文，不静默丢）。
+    Unknown,
+}
+
+/// 把一行 NDJSON 分类。纯函数，便于单测。
+pub fn classify_line(line: &str) -> Incoming {
+    let Ok(value) = serde_json::from_str::<Value>(line) else {
+        return Incoming::Unknown;
+    };
+    let id = value.get("id").and_then(Value::as_u64);
+    let method = value.get("method").and_then(Value::as_str);
+    match (id, method) {
+        (Some(id), None) => Incoming::Response {
+            id,
+            result: value.get("result").cloned().unwrap_or(Value::Null),
+        },
+        (None, Some(method)) => Incoming::Notification {
+            method: method.to_string(),
+            params: value.get("params").cloned().unwrap_or(Value::Null),
+        },
+        (Some(id), Some(method)) => Incoming::ServerRequest {
+            id,
+            method: method.to_string(),
+            params: value.get("params").cloned().unwrap_or(Value::Null),
+        },
+        (None, None) => Incoming::Unknown,
+    }
+}
+
+struct Shared {
+    stdin: Mutex<ChildStdin>,
+    pending: Mutex<HashMap<u64, oneshot::Sender<Result<Value, String>>>>,
+    next_id: Mutex<u64>,
+}
+
+/// 一个 `goose acp` 连接。
+pub struct AcpClient {
+    _child: Child,
+    shared: Arc<Shared>,
+    /// `session/update` 通知的 `params`。
+    updates: broadcast::Sender<Value>,
+    /// 服务端发起的请求（权限等）。
+    server_requests: broadcast::Sender<Value>,
+}
+
+impl AcpClient {
+    /// 启动 `goose acp`。`bin` 取环境变量 `GOOSE_BIN` 或 PATH 里的 `goose`。
+    pub async fn spawn(bin: Option<&str>) -> anyhow::Result<Self> {
+        let bin = bin
+            .map(str::to_string)
+            .unwrap_or_else(resolve_goose_bin);
+        // `goose` CLI 需要 `acp` 子命令；官方 `goose-acp` 独立二进制本身就是 ACP 服务。
+        let stem = std::path::Path::new(&bin)
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .unwrap_or("")
+            .to_string();
+        let needs_subcommand = !stem.starts_with("goose-acp");
+        let mut command = Command::new(&bin);
+        if needs_subcommand {
+            command.arg("acp");
+        }
+        let mut child = command
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::inherit())
+            .kill_on_drop(true)
+            .spawn()
+            .map_err(|e| {
+                anyhow::anyhow!(
+                    "启动 {bin} 失败（{e}）。运行 scripts/fetch-goose.ps1 下载底座，\
+                     或设置 GOOSE_BIN 指向 goose-acp 可执行文件。"
+                )
+            })?;
+        let stdin = child.stdin.take().expect("piped stdin");
+        let stdout = child.stdout.take().expect("piped stdout");
+
+        let (updates, _) = broadcast::channel(256);
+        let (server_requests, _) = broadcast::channel(64);
+        let shared = Arc::new(Shared {
+            stdin: Mutex::new(stdin),
+            pending: Mutex::new(HashMap::new()),
+            next_id: Mutex::new(0),
+        });
+
+        // 读循环：响应按 id 交给等待方，通知按通道分发。
+        let reader_shared = shared.clone();
+        let reader_updates = updates.clone();
+        let reader_requests = server_requests.clone();
+        tokio::spawn(async move {
+            let mut lines = BufReader::new(stdout).lines();
+            while let Ok(Some(line)) = lines.next_line().await {
+                let line = line.trim();
+                if line.is_empty() {
+                    continue;
+                }
+                match classify_line(line) {
+                    Incoming::Response { id, result } => {
+                        if let Some(tx) = reader_shared.pending.lock().await.remove(&id) {
+                            let _ = tx.send(Ok(result));
+                        }
+                    }
+                    Incoming::Notification { method, params } => {
+                        if method == "session/update" {
+                            let _ = reader_updates.send(params);
+                        } else {
+                            tracing::debug!(%method, "ACP notification (unhandled)");
+                        }
+                    }
+                    Incoming::ServerRequest { id, method, params } => {
+                        // 官方示例的保守策略：先取消，等 UI 接入后再让用户选。
+                        // 权限回调不是沙箱——真正的隔离由 goose 的权限模式决定。
+                        if method == "session/requestPermission" {
+                            let _ = reader_requests.send(params);
+                        }
+                        let reply = json!({
+                            "jsonrpc": "2.0",
+                            "id": id,
+                            "result": { "outcome": { "outcome": "cancelled" } }
+                        });
+                        let mut stdin = reader_shared.stdin.lock().await;
+                        let _ = stdin.write_all(reply.to_string().as_bytes()).await;
+                        let _ = stdin.write_all(b"\n").await;
+                    }
+                    Incoming::Unknown => tracing::warn!(line, "ACP: unknown line"),
+                }
+            }
+        });
+
+        Ok(Self {
+            _child: child,
+            shared,
+            updates,
+            server_requests,
+        })
+    }
+
+    /// 发一个 JSON-RPC 请求并等待响应。
+    pub async fn request(&self, method: &str, params: Value) -> Result<Value, String> {
+        let id = {
+            let mut next = self.shared.next_id.lock().await;
+            *next += 1;
+            *next
+        };
+        let (tx, rx) = oneshot::channel();
+        self.shared.pending.lock().await.insert(id, tx);
+        let line = json!({
+            "jsonrpc": "2.0",
+            "id": id,
+            "method": method,
+            "params": params,
+        });
+        {
+            let mut stdin = self.shared.stdin.lock().await;
+            stdin
+                .write_all(line.to_string().as_bytes())
+                .await
+                .map_err(|e| format!("ACP 写入失败: {e}"))?;
+            stdin.write_all(b"\n").await.map_err(|e| format!("ACP 写入失败: {e}"))?;
+        }
+        rx.await.map_err(|_| "ACP 连接已关闭".to_string())?
+    }
+
+    /// 协议握手。版本不匹配时不硬失败：把服务端版本回显给调用方判断。
+    pub async fn initialize(&self) -> Result<Value, String> {
+        self.request(
+            "initialize",
+            json!({
+                "protocolVersion": 1,
+                "clientCapabilities": {},
+            }),
+        )
+        .await
+    }
+
+    /// 新建会话。`cwd` 必须是机器上的绝对路径。
+    pub async fn new_session(&self, cwd: &str) -> Result<String, String> {
+        let result = self
+            .request(
+                "session/new",
+                json!({
+                    "cwd": cwd,
+                    "mcpServers": [],
+                }),
+            )
+            .await?;
+        result
+            .get("sessionId")
+            .and_then(Value::as_str)
+            .map(str::to_string)
+            .ok_or_else(|| format!("session/new 缺少 sessionId: {result}"))
+    }
+
+    /// 发一轮 prompt。文本增量走 [`Self::subscribe_updates`]。
+    pub async fn prompt(&self, session_id: &str, text: &str) -> Result<Value, String> {
+        self.request(
+            "session/prompt",
+            json!({
+                "sessionId": session_id,
+                "prompt": [{ "type": "text", "text": text }],
+            }),
+        )
+        .await
+    }
+
+    /// 取消当前轮（停止按钮用这个，不杀进程）。
+    pub async fn cancel(&self, session_id: &str) -> Result<Value, String> {
+        self.request("session/cancel", json!({ "sessionId": session_id }))
+            .await
+    }
+
+    pub fn subscribe_updates(&self) -> broadcast::Receiver<Value> {
+        self.updates.subscribe()
+    }
+
+    pub fn subscribe_server_requests(&self) -> broadcast::Receiver<Value> {
+        self.server_requests.subscribe()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn classifies_response() {
+        let got = classify_line(r#"{"jsonrpc":"2.0","id":7,"result":{"ok":true}}"#);
+        assert!(matches!(got, Incoming::Response { id: 7, .. }));
+    }
+
+    #[test]
+    fn classifies_notification() {
+        let got = classify_line(
+            r#"{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"s"}}"#,
+        );
+        assert!(matches!(got, Incoming::Notification { ref method, .. } if method == "session/update"));
+    }
+
+    #[test]
+    fn classifies_server_request() {
+        let got = classify_line(
+            r#"{"jsonrpc":"2.0","id":3,"method":"session/requestPermission","params":{}}"#,
+        );
+        assert!(matches!(got, Incoming::ServerRequest { id: 3, .. }));
+    }
+
+    #[test]
+    fn finds_vendored_binary() {
+        let tmp = tempfile::tempdir().unwrap();
+        let dir = tmp.path().join("vendor/goose/1.61.1");
+        std::fs::create_dir_all(&dir).unwrap();
+        let name = if cfg!(windows) { "goose-acp.exe" } else { "goose-acp" };
+        std::fs::write(dir.join(name), b"x").unwrap();
+        assert!(find_vendored_in(tmp.path(), "1.61.1").is_some());
+        assert!(find_vendored_in(tmp.path(), "9.9.9").is_none());
+    }
+
+    #[test]
+    fn unknown_line_is_not_dropped_silently() {
+        assert_eq!(classify_line("not json"), Incoming::Unknown);
+        assert_eq!(classify_line(r#"{"jsonrpc":"2.0"}"#), Incoming::Unknown);
+    }
+}

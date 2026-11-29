@@ -1,0 +1,6 @@
+provider: github
+owner: crane
+repo: crane
+updaterCacheDirName: crane-updater
+publisherName:
+  - 'Crane'

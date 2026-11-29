@@ -1,0 +1,28 @@
+# next 工作区构建配置。
+# linker 方案照搬老线 hermix-desktop：rust-lld + 显式 LIBPATH —— 规避两个已知坑：
+# 1. Git Bash 的 GNU link.exe 遮蔽 MSVC link.exe（build script 全挂）
+# 2. MSVC link.exe 全量链接内存过大
+# bare "rust-lld.exe" 解析到当前工具链（根 rust-toolchain.toml 钉 1.92.0）自带副本。
+
+[target.x86_64-pc-windows-msvc]
+linker = "rust-lld.exe"
+rustflags = [
+    "-C", "link-arg=/LIBPATH:C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.44.35207\\lib\\x64",
+    "-C", "link-arg=/LIBPATH:C:\\Program Files (x86)\\Windows Kits\\10\\Lib\\10.0.26100.0\\um\\x64",
+    "-C", "link-arg=/LIBPATH:C:\\Program Files (x86)\\Windows Kits\\10\\Lib\\10.0.26100.0\\ucrt\\x64",
+]
+
+[net]
+retry = 5
+# git 依赖走 git CLI（吃 http.proxy 环境变量）
+git-fetch-with-cli = true
+
+[source.crates-io]
+replace-with = 'rsproxy-sparse'
+
+[source.rsproxy-sparse]
+registry = "sparse+https://rsproxy.cn/index/"
+
+[http]
+# Windows schannel 吊销检查在本机代理下必然失败（CRYPT_E_REVOCATION_OFFLINE）
+check-revoke = false

@@ -1,0 +1,47 @@
+# ── Rust ──────────────────────────────────────────────
+/target/
+**/target/
+third_party/
+
+# ── 下载产物（由 scripts/fetch-goose.ps1 产出，不入库）──
+/vendor/
+vendor/
+
+# ── Node / Electron ───────────────────────────────────
+node_modules/
+.pnpm-store/
+.vite/
+**/.vite/
+**/out/
+**/dist/
+playwright-report/
+test-results/
+
+# Electron 主进程编译产物 / 平台二进制
+apps/desktop/src/bin/goosed
+apps/desktop/src/bin/goose-npm/
+apps/desktop/src/bin/*.exe
+apps/desktop/src/bin/*.cmd
+apps/desktop/src/platform/windows/bin/*.dll
+apps/desktop/src/platform/windows/bin/*.exe
+apps/desktop/src/bin/temporal-service
+apps/desktop/src/bin/temporal.db
+
+# 生成的 i18n 编译产物
+apps/desktop/src/i18n/compiled/
+
+# ── 签名 / 凭据 ───────────────────────────────────────
+.env
+.env.*
+.env.signing
+*.pem
+*.p12
+*.pfx
+
+# ── 系统 / 编辑器 ─────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.log

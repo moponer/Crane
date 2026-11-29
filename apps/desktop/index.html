@@ -1,0 +1,167 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' http://127.0.0.1:* https: ws: wss:; object-src 'none'; font-src 'self' data: https:; media-src 'self' mediastream:; form-action 'none'; base-uri 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'self' https: http:;"
+    />
+    <title>Crane</title>
+    <script>
+      // Initialize theme before any content loads
+      (function () {
+        function initializeTheme() {
+          try {
+            if (window.localStorage) {
+              const useSystemTheme = localStorage.getItem('use_system_theme') === 'true';
+              const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+              const savedTheme = localStorage.getItem('theme');
+              const isDark = useSystemTheme
+                ? systemPrefersDark
+                : savedTheme
+                  ? savedTheme === 'dark'
+                  : systemPrefersDark;
+
+              if (isDark) {
+                document.documentElement.classList.add('dark');
+                document.documentElement.style.colorScheme = 'dark';
+              } else {
+                document.documentElement.classList.remove('dark');
+                document.documentElement.style.colorScheme = 'light';
+              }
+            } else {
+              const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+              if (systemPrefersDark) {
+                document.documentElement.classList.add('dark');
+                document.documentElement.style.colorScheme = 'dark';
+              } else {
+                document.documentElement.classList.remove('dark');
+                document.documentElement.style.colorScheme = 'light';
+              }
+            }
+          } catch (error) {
+            console.warn(
+              'Failed to initialize theme from localStorage, using system preference:',
+              error
+            );
+            const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (systemPrefersDark) {
+              document.documentElement.classList.add('dark');
+              document.documentElement.style.colorScheme = 'dark';
+            } else {
+              document.documentElement.classList.remove('dark');
+              document.documentElement.style.colorScheme = 'light';
+            }
+          }
+        }
+
+        // Run immediately
+        initializeTheme();
+
+        // Retry after DOM is ready if initial attempt failed
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', function () {
+            setTimeout(initializeTheme, 50);
+          });
+        }
+      })();
+    </script>
+    <link href="./src/styles/main.css" rel="stylesheet" />
+    <style>
+      /* 启动闪屏：React 挂载前立刻可见，避免白屏；renderer 挂载后淡出移除 */
+      #boot-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 2147483647;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 22px;
+        background: #f7f7f5;
+        color: #2b3138;
+        transition: opacity 0.18s ease-out;
+      }
+      #boot-splash .boot-mark {
+        animation: boot-float 5s ease-in-out 0.75s infinite;
+      }
+      #boot-splash img {
+        display: block;
+        width: 176px;
+        height: 176px;
+        opacity: 0;
+        animation: boot-mark-in 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+      #boot-splash .boot-name {
+        padding-left: 0.34em; /* 抵消字距在末字后的留白，保持视觉居中 */
+        font: 600 22px/1 'Segoe UI Variable', 'Segoe UI', 'Microsoft YaHei UI', system-ui,
+          sans-serif;
+        letter-spacing: 0.34em;
+        text-transform: uppercase;
+        opacity: 0;
+        animation: boot-name-in 0.5s ease-out 0.3s forwards;
+      }
+      @keyframes boot-mark-in {
+        from {
+          opacity: 0;
+          transform: translateY(14px) scale(0.86);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+      @keyframes boot-name-in {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @keyframes boot-float {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-7px);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #boot-splash .boot-mark,
+        #boot-splash img,
+        #boot-splash .boot-name {
+          animation: none;
+          opacity: 1;
+        }
+      }
+      #boot-splash.boot-splash--hidden {
+        opacity: 0;
+        pointer-events: none;
+      }
+      .dark #boot-splash {
+        background: #191919;
+        color: #e6e6e6;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="boot-splash" aria-hidden="true">
+      <div class="boot-mark"><img src="./boot.svg" alt="" /></div>
+      <div class="boot-name">Crane</div>
+    </div>
+    <script>
+      // 闪屏起始时间：renderer 据此保证动画播完再淡出。
+      window.__bootSplashShownAt = Date.now();
+      // launcher 是 600x80 的命令面板窗口，不显示启动闪屏。
+      if (location.hash.indexOf('launcher') !== -1) {
+        document.getElementById('boot-splash')?.remove();
+      }
+    </script>
+    <div id="root"></div>
+    <script type="module" src="./src/renderer.tsx"></script>
+  </body>
+</html>
