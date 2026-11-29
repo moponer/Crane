@@ -65,9 +65,19 @@ import {
   isAuthorizedFileAccessRequest,
   readSelectedRecipe,
 } from './desktopFileAccess';
-import { getWindowIconFilename } from './utils/windowIcon';
+import { getTrayIconFilename, getWindowIconFilename, resolveIconPath } from './utils/windowIcon';
 
-const windowIconPath = path.join(__dirname, '../images', getWindowIconFilename(process.platform));
+// 图标目录候选（按优先级）：打包后 extraResource 落在 resources/images；
+// 开发态是 src/images。`__dirname/../images` 仅作兜底。
+const iconDirs = () =>
+  [
+    process.resourcesPath ? path.join(process.resourcesPath, 'images') : '',
+    path.join(app.getAppPath(), 'src', 'images'),
+    path.join(__dirname, '../images'),
+    path.join(process.cwd(), 'src', 'images'),
+  ].filter(Boolean);
+
+const windowIconPath = resolveIconPath(getWindowIconFilename(process.platform), iconDirs());
 
 function shouldSetupUpdater(): boolean {
   // Setup updater if either the flag is enabled OR dev updates are enabled
@@ -1618,15 +1628,11 @@ const disableTray = () => {
 const createTray = () => {
   destroyTray();
 
-  const possiblePaths = [
-    path.join(process.resourcesPath, 'images', 'iconTemplate.png'),
-    path.join(process.cwd(), 'src', 'images', 'iconTemplate.png'),
-    path.join(__dirname, '..', 'images', 'iconTemplate.png'),
-    path.join(__dirname, 'images', 'iconTemplate.png'),
-    path.join(process.cwd(), 'images', 'iconTemplate.png'),
-  ];
-
-  const iconPath = possiblePaths.find((p) => fsSync.existsSync(p));
+  const trayIconName = getTrayIconFilename(process.platform);
+  // 先找各平台图标，再兜底找模板图标（保证老资源布局也能起托盘）。
+  const iconPath =
+    resolveIconPath(trayIconName, iconDirs()) ??
+    resolveIconPath('iconTemplate.png', iconDirs());
 
   if (!iconPath) {
     console.warn('[Main] Tray icon not found. App will continue without system tray.');

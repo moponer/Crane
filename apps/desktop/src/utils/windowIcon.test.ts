@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getWindowIconFilename } from './windowIcon';
+import { getTrayIconFilename, getWindowIconFilename } from './windowIcon';
 
 describe('getWindowIconFilename', () => {
   it.each([
@@ -12,5 +12,16 @@ describe('getWindowIconFilename', () => {
 
   it('uses the cross-platform PNG fallback', () => {
     expect(getWindowIconFilename('freebsd')).toBe('icon.png');
+  });
+});
+
+describe('getTrayIconFilename', () => {
+  it('uses the white-background ICO on Windows', () => {
+    expect(getTrayIconFilename('win32')).toBe('icon.ico');
+  });
+
+  it('uses the template icon on macOS and PNG elsewhere', () => {
+    expect(getTrayIconFilename('darwin')).toBe('iconTemplate.png');
+    expect(getTrayIconFilename('linux')).toBe('icon.png');
   });
 });
