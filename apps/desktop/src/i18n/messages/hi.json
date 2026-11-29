@@ -317,18 +317,6 @@
   "conversationLimitsDropdown.maxTurnsDescription": {
     "defaultMessage": "Crane द्वारा उपयोगकर्ता इनपुट मांगने से पहले अधिकतम एजेंट मुड़ता है"
   },
-  "costTracker.costUnavailable": {
-    "defaultMessage": "{model} ({inputTokens} इनपुट, {outputTokens} आउटपुट टोकन) के लिए लागत डेटा उपलब्ध नहीं है"
-  },
-  "costTracker.inputOutputTooltip": {
-    "defaultMessage": "इनपुट: {inputTokens} टोकन ({inputCost}) | आउटपुट: {outputTokens} टोकन ({outputCost})"
-  },
-  "costTracker.pricingUnavailable": {
-    "defaultMessage": "{model} के लिए मूल्य निर्धारण डेटा उपलब्ध नहीं है"
-  },
-  "costTracker.totalSessionCost": {
-    "defaultMessage": "कुल सत्र लागत: {cost}"
-  },
   "createEditRecipe.clickToGenerateDeeplink": {
     "defaultMessage": "डीपलिंक जनरेट करने के लिए क्लिक करें"
   },
@@ -3938,12 +3926,6 @@
   "settings.close": {
     "defaultMessage": "बंद करें"
   },
-  "settings.costTracking.description": {
-    "defaultMessage": "मॉडल मूल्य निर्धारण और उपयोग लागत दिखाएं"
-  },
-  "settings.costTracking.title": {
-    "defaultMessage": "लागत ट्रैकिंग"
-  },
   "settings.dockIcon.description": {
     "defaultMessage": "गोदी में Crane दिखाएँ"
   },
@@ -4846,5 +4828,8 @@
   },
   "contextXray.autoCompactionPending": {
     "defaultMessage": "स्वतः-संकुचन सीमा पार हो गई: अगला अनुरोध भेजने से पहले वार्तालाप को संकुचित किया जाता है।"
+  },
+  "chatInput.attachFile": {
+    "defaultMessage": "फ़ाइल संलग्न करें"
   }
 }

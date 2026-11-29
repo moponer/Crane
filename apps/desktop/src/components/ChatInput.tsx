@@ -19,8 +19,6 @@ import { useAudioRecorder } from '../hooks/useAudioRecorder';
 import { useFocusOnTyping } from '../hooks/useFocusOnTyping';
 import { toastError } from '../toasts';
 import MentionPopover, { DisplayItemWithMatch } from './MentionPopover';
-import { COST_TRACKING_ENABLED } from '../updates';
-import { CostTracker } from './bottom_menu/CostTracker';
 import { ContextWindowIndicator } from './bottom_menu/ContextWindowIndicator';
 import { ContextXrayDialog } from './context_xray/ContextXrayDialog';
 import { DroppedFile, useFileDrop } from '../hooks/useFileDrop';
@@ -159,6 +157,10 @@ const i18n = defineMessages({
     id: 'chatInput.viewEditRecipe',
     defaultMessage: 'View/Edit Recipe',
   },
+  attachFile: {
+    id: 'chatInput.attachFile',
+    defaultMessage: 'Attach file',
+  },
 });
 
 interface ChatInputProps {
@@ -183,9 +185,6 @@ interface ChatInputProps {
   setView: (view: View) => void;
   totalTokens?: number;
   contextLimit?: number;
-  accumulatedInputTokens?: number;
-  accumulatedOutputTokens?: number;
-  accumulatedCost?: number | null;
   messages?: Message[];
   disableAnimation?: boolean;
   recipe?: Recipe | null;
@@ -223,9 +222,6 @@ export default function ChatInput({
   setView,
   totalTokens,
   contextLimit,
-  accumulatedInputTokens,
-  accumulatedOutputTokens,
-  accumulatedCost,
   messages = [],
   disableAnimation = false,
   recipe: _recipe,
@@ -1713,17 +1709,6 @@ export default function ChatInput({
 
         {!isBottomBarNarrow && (
           <>
-            {/* Right: cost tracker (when enabled) */}
-            {COST_TRACKING_ENABLED && (
-              <CostTracker
-                inputTokens={accumulatedInputTokens}
-                outputTokens={accumulatedOutputTokens}
-                accumulatedCost={accumulatedCost}
-                model={effectiveModel}
-                provider={effectiveProvider}
-              />
-            )}
-
             {/* Right: context window indicator */}
             <ContextWindowIndicator
               totalTokens={totalTokens || 0}
@@ -1778,7 +1763,7 @@ export default function ChatInput({
                   <Attach className="w-4 h-4" />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent>Attach file</TooltipContent>
+              <TooltipContent>{intl.formatMessage(i18n.attachFile)}</TooltipContent>
             </Tooltip>
           </>
         )}

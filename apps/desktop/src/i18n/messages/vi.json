@@ -317,18 +317,6 @@
   "conversationLimitsDropdown.maxTurnsDescription": {
     "defaultMessage": "Số lượt tác nhân tối đa trước khi Crane yêu cầu người dùng nhập liệu"
   },
-  "costTracker.costUnavailable": {
-    "defaultMessage": "Không có dữ liệu chi phí cho {model} ({inputTokens} token đầu vào, {outputTokens} token đầu ra)"
-  },
-  "costTracker.inputOutputTooltip": {
-    "defaultMessage": "Đầu vào: {inputTokens} token ({inputCost}) | Đầu ra: {outputTokens} token ({outputCost})"
-  },
-  "costTracker.pricingUnavailable": {
-    "defaultMessage": "Không có dữ liệu giá cho {model}"
-  },
-  "costTracker.totalSessionCost": {
-    "defaultMessage": "Tổng chi phí phiên: {cost}"
-  },
   "createEditRecipe.clickToGenerateDeeplink": {
     "defaultMessage": "Nhấp để tạo deeplink"
   },
@@ -3938,12 +3926,6 @@
   "settings.close": {
     "defaultMessage": "Đóng"
   },
-  "settings.costTracking.description": {
-    "defaultMessage": "Hiển thị giá mô hình và chi phí sử dụng"
-  },
-  "settings.costTracking.title": {
-    "defaultMessage": "Theo dõi chi phí"
-  },
   "settings.dockIcon.description": {
     "defaultMessage": "Hiển thị Crane trên dock"
   },
@@ -4846,5 +4828,8 @@
   },
   "contextXray.autoCompactionPending": {
     "defaultMessage": "Đã vượt ngưỡng nén tự động: hội thoại sẽ được nén trước khi gửi yêu cầu tiếp theo."
+  },
+  "chatInput.attachFile": {
+    "defaultMessage": "Đính kèm tệp"
   }
 }

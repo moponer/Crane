@@ -311,18 +311,6 @@
   "conversationLimitsDropdown.maxTurnsDescription": {
     "defaultMessage": "Crane 要求使用者輸入前的最大代理回合數"
   },
-  "costTracker.costUnavailable": {
-    "defaultMessage": "{model} 無可用的費用資料（輸入 {inputTokens} 個詞元，輸出 {outputTokens} 個詞元）"
-  },
-  "costTracker.inputOutputTooltip": {
-    "defaultMessage": "輸入：{inputTokens} 個詞元（{inputCost}）｜輸出：{outputTokens} 個詞元（{outputCost}）"
-  },
-  "costTracker.pricingUnavailable": {
-    "defaultMessage": "{model} 無可用的定價資料"
-  },
-  "costTracker.totalSessionCost": {
-    "defaultMessage": "工作階段總費用：{cost}"
-  },
   "createEditRecipe.clickToGenerateDeeplink": {
     "defaultMessage": "按一下以產生深層連結"
   },
@@ -3929,12 +3917,6 @@
   "settings.close": {
     "defaultMessage": "關閉"
   },
-  "settings.costTracking.description": {
-    "defaultMessage": "顯示模型定價與使用費用"
-  },
-  "settings.costTracking.title": {
-    "defaultMessage": "費用追蹤"
-  },
   "settings.dockIcon.description": {
     "defaultMessage": "在 Dock 中顯示 Crane"
   },
@@ -4986,5 +4968,8 @@
   },
   "sessionActionsHeader.cacheHit": {
     "defaultMessage": "快取命中"
+  },
+  "chatInput.attachFile": {
+    "defaultMessage": "上傳檔案"
   }
 }

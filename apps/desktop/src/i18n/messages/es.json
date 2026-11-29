@@ -317,18 +317,6 @@
   "conversationLimitsDropdown.maxTurnsDescription": {
     "defaultMessage": "Turnos máximos del agente antes de que Crane pida la intervención del usuario"
   },
-  "costTracker.costUnavailable": {
-    "defaultMessage": "Datos de costo no disponibles para {model} ({inputTokens} de entrada, {outputTokens} tokens de salida)"
-  },
-  "costTracker.inputOutputTooltip": {
-    "defaultMessage": "Entrada: {inputTokens} tokens ({inputCost}) | Salida: {outputTokens} tokens ({outputCost})"
-  },
-  "costTracker.pricingUnavailable": {
-    "defaultMessage": "Datos de precios no disponibles para {model}"
-  },
-  "costTracker.totalSessionCost": {
-    "defaultMessage": "Costo total de la sesión: {cost}"
-  },
   "createEditRecipe.clickToGenerateDeeplink": {
     "defaultMessage": "Haz clic para generar el deeplink"
   },
@@ -3938,12 +3926,6 @@
   "settings.close": {
     "defaultMessage": "Cerrar"
   },
-  "settings.costTracking.description": {
-    "defaultMessage": "Muestra los precios del modelo y los costos de uso"
-  },
-  "settings.costTracking.title": {
-    "defaultMessage": "Seguimiento de costos"
-  },
   "settings.dockIcon.description": {
     "defaultMessage": "Muestra Crane en el dock"
   },
@@ -4846,5 +4828,8 @@
   },
   "contextXray.autoCompactionPending": {
     "defaultMessage": "Se superó el umbral de compactación automática: la conversación se compacta antes de enviar la siguiente solicitud."
+  },
+  "chatInput.attachFile": {
+    "defaultMessage": "Adjuntar archivo"
   }
 }

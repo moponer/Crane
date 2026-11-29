@@ -317,18 +317,6 @@
   "conversationLimitsDropdown.maxTurnsDescription": {
     "defaultMessage": "Craneがユーザー入力を求めるまでのエージェントの最大ターン数"
   },
-  "costTracker.costUnavailable": {
-    "defaultMessage": "{model} のコストデータは利用できません（入力 {inputTokens} トークン、出力 {outputTokens} トークン）"
-  },
-  "costTracker.inputOutputTooltip": {
-    "defaultMessage": "入力: {inputTokens} トークン（{inputCost}） | 出力: {outputTokens} トークン（{outputCost}）"
-  },
-  "costTracker.pricingUnavailable": {
-    "defaultMessage": "{model} の料金データは利用できません"
-  },
-  "costTracker.totalSessionCost": {
-    "defaultMessage": "セッション合計コスト: {cost}"
-  },
   "createEditRecipe.clickToGenerateDeeplink": {
     "defaultMessage": "クリックしてディープリンクを生成"
   },
@@ -3938,12 +3926,6 @@
   "settings.close": {
     "defaultMessage": "閉じる"
   },
-  "settings.costTracking.description": {
-    "defaultMessage": "モデル料金と使用コストを表示します"
-  },
-  "settings.costTracking.title": {
-    "defaultMessage": "コスト管理"
-  },
   "settings.dockIcon.description": {
     "defaultMessage": "DockにCraneを表示します"
   },
@@ -4846,5 +4828,8 @@
   },
   "contextXray.autoCompactionPending": {
     "defaultMessage": "自動コンパクション閾値を超えています。次のリクエストを送信する前に会話がコンパクションされます。"
+  },
+  "chatInput.attachFile": {
+    "defaultMessage": "ファイルを添付"
   }
 }

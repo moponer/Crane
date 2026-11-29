@@ -54,7 +54,6 @@ export interface Settings {
   useSystemTheme: boolean;
   language: LanguageSetting;
   responseStyle: string;
-  showPricing: boolean;
   seenAnnouncementIds: string[];
   recentModels: RecentModel[];
   showThinking: ShowThinking;
@@ -96,7 +95,6 @@ export const defaultSettings: Settings = {
   useSystemTheme: true,
   language: 'system',
   responseStyle: 'concise',
-  showPricing: true,
   seenAnnouncementIds: [],
   recentModels: [],
   showThinking: 'collapsed',

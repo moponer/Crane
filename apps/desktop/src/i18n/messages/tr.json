@@ -317,18 +317,6 @@
   "conversationLimitsDropdown.maxTurnsDescription": {
     "defaultMessage": "Crane kullanıcı girişi istemeden önce maksimum aracı dönüşü"
   },
-  "costTracker.costUnavailable": {
-    "defaultMessage": "{model} için maliyet verileri mevcut değil ({inputTokens} girişi, {outputTokens} çıkış jetonları)"
-  },
-  "costTracker.inputOutputTooltip": {
-    "defaultMessage": "Girdi: {inputTokens} belirteçleri ({inputCost}) | Çıktı: {outputTokens} belirteçleri ({outputCost})"
-  },
-  "costTracker.pricingUnavailable": {
-    "defaultMessage": "{model} için fiyatlandırma verileri mevcut değil"
-  },
-  "costTracker.totalSessionCost": {
-    "defaultMessage": "Toplam oturum maliyeti: {cost}"
-  },
   "createEditRecipe.clickToGenerateDeeplink": {
     "defaultMessage": "Derin bağlantı oluşturmak için tıklayın"
   },
@@ -3938,12 +3926,6 @@
   "settings.close": {
     "defaultMessage": "Kapat"
   },
-  "settings.costTracking.description": {
-    "defaultMessage": "Model fiyatlandırmasını ve kullanım maliyetlerini göster"
-  },
-  "settings.costTracking.title": {
-    "defaultMessage": "Maliyet Takibi"
-  },
   "settings.dockIcon.description": {
     "defaultMessage": "Dock'ta Crane'yi göster"
   },
@@ -4846,5 +4828,8 @@
   },
   "contextXray.autoCompactionPending": {
     "defaultMessage": "Otomatik sıkıştırma eşiği aşıldı: bir sonraki istek gönderilmeden önce konuşma sıkıştırılır."
+  },
+  "chatInput.attachFile": {
+    "defaultMessage": "Dosya ekle"
   }
 }

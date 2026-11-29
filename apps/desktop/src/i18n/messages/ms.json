@@ -317,18 +317,6 @@
   "conversationLimitsDropdown.maxTurnsDescription": {
     "defaultMessage": "Pusingan ejen maksimum sebelum Crane meminta input pengguna"
   },
-  "costTracker.costUnavailable": {
-    "defaultMessage": "Data kos tidak tersedia untuk {model} ({inputTokens} token input, {outputTokens} token output)"
-  },
-  "costTracker.inputOutputTooltip": {
-    "defaultMessage": "Input: {inputTokens} token ({inputCost}) | Output: {outputTokens} token ({outputCost})"
-  },
-  "costTracker.pricingUnavailable": {
-    "defaultMessage": "Data harga tidak tersedia untuk {model}"
-  },
-  "costTracker.totalSessionCost": {
-    "defaultMessage": "Jumlah kos sesi: {cost}"
-  },
   "createEditRecipe.clickToGenerateDeeplink": {
     "defaultMessage": "Klik untuk menjana deeplink"
   },
@@ -3938,12 +3926,6 @@
   "settings.close": {
     "defaultMessage": "Tutup"
   },
-  "settings.costTracking.description": {
-    "defaultMessage": "Tunjukkan harga model dan kos penggunaan"
-  },
-  "settings.costTracking.title": {
-    "defaultMessage": "Penjejakan Kos"
-  },
   "settings.dockIcon.description": {
     "defaultMessage": "Tunjukkan Crane dalam dok"
   },
@@ -4846,5 +4828,8 @@
   },
   "contextXray.autoCompactionPending": {
     "defaultMessage": "Melebihi ambang pemadatan automatik: perbualan dipadatkan sebelum permintaan seterusnya dihantar."
+  },
+  "chatInput.attachFile": {
+    "defaultMessage": "Lampirkan fail"
   }
 }

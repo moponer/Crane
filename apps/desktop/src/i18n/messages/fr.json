@@ -317,18 +317,6 @@
   "conversationLimitsDropdown.maxTurnsDescription": {
     "defaultMessage": "Nombre maximal de tours de l'agent avant que Crane ne demande une intervention de l'utilisateur"
   },
-  "costTracker.costUnavailable": {
-    "defaultMessage": "Données de coût non disponibles pour {model} ({inputTokens} jetons en entrée, {outputTokens} jetons en sortie)"
-  },
-  "costTracker.inputOutputTooltip": {
-    "defaultMessage": "Entrée : {inputTokens} jetons ({inputCost}) | Sortie : {outputTokens} jetons ({outputCost})"
-  },
-  "costTracker.pricingUnavailable": {
-    "defaultMessage": "Données tarifaires non disponibles pour {model}"
-  },
-  "costTracker.totalSessionCost": {
-    "defaultMessage": "Coût total de la session : {cost}"
-  },
   "createEditRecipe.clickToGenerateDeeplink": {
     "defaultMessage": "Cliquez pour générer un lien profond"
   },
@@ -3938,12 +3926,6 @@
   "settings.close": {
     "defaultMessage": "Fermer"
   },
-  "settings.costTracking.description": {
-    "defaultMessage": "Afficher la tarification des modèles et les coûts d'utilisation"
-  },
-  "settings.costTracking.title": {
-    "defaultMessage": "Suivi des coûts"
-  },
   "settings.dockIcon.description": {
     "defaultMessage": "Afficher Crane dans le Dock"
   },
@@ -4846,5 +4828,8 @@
   },
   "contextXray.autoCompactionPending": {
     "defaultMessage": "Seuil de compactage automatique dépassé : la conversation est compactée avant l'envoi de la prochaine requête."
+  },
+  "chatInput.attachFile": {
+    "defaultMessage": "Joindre un fichier"
   }
 }

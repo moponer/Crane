@@ -69,7 +69,6 @@ const mockSettings: Record<string, unknown> = {
   useSystemTheme: true,
   language: 'system',
   responseStyle: 'concise',
-  showPricing: true,
   seenAnnouncementIds: [],
   showThinking: 'collapsed',
 };

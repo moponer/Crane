@@ -317,18 +317,6 @@
   "conversationLimitsDropdown.maxTurnsDescription": {
     "defaultMessage": "Максимальное число ходов агента до запроса ввода от пользователя"
   },
-  "costTracker.costUnavailable": {
-    "defaultMessage": "Данные о стоимости недоступны для {model} ({inputTokens} входных, {outputTokens} выходных токенов)"
-  },
-  "costTracker.inputOutputTooltip": {
-    "defaultMessage": "Ввод: {inputTokens} токенов ({inputCost}) | Вывод: {outputTokens} токенов ({outputCost})"
-  },
-  "costTracker.pricingUnavailable": {
-    "defaultMessage": "Данные о ценах недоступны для {model}"
-  },
-  "costTracker.totalSessionCost": {
-    "defaultMessage": "Итоговая стоимость сеанса: {cost}"
-  },
   "createEditRecipe.clickToGenerateDeeplink": {
     "defaultMessage": "Нажмите, чтобы создать диплинк"
   },
@@ -3938,12 +3926,6 @@
   "settings.close": {
     "defaultMessage": "Закрыть"
   },
-  "settings.costTracking.description": {
-    "defaultMessage": "Показывать цены моделей и стоимость использования"
-  },
-  "settings.costTracking.title": {
-    "defaultMessage": "Отслеживание стоимости"
-  },
   "settings.dockIcon.description": {
     "defaultMessage": "Показывать Crane в Dock"
   },
@@ -4846,5 +4828,8 @@
   },
   "contextXray.autoCompactionPending": {
     "defaultMessage": "Превышен порог автокомпактизации: разговор будет сжат перед отправкой следующего запроса."
+  },
+  "chatInput.attachFile": {
+    "defaultMessage": "Прикрепить файл"
   }
 }

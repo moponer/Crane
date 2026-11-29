@@ -395,18 +395,6 @@
   "conversationLimitsDropdown.maxTurnsDescription": {
     "defaultMessage": "Hoeveel rondes de agent mag doen voordat Crane je om input vraagt"
   },
-  "costTracker.costUnavailable": {
-    "defaultMessage": "Geen kostengegevens voor {model} ({inputTokens} in, {outputTokens} uit)"
-  },
-  "costTracker.inputOutputTooltip": {
-    "defaultMessage": "In: {inputTokens} tokens ({inputCost}) | Uit: {outputTokens} tokens ({outputCost})"
-  },
-  "costTracker.pricingUnavailable": {
-    "defaultMessage": "Geen prijsgegevens voor {model}"
-  },
-  "costTracker.totalSessionCost": {
-    "defaultMessage": "Kosten van deze sessie: {cost}"
-  },
   "createEditRecipe.clickToGenerateDeeplink": {
     "defaultMessage": "Klik om een deeplink te maken"
   },
@@ -4133,12 +4121,6 @@
   "settings.close": {
     "defaultMessage": "Sluiten"
   },
-  "settings.costTracking.description": {
-    "defaultMessage": "Laat de prijzen van modellen en de kosten van je gebruik zien"
-  },
-  "settings.costTracking.title": {
-    "defaultMessage": "Kosten bijhouden"
-  },
   "settings.dockIcon.description": {
     "defaultMessage": "Crane in het dock laten zien"
   },
@@ -4846,5 +4828,8 @@
   },
   "userMessage.removeImageFromEdit": {
     "defaultMessage": "Afbeelding uit het bericht halen"
+  },
+  "chatInput.attachFile": {
+    "defaultMessage": "Bestand bijvoegen"
   }
 }
