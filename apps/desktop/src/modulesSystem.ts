@@ -82,7 +82,7 @@ async function listModules(): Promise<Record<string, unknown>> {
   const ledger = (installed['modules'] ?? {}) as Record<string, Record<string, unknown>>;
 
   const modules: Array<Record<string, unknown>> = [];
-  let entries: string[] = [];
+  let entries: string[];
   try {
     entries = await fs.readdir(info.modulesDir);
   } catch {

@@ -53,6 +53,7 @@ export const getToolIcon = (toolName: string): React.ComponentType<ToolIconProps
 
     // File Operations
     case 'search':
+    case 'grep':
       return Search;
     case 'read':
       return Eye;
