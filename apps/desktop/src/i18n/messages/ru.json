@@ -308,15 +308,6 @@
   "confirmationModal.processing": {
     "defaultMessage": "Обработка..."
   },
-  "conversationLimitsDropdown.conversationLimits": {
-    "defaultMessage": "Ограничения разговора"
-  },
-  "conversationLimitsDropdown.maxTurns": {
-    "defaultMessage": "Максимум ходов"
-  },
-  "conversationLimitsDropdown.maxTurnsDescription": {
-    "defaultMessage": "Максимальное число ходов агента до запроса ввода от пользователя"
-  },
   "createEditRecipe.clickToGenerateDeeplink": {
     "defaultMessage": "Нажмите, чтобы создать диплинк"
   },
@@ -988,9 +979,6 @@
   },
   "envVarsSection.variableName": {
     "defaultMessage": "Имя переменной"
-  },
-  "environmentBadge.dev": {
-    "defaultMessage": "Разработка"
   },
   "errorBoundary.errorGeneric": {
     "defaultMessage": "Произошла ошибка."

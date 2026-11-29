@@ -308,15 +308,6 @@
   "confirmationModal.processing": {
     "defaultMessage": "Memproses..."
   },
-  "conversationLimitsDropdown.conversationLimits": {
-    "defaultMessage": "Batas Percakapan"
-  },
-  "conversationLimitsDropdown.maxTurns": {
-    "defaultMessage": "Giliran Maksimum"
-  },
-  "conversationLimitsDropdown.maxTurnsDescription": {
-    "defaultMessage": "Giliran agen maksimum sebelum Crane meminta masukan pengguna"
-  },
   "createEditRecipe.clickToGenerateDeeplink": {
     "defaultMessage": "Klik untuk membuat deeplink"
   },
@@ -988,9 +979,6 @@
   },
   "envVarsSection.variableName": {
     "defaultMessage": "Nama variabel"
-  },
-  "environmentBadge.dev": {
-    "defaultMessage": "Dev"
   },
   "errorBoundary.errorGeneric": {
     "defaultMessage": "Terjadi kesalahan."

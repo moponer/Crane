@@ -308,15 +308,6 @@
   "confirmationModal.processing": {
     "defaultMessage": "처리 중..."
   },
-  "conversationLimitsDropdown.conversationLimits": {
-    "defaultMessage": "대화 제한"
-  },
-  "conversationLimitsDropdown.maxTurns": {
-    "defaultMessage": "최대 턴"
-  },
-  "conversationLimitsDropdown.maxTurnsDescription": {
-    "defaultMessage": "Crane가 사용자 입력을 요청하기 전 최대 에이전트 턴 수"
-  },
   "createEditRecipe.clickToGenerateDeeplink": {
     "defaultMessage": "딥링크를 생성하려면 클릭하세요."
   },
@@ -988,9 +979,6 @@
   },
   "envVarsSection.variableName": {
     "defaultMessage": "변수 이름"
-  },
-  "environmentBadge.dev": {
-    "defaultMessage": "Dev"
   },
   "errorBoundary.errorGeneric": {
     "defaultMessage": "오류가 발생했습니다."

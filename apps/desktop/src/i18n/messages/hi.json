@@ -308,15 +308,6 @@
   "confirmationModal.processing": {
     "defaultMessage": "प्रसंस्करण..."
   },
-  "conversationLimitsDropdown.conversationLimits": {
-    "defaultMessage": "बातचीत की सीमाएँ"
-  },
-  "conversationLimitsDropdown.maxTurns": {
-    "defaultMessage": "अधिकतम मोड़"
-  },
-  "conversationLimitsDropdown.maxTurnsDescription": {
-    "defaultMessage": "Crane द्वारा उपयोगकर्ता इनपुट मांगने से पहले अधिकतम एजेंट मुड़ता है"
-  },
   "createEditRecipe.clickToGenerateDeeplink": {
     "defaultMessage": "डीपलिंक जनरेट करने के लिए क्लिक करें"
   },
@@ -988,9 +979,6 @@
   },
   "envVarsSection.variableName": {
     "defaultMessage": "परिवर्तनीय नाम"
-  },
-  "environmentBadge.dev": {
-    "defaultMessage": "देव"
   },
   "errorBoundary.errorGeneric": {
     "defaultMessage": "एक त्रुटि पाई गई।"

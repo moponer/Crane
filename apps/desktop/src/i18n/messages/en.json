@@ -395,15 +395,6 @@
   "contextXray.usage": {
     "defaultMessage": "of {limit} tokens · {percent} of the context window"
   },
-  "conversationLimitsDropdown.conversationLimits": {
-    "defaultMessage": "Conversation Limits"
-  },
-  "conversationLimitsDropdown.maxTurns": {
-    "defaultMessage": "Max Turns"
-  },
-  "conversationLimitsDropdown.maxTurnsDescription": {
-    "defaultMessage": "Maximum agent turns before Goose asks for user input"
-  },
   "createEditRecipe.clickToGenerateDeeplink": {
     "defaultMessage": "Click to generate deeplink"
   },
@@ -1051,9 +1042,6 @@
   },
   "envVarsSection.variableName": {
     "defaultMessage": "Variable name"
-  },
-  "environmentBadge.dev": {
-    "defaultMessage": "Dev"
   },
   "errorBoundary.errorGeneric": {
     "defaultMessage": "An error occurred."

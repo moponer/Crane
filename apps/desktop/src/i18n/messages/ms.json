@@ -308,15 +308,6 @@
   "confirmationModal.processing": {
     "defaultMessage": "Memproses..."
   },
-  "conversationLimitsDropdown.conversationLimits": {
-    "defaultMessage": "Had Perbualan"
-  },
-  "conversationLimitsDropdown.maxTurns": {
-    "defaultMessage": "Pusingan Maksimum"
-  },
-  "conversationLimitsDropdown.maxTurnsDescription": {
-    "defaultMessage": "Pusingan ejen maksimum sebelum Crane meminta input pengguna"
-  },
   "createEditRecipe.clickToGenerateDeeplink": {
     "defaultMessage": "Klik untuk menjana deeplink"
   },
@@ -988,9 +979,6 @@
   },
   "envVarsSection.variableName": {
     "defaultMessage": "Nama pemboleh ubah"
-  },
-  "environmentBadge.dev": {
-    "defaultMessage": "Dev"
   },
   "errorBoundary.errorGeneric": {
     "defaultMessage": "Satu ralat telah berlaku."

@@ -308,15 +308,6 @@
   "confirmationModal.processing": {
     "defaultMessage": "Procesando..."
   },
-  "conversationLimitsDropdown.conversationLimits": {
-    "defaultMessage": "Límites de conversación"
-  },
-  "conversationLimitsDropdown.maxTurns": {
-    "defaultMessage": "Turnos máximos"
-  },
-  "conversationLimitsDropdown.maxTurnsDescription": {
-    "defaultMessage": "Turnos máximos del agente antes de que Crane pida la intervención del usuario"
-  },
   "createEditRecipe.clickToGenerateDeeplink": {
     "defaultMessage": "Haz clic para generar el deeplink"
   },
@@ -988,9 +979,6 @@
   },
   "envVarsSection.variableName": {
     "defaultMessage": "Nombre de la variable"
-  },
-  "environmentBadge.dev": {
-    "defaultMessage": "Dev"
   },
   "errorBoundary.errorGeneric": {
     "defaultMessage": "Ocurrió un error."

@@ -302,15 +302,6 @@
   "confirmationModal.processing": {
     "defaultMessage": "处理中…"
   },
-  "conversationLimitsDropdown.conversationLimits": {
-    "defaultMessage": "对话限制"
-  },
-  "conversationLimitsDropdown.maxTurns": {
-    "defaultMessage": "最大轮次"
-  },
-  "conversationLimitsDropdown.maxTurnsDescription": {
-    "defaultMessage": "Crane 请求用户输入前的最大 agent 轮次"
-  },
   "createEditRecipe.clickToGenerateDeeplink": {
     "defaultMessage": "点击生成深层链接"
   },
@@ -982,9 +973,6 @@
   },
   "envVarsSection.variableName": {
     "defaultMessage": "变量名"
-  },
-  "environmentBadge.dev": {
-    "defaultMessage": "开发"
   },
   "errorBoundary.errorGeneric": {
     "defaultMessage": "发生了错误。"

@@ -308,15 +308,6 @@
   "confirmationModal.processing": {
     "defaultMessage": "Đang xử lý..."
   },
-  "conversationLimitsDropdown.conversationLimits": {
-    "defaultMessage": "Giới hạn cuộc trò chuyện"
-  },
-  "conversationLimitsDropdown.maxTurns": {
-    "defaultMessage": "Số lượt tối đa"
-  },
-  "conversationLimitsDropdown.maxTurnsDescription": {
-    "defaultMessage": "Số lượt tác nhân tối đa trước khi Crane yêu cầu người dùng nhập liệu"
-  },
   "createEditRecipe.clickToGenerateDeeplink": {
     "defaultMessage": "Nhấp để tạo deeplink"
   },
@@ -988,9 +979,6 @@
   },
   "envVarsSection.variableName": {
     "defaultMessage": "Tên biến"
-  },
-  "environmentBadge.dev": {
-    "defaultMessage": "Dev"
   },
   "errorBoundary.errorGeneric": {
     "defaultMessage": "Đã xảy ra lỗi."

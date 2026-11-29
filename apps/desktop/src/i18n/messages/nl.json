@@ -386,15 +386,6 @@
   "contextXray.usage": {
     "defaultMessage": "van {limit} tokens · {percent} van het contextvenster"
   },
-  "conversationLimitsDropdown.conversationLimits": {
-    "defaultMessage": "Gesprekslimieten"
-  },
-  "conversationLimitsDropdown.maxTurns": {
-    "defaultMessage": "Max. aantal rondes"
-  },
-  "conversationLimitsDropdown.maxTurnsDescription": {
-    "defaultMessage": "Hoeveel rondes de agent mag doen voordat Crane je om input vraagt"
-  },
   "createEditRecipe.clickToGenerateDeeplink": {
     "defaultMessage": "Klik om een deeplink te maken"
   },
@@ -1042,9 +1033,6 @@
   },
   "envVarsSection.variableName": {
     "defaultMessage": "Naam van de variabele"
-  },
-  "environmentBadge.dev": {
-    "defaultMessage": "Dev"
   },
   "errorBoundary.errorGeneric": {
     "defaultMessage": "Er is iets fout gegaan."

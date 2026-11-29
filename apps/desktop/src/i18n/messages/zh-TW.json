@@ -302,15 +302,6 @@
   "confirmationModal.processing": {
     "defaultMessage": "正在處理…"
   },
-  "conversationLimitsDropdown.conversationLimits": {
-    "defaultMessage": "對話限制"
-  },
-  "conversationLimitsDropdown.maxTurns": {
-    "defaultMessage": "最大回合數"
-  },
-  "conversationLimitsDropdown.maxTurnsDescription": {
-    "defaultMessage": "Crane 要求使用者輸入前的最大代理回合數"
-  },
   "createEditRecipe.clickToGenerateDeeplink": {
     "defaultMessage": "按一下以產生深層連結"
   },
@@ -982,9 +973,6 @@
   },
   "envVarsSection.variableName": {
     "defaultMessage": "變數名稱"
-  },
-  "environmentBadge.dev": {
-    "defaultMessage": "開發"
   },
   "errorBoundary.errorGeneric": {
     "defaultMessage": "發生錯誤。"

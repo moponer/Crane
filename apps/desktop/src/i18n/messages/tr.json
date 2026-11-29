@@ -308,15 +308,6 @@
   "confirmationModal.processing": {
     "defaultMessage": "İşleniyor..."
   },
-  "conversationLimitsDropdown.conversationLimits": {
-    "defaultMessage": "Konuşma Sınırları"
-  },
-  "conversationLimitsDropdown.maxTurns": {
-    "defaultMessage": "Maksimum Dönüş"
-  },
-  "conversationLimitsDropdown.maxTurnsDescription": {
-    "defaultMessage": "Crane kullanıcı girişi istemeden önce maksimum aracı dönüşü"
-  },
   "createEditRecipe.clickToGenerateDeeplink": {
     "defaultMessage": "Derin bağlantı oluşturmak için tıklayın"
   },
@@ -988,9 +979,6 @@
   },
   "envVarsSection.variableName": {
     "defaultMessage": "Değişken adı"
-  },
-  "environmentBadge.dev": {
-    "defaultMessage": "Geliştirici"
   },
   "errorBoundary.errorGeneric": {
     "defaultMessage": "Bir hata oluştu."

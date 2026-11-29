@@ -308,15 +308,6 @@
   "confirmationModal.processing": {
     "defaultMessage": "処理中..."
   },
-  "conversationLimitsDropdown.conversationLimits": {
-    "defaultMessage": "会話制限"
-  },
-  "conversationLimitsDropdown.maxTurns": {
-    "defaultMessage": "最大ターン数"
-  },
-  "conversationLimitsDropdown.maxTurnsDescription": {
-    "defaultMessage": "Craneがユーザー入力を求めるまでのエージェントの最大ターン数"
-  },
   "createEditRecipe.clickToGenerateDeeplink": {
     "defaultMessage": "クリックしてディープリンクを生成"
   },
@@ -988,9 +979,6 @@
   },
   "envVarsSection.variableName": {
     "defaultMessage": "変数名"
-  },
-  "environmentBadge.dev": {
-    "defaultMessage": "開発"
   },
   "errorBoundary.errorGeneric": {
     "defaultMessage": "エラーが発生しました。"
