@@ -65,6 +65,7 @@ module.exports = [
         fetch: 'readonly',
         console: 'readonly',
         setTimeout: 'readonly',
+        setImmediate: 'readonly',
         clearInterval: 'readonly',
         setInterval: 'readonly',
         clearTimeout: 'readonly',

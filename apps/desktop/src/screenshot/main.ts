@@ -87,7 +87,8 @@ function registerIpc(): void {
             'image/png': new Blob([new Uint8Array(png)], { type: 'image/png' }),
           }),
         ]);
-        closeOverlays();
+        // Let the invoke reply reach the renderer before tearing its window down.
+        setImmediate(() => closeOverlays());
         return { ok: true };
       }
 
@@ -117,7 +118,7 @@ function registerIpc(): void {
       }
       await fs.mkdir(path.dirname(result.filePath), { recursive: true });
       await fs.writeFile(result.filePath, image.toPNG());
-      closeOverlays();
+      setImmediate(() => closeOverlays());
       return { ok: true, filePath: result.filePath };
     } catch (error) {
       console.error('[Screenshot] failed to finish capture', error);

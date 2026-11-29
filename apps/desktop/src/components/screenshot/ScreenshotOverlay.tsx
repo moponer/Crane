@@ -343,8 +343,9 @@ export default function ScreenshotOverlay() {
           imageDataUrl: canvas.toDataURL('image/png'),
           action,
         });
-        if (!result?.ok && result?.error !== 'canceled') {
-          setBusy(false);
+        if (result?.ok) return;
+        setBusy(false);
+        if (result?.error !== 'canceled') {
           setLoadError(result?.error ?? 'unknown');
         }
       } catch (error) {
