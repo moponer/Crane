@@ -79,6 +79,7 @@ module.exports = [
         HTMLButtonElement: 'readonly',
         HTMLDivElement: 'readonly',
         HTMLCanvasElement: 'readonly',
+        HTMLImageElement: 'readonly',
         HTMLIFrameElement: 'readonly',
         MessageEvent: 'readonly',
         StorageEvent: 'readonly',
@@ -125,6 +126,9 @@ module.exports = [
         MediaTrackConstraints: 'readonly',
         Blob: 'readonly',
         FormData: 'readonly',
+        Image: 'readonly',
+        getComputedStyle: 'readonly',
+        CanvasRenderingContext2D: 'readonly',
       },
     },
     plugins: {

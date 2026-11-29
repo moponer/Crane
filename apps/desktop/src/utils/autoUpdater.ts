@@ -15,6 +15,7 @@ import log from './logger';
 import { githubUpdater, isInstallerManaged } from './githubUpdater';
 import { loadRecentDirs } from './recentDirs';
 import { errorMessage } from './conversionUtils';
+import { isScreenshotWindow } from '../screenshot/main';
 import {
   trackUpdateCheckStarted,
   trackUpdateCheckCompleted,
@@ -795,9 +796,16 @@ export function updateTrayMenu(hasUpdate: boolean) {
 
   menuItems.push(
     {
+      label: 'Take Screenshot',
+      click: () => {
+        ipcMain.emit('screenshot:start');
+      },
+    },
+    { type: 'separator' },
+    {
       label: 'Show Window',
       click: async () => {
-        const windows = BrowserWindow.getAllWindows();
+        const windows = BrowserWindow.getAllWindows().filter((win) => !isScreenshotWindow(win));
         if (windows.length === 0) {
           log.info('No windows are open, creating a new one...');
           // Get recent directories for the new window

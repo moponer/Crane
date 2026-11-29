@@ -156,9 +156,15 @@
     <script>
       // 闪屏起始时间：renderer 据此保证动画播完再淡出。
       window.__bootSplashShownAt = Date.now();
-      // launcher 是 600x80 的命令面板窗口，不显示启动闪屏。
-      if (location.hash.indexOf('launcher') !== -1) {
+      // launcher 是 600x80 的命令面板窗口，screenshot 是全屏截图覆盖层，
+      // 两者都不显示启动闪屏。
+      if (
+        location.hash.indexOf('launcher') !== -1 ||
+        location.hash.indexOf('screenshot') !== -1
+      ) {
         document.getElementById('boot-splash')?.remove();
+        document.documentElement.style.background = '#000';
+        document.body.style.background = '#000';
       }
     </script>
     <div id="root"></div>

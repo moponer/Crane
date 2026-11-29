@@ -66,6 +66,7 @@ import {
   readSelectedRecipe,
 } from './desktopFileAccess';
 import { getTrayIconFilename, getWindowIconFilename, resolveIconPath } from './utils/windowIcon';
+import { initScreenshotController, startScreenshotCapture, isScreenshotWindow } from './screenshot/main';
 
 // 图标目录候选（按优先级）：打包后 extraResource 落在 resources/images；
 // 开发态是 src/images。`__dirname/../images` 仅作兜底。
@@ -120,6 +121,7 @@ const MENU_TRANSLATIONS_ZH_CN: Record<string, string> = {
   'Recent Directories': '最近的目录',
   'Focus Crane Window': '聚焦 Crane 窗口',
   'Quick Launcher': '快速启动器',
+  Screenshot: '截图',
   'Always on Top': '窗口置顶',
   'Toggle Navigation': '切换导航',
   'About Crane': '关于 Crane',
@@ -1656,7 +1658,7 @@ const createTray = () => {
 };
 
 const showWindow = async () => {
-  const windows = BrowserWindow.getAllWindows();
+  const windows = BrowserWindow.getAllWindows().filter((win) => !isScreenshotWindow(win));
 
   if (windows.length === 0) {
     log.info('No windows are open, creating a new one...');
@@ -2534,7 +2536,7 @@ const createNewWindow = async (app: App, dir?: string | null) => {
 };
 
 const focusWindow = () => {
-  const windows = BrowserWindow.getAllWindows();
+  const windows = BrowserWindow.getAllWindows().filter((win) => !isScreenshotWindow(win));
   if (windows.length > 0) {
     windows.forEach((win) => {
       win.show();
@@ -2568,6 +2570,16 @@ const registerGlobalShortcuts = () => {
       });
     } catch (e) {
       console.error('Error registering launcher hotkey:', e);
+    }
+  }
+
+  if (shortcuts.screenshot) {
+    try {
+      globalShortcut.register(shortcuts.screenshot, () => {
+        void startScreenshotCapture();
+      });
+    } catch (e) {
+      console.error('Error registering screenshot hotkey:', e);
     }
   }
 };
@@ -2628,6 +2640,15 @@ async function appMain() {
 
   // Register global shortcuts based on settings
   registerGlobalShortcuts();
+
+  initScreenshotController({
+    preloadPath: path.join(__dirname, 'preload.js'),
+    getAppUrl,
+    getBaseAdditionalArguments: () => ({
+      ...appConfig,
+      GOOSE_LOCALE: getConfiguredGooseLocale(),
+    }),
+  });
 
   session.defaultSession.webRequest.onBeforeSendHeaders((details, callback) => {
     details.requestHeaders['Origin'] = 'http://localhost:5173';
@@ -2830,6 +2851,18 @@ async function appMain() {
         })
       );
     }
+
+    if (shortcuts.screenshot) {
+      fileMenu.submenu.append(
+        new MenuItem({
+          label: menuT('Screenshot'),
+          accelerator: shortcuts.screenshot,
+          click() {
+            void startScreenshotCapture();
+          },
+        })
+      );
+    }
   }
 
   if (menu) {
@@ -2969,7 +3002,7 @@ async function appMain() {
       const allWindows = BrowserWindow.getAllWindows();
 
       const existingWindows = allWindows.filter(
-        (win) => !win.isDestroyed() && win.id !== launcherWindowId
+        (win) => !win.isDestroyed() && win.id !== launcherWindowId && !isScreenshotWindow(win)
       );
 
       if (existingWindows.length > 0) {

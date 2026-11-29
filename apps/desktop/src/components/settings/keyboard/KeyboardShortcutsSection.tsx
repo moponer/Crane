@@ -26,6 +26,14 @@ const i18n = defineMessages({
     id: 'keyboardShortcuts.quickLauncherDescription',
     defaultMessage: 'Open the quick launcher overlay',
   },
+  screenshotLabel: {
+    id: 'keyboardShortcuts.screenshotLabel',
+    defaultMessage: 'Screenshot',
+  },
+  screenshotDescription: {
+    id: 'keyboardShortcuts.screenshotDescription',
+    defaultMessage: 'Select an area of the screen to copy or save',
+  },
   newChatLabel: {
     id: 'keyboardShortcuts.newChatLabel',
     defaultMessage: 'New Chat',
@@ -232,6 +240,12 @@ const shortcutConfigs: ShortcutConfig[] = [
     key: 'quickLauncher',
     label: i18n.quickLauncherLabel,
     description: i18n.quickLauncherDescription,
+    category: 'global',
+  },
+  {
+    key: 'screenshot',
+    label: i18n.screenshotLabel,
+    description: i18n.screenshotDescription,
     category: 'global',
   },
   {

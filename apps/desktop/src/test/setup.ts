@@ -51,6 +51,7 @@ const mockSettings: Record<string, unknown> = {
   keyboardShortcuts: {
     focusWindow: 'CommandOrControl+Alt+G',
     quickLauncher: 'CommandOrControl+Alt+Shift+G',
+    screenshot: 'CommandOrControl+Shift+A',
     newChat: 'CommandOrControl+T',
     newChatWindow: 'CommandOrControl+N',
     openDirectory: 'CommandOrControl+O',

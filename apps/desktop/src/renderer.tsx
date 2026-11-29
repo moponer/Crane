@@ -11,6 +11,12 @@ import { currentLocale, currentMessageLocale, loadMessages } from './i18n';
 applyThemeTokens();
 
 const App = lazy(() => import('./App'));
+const ScreenshotOverlay = lazy(() => import('./components/screenshot/ScreenshotOverlay'));
+
+// The screenshot overlay is a one-shot window: it must not boot the chat shell
+// (ConfigProvider, ACP session list, provider queries) underneath the frozen
+// frame, so the route is resolved before those providers mount.
+const isScreenshotRoute = window.location.hash.startsWith('#/screenshot');
 
 let warnedFallbackLocale = false;
 function handleIntlError(err: { code: string; message?: string }) {
@@ -38,11 +44,15 @@ function handleIntlError(err: { code: string; message?: string }) {
         onError={handleIntlError}
       >
         <Suspense fallback={SuspenseLoader()}>
-          <ConfigProvider>
-            <ErrorBoundary>
-              <App />
-            </ErrorBoundary>
-          </ConfigProvider>
+          {isScreenshotRoute ? (
+            <ScreenshotOverlay />
+          ) : (
+            <ConfigProvider>
+              <ErrorBoundary>
+                <App />
+              </ErrorBoundary>
+            </ConfigProvider>
+          )}
         </Suspense>
       </IntlProvider>
     </React.StrictMode>

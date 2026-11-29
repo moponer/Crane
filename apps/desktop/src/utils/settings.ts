@@ -14,6 +14,7 @@ export interface ExternalBackendConfig {
 export interface KeyboardShortcuts {
   focusWindow: string | null;
   quickLauncher: string | null;
+  screenshot: string | null;
   newChat: string | null;
   newChatWindow: string | null;
   openDirectory: string | null;
@@ -64,6 +65,7 @@ export type SettingKey = keyof Settings;
 export const defaultKeyboardShortcuts: DefaultKeyboardShortcuts = {
   focusWindow: 'CommandOrControl+Alt+G',
   quickLauncher: 'CommandOrControl+Alt+Shift+G',
+  screenshot: 'CommandOrControl+Shift+A',
   newChat: 'CommandOrControl+T',
   newChatWindow: 'CommandOrControl+N',
   openDirectory: 'CommandOrControl+O',

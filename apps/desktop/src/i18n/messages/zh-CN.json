@@ -4971,5 +4971,62 @@
   },
   "chatInput.attachFile": {
     "defaultMessage": "上传文件"
+  },
+  "screenshot.hint": {
+    "defaultMessage": "拖动鼠标选择截图区域 · 回车复制 · Esc 取消"
+  },
+  "screenshot.hintSelected": {
+    "defaultMessage": "拖动调整选区 · 选择工具标注 · 回车复制 · Esc 取消选区"
+  },
+  "screenshot.tool.select": {
+    "defaultMessage": "选择区域"
+  },
+  "screenshot.tool.rect": {
+    "defaultMessage": "矩形"
+  },
+  "screenshot.tool.ellipse": {
+    "defaultMessage": "椭圆"
+  },
+  "screenshot.tool.arrow": {
+    "defaultMessage": "箭头"
+  },
+  "screenshot.tool.pen": {
+    "defaultMessage": "画笔"
+  },
+  "screenshot.tool.text": {
+    "defaultMessage": "文字"
+  },
+  "screenshot.tool.mosaic": {
+    "defaultMessage": "马赛克"
+  },
+  "screenshot.undo": {
+    "defaultMessage": "撤销"
+  },
+  "screenshot.redo": {
+    "defaultMessage": "重做"
+  },
+  "screenshot.copy": {
+    "defaultMessage": "复制"
+  },
+  "screenshot.save": {
+    "defaultMessage": "保存"
+  },
+  "screenshot.cancel": {
+    "defaultMessage": "取消"
+  },
+  "screenshot.color": {
+    "defaultMessage": "颜色"
+  },
+  "screenshot.textPlaceholder": {
+    "defaultMessage": "输入文字，回车确认"
+  },
+  "screenshot.failed": {
+    "defaultMessage": "截图失败：{error}"
+  },
+  "keyboardShortcuts.screenshotLabel": {
+    "defaultMessage": "截图"
+  },
+  "keyboardShortcuts.screenshotDescription": {
+    "defaultMessage": "框选屏幕区域，复制或保存为图片"
   }
 }

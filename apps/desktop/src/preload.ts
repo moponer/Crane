@@ -3,6 +3,10 @@ import { Recipe } from './recipe';
 import type { GooseApp } from './types/apps';
 import type { Settings, SettingKey } from './utils/settings';
 import { defaultSettings } from './utils/settings';
+import type {
+  ScreenshotCompleteRequest,
+  ScreenshotDisplayPayload,
+} from './screenshot/types';
 import type { OpenExternalUrlResult } from './utils/urlSecurity';
 
 // Mapping from settings keys to their old localStorage keys for lazy migration
@@ -171,6 +175,18 @@ type ElectronAPI = {
     maximizeToggle: () => void;
     close: () => void;
   };
+  screenshot: {
+    /** Frozen-frame payload for the overlay window that is asking. */
+    getPayload: () => Promise<ScreenshotDisplayPayload | null>;
+    /** Send the cropped image back for clipboard/save handling. */
+    complete: (
+      request: ScreenshotCompleteRequest
+    ) => Promise<{ ok: boolean; error?: string; filePath?: string }>;
+    /** Close every overlay without saving. */
+    cancel: () => void;
+    /** Ask the main process to start a capture (used by the app menu / buttons). */
+    start: () => void;
+  };
   setWakelock: (enable: boolean) => Promise<boolean>;
   getWakelockState: () => Promise<boolean>;
   setSpellcheck: (enable: boolean) => Promise<boolean>;
@@ -325,6 +341,12 @@ const electronAPI: ElectronAPI = {
     minimize: () => ipcRenderer.send('window-controls:minimize'),
     maximizeToggle: () => ipcRenderer.send('window-controls:maximize-toggle'),
     close: () => ipcRenderer.send('window-controls:close'),
+  },
+  screenshot: {
+    getPayload: () => ipcRenderer.invoke('screenshot:get-payload'),
+    complete: (request) => ipcRenderer.invoke('screenshot:complete', request),
+    cancel: () => ipcRenderer.send('screenshot:cancel'),
+    start: () => ipcRenderer.send('screenshot:start'),
   },
   setWakelock: (enable: boolean) => ipcRenderer.invoke('set-wakelock', enable),
   getWakelockState: () => ipcRenderer.invoke('get-wakelock-state'),
