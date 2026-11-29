@@ -293,33 +293,6 @@
   "configSettings.title": {
     "defaultMessage": "Configuratie"
   },
-  "configureApproveMode.cancel": {
-    "defaultMessage": "Annuleren"
-  },
-  "configureApproveMode.description": {
-    "defaultMessage": "Je kunt elke toolaanvraag laten goedkeuren, of Crane laten bepalen welke acties aandacht nodig hebben"
-  },
-  "configureApproveMode.manualApproval": {
-    "defaultMessage": "Handmatig goedkeuren"
-  },
-  "configureApproveMode.manualApprovalDescription": {
-    "defaultMessage": "Alle tools, extensies en wijzigingen in bestanden moeten door een mens worden goedgekeurd"
-  },
-  "configureApproveMode.save": {
-    "defaultMessage": "Opslaan"
-  },
-  "configureApproveMode.saving": {
-    "defaultMessage": "Bezig met opslaan..."
-  },
-  "configureApproveMode.smartApproval": {
-    "defaultMessage": "Slim goedkeuren"
-  },
-  "configureApproveMode.smartApprovalDescription": {
-    "defaultMessage": "Bepaal op basis van het risico welke acties goedkeuring nodig hebben"
-  },
-  "configureApproveMode.title": {
-    "defaultMessage": "Goedkeuringsmodus instellen"
-  },
   "confirmationModal.defaultCancel": {
     "defaultMessage": "Nee"
   },

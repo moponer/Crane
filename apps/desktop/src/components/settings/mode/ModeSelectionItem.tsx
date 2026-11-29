@@ -1,6 +1,5 @@
 import { useEffect, useState, forwardRef } from 'react';
 import { Gear } from '../../icons';
-import { ConfigureApproveMode } from './ConfigureApproveMode';
 import PermissionRulesModal from '../permission/PermissionRulesModal';
 import { defineMessages, useIntl } from '../../../i18n';
 
@@ -67,7 +66,6 @@ export const ModeSelectionItem = forwardRef<HTMLDivElement, ModeSelectionItemPro
   ({ currentMode, mode, showDescription, isApproveModeConfigure, handleModeChange }, ref) => {
     const intl = useIntl();
     const [checked, setChecked] = useState(currentMode == mode.key);
-    const [isDialogOpen, setIsDialogOpen] = useState(false);
     const [isPermissionModalOpen, setIsPermissionModalOpen] = useState(false);
 
     useEffect(() => {
@@ -116,20 +114,6 @@ export const ModeSelectionItem = forwardRef<HTMLDivElement, ModeSelectionItemPro
             ></div>
           </div>
         </div>
-        <div>
-          <div>
-            {isDialogOpen ? (
-              <ConfigureApproveMode
-                onClose={() => {
-                  setIsDialogOpen(false);
-                }}
-                handleModeChange={handleModeChange}
-                currentMode={currentMode}
-              />
-            ) : null}
-          </div>
-        </div>
-
         <PermissionRulesModal
           isOpen={isPermissionModalOpen}
           onClose={() => setIsPermissionModalOpen(false)}

@@ -248,6 +248,15 @@
   "chatSettings.modeTitle": {
     "defaultMessage": "Default Mode"
   },
+  "chatSettings.openPermissionRules": {
+    "defaultMessage": "Open permission rules"
+  },
+  "chatSettings.permissionRulesDescription": {
+    "defaultMessage": "Review which tools may run without asking and which are always blocked."
+  },
+  "chatSettings.permissionRulesTitle": {
+    "defaultMessage": "Permission rules"
+  },
   "chatSettings.responseStylesDescription": {
     "defaultMessage": "Choose how Goose should format and style its responses"
   },
@@ -301,33 +310,6 @@
   },
   "configSettings.title": {
     "defaultMessage": "Configuration"
-  },
-  "configureApproveMode.cancel": {
-    "defaultMessage": "Cancel"
-  },
-  "configureApproveMode.description": {
-    "defaultMessage": "Approve requests can either be given to all tool requests or determine which actions may need integration"
-  },
-  "configureApproveMode.manualApproval": {
-    "defaultMessage": "Manual approval"
-  },
-  "configureApproveMode.manualApprovalDescription": {
-    "defaultMessage": "All tools, extensions and file modifications will require human approval"
-  },
-  "configureApproveMode.save": {
-    "defaultMessage": "Save"
-  },
-  "configureApproveMode.saving": {
-    "defaultMessage": "Saving..."
-  },
-  "configureApproveMode.smartApproval": {
-    "defaultMessage": "Smart approval"
-  },
-  "configureApproveMode.smartApprovalDescription": {
-    "defaultMessage": "Intelligently determine which actions need approval based on risk level"
-  },
-  "configureApproveMode.title": {
-    "defaultMessage": "Configure approve mode"
   },
   "confirmationModal.defaultCancel": {
     "defaultMessage": "No"
@@ -4843,6 +4825,9 @@
   },
   "toolApprovalButtons.deny": {
     "defaultMessage": "Deny"
+  },
+  "toolApprovalButtons.neverAllow": {
+    "defaultMessage": "Never allow"
   },
   "toolApprovalButtons.staleApprovalRequest": {
     "defaultMessage": "This approval request is no longer active."

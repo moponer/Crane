@@ -17,6 +17,10 @@ const i18n = defineMessages({
     id: 'toolApprovalButtons.deny',
     defaultMessage: 'Deny',
   },
+  neverAllow: {
+    id: 'toolApprovalButtons.neverAllow',
+    defaultMessage: 'Never allow',
+  },
   allowedOnce: {
     id: 'toolApprovalButtons.allowedOnce',
     defaultMessage: 'Allowed once',
@@ -89,6 +93,12 @@ export default function ToolApprovalButtons({ data }: { data: ToolApprovalData }
   }, [approvalStateKey, initialIsClicked]);
 
   useEffect(() => {
+    // Keep the replay cache bounded: each entry is keyed by an approval
+    // generation, so long sessions would otherwise grow it without limit.
+    if (globalApprovalState.size > 200 && !globalApprovalState.has(approvalStateKey)) {
+      const oldest = globalApprovalState.keys().next().value;
+      if (oldest !== undefined) globalApprovalState.delete(oldest);
+    }
     globalApprovalState.set(approvalStateKey, { decision, isClicked });
   }, [approvalStateKey, decision, isClicked]);
 
@@ -141,9 +151,16 @@ export default function ToolApprovalButtons({ data }: { data: ToolApprovalData }
         <Button className="rounded-full" variant="outline" onClick={() => handleAction('deny_once')}>
           {intl.formatMessage(i18n.deny)}
         </Button>
+        <Button
+          className="rounded-full"
+          variant="outline"
+          onClick={() => handleAction('always_deny')}
+        >
+          {intl.formatMessage(i18n.neverAllow)}
+        </Button>
       </div>
       {approvalError && (
-        <p className="text-sm text-red-500 mt-2" role="alert">
+        <p className="text-sm text-text-danger mt-2" role="alert">
           {approvalError}
         </p>
       )}
