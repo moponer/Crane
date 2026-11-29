@@ -164,7 +164,7 @@ export default function AcpReadinessPanel({
       </div>
 
       {(!status.is_available || readinessError) && setupSteps.length > 0 && (
-        <ol className="ml-5 list-decimal text-sm text-text-muted space-y-1">
+        <ol className="ml-5 list-decimal text-sm text-text-secondary space-y-1">
           {setupSteps.map((step, index) => (
             <li key={index}>{setupStep(step)}</li>
           ))}

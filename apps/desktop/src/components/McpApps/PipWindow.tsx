@@ -558,7 +558,7 @@ export function PipWindow({
           tabIndex={0}
           aria-label={intl.formatMessage(i18n.movePipWindow)}
           aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight"
-          className="absolute inset-0 cursor-grab rounded-t-xl outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-active active:cursor-grabbing"
+          className="absolute inset-0 cursor-grab rounded-t-xl outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring-info active:cursor-grabbing"
           onPointerDown={moveHandlers.onPointerDown}
           onPointerMove={moveHandlers.onPointerMove}
           onPointerUp={moveHandlers.onPointerUp}
@@ -608,7 +608,7 @@ export function PipWindow({
               isKeyboardHandle ? 'ArrowUp ArrowDown ArrowLeft ArrowRight' : undefined
             }
             className={cn(
-              'pointer-events-auto absolute z-20 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-border-active',
+              'pointer-events-auto absolute z-20 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring-info',
               PIP_RESIZE_CURSOR[handle]
             )}
             style={{

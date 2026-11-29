@@ -270,7 +270,7 @@ export default function CreateSubRecipeInline({
           <div>
             <label
               htmlFor="subrecipe-name"
-              className="block text-sm font-medium text-text-standard mb-2"
+              className="block text-sm font-medium text-text-primary mb-2"
             >
               {intl.formatMessage(i18n.nameLabel)} <span className="text-text-danger">*</span>
             </label>
@@ -279,10 +279,10 @@ export default function CreateSubRecipeInline({
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full p-3 border border-border-subtle rounded-lg bg-background-primary text-text-standard focus:outline-none focus:ring-2 focus:ring-ring"
+              className="w-full p-3 border border-border-primary rounded-lg bg-background-primary text-text-primary focus:outline-none focus:ring-2 focus:ring-ring"
               placeholder={intl.formatMessage(i18n.namePlaceholder)}
             />
-            <p className="text-xs text-text-muted mt-1">{intl.formatMessage(i18n.nameHint)}</p>
+            <p className="text-xs text-text-secondary mt-1">{intl.formatMessage(i18n.nameHint)}</p>
           </div>
 
           {/* Title Field */}
@@ -291,7 +291,7 @@ export default function CreateSubRecipeInline({
               <div>
                 <label
                   htmlFor="subrecipe-title"
-                  className="block text-sm font-medium text-text-standard mb-2"
+                  className="block text-sm font-medium text-text-primary mb-2"
                 >
                   {intl.formatMessage(i18n.recipeTitleLabel)}{' '}
                   <span className="text-text-danger">*</span>
@@ -302,7 +302,7 @@ export default function CreateSubRecipeInline({
                   value={field.state.value}
                   onChange={(e) => field.handleChange(e.target.value)}
                   onBlur={field.handleBlur}
-                  className="w-full p-3 border border-border-subtle rounded-lg bg-background-primary text-text-standard focus:outline-none focus:ring-2 focus:ring-ring"
+                  className="w-full p-3 border border-border-primary rounded-lg bg-background-primary text-text-primary focus:outline-none focus:ring-2 focus:ring-ring"
                   placeholder={intl.formatMessage(i18n.recipeTitlePlaceholder)}
                 />
               </div>
@@ -315,7 +315,7 @@ export default function CreateSubRecipeInline({
               <div>
                 <label
                   htmlFor="recipe-description"
-                  className="block text-sm font-medium text-text-standard mb-2"
+                  className="block text-sm font-medium text-text-primary mb-2"
                 >
                   {intl.formatMessage(i18n.recipeDescriptionLabel)}{' '}
                   <span className="text-text-danger">*</span>
@@ -326,7 +326,7 @@ export default function CreateSubRecipeInline({
                   value={field.state.value}
                   onChange={(e) => field.handleChange(e.target.value)}
                   onBlur={field.handleBlur}
-                  className="w-full p-3 border border-border-subtle rounded-lg bg-background-primary text-text-standard focus:outline-none focus:ring-2 focus:ring-ring"
+                  className="w-full p-3 border border-border-primary rounded-lg bg-background-primary text-text-primary focus:outline-none focus:ring-2 focus:ring-ring"
                   placeholder={intl.formatMessage(i18n.recipeDescriptionPlaceholder)}
                 />
               </div>
@@ -339,7 +339,7 @@ export default function CreateSubRecipeInline({
               <div>
                 <label
                   htmlFor="subrecipe-instructions"
-                  className="block text-sm font-medium text-text-standard mb-2"
+                  className="block text-sm font-medium text-text-primary mb-2"
                 >
                   {intl.formatMessage(i18n.instructionsLabel)}{' '}
                   <span className="text-text-danger">*</span>
@@ -349,7 +349,7 @@ export default function CreateSubRecipeInline({
                   value={field.state.value}
                   onChange={(e) => field.handleChange(e.target.value)}
                   onBlur={field.handleBlur}
-                  className="w-full p-3 border border-border-subtle rounded-lg bg-background-primary text-text-standard focus:outline-none focus:ring-2 focus:ring-ring resize-none font-mono text-sm"
+                  className="w-full p-3 border border-border-primary rounded-lg bg-background-primary text-text-primary focus:outline-none focus:ring-2 focus:ring-ring resize-none font-mono text-sm"
                   placeholder={intl.formatMessage(i18n.instructionsPlaceholder)}
                   rows={8}
                 />
@@ -361,7 +361,7 @@ export default function CreateSubRecipeInline({
           <div>
             <label
               htmlFor="tool-description"
-              className="block text-sm font-medium text-text-standard mb-2"
+              className="block text-sm font-medium text-text-primary mb-2"
             >
               {intl.formatMessage(i18n.toolDescriptionLabel)}
             </label>
@@ -369,7 +369,7 @@ export default function CreateSubRecipeInline({
               id="tool-description"
               value={toolDescription}
               onChange={(e) => setToolDescription(e.target.value)}
-              className="w-full p-3 border border-border-subtle rounded-lg bg-background-primary text-text-standard focus:outline-none focus:ring-2 focus:ring-ring resize-none"
+              className="w-full p-3 border border-border-primary rounded-lg bg-background-primary text-text-primary focus:outline-none focus:ring-2 focus:ring-ring resize-none"
               placeholder={intl.formatMessage(i18n.toolDescriptionPlaceholder)}
               rows={2}
             />
@@ -382,22 +382,22 @@ export default function CreateSubRecipeInline({
               type="checkbox"
               checked={sequentialWhenRepeated}
               onChange={(e) => setSequentialWhenRepeated(e.target.checked)}
-              className="w-4 h-4 border-border-subtle rounded focus:ring-2 focus:ring-ring"
+              className="w-4 h-4 border-border-primary rounded focus:ring-2 focus:ring-ring"
             />
-            <label htmlFor="subrecipe-sequential" className="text-sm text-text-standard">
+            <label htmlFor="subrecipe-sequential" className="text-sm text-text-primary">
               {intl.formatMessage(i18n.sequentialLabel)}
             </label>
-            <span className="text-xs text-text-muted">
+            <span className="text-xs text-text-secondary">
               {intl.formatMessage(i18n.sequentialHint)}
             </span>
           </div>
 
           {/* Pre-configured Values */}
           <div>
-            <label className="block text-sm font-medium text-text-standard mb-2">
+            <label className="block text-sm font-medium text-text-primary mb-2">
               {intl.formatMessage(i18n.preconfiguredValues)}
             </label>
-            <p className="text-xs text-text-muted mb-3">
+            <p className="text-xs text-text-secondary mb-3">
               {intl.formatMessage(i18n.preconfiguredValuesHint)}
             </p>
             <KeyValueEditor values={values} onChange={setValues} />

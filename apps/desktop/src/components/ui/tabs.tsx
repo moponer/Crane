@@ -23,7 +23,7 @@ const TabsList = React.forwardRef<
   <TabsPrimitive.List
     ref={ref}
     className={cn(
-      'flex h-auto justify-start rounded-md bg-background-primary p-1 text-muted-foreground gap-2',
+      'flex h-auto justify-start rounded-md bg-background-primary p-1 text-text-secondary gap-2',
       className
     )}
     {...props}

@@ -144,7 +144,7 @@ const VisionBadge = ({
   }
 
   return (
-    <span className="inline-flex items-center gap-1 text-xs text-text-muted bg-background-subtle px-2 py-0.5 rounded">
+    <span className="inline-flex items-center gap-1 text-xs text-text-secondary bg-background-secondary px-2 py-0.5 rounded">
       <Eye className="w-3 h-3" />
       {intl.formatMessage(i18n.vision)}
     </span>
@@ -370,8 +370,8 @@ export const LocalInferenceSettings = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-text-default font-medium">{intl.formatMessage(i18n.title)}</h3>
-        <p className="text-xs text-text-muted max-w-2xl mt-1">
+        <h3 className="text-text-primary font-medium">{intl.formatMessage(i18n.title)}</h3>
+        <p className="text-xs text-text-secondary max-w-2xl mt-1">
           {intl.formatMessage(i18n.description)}
         </p>
       </div>
@@ -381,7 +381,7 @@ export const LocalInferenceSettings = () => {
       {/* Active Downloads */}
       {downloads.size > 0 && (
         <div ref={downloadSectionRef}>
-          <h4 className="text-sm font-medium text-text-default mb-2">
+          <h4 className="text-sm font-medium text-text-primary mb-2">
             {intl.formatMessage(i18n.downloading)}
           </h4>
           <div className="space-y-2">
@@ -390,10 +390,10 @@ export const LocalInferenceSettings = () => {
               return (
                 <div
                   key={modelId}
-                  className="border rounded-lg p-3 border-border-subtle bg-background-default"
+                  className="border rounded-lg p-3 border-border-primary bg-background-primary"
                 >
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm font-medium text-text-default truncate">
+                    <span className="text-sm font-medium text-text-primary truncate">
                       {modelId}
                     </span>
                     {progress.status === 'downloading' && (
@@ -401,7 +401,7 @@ export const LocalInferenceSettings = () => {
                         variant="ghost"
                         size="sm"
                         onClick={() => cancelDownload(modelId)}
-                        className="text-destructive hover:text-destructive"
+                        className="text-text-danger hover:text-text-danger"
                       >
                         <X className="w-4 h-4" />
                       </Button>
@@ -415,7 +415,7 @@ export const LocalInferenceSettings = () => {
                           style={{ width: `${progress.progressPercent}%` }}
                         />
                       </div>
-                      <div className="flex justify-between text-xs text-text-muted">
+                      <div className="flex justify-between text-xs text-text-secondary">
                         <span>
                           {intl.formatMessage(i18n.downloadProgress, {
                             downloaded: formatBytes(progress.bytesDownloaded),
@@ -443,7 +443,7 @@ export const LocalInferenceSettings = () => {
                   )}
                   {progress.status === 'failed' && (
                     <div className="space-y-2">
-                      <p className="text-xs text-destructive">
+                      <p className="text-xs text-text-danger">
                         {progress.error || intl.formatMessage(i18n.downloadFailed)}
                       </p>
                       <div className="flex gap-2">
@@ -460,7 +460,7 @@ export const LocalInferenceSettings = () => {
                   )}
                   {progress.status === 'cancelled' && (
                     <div className="space-y-2">
-                      <p className="text-xs text-text-muted">
+                      <p className="text-xs text-text-secondary">
                         {progress.error || intl.formatMessage(i18n.downloadCancelled)}
                       </p>
                       <div className="flex gap-2">
@@ -485,7 +485,7 @@ export const LocalInferenceSettings = () => {
       {/* Downloaded Models */}
       {downloadedModels.length > 0 && (
         <div>
-          <h4 className="text-sm font-medium text-text-default mb-2">
+          <h4 className="text-sm font-medium text-text-primary mb-2">
             {intl.formatMessage(i18n.downloadedModels)}
           </h4>
           <div className="space-y-2">
@@ -496,8 +496,8 @@ export const LocalInferenceSettings = () => {
                   key={model.id}
                   className={`border rounded-lg p-3 transition-colors ${
                     isSelected
-                      ? 'border-accent-primary bg-accent-primary/5'
-                      : 'border-border-subtle bg-background-default hover:border-border-default'
+                      ? 'border-border-primary bg-accent-primary/5'
+                      : 'border-border-primary bg-background-primary hover:border-border-secondary'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-3">
@@ -508,10 +508,10 @@ export const LocalInferenceSettings = () => {
                         onChange={() => selectModel(model.id)}
                         className="cursor-pointer"
                       />
-                      <span className="text-sm font-medium text-text-default break-all">
+                      <span className="text-sm font-medium text-text-primary break-all">
                         {model.id}
                       </span>
-                      <span className="text-xs text-text-muted">
+                      <span className="text-xs text-text-secondary">
                         {formatBytes(model.sizeBytes)}
                       </span>
                       {model.isLoaded && (
@@ -551,7 +551,7 @@ export const LocalInferenceSettings = () => {
                         variant="ghost"
                         size="sm"
                         onClick={() => handleDeleteModel(model.id)}
-                        className="text-destructive hover:text-destructive"
+                        className="text-text-danger hover:text-text-danger"
                       >
                         <Trash2 className="w-4 h-4" />
                       </Button>
@@ -565,7 +565,7 @@ export const LocalInferenceSettings = () => {
       )}
 
       {/* HuggingFace Search */}
-      <div className="border-t border-border-subtle pt-4">
+      <div className="border-t border-border-primary pt-4">
         <HuggingFaceModelSearch
           onDownloadStarted={handleHfDownloadStarted}
           activeDownloadIds={activeDownloadIds}
@@ -576,7 +576,7 @@ export const LocalInferenceSettings = () => {
       </div>
 
       {models.length === 0 && (
-        <div className="text-center py-6 text-text-muted text-sm">
+        <div className="text-center py-6 text-text-secondary text-sm">
           {intl.formatMessage(i18n.noModels)}
         </div>
       )}
@@ -590,7 +590,7 @@ export const LocalInferenceSettings = () => {
         <DialogContent className="max-h-[80vh] overflow-y-auto sm:max-w-xl">
           <DialogHeader>
             <DialogTitle>{intl.formatMessage(i18n.modelSettings)}</DialogTitle>
-            <p className="text-sm text-text-muted">{settingsOpenFor || ''}</p>
+            <p className="text-sm text-text-secondary">{settingsOpenFor || ''}</p>
           </DialogHeader>
           {settingsOpenFor && <ModelSettingsPanel modelId={settingsOpenFor} />}
         </DialogContent>

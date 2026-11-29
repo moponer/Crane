@@ -133,7 +133,7 @@ export const GitBranchIndicator: React.FC<{ dir: string; className?: string }> =
         </div>
         <DropdownMenuSeparator />
         <div className="px-2 py-1.5 flex items-center gap-1.5">
-          <Search className="h-3.5 w-3.5 text-text-muted flex-shrink-0" />
+          <Search className="h-3.5 w-3.5 text-text-secondary flex-shrink-0" />
           <input
             ref={searchRef}
             value={search}

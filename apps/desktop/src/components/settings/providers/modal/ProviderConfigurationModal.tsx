@@ -422,13 +422,13 @@ export default function ProviderConfigurationModal({
                           {intl.formatMessage(i18n.deviceCodeAndEnter)}
                         </p>
                         <div className="flex items-center gap-2">
-                          <code className="text-xl font-mono tracking-widest bg-background-muted px-4 py-2 rounded">
+                          <code className="text-xl font-mono tracking-widest bg-background-secondary px-4 py-2 rounded">
                             {deviceCode.userCode}
                           </code>
                           <button
                             type="button"
                             onClick={() => navigator.clipboard.writeText(deviceCode.userCode)}
-                            className="text-xs text-text-muted hover:text-text-default underline"
+                            className="text-xs text-text-secondary hover:text-text-primary underline"
                           >
                             {intl.formatMessage(i18n.deviceCodeCopy)}
                           </button>

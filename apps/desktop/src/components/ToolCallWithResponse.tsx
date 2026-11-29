@@ -1029,14 +1029,14 @@ const ProgressBar = ({ progress, total, message }: Omit<Progress, 'progressToken
     <div className="w-full space-y-2">
       {message && <div className="font-sans text-sm text-text-tertiary">{message}</div>}
 
-      <div className="w-full bg-background-subtle rounded-full h-4 overflow-hidden relative">
+      <div className="w-full bg-background-secondary rounded-full h-4 overflow-hidden relative">
         {isDeterminate ? (
           <div
-            className="bg-primary h-full transition-all duration-300"
+            className="bg-background-info h-full transition-all duration-300"
             style={{ width: `${percent}%` }}
           />
         ) : (
-          <div className="absolute inset-0 animate-indeterminate bg-primary" />
+          <div className="absolute inset-0 animate-indeterminate bg-background-info" />
         )}
       </div>
     </div>

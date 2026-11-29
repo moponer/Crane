@@ -533,10 +533,10 @@ export default function CustomProviderForm({
         <button
           type="button"
           onClick={() => setStep('catalog')}
-          className="w-full p-4 text-left border border-border rounded-lg hover:bg-surfaceHover hover:border-primary transition-colors group"
+          className="w-full p-4 text-left border border-border-primary rounded-lg hover:bg-background-secondary hover:border-border-info transition-colors group"
         >
           <div className="flex items-center gap-3">
-            <Search className="w-5 h-5 text-primary flex-shrink-0" />
+            <Search className="w-5 h-5 text-text-info flex-shrink-0" />
             <div>
               <div className="font-medium text-textStandard">
                 {intl.formatMessage(i18n.startFromTemplate)}
@@ -550,7 +550,7 @@ export default function CustomProviderForm({
         <button
           type="button"
           onClick={() => setStep('form')}
-          className="w-full p-4 text-left border border-border rounded-lg hover:bg-surfaceHover hover:border-primary transition-colors group"
+          className="w-full p-4 text-left border border-border-primary rounded-lg hover:bg-background-secondary hover:border-border-info transition-colors group"
         >
           <div className="flex items-center gap-3">
             <Settings className="w-5 h-5 text-textSubtle flex-shrink-0" />
@@ -595,7 +595,7 @@ export default function CustomProviderForm({
     <form onSubmit={handleSubmit} className="mt-4 space-y-4">
       {/* Template info banner */}
       {selectedTemplate && (
-        <div className="p-3 bg-surfaceHover border border-border rounded-lg">
+        <div className="p-3 bg-background-secondary border border-border-primary rounded-lg">
           <div className="flex items-center justify-between">
             <div className="text-sm">
               <div className="font-medium text-textStandard">
@@ -609,7 +609,7 @@ export default function CustomProviderForm({
                   href={selectedTemplate.docUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-primary hover:underline text-sm flex items-center gap-1"
+                  className="text-text-info hover:underline text-sm flex items-center gap-1"
                 >
                   {intl.formatMessage(i18n.docs)} <ExternalLink className="w-3 h-3" />
                 </a>

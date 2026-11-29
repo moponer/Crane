@@ -240,25 +240,25 @@ export const HuggingFaceModelSearch = ({
   return (
     <div className="space-y-4">
       <div>
-        <h4 className="text-sm font-medium text-text-default mb-2">
+        <h4 className="text-sm font-medium text-text-primary mb-2">
           {intl.formatMessage(i18n.searchHuggingFace)}
         </h4>
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-secondary" />
           <input
             type="text"
             value={query}
             onChange={(e) => handleQueryChange(e.target.value)}
             placeholder={intl.formatMessage(i18n.searchPlaceholder)}
-            className="w-full pl-9 pr-4 py-2 text-sm border border-border-subtle rounded-lg bg-background-default text-text-default placeholder:text-text-muted focus:outline-none focus:border-accent-primary"
+            className="w-full pl-9 pr-4 py-2 text-sm border border-border-primary rounded-lg bg-background-primary text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-primary"
           />
           {searching && (
-            <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted animate-spin" />
+            <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-secondary animate-spin" />
           )}
         </div>
       </div>
 
-      {error && !searching && <p className="text-xs text-text-muted">{error}</p>}
+      {error && !searching && <p className="text-xs text-text-secondary">{error}</p>}
 
       {results.length > 0 && (
         <div className="space-y-1">
@@ -272,34 +272,34 @@ export const HuggingFaceModelSearch = ({
             const downloadedVariants = data?.downloadedVariants ?? new Set<string>();
 
             return (
-              <div key={model.repoId} className="border border-border-subtle rounded-lg">
+              <div key={model.repoId} className="border border-border-primary rounded-lg">
                 <button
                   onClick={() => toggleRepo(model.repoId)}
-                  className="w-full flex items-center justify-between p-3 text-left hover:bg-background-subtle rounded-lg"
+                  className="w-full flex items-center justify-between p-3 text-left hover:bg-background-secondary rounded-lg"
                 >
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-medium text-text-default truncate">
+                      <span className="text-sm font-medium text-text-primary truncate">
                         {model.repoId}
                       </span>
                     </div>
                     <div className="flex items-center gap-3 mt-0.5">
-                      <span className="text-xs text-text-muted">
+                      <span className="text-xs text-text-secondary">
                         ↓ {formatDownloads(model.downloads)}
                       </span>
                     </div>
                   </div>
                   {isExpanded ? (
-                    <ChevronUp className="w-4 h-4 text-text-muted flex-shrink-0" />
+                    <ChevronUp className="w-4 h-4 text-text-secondary flex-shrink-0" />
                   ) : (
-                    <ChevronDown className="w-4 h-4 text-text-muted flex-shrink-0" />
+                    <ChevronDown className="w-4 h-4 text-text-secondary flex-shrink-0" />
                   )}
                 </button>
 
                 {isExpanded && (
-                  <div className="border-t border-border-subtle px-3 pb-3 space-y-1">
+                  <div className="border-t border-border-primary px-3 pb-3 space-y-1">
                     {loadingFiles.has(model.repoId) && (
-                      <div className="flex items-center gap-2 py-2 text-xs text-text-muted">
+                      <div className="flex items-center gap-2 py-2 text-xs text-text-secondary">
                         <Loader2 className="w-3 h-3 animate-spin" />
                         {intl.formatMessage(i18n.loadingVariants)}
                       </div>
@@ -325,18 +325,18 @@ export const HuggingFaceModelSearch = ({
                               ? 'bg-green-500/5 border border-green-500/20'
                               : isRecommended
                                 ? 'bg-blue-500/5 border border-blue-500/20'
-                                : 'hover:bg-background-subtle'
+                                : 'hover:bg-background-secondary'
                           }`}
                         >
                           <div className="flex flex-col gap-0.5 min-w-0 flex-1 mr-3">
                             <div className="flex items-center gap-2">
-                              <span className="text-xs rounded bg-background-muted border border-border-subtle px-1.5 py-0.5 text-text-muted uppercase">
+                              <span className="text-xs rounded bg-background-secondary border border-border-primary px-1.5 py-0.5 text-text-secondary uppercase">
                                 {variant.format}
                               </span>
-                              <span className="text-xs font-mono font-medium text-text-default">
+                              <span className="text-xs font-mono font-medium text-text-primary">
                                 {variant.label}
                               </span>
-                              <span className="text-xs text-text-muted">
+                              <span className="text-xs text-text-secondary">
                                 {formatBytes(variant.sizeBytes)}
                               </span>
                               {isRecommended && !isDownloaded && (
@@ -347,7 +347,7 @@ export const HuggingFaceModelSearch = ({
                               )}
                             </div>
                             {variant.description && (
-                              <span className="text-xs text-text-muted">{variant.description}</span>
+                              <span className="text-xs text-text-secondary">{variant.description}</span>
                             )}
                             {!isSupported && variant.unsupportedReason && (
                               <span className="inline-flex items-center gap-1 text-xs text-amber-500">

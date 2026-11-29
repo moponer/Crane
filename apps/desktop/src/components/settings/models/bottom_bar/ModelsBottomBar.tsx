@@ -330,15 +330,15 @@ export default function ModelsBottomBar({
       {isLocalModelSettingsOpen && currentModel && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
           <div className="bg-background-primary border border-border-primary rounded-lg shadow-lg w-[480px] max-h-[80vh] flex flex-col">
-            <div className="flex items-center justify-between px-4 py-3 border-b border-border-subtle">
-              <h3 className="text-sm font-medium text-text-default">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-border-primary">
+              <h3 className="text-sm font-medium text-text-primary">
                 {intl.formatMessage(i18n.localModelSettingsTitle, {
                   modelName: getModelDisplayName(currentModel),
                 })}
               </h3>
               <button
                 onClick={() => setIsLocalModelSettingsOpen(false)}
-                className="text-text-muted hover:text-text-default text-lg leading-none"
+                className="text-text-secondary hover:text-text-primary text-lg leading-none"
               >
                 ×
               </button>

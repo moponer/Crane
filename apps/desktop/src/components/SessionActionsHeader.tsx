@@ -218,7 +218,7 @@ function JsonPrimitiveValue({
       return (
         <button
           type="button"
-          className="min-w-0 rounded-sm text-left text-blue-600 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-border-active dark:text-blue-300 break-all"
+          className="min-w-0 rounded-sm text-left text-blue-600 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring-info dark:text-blue-300 break-all"
           onClick={() => onOpenText({ path, value })}
           title={path}
         >
@@ -294,7 +294,7 @@ function JsonTreeNode({
     <div className="min-w-0">
       <button
         type="button"
-        className="flex max-w-full items-baseline gap-1 rounded-sm px-1 py-0.5 text-left transition-colors hover:bg-background-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-border-active"
+        className="flex max-w-full items-baseline gap-1 rounded-sm px-1 py-0.5 text-left transition-colors hover:bg-background-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring-info"
         onClick={() => entries.length > 0 && setIsOpen((open) => !open)}
       >
         {entries.length > 0 ? (
@@ -578,7 +578,7 @@ export default function SessionActionsHeader({
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
-                className="no-drag grid size-6 shrink-0 place-items-center rounded-md text-text-secondary transition-colors hover:bg-background-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-border-active"
+                className="no-drag grid size-6 shrink-0 place-items-center rounded-md text-text-secondary transition-colors hover:bg-background-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring-info"
                 aria-label={intl.formatMessage(i18n.actionsLabel)}
               >
                 <MoreHorizontal className="size-3.5" />
@@ -661,7 +661,7 @@ export default function SessionActionsHeader({
             onChange={(event) => setRenameValue(event.target.value)}
             onKeyDown={handleRenameKeyDown}
             placeholder={intl.formatMessage(i18n.renamePlaceholder)}
-            className="w-full rounded-lg border border-border-primary bg-background-primary p-3 text-text-primary outline-none focus:ring-2 focus:ring-border-active"
+            className="w-full rounded-lg border border-border-primary bg-background-primary p-3 text-text-primary outline-none focus:ring-2 focus:ring-ring-info"
             disabled={isRenaming}
             maxLength={200}
             autoFocus

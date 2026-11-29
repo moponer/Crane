@@ -194,7 +194,7 @@ export default function ProviderCatalogPicker({ onSelect }: ProviderCatalogPicke
               <button
                 key={provider.providerId}
                 onClick={() => handleProviderSelect(provider.providerId)}
-                className="w-full p-4 text-left border border-border rounded-lg hover:bg-surfaceHover hover:border-primary transition-colors group"
+                className="w-full p-4 text-left border border-border-primary rounded-lg hover:bg-background-secondary hover:border-border-info transition-colors group"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex-1 min-w-0">
@@ -219,7 +219,7 @@ export default function ProviderCatalogPicker({ onSelect }: ProviderCatalogPicke
                         intl.formatMessage(i18n.requiresEnvVar, { envVar: provider.envVar })}
                     </div>
                   </div>
-                  <Check className="w-5 h-5 text-primary opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0" />
+                  <Check className="w-5 h-5 text-text-info opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0" />
                 </div>
               </button>
             ))

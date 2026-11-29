@@ -293,7 +293,7 @@ export const MessageQueue: React.FC<MessageQueueProps> = ({
   return (
     <div className={`relative ${className}`}>
       {/* Expanded Header */}
-      <div className="flex items-center justify-between px-4 py-3 bg-background-primary border-b border-border/30">
+      <div className="flex items-center justify-between px-4 py-3 bg-background-primary border-b border-border-primary/30">
         <div className="flex items-center gap-3">
           <div className="relative">
             {isPaused ? (
@@ -332,7 +332,7 @@ export const MessageQueue: React.FC<MessageQueueProps> = ({
               size="sm"
               onClick={onClearQueue}
               disabled={hasSendingMessages}
-              className="text-xs h-7 px-3 text-text-secondary hover:text-destructive hover:bg-destructive/10 transition-colors"
+              className="text-xs h-7 px-3 text-text-secondary hover:text-text-danger hover:bg-background-danger/10 transition-colors"
             >
               {intl.formatMessage(i18n.clearAll)}
             </Button>
@@ -387,8 +387,8 @@ export const MessageQueue: React.FC<MessageQueueProps> = ({
                     : dragOverItem === message.id
                       ? 'bg-green-100/80 border-green-400 shadow-lg dark:bg-green-950/50 dark:border-green-600 scale-102'
                       : hoveredMessage === message.id
-                        ? 'bg-muted/90 border-border-primary shadow-md scale-101'
-                        : 'bg-muted/60 hover:bg-muted/80 border-border/60 hover:border-border-primary dark:border-border/60 dark:hover:border-border'
+                        ? 'bg-background-tertiary/90 border-border-primary shadow-md scale-101'
+                        : 'bg-background-tertiary/60 hover:bg-background-tertiary/80 border-border-primary/60 hover:border-border-primary dark:border-border-primary/60 dark:hover:border-border-primary'
                 } ${isSending ? 'opacity-60' : ''} backdrop-blur-sm`}
               >
                 {/* Priority indicator */}
@@ -397,7 +397,7 @@ export const MessageQueue: React.FC<MessageQueueProps> = ({
                     className={`flex items-center justify-center w-6 h-6 rounded-full text-xs font-semibold transition-colors ${
                       index === 0
                         ? 'bg-background-info text-text-inverse shadow-md'
-                        : 'bg-muted text-text-secondary'
+                        : 'bg-background-tertiary text-text-secondary'
                     }`}
                   >
                     {index + 1}
@@ -505,7 +505,7 @@ export const MessageQueue: React.FC<MessageQueueProps> = ({
                       className={`h-7 w-7 p-0 rounded-full transition-all duration-200 ${
                         isEditing || isSending
                           ? 'opacity-30 cursor-not-allowed'
-                          : 'hover:bg-muted/50'
+                          : 'hover:bg-background-tertiary/50'
                       }`}
                       title={
                         isEditing
@@ -523,7 +523,7 @@ export const MessageQueue: React.FC<MessageQueueProps> = ({
                     size="sm"
                     disabled={isSending}
                     onClick={() => onRemoveMessage(message.id)}
-                    className="opacity-60 hover:opacity-100 transition-opacity h-6 w-6 p-0 hover:bg-destructive/20 hover:text-destructive rounded-full"
+                    className="opacity-60 hover:opacity-100 transition-opacity h-6 w-6 p-0 hover:bg-background-danger/20 hover:text-text-danger rounded-full"
                     title={intl.formatMessage(i18n.removeFromQueue)}
                   >
                     <X className="w-3 h-3" />

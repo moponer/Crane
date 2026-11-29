@@ -326,7 +326,7 @@ export default function DefaultProviderSetupForm({
             <Collapsible
               open={optionalExpanded}
               onOpenChange={setOptionalExpanded}
-              className="my-4 border-2 border-dashed border-secondary rounded-lg bg-secondary/10"
+              className="my-4 border-2 border-dashed border-border-secondary rounded-lg bg-background-secondary/10"
             >
               <CollapsibleTrigger className="m-3 w-full">
                 <div>
