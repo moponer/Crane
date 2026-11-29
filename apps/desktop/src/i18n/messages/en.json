@@ -4013,6 +4013,30 @@
   "sessionIndicators.streaming": {
     "defaultMessage": "Streaming"
   },
+  "sessionMode.approve": {
+    "defaultMessage": "Ask every time"
+  },
+  "sessionMode.approveHint": {
+    "defaultMessage": "Every tool call needs approval"
+  },
+  "sessionMode.auto": {
+    "defaultMessage": "Autonomous"
+  },
+  "sessionMode.autoHint": {
+    "defaultMessage": "Run tools without asking"
+  },
+  "sessionMode.failed": {
+    "defaultMessage": "Failed to switch permission mode: {error}"
+  },
+  "sessionMode.label": {
+    "defaultMessage": "Permission mode"
+  },
+  "sessionMode.smart": {
+    "defaultMessage": "Smart approval"
+  },
+  "sessionMode.smartHint": {
+    "defaultMessage": "Approve only risky tools"
+  },
   "sessions.acpBadge": {
     "defaultMessage": "ACP"
   },

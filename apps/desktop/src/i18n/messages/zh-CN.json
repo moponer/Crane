@@ -5001,5 +5001,29 @@
   },
   "chatSettings.openPermissionRules": {
     "defaultMessage": "打开权限规则"
+  },
+  "sessionMode.label": {
+    "defaultMessage": "权限模式"
+  },
+  "sessionMode.auto": {
+    "defaultMessage": "自主执行"
+  },
+  "sessionMode.autoHint": {
+    "defaultMessage": "工具直接运行，不询问"
+  },
+  "sessionMode.approve": {
+    "defaultMessage": "每次询问"
+  },
+  "sessionMode.approveHint": {
+    "defaultMessage": "每次工具调用都需要批准"
+  },
+  "sessionMode.smart": {
+    "defaultMessage": "智能审批"
+  },
+  "sessionMode.smartHint": {
+    "defaultMessage": "只对高风险工具请求批准"
+  },
+  "sessionMode.failed": {
+    "defaultMessage": "切换权限模式失败：{error}"
   }
 }

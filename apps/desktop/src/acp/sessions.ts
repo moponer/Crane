@@ -5,6 +5,7 @@ import {
   type LoadSessionResponse,
   type NewSessionRequest,
   type SessionInfo,
+  type SessionModeState,
 } from '@agentclientprotocol/sdk/unstable';
 import type { GooseExtension, SessionExportFormat } from '@aaif/goose-acp-client';
 import { getAcpClient } from './acpConnection';
@@ -59,6 +60,7 @@ export interface AcpLoadSessionResult {
   sessionInfo: SessionInfo;
   response: LoadSessionResponse;
   meta: LoadSessionMeta;
+  modes?: SessionModeState | null;
 }
 
 const inFlightSessionLoads = new Map<string, Promise<AcpLoadSessionResult>>();
@@ -220,6 +222,7 @@ async function loadAcpSession(sessionId: string): Promise<AcpLoadSessionResult> 
     sessionInfo: sessionInfoResponse.session,
     response,
     meta: parseLoadMeta(response),
+    modes: response.modes ?? null,
   };
 }
 
@@ -227,6 +230,7 @@ export interface AcpNewSessionResult {
   sessionId: string;
   sessionInfo: SessionInfo;
   meta: LoadSessionMeta;
+  modes?: SessionModeState | null;
 }
 
 export interface AcpRecipeOptions {
@@ -267,6 +271,7 @@ export async function acpNewSession(
     sessionId,
     sessionInfo: sessionInfoResponse.session,
     meta: parseSessionResponseMeta(response._meta),
+    modes: response.modes ?? null,
   };
 }
 
@@ -288,6 +293,15 @@ export async function acpRenameSession(sessionId: string, title: string): Promis
 export async function acpUpdateWorkingDir(sessionId: string, workingDir: string): Promise<void> {
   const client = await getAcpClient();
   await client.goose.sessionWorkingDirUpdate_unstable({ sessionId, workingDir });
+}
+
+/**
+ * Switch the permission mode of an existing session.
+ * `modeId` is one of `auto` / `approve` / `smart_approve`.
+ */
+export async function acpSetSessionMode(sessionId: string, modeId: string): Promise<void> {
+  const client = await getAcpClient();
+  await client.connection.agent.request(methods.agent.session.setMode, { sessionId, modeId });
 }
 
 export async function acpTruncateSessionConversation(

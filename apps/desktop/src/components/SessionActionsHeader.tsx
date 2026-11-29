@@ -16,6 +16,7 @@ import { defineMessages, useIntl } from '../i18n';
 import { getDiagnosticsReport } from '../acp/diagnostics';
 import { acpExportSession, acpForkSession, acpRenameSession } from '../acp/sessions';
 import { getSessionDisplayName } from '../sessions';
+import SessionModeMenu from './sessions/SessionModeMenu';
 import type { Session } from '../types/session';
 import { errorMessage } from '../utils/conversionUtils';
 import { cn } from '../utils';
@@ -574,6 +575,7 @@ export default function SessionActionsHeader({
           >
             {title}
           </span>
+          <SessionModeMenu session={session} onSessionChange={onSessionChange} />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button

@@ -14,7 +14,7 @@
 | grep / 文件搜索工具 | **原来没有**。goose v1.61.1 的 developer 扩展只有 write/edit/shell/tree/read_image；搜索靠 shell + findstr/Select-String（Windows）或 rg（非 Windows，但未打包 rg）。已在引擎侧新增 `grep` 工具（补丁 0005）。 |
 | 主题 / 硬编码颜色 | 存在 **270 处 Tailwind 未生成的“悬空类”**（如 `text-text-muted`、`border-border-subtle`），实际没有任何样式；另有 600+ 处默认调色板与 `bg-black/50` 等硬编码。已修 265 处悬空类 + 新增 scrim/overlay/hover token。剩余调色板替换按文件列入 TODO。 |
 | 截图 | 原本只有一份未接线的 WIP。已完成：热键/托盘/菜单入口、每屏冻结帧覆盖层、框选 + 8 向缩放 + 移动、矩形/椭圆/箭头/画笔/文字/马赛克、撤销/重做、复制/保存、Esc/Enter 快捷键、IPC 校验、macOS 权限引导、启动闪屏跳过。**未做**：窗口/控件级 hover 识别（需要 OS helper）、跨屏框选、遮罩下主窗口隐藏。 |
-| 权限审批 | `auto`（放手）/`approve`（默认审批）/`smart_approve` 三种模式引擎侧齐全，审批卡 Allow once/Always allow/Deny 链路可用。**缺会话级切换**（引擎支持 `session/set_mode`，前端完全没接）。自动模式会忽略 `NeverAllow`，已在引擎侧修正（补丁 0006）。 |
+| 权限审批 | `auto`（放手）/`approve`（默认审批）/`smart_approve`（智能）三种模式引擎侧齐全，审批卡 Allow once/Always allow/Deny/Never allow 链路可用。**会话级切换已接线**：新建/加载会话读取 `modes.currentModeId`，聊天标题栏可切换并调用 `session/set_mode`。自动模式会忽略 `NeverAllow`，已在引擎侧修正（补丁 0006）。 |
 | 沙箱 | **goose v1.61.1 全平台都没有 OS 级沙箱**（无 seatbelt/landlock/AppContainer）。Windows 上 shell 以当前用户权限执行；`hx-module` 的 `fs/net/exec` capability 只声明不校验；`hx-acp` 的权限回调直接 `cancelled`。 |
 | 记忆 | 短期（compaction/context xray）基本完整；长期（memory 扩展/chatrecall/sessions.db）有后端但缺产品入口；经验记忆（recipes/skills/prompts/hints）可用但有目录作用域问题。已修 4 个可低成本修复的口子，其余列入 TODO。 |
 | 死代码 | 删除 `EnvironmentBadge`、`ConversationLimitsDropdown`、`ConfigureApproveMode`、`CostTracker`（上一轮）。`hx-acp` 权限桥、`ConfigureApproveMode` 一类的“有代码无入口”仍存在。 |
@@ -110,15 +110,13 @@ Tailwind 不会生成对应规则，这些 class **完全无效**（268 处、34
 
 ### 5.3 缺口
 
-1. **会话级模式切换未接线**：引擎 `NewSessionResponse` 带 `modes`/`configOptions`，支持
-   `session/set_mode` 与 `set_config_option("mode")`；前端丢弃这些字段，`Session.goose_mode`
-   永远 undefined。改设置只影响新会话。
-2. **默认模式是 `auto`**：首次使用即全自动 + 无沙箱。
-3. **没有沙箱**：Windows 上 `cmd /C` 以当前用户权限执行；macOS/Linux 同样无 seatbelt/landlock。
-4. `hx-acp`（GPUI 实验线）收到 server request 一律回 `cancelled`，方法名也写错，跨端审批不可用。
-5. `hx-module` 的 `fs/net/exec` capability 只声明不校验。
-6. 审批卡没有超时；`auto` 下 PermissionModal 把 `null` 权限显示成 “Ask before”，有误导。
-7. 损坏的 `permission.yaml` 会让引擎 panic（上游行为）。
+1. **默认模式是 `auto`**：首次使用即全自动 + 无沙箱。
+2. **没有沙箱**：Windows 上 `cmd /C` 以当前用户权限执行；macOS/Linux 同样无 seatbelt/landlock。
+3. `hx-acp`（GPUI 实验线）收到 server request 一律回 `cancelled`，方法名也写错，跨端审批不可用。
+4. `hx-module` 的 `fs/net/exec` capability 只声明不校验。
+5. 审批卡没有超时；`auto` 下 PermissionModal 把 `null` 权限显示成 “Ask before”，有误导。
+6. 损坏的 `permission.yaml` 会让引擎 panic（上游行为）。
+7. `config_option_update` 里引擎主动推送的模式变化尚未消费（手动切换已可用）。
 
 ## 6. 记忆能力
 
@@ -168,7 +166,7 @@ Tailwind 不会生成对应规则，这些 class **完全无效**（268 处、34
 | 链路 | 状态 |
 |---|---|
 | 聊天/会话/模型 | 通 |
-| 审批请求 | 通；缺会话级模式 |
+| 审批请求 | 通；会话级模式可切换（标题栏菜单） |
 | 截图 → 剪贴板 → 聊天粘贴 | 代码链路存在，未实机验证 |
 | 记忆扩展 → UI | 只有扩展开关，无管理界面 |
 | chatrecall → UI | 只有开关（新加入 bundle 清单），无专门入口 |

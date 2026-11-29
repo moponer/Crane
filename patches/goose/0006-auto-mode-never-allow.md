@@ -34,11 +34,21 @@ let action = match goose_mode {
 
 ## 测试
 
-在 `permission_inspector.rs` 的 `test_case` 列表新增：
+在 `permission_inspector.rs` 的 tests 模块新增（`test_inspect_action` 的参数顺序是
+`(mode, smart_approved, smart_approve_cache, expected)`，不要塞进 user_permission 槽位）：
 
 ```rust
-#[test_case(GooseMode::Auto, false, Some(PermissionLevel::NeverAllow), InspectionAction::Deny;
-    "auto_honours_never_allow")]
+#[tokio::test]
+async fn auto_mode_honours_never_allow() {
+    let (action, _) = inspect_tool(
+        GooseMode::Auto,
+        false,
+        Some(PermissionLevel::NeverAllow),
+        None,
+    )
+    .await;
+    assert_eq!(action, InspectionAction::Deny);
+}
 ```
 
 ## 重放步骤

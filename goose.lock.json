@@ -8,8 +8,8 @@
     "rustc": "1.99.0（third_party/goose/rust-toolchain.toml 钉版）",
     "build_command": "cargo build --release -p goose-cli --bin goose --no-default-features --features \"rustls-tls,acp-http,scheduler,platform-apps,bundled-mcp,code-mode,tree-sitter,system-keyring,chat-recall,telemetry,otel,online-model-meta\"",
     "build_excludes": "local-inference（需 cmake）、aws-providers、live-voice、update（goose 自更新）、cuda/vulkan",
-    "size_bytes": 144354816,
-    "sha256": "472304312e29727ae93e2e31050a0297123e4b4d538ccb1996e91cb557223594",
+    "size_bytes": 144260096,
+    "sha256": "d785f15cbfeef8353f61e520cf30bfb00aaad62ab82c2c596bdde3cde9de6f51",
     "verify": {
       "--version": "crane 1.61.1",
       "serve --help": "Start ACP server over HTTP and WebSocket",
@@ -47,7 +47,19 @@
       "id": "windows-console-gbk-output",
       "target": "crates/goose/src/agents/platform_extensions/developer/shell.rs",
       "applied_at": "2026-11-29",
-      "note": "Windows 控制台输出先按 UTF-8 解析，失败回退 GB18030，修复命令输出中文乱码"
+      "note": "Windows 控制台输出先按 UTF-8 解码、失败回退 GB18030（encoding_rs），修复中文乱码。详见 next/patches/goose/0004-windows-console-gbk-output.md"
+    },
+    {
+      "id": "developer-grep",
+      "target": "crates/goose/src/agents/platform_extensions/developer/{grep.rs,mod.rs}",
+      "applied_at": "2026-11-30",
+      "note": "developer 扩展新增未加前缀的 grep 工具（ignore + regex，尊重 .gitignore、跳过二进制/超大文件、支持 glob 与 max_results），提示词改为优先用 grep。详见 next/patches/goose/0005-developer-grep.md"
+    },
+    {
+      "id": "auto-mode-never-allow",
+      "target": "crates/goose/src/permission/permission_inspector.rs",
+      "applied_at": "2026-11-30",
+      "note": "Auto（放手）模式仍尊重 NeverAllow，使「永不允许」在任何模式下都是硬阻断。详见 next/patches/goose/0006-auto-mode-never-allow.md"
     }
   ]
 }

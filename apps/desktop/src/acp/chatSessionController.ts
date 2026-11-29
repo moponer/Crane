@@ -120,8 +120,11 @@ async function createSession(
   gooseExtensions: GooseExtension[] | undefined,
   recipe?: AcpRecipeOptions
 ): Promise<Session> {
-  const { sessionId, sessionInfo, meta } = await acpNewSession(cwd, gooseExtensions, recipe);
+  const { sessionId, sessionInfo, meta, modes } = await acpNewSession(cwd, gooseExtensions, recipe);
   const session = sessionInfoToSession(sessionInfo, meta);
+  if (modes?.currentModeId) {
+    session.goose_mode = modes.currentModeId as Session['goose_mode'];
+  }
 
   showExtensionLoadResults(meta.extensionResults);
   window.dispatchEvent(
@@ -158,13 +161,17 @@ async function loadSessionFromServer(
   }
 
   try {
-    const { sessionInfo, meta } = await acpLoadSession(sessionId);
+    const { sessionInfo, meta, modes } = await acpLoadSession(sessionId);
+    const loadedSession = sessionInfoToSession(sessionInfo, meta);
+    if (modes?.currentModeId) {
+      loadedSession.goose_mode = modes.currentModeId as Session['goose_mode'];
+    }
 
     showExtensionLoadResults(meta.extensionResults);
     window.dispatchEvent(
       new CustomEvent(AppEvents.SESSION_EXTENSIONS_LOADED, { detail: { sessionId } })
     );
-    acpChatSessionActions.finishSessionLoad(sessionId, sessionInfoToSession(sessionInfo, meta));
+    acpChatSessionActions.finishSessionLoad(sessionId, loadedSession);
     options.onSessionLoaded?.();
   } catch (error) {
     console.error('Failed to load ACP session:', error);
