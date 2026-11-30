@@ -50,7 +50,7 @@ const i18n = defineMessages({
   },
   notificationBody: {
     id: 'chat.notification.taskComplete.body',
-    defaultMessage: 'Click here to bring Goose back into focus.',
+    defaultMessage: 'Click here to bring Crane back into focus.',
   },
 });
 

@@ -54,7 +54,7 @@ const i18n = defineMessages({
   },
   addApiKeyDescription: {
     id: 'providerConfigurationModal.addApiKeyDescription',
-    defaultMessage: 'Add your API key(s) for this provider to integrate into goose',
+    defaultMessage: 'Add your API key(s) for this provider to integrate into Crane',
   },
   oauthLoginFailed: {
     id: 'providerConfigurationModal.oauthLoginFailed',

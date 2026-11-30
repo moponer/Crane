@@ -19,7 +19,7 @@ const i18n = defineMessages({
   modeDescription: {
     id: 'chatSettings.modeDescription',
     defaultMessage:
-      'Choose the default mode Goose uses for new sessions. Existing sessions keep their current mode.',
+      'Choose the default mode Crane uses for new sessions. Existing sessions keep their current mode.',
   },
   responseStylesTitle: {
     id: 'chatSettings.responseStylesTitle',
@@ -27,7 +27,7 @@ const i18n = defineMessages({
   },
   responseStylesDescription: {
     id: 'chatSettings.responseStylesDescription',
-    defaultMessage: 'Choose how Goose should format and style its responses',
+    defaultMessage: 'Choose how Crane should format and style its responses',
   },
   permissionRulesTitle: {
     id: 'chatSettings.permissionRulesTitle',

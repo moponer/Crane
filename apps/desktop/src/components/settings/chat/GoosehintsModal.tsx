@@ -20,7 +20,7 @@ const i18n = defineMessages({
   dialogDescription: {
     id: 'goosehintsModal.dialogDescription',
     defaultMessage:
-      'Provide additional context about your project to improve communication with Goose',
+      'Provide additional context about your project to improve communication with Crane',
   },
   helpText1: {
     id: 'goosehintsModal.helpText1',

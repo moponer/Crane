@@ -19,7 +19,7 @@ import { defineMessages, useIntl } from '../../i18n';
 const i18n = defineMessages({
   welcomeTitle: {
     id: 'onboardingGuard.welcomeTitle',
-    defaultMessage: 'Welcome to goose',
+    defaultMessage: 'Welcome to Crane',
   },
   welcomeDescription: {
     id: 'onboardingGuard.welcomeDescription',
