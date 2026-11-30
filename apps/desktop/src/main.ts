@@ -318,7 +318,10 @@ if (started) app.quit();
 // The installer's shortcuts carry this AppUserModelID (electron-builder appId). The running app
 // must use the same one so Windows groups it with them on the taskbar and shows its notifications.
 if (process.platform === 'win32') {
-  app.setAppUserModelId('com.electron.goose');
+  // 必须与 electron-builder.nsis.yml 的 appId 一致（dev.crane.desktop）。用旧的
+  // com.electron.goose 时，Windows 无法把运行窗口和快捷方式归到同一组，固定到任务栏后
+  // 会出现一个没有图标的空白按钮。
+  app.setAppUserModelId('dev.crane.desktop');
 }
 
 // Certificate trust for active backend leases. Renderer requests and
