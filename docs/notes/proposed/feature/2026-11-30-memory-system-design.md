@@ -10,7 +10,7 @@
 > - P1 chatrecall 入口完成——Memory 页顶部「记忆能力」区提供 memory / chatrecall 两个扩展的开关与说明。
 > - P1 情景记忆索引完成——Memory 页按 global/local 列出、添加、删除 `episodes.jsonl` 事件；21 个单测通过。
 > - P1 会话结束自动写 episode 完成——Memory 页 opt-in 开关开启后，每轮完成按 sessionId upsert 一条精简 episode 到“此项目”作用域。
-> - P1 把当前会话保存为配方完成——会话菜单生成可编辑草稿，打开配方编辑窗口由用户确认保存；3 个单测通过。
+> - P1 把当前会话保存为工作流完成——会话菜单生成可编辑草稿，打开工作流编辑窗口由用户确认保存；3 个单测通过。
 > - P1 剩余（hints 编辑器）与 P2/P3 尚未开始。
 
 ## 0. 现状（已核实）
