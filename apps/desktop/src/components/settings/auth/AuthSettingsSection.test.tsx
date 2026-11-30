@@ -10,6 +10,7 @@ import {
 } from '../../../acp/providers';
 import { IntlTestWrapper } from '../../../i18n/test-utils';
 import { toast } from 'react-toastify';
+import { MemoryRouter } from 'react-router';
 
 vi.mock('../../../acp/providers', () => ({
   acpAuthenticateProvider: vi.fn(),
@@ -36,8 +37,14 @@ const mockedAcpAuthenticateProvider = vi.mocked(acpAuthenticateProvider);
 const mockedToast = vi.mocked(toast);
 
 const renderWithIntl = (ui: React.ReactElement, options?: RenderOptions) =>
-  render(ui, { wrapper: IntlTestWrapper, ...options });
-
+  render(ui, {
+    wrapper: ({ children }: { children: React.ReactNode }) => (
+      <MemoryRouter>
+        <IntlTestWrapper>{children}</IntlTestWrapper>
+      </MemoryRouter>
+    ),
+    ...options,
+  });
 const providerSecret: ProviderSecretDto = {
   id: 'secret_store:openai:OPENAI_API_KEY',
   provider: 'openai',
@@ -65,7 +72,9 @@ describe('AuthSettingsSection', () => {
     renderWithIntl(<AuthSettingsSection />);
 
     expect(screen.getByText('Loading credentials...')).toBeInTheDocument();
-    expect(await screen.findByText('No locally stored provider credentials were found.')).toBeInTheDocument();
+    expect(
+      await screen.findByText('No locally stored provider credentials were found.')
+    ).toBeInTheDocument();
   });
 
   it('renders provider credentials with storage and expiry status', async () => {
@@ -98,9 +107,7 @@ describe('AuthSettingsSection', () => {
 
   it('deletes a credential after confirmation and refreshes the list', async () => {
     const user = userEvent.setup();
-    mockedListProviderSecrets
-      .mockResolvedValueOnce([providerSecret])
-      .mockResolvedValueOnce([]);
+    mockedListProviderSecrets.mockResolvedValueOnce([providerSecret]).mockResolvedValueOnce([]);
 
     renderWithIntl(<AuthSettingsSection />);
 
@@ -108,7 +115,9 @@ describe('AuthSettingsSection', () => {
 
     await user.click(screen.getByRole('button', { name: 'Delete credential' }));
 
-    expect(screen.getByText('Delete the OPENAI_API_KEY credential for OpenAI?')).toBeInTheDocument();
+    expect(
+      screen.getByText('Delete the OPENAI_API_KEY credential for OpenAI?')
+    ).toBeInTheDocument();
     expect(
       screen.getByText(
         'This is the active provider. New requests may fail until you configure another credential.'
@@ -123,7 +132,9 @@ describe('AuthSettingsSection', () => {
     await waitFor(() => {
       expect(mockedToast.success).toHaveBeenCalledWith('Credential deleted');
     });
-    expect(await screen.findByText('No locally stored provider credentials were found.')).toBeInTheDocument();
+    expect(
+      await screen.findByText('No locally stored provider credentials were found.')
+    ).toBeInTheDocument();
   });
 
   it('configures the permanent Hugging Face credential row', async () => {
@@ -143,16 +154,14 @@ describe('AuthSettingsSection', () => {
       configureProvider: 'huggingface',
     };
 
-    mockedListProviderSecrets
-      .mockResolvedValueOnce([huggingFaceSecret])
-      .mockResolvedValueOnce([
-        {
-          ...huggingFaceSecret,
-          configured: true,
-          hasSecret: true,
-          canDelete: true,
-        },
-      ]);
+    mockedListProviderSecrets.mockResolvedValueOnce([huggingFaceSecret]).mockResolvedValueOnce([
+      {
+        ...huggingFaceSecret,
+        configured: true,
+        hasSecret: true,
+        canDelete: true,
+      },
+    ]);
 
     renderWithIntl(<AuthSettingsSection />);
 
