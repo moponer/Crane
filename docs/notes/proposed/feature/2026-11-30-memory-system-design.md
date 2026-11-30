@@ -15,7 +15,8 @@
 > - P1 本地记忆搜索完成——Memory 页按关键词跨作用域搜索记忆条目与情景记忆；5 个单测通过。
 > - 第二阶段记忆体检基础版完成——检查空分类、过短条目、重复记忆与重复情景记录；4 个单测通过，矛盾与过期仍缺。
 > - P1 项目提示文件跟随当前会话完成——界面与读写都使用会话目录，新增 5 个单测。
-> - P1 剩余（全局提示编辑器）与 P2/P3 尚未开始。
+> - P1 全局提示 / AGENTS.md 编辑器完成——设置 → 聊天可编辑全局 `.cranehints` 与 `AGENTS.md`，主进程限定在 Crane 配置目录并兼容旧 `.goosehints`；6 个单测通过。
+> - P2/P3 尚未开始。
 
 ## 0. 现状（已核实）
 
@@ -23,7 +24,7 @@
 |---|---|---|
 | 短期 | 自动压缩、手动 `/compact`、Context Xray 齐全；阈值 0、Compact 联动、provider 自管隐藏已修 | Xray 无 memory 分类；无 `GOOSE_CONTEXT_LIMIT` 设置；压缩点无分隔标记 |
 | 长期 | goose `memory` 扩展与 `chatrecall` 编进引擎（`chat-recall` 在 build features），`.crane/memory` 与全局 `%APPDATA%\Crane\crane\config\memory` 已随补丁 0008 落地，产物哈希与 lock 一致 | 两者默认关闭；无管理 UI；本地记忆不注入系统提示；无去重/冲突/过期；chatrecall 无入口 |
-| 经验 | 工作流 / 技能 / 提示词可用，`.cranehints` / `.crane/skills` 已支持，项目提示目录跟随当前会话，会话可保存为工作流 | 全局提示编辑器仍缺 |
+| 经验 | 工作流 / 技能 / 提示词可用，`.cranehints` / `.crane/skills` 已支持，项目提示目录跟随当前会话，会话可保存为工作流，全局提示 / AGENTS.md 已可编辑 | 暂无 P1 缺口 |
 
 要解决的问题不是「再接一个记忆库」，而是：让已有的记忆**可见、可控、可隔离、可Recall**，同时把社区验证过的写入/注入机制补上。
 
@@ -117,7 +118,7 @@
 - 本地记忆与情景记忆目录跟随当前会话已完成：渲染进程登记当前会话目录，主进程只接受窗口绑定目录或当前外部后端目录；自动保存同时检查记忆扩展开关。
 - 本地记忆搜索已完成：Memory 页跨全局/项目搜索记忆条目与情景记忆，展示作用域、类型和片段；不依赖引擎新工具。
 - 情景记忆索引已完成：Memory 页按 global/local 维护 `episodes.jsonl`（标题、摘要、标签、时间），IPC 路径隔离；opt-in 开启后每轮完成按 sessionId upsert 一条会话 episode。
-- `.cranehints` 跟随当前会话已完成；全局提示编辑器仍待做。
+- `.cranehints` 跟随当前会话已完成；全局提示 / AGENTS.md 编辑器已完成，写入 Crane 配置目录并兼容旧 `.goosehints`。
 - 「保存当前会话为 Recipe」已完成：会话菜单从可见消息生成草稿，复用 `CreateEditRecipeModal`，用户确认后再保存。
 
 ### P2 — 引擎侧注入与写入增强（补丁，需重编引擎）
