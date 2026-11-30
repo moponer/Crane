@@ -11,6 +11,7 @@ import { useConfig } from '../../ConfigContext';
 import { nameToKey } from '../extensions/utils';
 import { parseMemoryFile, type MemoryEntry } from '../../../utils/memoryFiles';
 import { searchMemories, type MemorySearchResult } from '../../../utils/memorySearch';
+import { auditMemories, type MemoryAuditIssue } from '../../../utils/memoryAudit';
 import MemoryEpisodesSection from './MemoryEpisodesSection';
 
 type Scope = 'global' | 'local';
@@ -113,6 +114,33 @@ const i18n = defineMessages({
     id: 'memorySettings.searchKindEpisode',
     defaultMessage: 'Recent work',
   },
+  auditTitle: { id: 'memorySettings.auditTitle', defaultMessage: 'Memory check' },
+  auditRun: { id: 'memorySettings.auditRun', defaultMessage: 'Run check' },
+  auditEmpty: {
+    id: 'memorySettings.auditEmpty',
+    defaultMessage: 'No obvious issues found.',
+  },
+  auditNote: {
+    id: 'memorySettings.auditNote',
+    defaultMessage: 'Expiry is not checked because memory files do not store timestamps.',
+  },
+  auditEmptyCategory: {
+    id: 'memorySettings.auditEmptyCategory',
+    defaultMessage: 'Category "{category}" is empty.',
+  },
+  auditShortEntry: {
+    id: 'memorySettings.auditShortEntry',
+    defaultMessage: 'Category "{category}" has {count} very short entries.',
+  },
+  auditDuplicateMemory: {
+    id: 'memorySettings.auditDuplicateMemory',
+    defaultMessage: '{count} identical memories found in {categories}.',
+  },
+  auditDuplicateEpisode: {
+    id: 'memorySettings.auditDuplicateEpisode',
+    defaultMessage: '{count} identical episodes found for "{title}".',
+  },
+  auditFailed: { id: 'memorySettings.auditFailed', defaultMessage: 'Memory check failed' },
 });
 
 export default function MemorySettingsSection() {
@@ -128,6 +156,8 @@ export default function MemorySettingsSection() {
   const [autoSaveEpisodes, setAutoSaveEpisodes] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<MemorySearchResult[]>([]);
+  const [auditIssues, setAuditIssues] = useState<MemoryAuditIssue[] | null>(null);
+  const [auditing, setAuditing] = useState(false);
 
   useEffect(() => {
     void (async () => {
@@ -200,6 +230,44 @@ export default function MemorySettingsSection() {
       clearTimeout(timer);
     };
   }, [searchQuery, loadSearchData, intl]);
+
+  const handleAudit = useCallback(async () => {
+    setAuditing(true);
+    try {
+      const data = await loadSearchData();
+      setAuditIssues(auditMemories(data.categories, data.episodes));
+    } catch (error) {
+      console.error(error);
+      toast.error(intl.formatMessage(i18n.auditFailed));
+    } finally {
+      setAuditing(false);
+    }
+  }, [loadSearchData, intl]);
+
+  const describeIssue = useCallback(
+    (issue: MemoryAuditIssue) => {
+      switch (issue.kind) {
+        case 'emptyCategory':
+          return intl.formatMessage(i18n.auditEmptyCategory, { category: issue.labels[0] ?? '' });
+        case 'shortEntry':
+          return intl.formatMessage(i18n.auditShortEntry, {
+            category: issue.labels[0] ?? '',
+            count: issue.count,
+          });
+        case 'duplicateMemory':
+          return intl.formatMessage(i18n.auditDuplicateMemory, {
+            count: issue.count,
+            categories: issue.labels.join(', '),
+          });
+        case 'duplicateEpisode':
+          return intl.formatMessage(i18n.auditDuplicateEpisode, {
+            count: issue.count,
+            title: issue.labels[0] ?? '',
+          });
+      }
+    },
+    [intl]
+  );
 
   const loadCategories = useCallback(async () => {
     setLoading(true);
@@ -407,6 +475,46 @@ export default function MemorySettingsSection() {
               ))}
             </div>
           ))}
+      </section>
+
+      <section className="space-y-3 rounded-lg border border-border-primary p-4">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-sm font-medium text-text-primary">
+            {intl.formatMessage(i18n.auditTitle)}
+          </h3>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => void handleAudit()}
+            disabled={auditing}
+          >
+            {intl.formatMessage(i18n.auditRun)}
+          </Button>
+        </div>
+        <p className="text-xs text-text-secondary">{intl.formatMessage(i18n.auditNote)}</p>
+        {auditIssues && (
+          <div className="space-y-2">
+            {auditIssues.length === 0 ? (
+              <p className="text-sm text-text-secondary">
+                {intl.formatMessage(i18n.auditEmpty)}
+              </p>
+            ) : (
+              auditIssues.map((issue) => (
+                <div
+                  key={issue.id}
+                  className="flex items-center gap-2 rounded-md bg-background-tertiary px-3 py-2 text-sm text-text-primary"
+                >
+                  <Badge>
+                    {issue.scope === 'global'
+                      ? intl.formatMessage(i18n.scopeGlobal)
+                      : intl.formatMessage(i18n.scopeLocal)}
+                  </Badge>
+                  <span>{describeIssue(issue)}</span>
+                </div>
+              ))
+            )}
+          </div>
+        )}
       </section>
 
       <Tabs value={scope} onValueChange={(value) => setScope(value as Scope)}>

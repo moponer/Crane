@@ -5486,5 +5486,32 @@
   },
   "memorySettings.searchTitle": {
     "defaultMessage": "搜索记忆"
+  },
+  "memorySettings.auditDuplicateEpisode": {
+    "defaultMessage": "发现 {count} 条与“{title}”重复的情景记忆。"
+  },
+  "memorySettings.auditDuplicateMemory": {
+    "defaultMessage": "在 {categories} 中发现 {count} 条重复记忆。"
+  },
+  "memorySettings.auditEmpty": {
+    "defaultMessage": "没有发现明显问题。"
+  },
+  "memorySettings.auditEmptyCategory": {
+    "defaultMessage": "分类“{category}”为空。"
+  },
+  "memorySettings.auditFailed": {
+    "defaultMessage": "记忆体检失败"
+  },
+  "memorySettings.auditNote": {
+    "defaultMessage": "记忆文件不记录时间，因此暂不检查过期。"
+  },
+  "memorySettings.auditRun": {
+    "defaultMessage": "运行体检"
+  },
+  "memorySettings.auditShortEntry": {
+    "defaultMessage": "分类“{category}”有 {count} 条过短的记忆。"
+  },
+  "memorySettings.auditTitle": {
+    "defaultMessage": "记忆体检"
   }
 }

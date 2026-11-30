@@ -2132,6 +2132,33 @@
   "memorySettings.add": {
     "defaultMessage": "Add"
   },
+  "memorySettings.auditDuplicateEpisode": {
+    "defaultMessage": "{count} identical episodes found for \"{title}\"."
+  },
+  "memorySettings.auditDuplicateMemory": {
+    "defaultMessage": "{count} identical memories found in {categories}."
+  },
+  "memorySettings.auditEmpty": {
+    "defaultMessage": "No obvious issues found."
+  },
+  "memorySettings.auditEmptyCategory": {
+    "defaultMessage": "Category \"{category}\" is empty."
+  },
+  "memorySettings.auditFailed": {
+    "defaultMessage": "Memory check failed"
+  },
+  "memorySettings.auditNote": {
+    "defaultMessage": "Expiry is not checked because memory files do not store timestamps."
+  },
+  "memorySettings.auditRun": {
+    "defaultMessage": "Run check"
+  },
+  "memorySettings.auditShortEntry": {
+    "defaultMessage": "Category \"{category}\" has {count} very short entries."
+  },
+  "memorySettings.auditTitle": {
+    "defaultMessage": "Memory check"
+  },
   "memorySettings.autoSaveDesc": {
     "defaultMessage": "After each completed turn, update one compact episode for the session under “This project”."
   },

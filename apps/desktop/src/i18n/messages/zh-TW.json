@@ -5486,5 +5486,32 @@
   },
   "memorySettings.searchTitle": {
     "defaultMessage": "搜尋記憶"
+  },
+  "memorySettings.auditDuplicateEpisode": {
+    "defaultMessage": "發現 {count} 筆與「{title}」重複的情景記憶。"
+  },
+  "memorySettings.auditDuplicateMemory": {
+    "defaultMessage": "在 {categories} 中發現 {count} 筆重複記憶。"
+  },
+  "memorySettings.auditEmpty": {
+    "defaultMessage": "沒有發現明顯問題。"
+  },
+  "memorySettings.auditEmptyCategory": {
+    "defaultMessage": "分類「{category}」為空。"
+  },
+  "memorySettings.auditFailed": {
+    "defaultMessage": "記憶體檢查失敗"
+  },
+  "memorySettings.auditNote": {
+    "defaultMessage": "記憶檔案不記錄時間，因此暫不檢查過期。"
+  },
+  "memorySettings.auditRun": {
+    "defaultMessage": "執行體檢"
+  },
+  "memorySettings.auditShortEntry": {
+    "defaultMessage": "分類「{category}」有 {count} 筆過短的記憶。"
+  },
+  "memorySettings.auditTitle": {
+    "defaultMessage": "記憶體檢查"
   }
 }
