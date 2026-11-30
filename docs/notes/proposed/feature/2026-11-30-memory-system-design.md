@@ -8,7 +8,8 @@
 > - P0 Memory Inspector 完成——Memory tab 可列出 global/local 分类、查看条目、raw 编辑、删除、导出；
 >   `memoryAccess.ts` 路径隔离，`memoryFiles.ts` 解析 goose `<category>.txt`；18 个单测通过。
 > - P1 chatrecall 入口完成——Memory 页顶部「记忆能力」区提供 memory / chatrecall 两个扩展的开关与说明。
-> - P1 剩余（情景记忆索引、hints 编辑器、保存会话为 Recipe）与 P2/P3 尚未开始。
+> - P1 情景记忆索引（手动版）完成——Memory 页按 global/local 列出、添加、删除 `episodes.jsonl` 事件；15 个单测通过。会话结束自动写入尚未做。
+> - P1 剩余（会话结束自动写 episode、hints 编辑器、保存会话为 Recipe）与 P2/P3 尚未开始。
 
 ## 0. 现状（已核实）
 
@@ -107,7 +108,7 @@
 
 - `chatrecall` 入口：设置 → 记忆里加「跨会话回忆」说明与开关，不再只躺在扩展清单。
 - 项目隔离：按工作目录规范化路径 hash 作为 `project_id`；检索默认只搜当前项目 + global；跨项目提升需用户确认。
-- 情景记忆索引：会话结束写一条 episode（可用 ACP 通知或前端 session summary），实现「上次做了什么」。
+- 情景记忆索引（手动版已完成）：Memory 页按 global/local 维护 `episodes.jsonl`（标题、摘要、标签、时间），IPC 路径隔离；会话结束自动写 episode 仍待接入。
 - `.cranehints` / 全局 hints 编辑器：修审计里「作用域是窗口初始目录」的问题（至少 UI 上明确指向当前会话目录）。
 - 「保存当前会话为 Recipe」：复用 `CreateEditRecipeModal` + `saveRecipe`。
 
