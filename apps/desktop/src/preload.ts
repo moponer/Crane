@@ -8,6 +8,7 @@ import type {
   ScreenshotDisplayPayload,
 } from './screenshot/types';
 import type { OpenExternalUrlResult } from './utils/urlSecurity';
+import type { MemoryEpisode } from './utils/memoryEpisodes';
 
 // Mapping from settings keys to their old localStorage keys for lazy migration
 const localStorageKeyMap: Partial<Record<SettingKey, string>> = {
@@ -135,6 +136,9 @@ type ElectronAPI = {
     read: (category: string, scope: 'global' | 'local') => Promise<string | null>;
     write: (category: string, scope: 'global' | 'local', content: string) => Promise<boolean>;
     delete: (category: string, scope: 'global' | 'local') => Promise<boolean>;
+    listEpisodes: (scope: 'global' | 'local') => Promise<MemoryEpisode[]>;
+    addEpisode: (episode: MemoryEpisode, scope: 'global' | 'local') => Promise<boolean>;
+    deleteEpisode: (id: string, scope: 'global' | 'local') => Promise<boolean>;
   };
   writeFile: (directory: string, content: string) => Promise<boolean>;
   ensureDirectory: (dirPath: string) => Promise<boolean>;
@@ -302,6 +306,12 @@ const electronAPI: ElectronAPI = {
       ipcRenderer.invoke('memory:write', category, scope, content),
     delete: (category: string, scope: 'global' | 'local') =>
       ipcRenderer.invoke('memory:delete', category, scope),
+    listEpisodes: (scope: 'global' | 'local') =>
+      ipcRenderer.invoke('memory:listEpisodes', scope),
+    addEpisode: (episode: MemoryEpisode, scope: 'global' | 'local') =>
+      ipcRenderer.invoke('memory:addEpisode', episode, scope),
+    deleteEpisode: (id: string, scope: 'global' | 'local') =>
+      ipcRenderer.invoke('memory:deleteEpisode', id, scope),
   },
   writeFile: (filePath: string, content: string) =>
     ipcRenderer.invoke('write-file', filePath, content),

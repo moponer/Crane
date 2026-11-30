@@ -75,4 +75,57 @@ describe('MemoryAccess', () => {
       'Memory path escaped its directory'
     );
   });
+
+  it('adds, lists and deletes local episodes in JSONL', async () => {
+    const first = {
+      id: 'ep-1',
+      title: 'First work',
+      summary: 'Did something',
+      tags: ['a'],
+      createdAt: '2026-11-30T10:00:00.000Z',
+      source: 'manual' as const,
+    };
+    const second = { ...first, id: 'ep-2', title: 'Second work' };
+
+    expect(await access.addEpisode(first, 'local', workingDirectory)).toBe(true);
+    expect(await access.addEpisode(second, 'local', workingDirectory)).toBe(true);
+    expect(await access.listEpisodes('local', workingDirectory)).toEqual([first, second]);
+
+    const filePath = path.join(workingDirectory, '.crane', 'memory', 'episodes.jsonl');
+    expect(await fs.readFile(filePath, 'utf8')).toBe(
+      `${JSON.stringify(first)}\n${JSON.stringify(second)}\n`
+    );
+
+    expect(await access.deleteEpisode('ep-1', 'local', workingDirectory)).toBe(true);
+    expect(await access.listEpisodes('local', workingDirectory)).toEqual([second]);
+  });
+
+  it('stores global episodes under the Crane config directory', async () => {
+    const episode = {
+      id: 'ep-global',
+      title: 'Global note',
+      summary: 'Applies everywhere',
+      tags: [],
+      createdAt: '2026-11-30T11:00:00.000Z',
+      source: 'session' as const,
+    };
+    expect(await access.addEpisode(episode, 'global')).toBe(true);
+    expect(await access.listEpisodes('global')).toEqual([episode]);
+    const filePath = path.join(configRoot, 'config', 'memory', 'episodes.jsonl');
+    expect(await fs.readFile(filePath, 'utf8')).toContain('Global note');
+  });
+
+  it('ignores duplicate episode ids', async () => {
+    const episode = {
+      id: 'ep-same',
+      title: 'Same',
+      summary: 'Once',
+      tags: [],
+      createdAt: '2026-11-30T12:00:00.000Z',
+      source: 'manual' as const,
+    };
+    await access.addEpisode(episode, 'global');
+    await access.addEpisode({ ...episode, title: 'Changed' }, 'global');
+    expect(await access.listEpisodes('global')).toEqual([episode]);
+  });
 });

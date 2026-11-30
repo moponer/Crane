@@ -1,5 +1,11 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import {
+  EPISODES_FILE,
+  parseEpisodes,
+  serializeEpisodes,
+  type MemoryEpisode,
+} from './utils/memoryEpisodes';
 
 export type MemoryScope = 'global' | 'local';
 
@@ -146,6 +152,85 @@ export class MemoryAccess {
     } catch (error) {
       if (isMissingFile(error)) return true;
       console.error('[MemoryAccess] Failed to delete memory category', error);
+      return false;
+    }
+  }
+
+  private episodesPath(
+    scope: MemoryScope,
+    workingDirectory?: string | null
+  ): { base: string; filePath: string } {
+    const base = baseDir(this.config.configRoot, scope, workingDirectory);
+    const filePath = path.join(base, EPISODES_FILE);
+    assertInside(base, filePath);
+    return { base, filePath };
+  }
+
+  private async assertRegularOrMissing(filePath: string): Promise<void> {
+    try {
+      const stat = await fs.lstat(filePath);
+      if (!stat.isFile() || stat.isSymbolicLink()) {
+        throw new Error('Episodes path is not a regular file');
+      }
+    } catch (error) {
+      if (!isMissingFile(error)) throw error;
+    }
+  }
+
+  private async readEpisodes(filePath: string): Promise<MemoryEpisode[]> {
+    try {
+      await this.assertRegularOrMissing(filePath);
+      const raw = await fs.readFile(filePath, 'utf8');
+      return parseEpisodes(raw);
+    } catch (error) {
+      if (isMissingFile(error)) return [];
+      throw error;
+    }
+  }
+
+  async listEpisodes(
+    scope: MemoryScope,
+    workingDirectory?: string | null
+  ): Promise<MemoryEpisode[]> {
+    const { filePath } = this.episodesPath(scope, workingDirectory);
+    return this.readEpisodes(filePath);
+  }
+
+  async addEpisode(
+    episode: MemoryEpisode,
+    scope: MemoryScope,
+    workingDirectory?: string | null
+  ): Promise<boolean> {
+    const { base, filePath } = this.episodesPath(scope, workingDirectory);
+    try {
+      await this.assertRegularOrMissing(filePath);
+      const episodes = await this.readEpisodes(filePath);
+      if (episodes.some((item) => item.id === episode.id)) return true;
+      await fs.mkdir(base, { recursive: true });
+      await fs.writeFile(filePath, serializeEpisodes([...episodes, episode]), 'utf8');
+      return true;
+    } catch (error) {
+      console.error('[MemoryAccess] Failed to add episode', error);
+      return false;
+    }
+  }
+
+  async deleteEpisode(
+    id: string,
+    scope: MemoryScope,
+    workingDirectory?: string | null
+  ): Promise<boolean> {
+    const { filePath } = this.episodesPath(scope, workingDirectory);
+    try {
+      await this.assertRegularOrMissing(filePath);
+      const episodes = await this.readEpisodes(filePath);
+      const remaining = episodes.filter((episode) => episode.id !== id);
+      if (remaining.length === episodes.length) return true;
+      await fs.writeFile(filePath, serializeEpisodes(remaining), 'utf8');
+      return true;
+    } catch (error) {
+      if (isMissingFile(error)) return true;
+      console.error('[MemoryAccess] Failed to delete episode', error);
       return false;
     }
   }

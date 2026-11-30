@@ -67,6 +67,7 @@ import {
   readSelectedRecipe,
 } from './desktopFileAccess';
 import { getCraneConfigRoot, MemoryAccess, type MemoryScope } from './memoryAccess';
+import type { MemoryEpisode } from './utils/memoryEpisodes';
 import { getTrayIconFilename, getWindowIconFilename, resolveIconPath } from './utils/windowIcon';
 import { fetchLatestRelease, isNewerVersion } from './utils/releaseCheck';
 import {
@@ -2491,6 +2492,47 @@ ipcMain.handle('memory:delete', async (event, category: string, scope: unknown) 
   const workingDir =
     resolvedScope === 'local' ? desktopFileAccess.getWorkingDirectory(senderWindow.id) : null;
   return memoryAccess.deleteCategory(category, resolvedScope, workingDir);
+});
+
+function isValidEpisode(value: unknown): value is MemoryEpisode {
+  if (typeof value !== 'object' || value === null) return false;
+  const episode = value as Partial<MemoryEpisode>;
+  return (
+    typeof episode.id === 'string' &&
+    /^[A-Za-z0-9_-]+$/.test(episode.id) &&
+    typeof episode.title === 'string' &&
+    typeof episode.summary === 'string' &&
+    Array.isArray(episode.tags) &&
+    episode.tags.every((tag: unknown) => typeof tag === 'string') &&
+    typeof episode.createdAt === 'string' &&
+    (episode.source === 'manual' || episode.source === 'session')
+  );
+}
+
+ipcMain.handle('memory:listEpisodes', async (event, scope: unknown) => {
+  const senderWindow = requireRegularRendererWindow(event);
+  const resolvedScope = parseMemoryScope(scope);
+  const workingDir =
+    resolvedScope === 'local' ? desktopFileAccess.getWorkingDirectory(senderWindow.id) : null;
+  return memoryAccess.listEpisodes(resolvedScope, workingDir);
+});
+
+ipcMain.handle('memory:addEpisode', async (event, episode: unknown, scope: unknown) => {
+  const senderWindow = requireRegularRendererWindow(event);
+  if (!isValidEpisode(episode)) return false;
+  const resolvedScope = parseMemoryScope(scope);
+  const workingDir =
+    resolvedScope === 'local' ? desktopFileAccess.getWorkingDirectory(senderWindow.id) : null;
+  return memoryAccess.addEpisode(episode, resolvedScope, workingDir);
+});
+
+ipcMain.handle('memory:deleteEpisode', async (event, id: unknown, scope: unknown) => {
+  const senderWindow = requireRegularRendererWindow(event);
+  if (typeof id !== 'string' || !/^[A-Za-z0-9_-]+$/.test(id)) return false;
+  const resolvedScope = parseMemoryScope(scope);
+  const workingDir =
+    resolvedScope === 'local' ? desktopFileAccess.getWorkingDirectory(senderWindow.id) : null;
+  return memoryAccess.deleteEpisode(id, resolvedScope, workingDir);
 });
 
 // Native picker tailored for session imports: shows hidden files (so users can
