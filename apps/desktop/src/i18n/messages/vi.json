@@ -3398,8 +3398,11 @@
   "recipesView.save": {
     "defaultMessage": "Lưu"
   },
-  "recipesView.scheduleDialogTitle": {
-    "defaultMessage": "{action} lịch trình"
+  "recipesView.scheduleDialogAddTitle": {
+    "defaultMessage": "Thêm lịch chạy"
+  },
+  "recipesView.scheduleDialogEditTitle": {
+    "defaultMessage": "Sửa lịch chạy"
   },
   "recipesView.scheduleRemovedMsg": {
     "defaultMessage": "Công thức sẽ không còn chạy tự động nữa"
@@ -3725,23 +3728,26 @@
   "scheduleModal.yaml": {
     "defaultMessage": "YAML"
   },
+  "schedulesView.addFromFileOrLink": {
+    "defaultMessage": "Từ YAML hoặc liên kết"
+  },
   "schedulesView.confirmDelete": {
     "defaultMessage": "Xóa lịch trình \"{id}\"? Công thức sẽ được giữ lại."
-  },
-  "schedulesView.createSchedule": {
-    "defaultMessage": "Tạo lịch trình"
   },
   "schedulesView.deleteSchedule": {
     "defaultMessage": "Delete schedule"
   },
   "schedulesView.description": {
-    "defaultMessage": "Tạo và quản lý các tác vụ theo lịch để chạy công thức tự động vào những thời điểm đã định."
+    "defaultMessage": "Lịch chạy là thời điểm chạy của quy trình. Hãy thêm từ danh sách Quy trình; trang này hiển thị và quản lý việc chạy."
   },
   "schedulesView.edit": {
     "defaultMessage": "Sửa"
   },
   "schedulesView.errorPrefix": {
     "defaultMessage": "Lỗi: {error}"
+  },
+  "schedulesView.goToWorkflows": {
+    "defaultMessage": "Thêm từ quy trình"
   },
   "schedulesView.inspect": {
     "defaultMessage": "Kiểm tra"
@@ -3772,6 +3778,9 @@
   },
   "schedulesView.noSchedules": {
     "defaultMessage": "Chưa có lịch trình nào"
+  },
+  "schedulesView.noSchedulesDescription": {
+    "defaultMessage": "Lịch chạy thuộc về một quy trình. Chọn một quy trình và đặt thời gian, hoặc bắt đầu từ tệp YAML hay liên kết sâu."
   },
   "schedulesView.pause": {
     "defaultMessage": "Tạm dừng"

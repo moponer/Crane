@@ -3398,8 +3398,11 @@
   "recipesView.save": {
     "defaultMessage": "Simpan"
   },
-  "recipesView.scheduleDialogTitle": {
-    "defaultMessage": "{action} Jadwal"
+  "recipesView.scheduleDialogAddTitle": {
+    "defaultMessage": "Tambah Jadwal"
+  },
+  "recipesView.scheduleDialogEditTitle": {
+    "defaultMessage": "Edit Jadwal"
   },
   "recipesView.scheduleRemovedMsg": {
     "defaultMessage": "Resep tidak akan berjalan secara otomatis lagi"
@@ -3725,23 +3728,26 @@
   "scheduleModal.yaml": {
     "defaultMessage": "YAML"
   },
+  "schedulesView.addFromFileOrLink": {
+    "defaultMessage": "Dari YAML atau tautan"
+  },
   "schedulesView.confirmDelete": {
     "defaultMessage": "Hapus jadwal \"{id}\"? Resep akan tetap disimpan."
-  },
-  "schedulesView.createSchedule": {
-    "defaultMessage": "Buat Jadwal"
   },
   "schedulesView.deleteSchedule": {
     "defaultMessage": "Delete schedule"
   },
   "schedulesView.description": {
-    "defaultMessage": "Buat dan kelola tugas terjadwal untuk menjalankan resep secara otomatis pada waktu yang ditentukan."
+    "defaultMessage": "Jadwal adalah waktu jalan alur kerja. Tambahkan dari daftar Alur Kerja; halaman ini menampilkan dan mengelola cara jadwal berjalan."
   },
   "schedulesView.edit": {
     "defaultMessage": "Edit"
   },
   "schedulesView.errorPrefix": {
     "defaultMessage": "Kesalahan: {error}"
+  },
+  "schedulesView.goToWorkflows": {
+    "defaultMessage": "Tambah dari Alur Kerja"
   },
   "schedulesView.inspect": {
     "defaultMessage": "Periksa"
@@ -3772,6 +3778,9 @@
   },
   "schedulesView.noSchedules": {
     "defaultMessage": "Belum ada jadwal"
+  },
+  "schedulesView.noSchedulesDescription": {
+    "defaultMessage": "Jadwal melekat pada sebuah alur kerja. Pilih alur kerja dan beri waktu, atau mulai dari file YAML atau tautan dalam."
   },
   "schedulesView.pause": {
     "defaultMessage": "Jeda"

@@ -3398,8 +3398,11 @@
   "recipesView.save": {
     "defaultMessage": "Simpan"
   },
-  "recipesView.scheduleDialogTitle": {
-    "defaultMessage": "{action} Jadual"
+  "recipesView.scheduleDialogAddTitle": {
+    "defaultMessage": "Tambah Jadual"
+  },
+  "recipesView.scheduleDialogEditTitle": {
+    "defaultMessage": "Edit Jadual"
   },
   "recipesView.scheduleRemovedMsg": {
     "defaultMessage": "Resipi tidak lagi akan berjalan secara automatik"
@@ -3725,23 +3728,26 @@
   "scheduleModal.yaml": {
     "defaultMessage": "YAML"
   },
+  "schedulesView.addFromFileOrLink": {
+    "defaultMessage": "Daripada YAML atau pautan"
+  },
   "schedulesView.confirmDelete": {
     "defaultMessage": "Alih keluar jadual \"{id}\"? Resipi akan dikekalkan."
-  },
-  "schedulesView.createSchedule": {
-    "defaultMessage": "Cipta Jadual"
   },
   "schedulesView.deleteSchedule": {
     "defaultMessage": "Delete schedule"
   },
   "schedulesView.description": {
-    "defaultMessage": "Cipta dan urus tugas berjadual untuk menjalankan resipi secara automatik pada masa yang ditentukan."
+    "defaultMessage": "Jadual ialah masa larian aliran kerja. Tambah daripada senarai Aliran Kerja; halaman ini menunjukkan dan mengurus cara jadual berjalan."
   },
   "schedulesView.edit": {
     "defaultMessage": "Edit"
   },
   "schedulesView.errorPrefix": {
     "defaultMessage": "Ralat: {error}"
+  },
+  "schedulesView.goToWorkflows": {
+    "defaultMessage": "Tambah daripada Aliran Kerja"
   },
   "schedulesView.inspect": {
     "defaultMessage": "Periksa"
@@ -3772,6 +3778,9 @@
   },
   "schedulesView.noSchedules": {
     "defaultMessage": "Tiada jadual lagi"
+  },
+  "schedulesView.noSchedulesDescription": {
+    "defaultMessage": "Jadual tergantung pada aliran kerja. Pilih aliran kerja dan beri masa, atau mula daripada fail YAML atau pautan dalam."
   },
   "schedulesView.pause": {
     "defaultMessage": "Jeda"

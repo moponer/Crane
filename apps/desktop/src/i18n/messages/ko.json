@@ -3398,8 +3398,11 @@
   "recipesView.save": {
     "defaultMessage": "저장"
   },
-  "recipesView.scheduleDialogTitle": {
-    "defaultMessage": "{action} 일정"
+  "recipesView.scheduleDialogAddTitle": {
+    "defaultMessage": "일정 추가"
+  },
+  "recipesView.scheduleDialogEditTitle": {
+    "defaultMessage": "일정 편집"
   },
   "recipesView.scheduleRemovedMsg": {
     "defaultMessage": "레시피가 더 이상 자동으로 실행되지 않습니다."
@@ -3725,23 +3728,26 @@
   "scheduleModal.yaml": {
     "defaultMessage": "YAML"
   },
+  "schedulesView.addFromFileOrLink": {
+    "defaultMessage": "YAML 또는 링크에서"
+  },
   "schedulesView.confirmDelete": {
     "defaultMessage": "일정 \"{id}\"을(를) 삭제하시겠습니까? 레시피는 유지됩니다."
-  },
-  "schedulesView.createSchedule": {
-    "defaultMessage": "일정 생성"
   },
   "schedulesView.deleteSchedule": {
     "defaultMessage": "Delete schedule"
   },
   "schedulesView.description": {
-    "defaultMessage": "지정된 시간에 자동으로 레시피를 실행하는 예약된 작업을 생성하고 관리하세요."
+    "defaultMessage": "일정은 워크플로의 실행 시간입니다. 워크플로 목록에서 추가하세요. 이 페이지에서는 실행 상태를 확인하고 관리합니다."
   },
   "schedulesView.edit": {
     "defaultMessage": "편집"
   },
   "schedulesView.errorPrefix": {
     "defaultMessage": "오류: {error}"
+  },
+  "schedulesView.goToWorkflows": {
+    "defaultMessage": "워크플로에서 추가"
   },
   "schedulesView.inspect": {
     "defaultMessage": "검사"
@@ -3772,6 +3778,9 @@
   },
   "schedulesView.noSchedules": {
     "defaultMessage": "아직 일정이 없습니다"
+  },
+  "schedulesView.noSchedulesDescription": {
+    "defaultMessage": "일정은 워크플로에 속합니다. 워크플로를 골라 시간을 지정하거나 YAML 파일이나 딥링크에서 시작하세요."
   },
   "schedulesView.pause": {
     "defaultMessage": "일시 중지"

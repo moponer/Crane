@@ -3398,8 +3398,11 @@
   "recipesView.save": {
     "defaultMessage": "Speichern"
   },
-  "recipesView.scheduleDialogTitle": {
-    "defaultMessage": "Zeitplan {action}"
+  "recipesView.scheduleDialogAddTitle": {
+    "defaultMessage": "Zeitplan hinzufügen"
+  },
+  "recipesView.scheduleDialogEditTitle": {
+    "defaultMessage": "Zeitplan bearbeiten"
   },
   "recipesView.scheduleRemovedMsg": {
     "defaultMessage": "Das Rezept wird nicht mehr automatisch ausgeführt"
@@ -3725,23 +3728,26 @@
   "scheduleModal.yaml": {
     "defaultMessage": "YAML"
   },
+  "schedulesView.addFromFileOrLink": {
+    "defaultMessage": "Aus YAML oder Link"
+  },
   "schedulesView.confirmDelete": {
     "defaultMessage": "Zeitplan \"{id}\" entfernen? Das Rezept bleibt erhalten."
-  },
-  "schedulesView.createSchedule": {
-    "defaultMessage": "Zeitplan erstellen"
   },
   "schedulesView.deleteSchedule": {
     "defaultMessage": "Delete schedule"
   },
   "schedulesView.description": {
-    "defaultMessage": "Erstellen und verwalten Sie geplante Aufgaben, um Rezepte automatisch zu festgelegten Zeiten auszuführen."
+    "defaultMessage": "Zeitpläne sind die Laufzeiten von Workflows. Füge einen in der Workflow-Liste hinzu; diese Seite zeigt und verwaltet die Ausführung."
   },
   "schedulesView.edit": {
     "defaultMessage": "Bearbeiten"
   },
   "schedulesView.errorPrefix": {
     "defaultMessage": "Fehler: {error}"
+  },
+  "schedulesView.goToWorkflows": {
+    "defaultMessage": "Aus Workflows hinzufügen"
   },
   "schedulesView.inspect": {
     "defaultMessage": "Untersuchen"
@@ -3772,6 +3778,9 @@
   },
   "schedulesView.noSchedules": {
     "defaultMessage": "Noch keine Zeitpläne"
+  },
+  "schedulesView.noSchedulesDescription": {
+    "defaultMessage": "Ein Zeitplan gehört zu einem Workflow. Wähle einen Workflow und lege eine Zeit fest – oder starte mit einer YAML-Datei bzw. einem Deeplink."
   },
   "schedulesView.pause": {
     "defaultMessage": "Pausieren"

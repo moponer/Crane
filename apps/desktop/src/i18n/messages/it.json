@@ -3398,8 +3398,11 @@
   "recipesView.save": {
     "defaultMessage": "Salva"
   },
-  "recipesView.scheduleDialogTitle": {
-    "defaultMessage": "{action} pianificazione"
+  "recipesView.scheduleDialogAddTitle": {
+    "defaultMessage": "Aggiungi pianificazione"
+  },
+  "recipesView.scheduleDialogEditTitle": {
+    "defaultMessage": "Modifica pianificazione"
   },
   "recipesView.scheduleRemovedMsg": {
     "defaultMessage": "La ricetta non verrà più eseguita automaticamente"
@@ -3725,23 +3728,26 @@
   "scheduleModal.yaml": {
     "defaultMessage": "YAML"
   },
+  "schedulesView.addFromFileOrLink": {
+    "defaultMessage": "Da YAML o link"
+  },
   "schedulesView.confirmDelete": {
     "defaultMessage": "Rimuovere la pianificazione \"{id}\"? La ricetta verrà mantenuta."
-  },
-  "schedulesView.createSchedule": {
-    "defaultMessage": "Crea pianificazione"
   },
   "schedulesView.deleteSchedule": {
     "defaultMessage": "Delete schedule"
   },
   "schedulesView.description": {
-    "defaultMessage": "Crea e gestisci attività pianificate per eseguire le ricette automaticamente a orari specificati."
+    "defaultMessage": "Le pianificazioni sono gli orari di esecuzione dei workflow. Aggiungine una nell'elenco dei workflow; questa pagina mostra e gestisce la loro esecuzione."
   },
   "schedulesView.edit": {
     "defaultMessage": "Modifica"
   },
   "schedulesView.errorPrefix": {
     "defaultMessage": "Errore: {error}"
+  },
+  "schedulesView.goToWorkflows": {
+    "defaultMessage": "Aggiungi dai workflow"
   },
   "schedulesView.inspect": {
     "defaultMessage": "Ispeziona"
@@ -3772,6 +3778,9 @@
   },
   "schedulesView.noSchedules": {
     "defaultMessage": "Ancora nessuna pianificazione"
+  },
+  "schedulesView.noSchedulesDescription": {
+    "defaultMessage": "Una pianificazione appartiene a un workflow. Scegli un workflow e assegnagli un orario, oppure parti da un file YAML o un deep link."
   },
   "schedulesView.pause": {
     "defaultMessage": "Sospendi"

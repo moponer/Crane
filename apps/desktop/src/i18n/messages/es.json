@@ -3398,8 +3398,11 @@
   "recipesView.save": {
     "defaultMessage": "Guardar"
   },
-  "recipesView.scheduleDialogTitle": {
-    "defaultMessage": "{action} programación"
+  "recipesView.scheduleDialogAddTitle": {
+    "defaultMessage": "Añadir horario"
+  },
+  "recipesView.scheduleDialogEditTitle": {
+    "defaultMessage": "Editar horario"
   },
   "recipesView.scheduleRemovedMsg": {
     "defaultMessage": "La receta ya no se ejecutará automáticamente"
@@ -3725,23 +3728,26 @@
   "scheduleModal.yaml": {
     "defaultMessage": "YAML"
   },
+  "schedulesView.addFromFileOrLink": {
+    "defaultMessage": "Desde YAML o enlace"
+  },
   "schedulesView.confirmDelete": {
     "defaultMessage": "¿Quitar la programación \"{id}\"? La receta se conservará."
-  },
-  "schedulesView.createSchedule": {
-    "defaultMessage": "Crear programación"
   },
   "schedulesView.deleteSchedule": {
     "defaultMessage": "Delete schedule"
   },
   "schedulesView.description": {
-    "defaultMessage": "Crea y gestiona tareas programadas para ejecutar recetas automáticamente en los horarios que definas."
+    "defaultMessage": "Los horarios son las horas de ejecución de los flujos de trabajo. Añade uno en la lista de Flujos de trabajo; esta página muestra y gestiona su ejecución."
   },
   "schedulesView.edit": {
     "defaultMessage": "Editar"
   },
   "schedulesView.errorPrefix": {
     "defaultMessage": "Error: {error}"
+  },
+  "schedulesView.goToWorkflows": {
+    "defaultMessage": "Añadir desde Flujos de trabajo"
   },
   "schedulesView.inspect": {
     "defaultMessage": "Inspeccionar"
@@ -3772,6 +3778,9 @@
   },
   "schedulesView.noSchedules": {
     "defaultMessage": "Aún no hay programaciones"
+  },
+  "schedulesView.noSchedulesDescription": {
+    "defaultMessage": "Un horario pertenece a un flujo de trabajo. Elige un flujo de trabajo y asígnale una hora, o empieza desde un archivo YAML o un enlace profundo."
   },
   "schedulesView.pause": {
     "defaultMessage": "Pausar"

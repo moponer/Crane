@@ -260,9 +260,13 @@ const i18n = defineMessages({
     id: 'recipesView.searchRecipesPlaceholder',
     defaultMessage: 'Search recipes...',
   },
-  scheduleDialogTitle: {
-    id: 'recipesView.scheduleDialogTitle',
-    defaultMessage: '{action} Schedule',
+  scheduleDialogAddTitle: {
+    id: 'recipesView.scheduleDialogAddTitle',
+    defaultMessage: 'Add Schedule',
+  },
+  scheduleDialogEditTitle: {
+    id: 'recipesView.scheduleDialogEditTitle',
+    defaultMessage: 'Edit Schedule',
   },
   removeSchedule: {
     id: 'recipesView.removeSchedule',
@@ -894,9 +898,11 @@ export default function RecipesView() {
           <DialogContent className="max-w-md">
             <DialogHeader>
               <DialogTitle>
-                {intl.formatMessage(i18n.scheduleDialogTitle, {
-                  action: scheduleRecipeManifest.schedule_cron ? 'Edit' : 'Add',
-                })}
+                {intl.formatMessage(
+                  scheduleRecipeManifest.schedule_cron
+                    ? i18n.scheduleDialogEditTitle
+                    : i18n.scheduleDialogAddTitle
+                )}
               </DialogTitle>
             </DialogHeader>
             <div className="space-y-4">

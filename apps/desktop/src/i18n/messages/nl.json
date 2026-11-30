@@ -3398,8 +3398,11 @@
   "recipesView.save": {
     "defaultMessage": "Opslaan"
   },
-  "recipesView.scheduleDialogTitle": {
-    "defaultMessage": "{action} planning"
+  "recipesView.scheduleDialogAddTitle": {
+    "defaultMessage": "Planning toevoegen"
+  },
+  "recipesView.scheduleDialogEditTitle": {
+    "defaultMessage": "Planning bewerken"
   },
   "recipesView.scheduleRemovedMsg": {
     "defaultMessage": "Het recept loopt niet meer automatisch"
@@ -3725,23 +3728,26 @@
   "scheduleModal.yaml": {
     "defaultMessage": "YAML"
   },
+  "schedulesView.addFromFileOrLink": {
+    "defaultMessage": "Vanuit YAML of link"
+  },
   "schedulesView.confirmDelete": {
     "defaultMessage": "Planning \"{id}\" weghalen? Het recept blijft staan."
-  },
-  "schedulesView.createSchedule": {
-    "defaultMessage": "Planning maken"
   },
   "schedulesView.deleteSchedule": {
     "defaultMessage": "Delete schedule"
   },
   "schedulesView.description": {
-    "defaultMessage": "Maak en beheer taken die recepten automatisch op vaste tijden uitvoeren."
+    "defaultMessage": "Planningen zijn de looptijden van werkstromen. Voeg er een toe in de lijst met werkstromen; deze pagina toont en beheert hoe ze lopen."
   },
   "schedulesView.edit": {
     "defaultMessage": "Bewerken"
   },
   "schedulesView.errorPrefix": {
     "defaultMessage": "Fout: {error}"
+  },
+  "schedulesView.goToWorkflows": {
+    "defaultMessage": "Toevoegen vanuit werkstromen"
   },
   "schedulesView.inspect": {
     "defaultMessage": "Bekijken"
@@ -3772,6 +3778,9 @@
   },
   "schedulesView.noSchedules": {
     "defaultMessage": "Nog geen planningen"
+  },
+  "schedulesView.noSchedulesDescription": {
+    "defaultMessage": "Een planning hoort bij een werkstroom. Kies een werkstroom en geef die een tijd, of begin met een YAML-bestand of deeplink."
   },
   "schedulesView.pause": {
     "defaultMessage": "Pauzeren"

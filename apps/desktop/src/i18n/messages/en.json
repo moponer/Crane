@@ -3398,8 +3398,11 @@
   "recipesView.save": {
     "defaultMessage": "Save"
   },
-  "recipesView.scheduleDialogTitle": {
-    "defaultMessage": "{action} Schedule"
+  "recipesView.scheduleDialogAddTitle": {
+    "defaultMessage": "Add Schedule"
+  },
+  "recipesView.scheduleDialogEditTitle": {
+    "defaultMessage": "Edit Schedule"
   },
   "recipesView.scheduleRemovedMsg": {
     "defaultMessage": "Recipe will no longer run automatically"
@@ -3725,23 +3728,26 @@
   "scheduleModal.yaml": {
     "defaultMessage": "YAML"
   },
+  "schedulesView.addFromFileOrLink": {
+    "defaultMessage": "From YAML or link"
+  },
   "schedulesView.confirmDelete": {
     "defaultMessage": "Remove schedule \"{id}\"? The recipe will be kept."
-  },
-  "schedulesView.createSchedule": {
-    "defaultMessage": "Create Schedule"
   },
   "schedulesView.deleteSchedule": {
     "defaultMessage": "Delete schedule"
   },
   "schedulesView.description": {
-    "defaultMessage": "Create and manage scheduled tasks to run recipes automatically at specified times."
+    "defaultMessage": "Schedules are the run times of workflows. Add one from the Workflows list; this page shows and manages how they run."
   },
   "schedulesView.edit": {
     "defaultMessage": "Edit"
   },
   "schedulesView.errorPrefix": {
     "defaultMessage": "Error: {error}"
+  },
+  "schedulesView.goToWorkflows": {
+    "defaultMessage": "Add from Workflows"
   },
   "schedulesView.inspect": {
     "defaultMessage": "Inspect"
@@ -3772,6 +3778,9 @@
   },
   "schedulesView.noSchedules": {
     "defaultMessage": "No schedules yet"
+  },
+  "schedulesView.noSchedulesDescription": {
+    "defaultMessage": "A schedule belongs to a workflow. Pick a workflow and give it a time, or start from a YAML file or deep link."
   },
   "schedulesView.pause": {
     "defaultMessage": "Pause"

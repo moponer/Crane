@@ -3421,8 +3421,11 @@
   "recipesView.save": {
     "defaultMessage": "儲存"
   },
-  "recipesView.scheduleDialogTitle": {
-    "defaultMessage": "{action}排程"
+  "recipesView.scheduleDialogAddTitle": {
+    "defaultMessage": "新增計畫"
+  },
+  "recipesView.scheduleDialogEditTitle": {
+    "defaultMessage": "編輯計畫"
   },
   "recipesView.scheduleRemovedMsg": {
     "defaultMessage": "食譜將不再自動執行"
@@ -3748,23 +3751,26 @@
   "scheduleModal.yaml": {
     "defaultMessage": "YAML"
   },
+  "schedulesView.addFromFileOrLink": {
+    "defaultMessage": "從 YAML 或連結建立"
+  },
   "schedulesView.confirmDelete": {
     "defaultMessage": "移除排程「{id}」？食譜將會保留。"
-  },
-  "schedulesView.createSchedule": {
-    "defaultMessage": "建立排程"
   },
   "schedulesView.deleteSchedule": {
     "defaultMessage": "刪除排程"
   },
   "schedulesView.description": {
-    "defaultMessage": "建立並管理排程任務，以在指定時間自動執行食譜。"
+    "defaultMessage": "定時計畫是工作流的執行時間。請到「工作流」清單為工作流新增計畫；本頁用於檢視與管理它們的執行情況。"
   },
   "schedulesView.edit": {
     "defaultMessage": "編輯"
   },
   "schedulesView.errorPrefix": {
     "defaultMessage": "錯誤：{error}"
+  },
+  "schedulesView.goToWorkflows": {
+    "defaultMessage": "去工作流新增計畫"
   },
   "schedulesView.inspect": {
     "defaultMessage": "檢查"
@@ -3795,6 +3801,9 @@
   },
   "schedulesView.noSchedules": {
     "defaultMessage": "尚無排程"
+  },
+  "schedulesView.noSchedulesDescription": {
+    "defaultMessage": "定時計畫掛在工作流上。到工作流清單挑一個工作流設定執行時間，也可以直接從 YAML 檔案或深層連結建立。"
   },
   "schedulesView.pause": {
     "defaultMessage": "暫停"

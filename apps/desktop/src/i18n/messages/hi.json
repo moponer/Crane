@@ -3398,8 +3398,11 @@
   "recipesView.save": {
     "defaultMessage": "सहेजें"
   },
-  "recipesView.scheduleDialogTitle": {
-    "defaultMessage": "{action} अनुसूची"
+  "recipesView.scheduleDialogAddTitle": {
+    "defaultMessage": "शेड्यूल जोड़ें"
+  },
+  "recipesView.scheduleDialogEditTitle": {
+    "defaultMessage": "शेड्यूल संपादित करें"
   },
   "recipesView.scheduleRemovedMsg": {
     "defaultMessage": "रेसिपी अब स्वचालित रूप से नहीं चलेगी"
@@ -3725,23 +3728,26 @@
   "scheduleModal.yaml": {
     "defaultMessage": "YAML"
   },
+  "schedulesView.addFromFileOrLink": {
+    "defaultMessage": "YAML या लिंक से"
+  },
   "schedulesView.confirmDelete": {
     "defaultMessage": "शेड्यूल \"{id}\" हटाएं? रेसिपी रखा जाएगा."
-  },
-  "schedulesView.createSchedule": {
-    "defaultMessage": "शेड्यूल बनाएं"
   },
   "schedulesView.deleteSchedule": {
     "defaultMessage": "Delete schedule"
   },
   "schedulesView.description": {
-    "defaultMessage": "निर्दिष्ट समय पर व्यंजनों को स्वचालित रूप से चलाने के लिए निर्धारित कार्य बनाएं और प्रबंधित करें।"
+    "defaultMessage": "शेड्यूल वर्कफ़्लो के चलने का समय हैं। वर्कफ़्लो सूची में एक जोड़ें; यह पेज उनके चलने की स्थिति दिखाता और संभालता है।"
   },
   "schedulesView.edit": {
     "defaultMessage": "संपादित करें"
   },
   "schedulesView.errorPrefix": {
     "defaultMessage": "त्रुटि: {error}"
+  },
+  "schedulesView.goToWorkflows": {
+    "defaultMessage": "वर्कफ़्लो से जोड़ें"
   },
   "schedulesView.inspect": {
     "defaultMessage": "निरीक्षण करें"
@@ -3772,6 +3778,9 @@
   },
   "schedulesView.noSchedules": {
     "defaultMessage": "अभी तक कोई शेड्यूल नहीं है"
+  },
+  "schedulesView.noSchedulesDescription": {
+    "defaultMessage": "शेड्यूल किसी वर्कफ़्लो से जुड़ा होता है। कोई वर्कफ़्लो चुनें और उसे समय दें, या YAML फ़ाइल या डीप लिंक से शुरू करें।"
   },
   "schedulesView.pause": {
     "defaultMessage": "विराम"

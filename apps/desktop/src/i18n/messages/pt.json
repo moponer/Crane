@@ -3398,8 +3398,11 @@
   "recipesView.save": {
     "defaultMessage": "Guardar"
   },
-  "recipesView.scheduleDialogTitle": {
-    "defaultMessage": "{action} agendamento"
+  "recipesView.scheduleDialogAddTitle": {
+    "defaultMessage": "Adicionar agendamento"
+  },
+  "recipesView.scheduleDialogEditTitle": {
+    "defaultMessage": "Editar agendamento"
   },
   "recipesView.scheduleRemovedMsg": {
     "defaultMessage": "A receita já não será executada automaticamente"
@@ -3725,23 +3728,26 @@
   "scheduleModal.yaml": {
     "defaultMessage": "YAML"
   },
+  "schedulesView.addFromFileOrLink": {
+    "defaultMessage": "De YAML ou link"
+  },
   "schedulesView.confirmDelete": {
     "defaultMessage": "Remover o agendamento \"{id}\"? A receita será mantida."
-  },
-  "schedulesView.createSchedule": {
-    "defaultMessage": "Criar agendamento"
   },
   "schedulesView.deleteSchedule": {
     "defaultMessage": "Delete schedule"
   },
   "schedulesView.description": {
-    "defaultMessage": "Crie e faça a gestão de tarefas agendadas para executar receitas automaticamente em horários específicos."
+    "defaultMessage": "Os agendamentos são os horários de execução dos fluxos de trabalho. Adicione um na lista de fluxos de trabalho; esta página mostra e gerencia a execução."
   },
   "schedulesView.edit": {
     "defaultMessage": "Editar"
   },
   "schedulesView.errorPrefix": {
     "defaultMessage": "Erro: {error}"
+  },
+  "schedulesView.goToWorkflows": {
+    "defaultMessage": "Adicionar de fluxos de trabalho"
   },
   "schedulesView.inspect": {
     "defaultMessage": "Inspecionar"
@@ -3772,6 +3778,9 @@
   },
   "schedulesView.noSchedules": {
     "defaultMessage": "Ainda não há agendamentos"
+  },
+  "schedulesView.noSchedulesDescription": {
+    "defaultMessage": "Um agendamento pertence a um fluxo de trabalho. Escolha um fluxo de trabalho e defina um horário, ou comece por um arquivo YAML ou link profundo."
   },
   "schedulesView.pause": {
     "defaultMessage": "Pausar"

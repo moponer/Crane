@@ -3398,8 +3398,11 @@
   "recipesView.save": {
     "defaultMessage": "Enregistrer"
   },
-  "recipesView.scheduleDialogTitle": {
-    "defaultMessage": "{action} la planification"
+  "recipesView.scheduleDialogAddTitle": {
+    "defaultMessage": "Ajouter une planification"
+  },
+  "recipesView.scheduleDialogEditTitle": {
+    "defaultMessage": "Modifier la planification"
   },
   "recipesView.scheduleRemovedMsg": {
     "defaultMessage": "La recette ne s'exécutera plus automatiquement"
@@ -3725,23 +3728,26 @@
   "scheduleModal.yaml": {
     "defaultMessage": "YAML"
   },
+  "schedulesView.addFromFileOrLink": {
+    "defaultMessage": "Depuis un YAML ou un lien"
+  },
   "schedulesView.confirmDelete": {
     "defaultMessage": "Supprimer la planification « {id} » ? La recette sera conservée."
-  },
-  "schedulesView.createSchedule": {
-    "defaultMessage": "Créer une planification"
   },
   "schedulesView.deleteSchedule": {
     "defaultMessage": "Delete schedule"
   },
   "schedulesView.description": {
-    "defaultMessage": "Créez et gérez des tâches planifiées pour exécuter automatiquement des recettes aux heures spécifiées."
+    "defaultMessage": "Les planifications sont les horaires d'exécution des workflows. Ajoutez-en une dans la liste des workflows ; cette page affiche et gère leur exécution."
   },
   "schedulesView.edit": {
     "defaultMessage": "Modifier"
   },
   "schedulesView.errorPrefix": {
     "defaultMessage": "Erreur : {error}"
+  },
+  "schedulesView.goToWorkflows": {
+    "defaultMessage": "Ajouter depuis les workflows"
   },
   "schedulesView.inspect": {
     "defaultMessage": "Inspecter"
@@ -3772,6 +3778,9 @@
   },
   "schedulesView.noSchedules": {
     "defaultMessage": "Aucune planification pour le moment"
+  },
+  "schedulesView.noSchedulesDescription": {
+    "defaultMessage": "Une planification appartient à un workflow. Choisissez un workflow et donnez-lui une heure, ou partez d'un fichier YAML ou d'un lien profond."
   },
   "schedulesView.pause": {
     "defaultMessage": "Mettre en pause"

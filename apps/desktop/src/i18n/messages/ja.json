@@ -3398,8 +3398,11 @@
   "recipesView.save": {
     "defaultMessage": "保存"
   },
-  "recipesView.scheduleDialogTitle": {
-    "defaultMessage": "スケジュールを{action}"
+  "recipesView.scheduleDialogAddTitle": {
+    "defaultMessage": "スケジュールを追加"
+  },
+  "recipesView.scheduleDialogEditTitle": {
+    "defaultMessage": "スケジュールを編集"
   },
   "recipesView.scheduleRemovedMsg": {
     "defaultMessage": "レシピは自動実行されなくなります"
@@ -3725,23 +3728,26 @@
   "scheduleModal.yaml": {
     "defaultMessage": "YAML"
   },
+  "schedulesView.addFromFileOrLink": {
+    "defaultMessage": "YAML またはリンクから"
+  },
   "schedulesView.confirmDelete": {
     "defaultMessage": "スケジュール「{id}」を削除しますか？レシピは保持されます。"
-  },
-  "schedulesView.createSchedule": {
-    "defaultMessage": "スケジュールを作成"
   },
   "schedulesView.deleteSchedule": {
     "defaultMessage": "Delete schedule"
   },
   "schedulesView.description": {
-    "defaultMessage": "指定した時刻にレシピを自動実行するスケジュールタスクを作成・管理します。"
+    "defaultMessage": "スケジュールはワークフローの実行時刻です。ワークフロー一覧から追加してください。このページでは実行状況の確認と管理ができます。"
   },
   "schedulesView.edit": {
     "defaultMessage": "編集"
   },
   "schedulesView.errorPrefix": {
     "defaultMessage": "エラー: {error}"
+  },
+  "schedulesView.goToWorkflows": {
+    "defaultMessage": "ワークフローから追加"
   },
   "schedulesView.inspect": {
     "defaultMessage": "確認"
@@ -3772,6 +3778,9 @@
   },
   "schedulesView.noSchedules": {
     "defaultMessage": "スケジュールはまだありません"
+  },
+  "schedulesView.noSchedulesDescription": {
+    "defaultMessage": "スケジュールはワークフローに紐づきます。ワークフローを選んで時刻を設定するか、YAML ファイルやディープリンクから作成できます。"
   },
   "schedulesView.pause": {
     "defaultMessage": "一時停止"

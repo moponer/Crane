@@ -3398,8 +3398,11 @@
   "recipesView.save": {
     "defaultMessage": "Сохранить"
   },
-  "recipesView.scheduleDialogTitle": {
-    "defaultMessage": "{action} расписание"
+  "recipesView.scheduleDialogAddTitle": {
+    "defaultMessage": "Добавить расписание"
+  },
+  "recipesView.scheduleDialogEditTitle": {
+    "defaultMessage": "Изменить расписание"
   },
   "recipesView.scheduleRemovedMsg": {
     "defaultMessage": "Рецепт больше не будет запускаться автоматически"
@@ -3725,23 +3728,26 @@
   "scheduleModal.yaml": {
     "defaultMessage": "YAML"
   },
+  "schedulesView.addFromFileOrLink": {
+    "defaultMessage": "Из YAML или по ссылке"
+  },
   "schedulesView.confirmDelete": {
     "defaultMessage": "Удалить расписание «{id}»? Рецепт будет сохранен."
-  },
-  "schedulesView.createSchedule": {
-    "defaultMessage": "Создать расписание"
   },
   "schedulesView.deleteSchedule": {
     "defaultMessage": "Delete schedule"
   },
   "schedulesView.description": {
-    "defaultMessage": "Создавайте и управляйте запланированными задачами для автоматического запуска рецептов в заданное время."
+    "defaultMessage": "Расписания — это время запуска рабочих процессов. Добавьте расписание в списке рабочих процессов; на этой странице видно, как они выполняются, и можно ими управлять."
   },
   "schedulesView.edit": {
     "defaultMessage": "Изменить"
   },
   "schedulesView.errorPrefix": {
     "defaultMessage": "Ошибка: {error}"
+  },
+  "schedulesView.goToWorkflows": {
+    "defaultMessage": "Добавить из рабочих процессов"
   },
   "schedulesView.inspect": {
     "defaultMessage": "Проверить"
@@ -3772,6 +3778,9 @@
   },
   "schedulesView.noSchedules": {
     "defaultMessage": "Расписаний пока нет"
+  },
+  "schedulesView.noSchedulesDescription": {
+    "defaultMessage": "Расписание принадлежит рабочему процессу. Выберите рабочий процесс и задайте время либо начните с YAML-файла или диплинка."
   },
   "schedulesView.pause": {
     "defaultMessage": "Пауза"

@@ -3398,8 +3398,11 @@
   "recipesView.save": {
     "defaultMessage": "Kaydet"
   },
-  "recipesView.scheduleDialogTitle": {
-    "defaultMessage": "{action} Programı"
+  "recipesView.scheduleDialogAddTitle": {
+    "defaultMessage": "Zamanlama ekle"
+  },
+  "recipesView.scheduleDialogEditTitle": {
+    "defaultMessage": "Zamanlamayı düzenle"
   },
   "recipesView.scheduleRemovedMsg": {
     "defaultMessage": "Tarif artık otomatik olarak çalışmayacak"
@@ -3725,23 +3728,26 @@
   "scheduleModal.yaml": {
     "defaultMessage": "YAML"
   },
+  "schedulesView.addFromFileOrLink": {
+    "defaultMessage": "YAML veya bağlantıdan"
+  },
   "schedulesView.confirmDelete": {
     "defaultMessage": "\"{id}\" programı kaldırılsın mı? Tarif saklanacak."
-  },
-  "schedulesView.createSchedule": {
-    "defaultMessage": "Program Oluştur"
   },
   "schedulesView.deleteSchedule": {
     "defaultMessage": "Delete schedule"
   },
   "schedulesView.description": {
-    "defaultMessage": "Tarifleri belirli zamanlarda otomatik olarak çalıştırmak için zamanlanmış görevler oluşturun ve yönetin."
+    "defaultMessage": "Zamanlamalar iş akışlarının çalışma saatleridir. İş akışları listesinden ekleyin; bu sayfa çalışma durumunu gösterir ve yönetir."
   },
   "schedulesView.edit": {
     "defaultMessage": "Düzenle"
   },
   "schedulesView.errorPrefix": {
     "defaultMessage": "Hata: {error}"
+  },
+  "schedulesView.goToWorkflows": {
+    "defaultMessage": "İş akışlarından ekle"
   },
   "schedulesView.inspect": {
     "defaultMessage": "İncele"
@@ -3772,6 +3778,9 @@
   },
   "schedulesView.noSchedules": {
     "defaultMessage": "Henüz program yok"
+  },
+  "schedulesView.noSchedulesDescription": {
+    "defaultMessage": "Bir zamanlama bir iş akışına aittir. Bir iş akışı seçip saat verin ya da bir YAML dosyası veya derin bağlantıyla başlayın."
   },
   "schedulesView.pause": {
     "defaultMessage": "Duraklat"

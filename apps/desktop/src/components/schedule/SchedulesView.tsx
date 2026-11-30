@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useLocation } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import type { ScheduledJobDto } from '@aaif/goose-acp-client';
 import {
   acpListSchedules,
@@ -28,6 +28,8 @@ import {
   Square,
   Eye,
   CircleDotDashed,
+  ArrowRight,
+  FileUp,
 } from 'lucide-react';
 import { NewSchedulePayload, ScheduleModal } from './ScheduleModal';
 import ScheduleDetailView from './ScheduleDetailView';
@@ -52,15 +54,27 @@ const i18n = defineMessages({
   scheduler: { id: 'schedulesView.scheduler', defaultMessage: 'Scheduler' },
   refreshing: { id: 'schedulesView.refreshing', defaultMessage: 'Refreshing...' },
   refresh: { id: 'schedulesView.refresh', defaultMessage: 'Refresh' },
-  createSchedule: { id: 'schedulesView.createSchedule', defaultMessage: 'Create Schedule' },
+  goToWorkflows: { id: 'schedulesView.goToWorkflows', defaultMessage: 'Add from Workflows' },
+  addFromFileOrLink: {
+    id: 'schedulesView.addFromFileOrLink',
+    defaultMessage: 'From YAML or link',
+  },
   description: {
     id: 'schedulesView.description',
     defaultMessage:
-      'Create and manage scheduled tasks to run recipes automatically at specified times.',
+      'Schedules are the run times of workflows. Add one from the Workflows list; this page shows and manages how they run.',
   },
   errorPrefix: { id: 'schedulesView.errorPrefix', defaultMessage: 'Error: {error}' },
   noSchedules: { id: 'schedulesView.noSchedules', defaultMessage: 'No schedules yet' },
-  loadingSchedules: { id: 'schedulesView.loadingSchedules', defaultMessage: 'Loading schedules...' },
+  noSchedulesDescription: {
+    id: 'schedulesView.noSchedulesDescription',
+    defaultMessage:
+      'A schedule belongs to a workflow. Pick a workflow and give it a time, or start from a YAML file or deep link.',
+  },
+  loadingSchedules: {
+    id: 'schedulesView.loadingSchedules',
+    defaultMessage: 'Loading schedules...',
+  },
   scheduleUpdated: { id: 'schedulesView.scheduleUpdated', defaultMessage: 'Schedule Updated' },
   scheduleUpdatedMsg: {
     id: 'schedulesView.scheduleUpdatedMsg',
@@ -160,9 +174,7 @@ const ScheduleRow: React.FC<{
                 variant="ghost"
                 size="sm"
                 aria-label={
-                  job.paused
-                    ? intl.formatMessage(i18n.resume)
-                    : intl.formatMessage(i18n.pause)
+                  job.paused ? intl.formatMessage(i18n.resume) : intl.formatMessage(i18n.pause)
                 }
               >
                 {job.paused ? <Play className="size-4" /> : <Pause className="size-4" />}
@@ -211,6 +223,7 @@ const ScheduleRow: React.FC<{
 const SchedulesView = () => {
   const intl = useIntl();
   const location = useLocation();
+  const navigate = useNavigate();
   const [schedules, setSchedules] = useState<ScheduledJobDto[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -466,6 +479,12 @@ const SchedulesView = () => {
     setViewingScheduleId(id);
   };
 
+  // 创建计划的唯一主入口在工作流列表：这里只跳转过去，不再就地选已保存的工作流。
+  const goToWorkflows = () => {
+    navigate('/recipes');
+  };
+
+  // 保留旧能力：尚未保存成工作流的 YAML 文件 / crane://recipe 链接仍可直接建计划。
   const openCreateModal = () => {
     setSubmitApiError(null);
     setIsModalOpen(true);
@@ -490,17 +509,30 @@ const SchedulesView = () => {
             <Button
               onClick={handleRefresh}
               disabled={isRefreshing || isLoading}
-              variant="outline"
+              variant="ghost"
               size="sm"
+              className="size-8 p-0"
+              aria-label={
+                isRefreshing
+                  ? intl.formatMessage(i18n.refreshing)
+                  : intl.formatMessage(i18n.refresh)
+              }
+              title={
+                isRefreshing
+                  ? intl.formatMessage(i18n.refreshing)
+                  : intl.formatMessage(i18n.refresh)
+              }
             >
               <RefreshCw className={`size-4 ${isRefreshing ? 'animate-spin' : ''}`} />
-              {isRefreshing
-                ? intl.formatMessage(i18n.refreshing)
-                : intl.formatMessage(i18n.refresh)}
             </Button>
-            <Button onClick={openCreateModal} size="sm">
+            <Button onClick={openCreateModal} variant="outline" size="sm">
+              <FileUp className="size-4" />
+              {intl.formatMessage(i18n.addFromFileOrLink)}
+            </Button>
+            <Button onClick={goToWorkflows} size="sm">
               <Plus className="size-4" />
-              {intl.formatMessage(i18n.createSchedule)}
+              {intl.formatMessage(i18n.goToWorkflows)}
+              <ArrowRight className="size-4" />
             </Button>
           </>
         }
@@ -519,11 +551,19 @@ const SchedulesView = () => {
           <EmptyState
             icon={<CircleDotDashed className="size-5" />}
             title={intl.formatMessage(i18n.noSchedules)}
+            description={intl.formatMessage(i18n.noSchedulesDescription)}
             action={
-              <Button onClick={openCreateModal} size="sm">
-                <Plus className="size-4" />
-                {intl.formatMessage(i18n.createSchedule)}
-              </Button>
+              <div className="flex items-center gap-2">
+                <Button onClick={openCreateModal} variant="outline" size="sm">
+                  <FileUp className="size-4" />
+                  {intl.formatMessage(i18n.addFromFileOrLink)}
+                </Button>
+                <Button onClick={goToWorkflows} size="sm">
+                  <Plus className="size-4" />
+                  {intl.formatMessage(i18n.goToWorkflows)}
+                  <ArrowRight className="size-4" />
+                </Button>
+              </div>
             }
           />
         )}
