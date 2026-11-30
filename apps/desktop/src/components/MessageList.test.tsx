@@ -110,6 +110,20 @@ describe('MessageList render isolation', () => {
     append.mockClear();
   });
 
+  it('does not render assistant messages without visible content', () => {
+    renderList([
+      message('user-1', 'user', [{ type: 'text', text: 'Go' }]),
+      message('empty-1', 'assistant', []),
+      message('empty-2', 'assistant', [{ type: 'text', text: '  \n  ' }]),
+      message('tool-1', 'assistant', [toolRequest('tool-1')]),
+    ]);
+
+    expect(renderCounts.has('user-1')).toBe(true);
+    expect(renderCounts.has('empty-1')).toBe(false);
+    expect(renderCounts.has('empty-2')).toBe(false);
+    expect(renderCounts.has('tool-1')).toBe(true);
+  });
+
   it('does not rerender historical rows from cloned equivalent messages', () => {
     const messages = [
       message('assistant-1', 'assistant', [{ type: 'text', text: 'First' }]),

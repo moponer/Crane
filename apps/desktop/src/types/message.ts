@@ -459,3 +459,34 @@ export function getElicitationContent(
       content.type === 'actionRequired' && content.data.actionType === 'elicitation'
   );
 }
+
+/**
+ * True when an assistant message has something visible to render.
+ *
+ * The ACP adapter emits usage-only and whitespace-only assistant messages while
+ * a run is streaming; rendering those produced an empty row plus the list gap
+ * between "thinking" and tool calls.
+ */
+export function hasRenderableAssistantContent(message: Message): boolean {
+  if (message.role !== 'assistant') {
+    return true;
+  }
+
+  const { textContent, imagePaths } = getTextAndImageContent(message);
+  if (textContent.trim().length > 0 || imagePaths.length > 0) {
+    return true;
+  }
+  if (getThinkingContent(message)) {
+    return true;
+  }
+  if (getToolRequests(message).length > 0) {
+    return true;
+  }
+  if (getToolConfirmationContent(message) !== undefined) {
+    return true;
+  }
+  if (getElicitationContent(message) !== undefined) {
+    return true;
+  }
+  return message.metadata.outputTokenLimitReached === true;
+}

@@ -17,6 +17,7 @@ import type {
   NotificationEvent,
   SystemNotificationContent,
 } from '../types/message';
+import { hasRenderableAssistantContent } from '../types/message';
 import { getModelDisplayName } from './settings/models/predefinedModelsUtils';
 import {
   deriveMessageRowContexts,
@@ -115,6 +116,13 @@ function MessageRowComponent({
   }
 
   const hasOnlyToolResponses = message.content.every((content) => content.type === 'toolResponse');
+
+  // Usage-only / whitespace-only assistant messages (very common mid-stream)
+  // would otherwise render an empty row plus its top margin — the blank strips
+  // users see between "thinking" and tool calls.
+  if (!isUser && !modelChangeMessage && !hasRenderableAssistantContent(message)) {
+    return null;
+  }
 
   return (
     <Fragment>
