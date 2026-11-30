@@ -5347,5 +5347,107 @@
   },
   "sessionActionsHeader.saveAsRecipe": {
     "defaultMessage": "Save session as recipe"
+  },
+  "baseChat.liveVoiceGreeting": {
+    "defaultMessage": "こんにちは！何をお手伝いしましょうか？"
+  },
+  "gooseMessage.outputTokenLimitBeforeContent": {
+    "defaultMessage": "コンテンツを返す前に、応答がモデルの出力トークン上限に達しました。"
+  },
+  "gooseMessage.outputTokenLimitIncomplete": {
+    "defaultMessage": "応答がモデルの出力トークン上限に達したため、不完全な可能性があります。"
+  },
+  "markdownContent.compactionComplete": {
+    "defaultMessage": "圧縮が完了しました"
+  },
+  "markdownContent.engineCompactError": {
+    "defaultMessage": "圧縮中にこのエラーが発生しました: {detail}"
+  },
+  "markdownContent.engineError": {
+    "defaultMessage": "このエラーが発生しました: {detail} 一時的または回復可能なエラーだと思われる場合は、再試行してください。"
+  },
+  "sessionActionsHeader.mcpLabel": {
+    "defaultMessage": "MCP"
+  },
+  "sessionActionsHeader.noMcp": {
+    "defaultMessage": "有効な MCP サーバーはありません"
+  },
+  "sessionActionsHeader.noPlugins": {
+    "defaultMessage": "有効なプラグインはありません"
+  },
+  "sessionActionsHeader.pluginsLabel": {
+    "defaultMessage": "プラグイン"
+  },
+  "sessionActionsHeader.toggleSidebar": {
+    "defaultMessage": "サイドバーを切り替え"
+  },
+  "systemNotification.autoCompacting": {
+    "defaultMessage": "自動圧縮のしきい値 {threshold}k トークンを超えました。自動圧縮を実行しています…"
+  },
+  "systemNotification.compactionComplete": {
+    "defaultMessage": "圧縮が完了しました"
+  },
+  "toolCallWithResponse.approvalRequired": {
+    "defaultMessage": "承認が必要です"
+  },
+  "toolConfirmation.approvalRequired": {
+    "defaultMessage": "承認が必要です"
+  },
+  "titleBar.minimize": {
+    "defaultMessage": "最小化"
+  },
+  "titleBar.maximizeRestore": {
+    "defaultMessage": "最大化または元に戻す"
+  },
+  "titleBar.close": {
+    "defaultMessage": "閉じる"
+  },
+  "previewPanel.loading": {
+    "defaultMessage": "読み込み中…"
+  },
+  "previewPanel.unsupported": {
+    "defaultMessage": "このファイルはここでプレビューできません。上のボタンからシステムで開いてください。"
+  },
+  "previewPanel.openInSystem": {
+    "defaultMessage": "システムで開く"
+  },
+  "previewPanel.closePreview": {
+    "defaultMessage": "プレビューを閉じる"
+  },
+  "modelSettingsPanel.autoPlaceholder": {
+    "defaultMessage": "自動"
+  },
+  "modelSettingsPanel.unlimitedPlaceholder": {
+    "defaultMessage": "無制限"
+  },
+  "modelSettingsPanel.allPlaceholder": {
+    "defaultMessage": "すべて"
+  },
+  "modelSettingsPanel.randomPlaceholder": {
+    "defaultMessage": "ランダム"
+  },
+  "switchModelModal.otherGroup": {
+    "defaultMessage": "その他"
+  },
+  "importRecipeForm.copyExample": {
+    "defaultMessage": "例をコピー"
+  },
+  "memorySettings.searchEmpty": {
+    "defaultMessage": "No matches."
+  },
+  "memorySettings.searchFailed": {
+    "defaultMessage": "Search failed"
+  },
+  "memorySettings.searchKindEpisode": {
+    "defaultMessage": "Recent work"
+  },
+  "memorySettings.searchKindMemory": {
+    "defaultMessage": "Memory"
+  },
+  "memorySettings.searchPlaceholder": {
+    "defaultMessage": "Search saved memories and recent work"
+  },
+  "memorySettings.searchTitle": {
+    "defaultMessage": "Search memories"
   }
 }

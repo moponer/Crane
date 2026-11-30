@@ -5347,5 +5347,107 @@
   },
   "sessionActionsHeader.saveAsRecipe": {
     "defaultMessage": "Save session as recipe"
+  },
+  "baseChat.liveVoiceGreeting": {
+    "defaultMessage": "Hallo! Wie kann ich dir helfen?"
+  },
+  "gooseMessage.outputTokenLimitBeforeContent": {
+    "defaultMessage": "Die Antwort hat das Ausgabelimit des Modells erreicht, bevor Inhalt zurückgegeben wurde."
+  },
+  "gooseMessage.outputTokenLimitIncomplete": {
+    "defaultMessage": "Die Antwort hat das Ausgabelimit des Modells erreicht und ist möglicherweise unvollständig."
+  },
+  "markdownContent.compactionComplete": {
+    "defaultMessage": "Komprimierung abgeschlossen"
+  },
+  "markdownContent.engineCompactError": {
+    "defaultMessage": "Beim Komprimieren ist dieser Fehler aufgetreten: {detail}"
+  },
+  "markdownContent.engineError": {
+    "defaultMessage": "Dieser Fehler ist aufgetreten: {detail} Bitte versuche es erneut, wenn du von einem vorübergehenden oder behebbaren Fehler ausgehst."
+  },
+  "sessionActionsHeader.mcpLabel": {
+    "defaultMessage": "MCP"
+  },
+  "sessionActionsHeader.noMcp": {
+    "defaultMessage": "Keine MCP-Server aktiviert"
+  },
+  "sessionActionsHeader.noPlugins": {
+    "defaultMessage": "Keine Plugins aktiviert"
+  },
+  "sessionActionsHeader.pluginsLabel": {
+    "defaultMessage": "Plugins"
+  },
+  "sessionActionsHeader.toggleSidebar": {
+    "defaultMessage": "Seitenleiste umschalten"
+  },
+  "systemNotification.autoCompacting": {
+    "defaultMessage": "Der automatische Komprimierungsschwellenwert von {threshold}k Tokens wurde überschritten. Automatische Komprimierung wird durchgeführt…"
+  },
+  "systemNotification.compactionComplete": {
+    "defaultMessage": "Komprimierung abgeschlossen"
+  },
+  "toolCallWithResponse.approvalRequired": {
+    "defaultMessage": "Genehmigung erforderlich"
+  },
+  "toolConfirmation.approvalRequired": {
+    "defaultMessage": "Genehmigung erforderlich"
+  },
+  "titleBar.minimize": {
+    "defaultMessage": "Minimieren"
+  },
+  "titleBar.maximizeRestore": {
+    "defaultMessage": "Maximieren oder wiederherstellen"
+  },
+  "titleBar.close": {
+    "defaultMessage": "Schließen"
+  },
+  "previewPanel.loading": {
+    "defaultMessage": "Wird geladen…"
+  },
+  "previewPanel.unsupported": {
+    "defaultMessage": "Diese Datei kann hier nicht in der Vorschau angezeigt werden. Öffne sie über die Schaltfläche oben im System."
+  },
+  "previewPanel.openInSystem": {
+    "defaultMessage": "Im System öffnen"
+  },
+  "previewPanel.closePreview": {
+    "defaultMessage": "Vorschau schließen"
+  },
+  "modelSettingsPanel.autoPlaceholder": {
+    "defaultMessage": "Automatisch"
+  },
+  "modelSettingsPanel.unlimitedPlaceholder": {
+    "defaultMessage": "Unbegrenzt"
+  },
+  "modelSettingsPanel.allPlaceholder": {
+    "defaultMessage": "Alle"
+  },
+  "modelSettingsPanel.randomPlaceholder": {
+    "defaultMessage": "Zufällig"
+  },
+  "switchModelModal.otherGroup": {
+    "defaultMessage": "Sonstige"
+  },
+  "importRecipeForm.copyExample": {
+    "defaultMessage": "Beispiel kopieren"
+  },
+  "memorySettings.searchEmpty": {
+    "defaultMessage": "No matches."
+  },
+  "memorySettings.searchFailed": {
+    "defaultMessage": "Search failed"
+  },
+  "memorySettings.searchKindEpisode": {
+    "defaultMessage": "Recent work"
+  },
+  "memorySettings.searchKindMemory": {
+    "defaultMessage": "Memory"
+  },
+  "memorySettings.searchPlaceholder": {
+    "defaultMessage": "Search saved memories and recent work"
+  },
+  "memorySettings.searchTitle": {
+    "defaultMessage": "Search memories"
   }
 }

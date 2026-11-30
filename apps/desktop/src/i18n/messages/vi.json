@@ -5347,5 +5347,107 @@
   },
   "sessionActionsHeader.saveAsRecipe": {
     "defaultMessage": "Save session as recipe"
+  },
+  "baseChat.liveVoiceGreeting": {
+    "defaultMessage": "Xin chào! Tôi có thể giúp gì cho bạn?"
+  },
+  "gooseMessage.outputTokenLimitBeforeContent": {
+    "defaultMessage": "Phản hồi đã đạt giới hạn token đầu ra của mô hình trước khi trả về nội dung."
+  },
+  "gooseMessage.outputTokenLimitIncomplete": {
+    "defaultMessage": "Phản hồi đã đạt giới hạn token đầu ra của mô hình và có thể không đầy đủ."
+  },
+  "markdownContent.compactionComplete": {
+    "defaultMessage": "Nén hoàn tất"
+  },
+  "markdownContent.engineCompactError": {
+    "defaultMessage": "Đã gặp lỗi này khi nén: {detail}"
+  },
+  "markdownContent.engineError": {
+    "defaultMessage": "Đã gặp lỗi này: {detail} Vui lòng thử lại nếu bạn cho rằng đây là lỗi tạm thời hoặc có thể khắc phục."
+  },
+  "sessionActionsHeader.mcpLabel": {
+    "defaultMessage": "MCP"
+  },
+  "sessionActionsHeader.noMcp": {
+    "defaultMessage": "Không có máy chủ MCP nào được bật"
+  },
+  "sessionActionsHeader.noPlugins": {
+    "defaultMessage": "Không có plugin nào được bật"
+  },
+  "sessionActionsHeader.pluginsLabel": {
+    "defaultMessage": "Plugin"
+  },
+  "sessionActionsHeader.toggleSidebar": {
+    "defaultMessage": "Bật/tắt thanh bên"
+  },
+  "systemNotification.autoCompacting": {
+    "defaultMessage": "Đã vượt ngưỡng tự động nén {threshold}k token. Đang thực hiện tự động nén…"
+  },
+  "systemNotification.compactionComplete": {
+    "defaultMessage": "Nén hoàn tất"
+  },
+  "toolCallWithResponse.approvalRequired": {
+    "defaultMessage": "Cần phê duyệt"
+  },
+  "toolConfirmation.approvalRequired": {
+    "defaultMessage": "Cần phê duyệt"
+  },
+  "titleBar.minimize": {
+    "defaultMessage": "Thu nhỏ"
+  },
+  "titleBar.maximizeRestore": {
+    "defaultMessage": "Phóng to hoặc khôi phục"
+  },
+  "titleBar.close": {
+    "defaultMessage": "Đóng"
+  },
+  "previewPanel.loading": {
+    "defaultMessage": "Đang tải…"
+  },
+  "previewPanel.unsupported": {
+    "defaultMessage": "Không thể xem trước tệp này tại đây. Dùng nút ở trên để mở trong hệ thống."
+  },
+  "previewPanel.openInSystem": {
+    "defaultMessage": "Mở trong hệ thống"
+  },
+  "previewPanel.closePreview": {
+    "defaultMessage": "Đóng xem trước"
+  },
+  "modelSettingsPanel.autoPlaceholder": {
+    "defaultMessage": "Tự động"
+  },
+  "modelSettingsPanel.unlimitedPlaceholder": {
+    "defaultMessage": "Không giới hạn"
+  },
+  "modelSettingsPanel.allPlaceholder": {
+    "defaultMessage": "Tất cả"
+  },
+  "modelSettingsPanel.randomPlaceholder": {
+    "defaultMessage": "Ngẫu nhiên"
+  },
+  "switchModelModal.otherGroup": {
+    "defaultMessage": "Khác"
+  },
+  "importRecipeForm.copyExample": {
+    "defaultMessage": "Sao chép ví dụ"
+  },
+  "memorySettings.searchEmpty": {
+    "defaultMessage": "No matches."
+  },
+  "memorySettings.searchFailed": {
+    "defaultMessage": "Search failed"
+  },
+  "memorySettings.searchKindEpisode": {
+    "defaultMessage": "Recent work"
+  },
+  "memorySettings.searchKindMemory": {
+    "defaultMessage": "Memory"
+  },
+  "memorySettings.searchPlaceholder": {
+    "defaultMessage": "Search saved memories and recent work"
+  },
+  "memorySettings.searchTitle": {
+    "defaultMessage": "Search memories"
   }
 }

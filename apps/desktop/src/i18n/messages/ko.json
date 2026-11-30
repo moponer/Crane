@@ -5347,5 +5347,107 @@
   },
   "sessionActionsHeader.saveAsRecipe": {
     "defaultMessage": "Save session as recipe"
+  },
+  "baseChat.liveVoiceGreeting": {
+    "defaultMessage": "안녕하세요! 무엇을 도와드릴까요?"
+  },
+  "gooseMessage.outputTokenLimitBeforeContent": {
+    "defaultMessage": "콘텐츠를 반환하기 전에 응답이 모델의 출력 토큰 한도에 도달했습니다."
+  },
+  "gooseMessage.outputTokenLimitIncomplete": {
+    "defaultMessage": "응답이 모델의 출력 토큰 한도에 도달하여 불완전할 수 있습니다."
+  },
+  "markdownContent.compactionComplete": {
+    "defaultMessage": "압축 완료"
+  },
+  "markdownContent.engineCompactError": {
+    "defaultMessage": "압축하는 중 다음 오류가 발생했습니다: {detail}"
+  },
+  "markdownContent.engineError": {
+    "defaultMessage": "다음 오류가 발생했습니다: {detail} 일시적이거나 복구 가능한 오류라고 생각되면 다시 시도해 주세요."
+  },
+  "sessionActionsHeader.mcpLabel": {
+    "defaultMessage": "MCP"
+  },
+  "sessionActionsHeader.noMcp": {
+    "defaultMessage": "활성화된 MCP 서버 없음"
+  },
+  "sessionActionsHeader.noPlugins": {
+    "defaultMessage": "활성화된 플러그인 없음"
+  },
+  "sessionActionsHeader.pluginsLabel": {
+    "defaultMessage": "플러그인"
+  },
+  "sessionActionsHeader.toggleSidebar": {
+    "defaultMessage": "사이드바 전환"
+  },
+  "systemNotification.autoCompacting": {
+    "defaultMessage": "자동 압축 임계값 {threshold}k 토큰을 초과했습니다. 자동 압축을 수행하는 중…"
+  },
+  "systemNotification.compactionComplete": {
+    "defaultMessage": "압축 완료"
+  },
+  "toolCallWithResponse.approvalRequired": {
+    "defaultMessage": "승인 필요"
+  },
+  "toolConfirmation.approvalRequired": {
+    "defaultMessage": "승인 필요"
+  },
+  "titleBar.minimize": {
+    "defaultMessage": "최소화"
+  },
+  "titleBar.maximizeRestore": {
+    "defaultMessage": "최대화 또는 복원"
+  },
+  "titleBar.close": {
+    "defaultMessage": "닫기"
+  },
+  "previewPanel.loading": {
+    "defaultMessage": "불러오는 중…"
+  },
+  "previewPanel.unsupported": {
+    "defaultMessage": "이 파일은 여기에서 미리 볼 수 없습니다. 위 버튼을 사용해 시스템에서 여세요."
+  },
+  "previewPanel.openInSystem": {
+    "defaultMessage": "시스템에서 열기"
+  },
+  "previewPanel.closePreview": {
+    "defaultMessage": "미리보기 닫기"
+  },
+  "modelSettingsPanel.autoPlaceholder": {
+    "defaultMessage": "자동"
+  },
+  "modelSettingsPanel.unlimitedPlaceholder": {
+    "defaultMessage": "무제한"
+  },
+  "modelSettingsPanel.allPlaceholder": {
+    "defaultMessage": "모두"
+  },
+  "modelSettingsPanel.randomPlaceholder": {
+    "defaultMessage": "무작위"
+  },
+  "switchModelModal.otherGroup": {
+    "defaultMessage": "기타"
+  },
+  "importRecipeForm.copyExample": {
+    "defaultMessage": "예시 복사"
+  },
+  "memorySettings.searchEmpty": {
+    "defaultMessage": "No matches."
+  },
+  "memorySettings.searchFailed": {
+    "defaultMessage": "Search failed"
+  },
+  "memorySettings.searchKindEpisode": {
+    "defaultMessage": "Recent work"
+  },
+  "memorySettings.searchKindMemory": {
+    "defaultMessage": "Memory"
+  },
+  "memorySettings.searchPlaceholder": {
+    "defaultMessage": "Search saved memories and recent work"
+  },
+  "memorySettings.searchTitle": {
+    "defaultMessage": "Search memories"
   }
 }

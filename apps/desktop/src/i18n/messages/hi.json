@@ -5347,5 +5347,107 @@
   },
   "sessionActionsHeader.saveAsRecipe": {
     "defaultMessage": "Save session as recipe"
+  },
+  "baseChat.liveVoiceGreeting": {
+    "defaultMessage": "नमस्ते! मैं आपकी किस काम में मदद कर सकता हूँ?"
+  },
+  "gooseMessage.outputTokenLimitBeforeContent": {
+    "defaultMessage": "सामग्री लौटाने से पहले प्रतिक्रिया मॉडल की आउटपुट-टोकन सीमा तक पहुँच गई।"
+  },
+  "gooseMessage.outputTokenLimitIncomplete": {
+    "defaultMessage": "प्रतिक्रिया मॉडल की आउटपुट-टोकन सीमा तक पहुँच गई और अधूरी हो सकती है।"
+  },
+  "markdownContent.compactionComplete": {
+    "defaultMessage": "संपीड़न पूर्ण"
+  },
+  "markdownContent.engineCompactError": {
+    "defaultMessage": "संपीड़ित करने का प्रयास करते समय यह त्रुटि आई: {detail}"
+  },
+  "markdownContent.engineError": {
+    "defaultMessage": "यह त्रुटि आई: {detail} यदि आपको लगता है कि यह अस्थायी या ठीक होने योग्य त्रुटि है तो कृपया पुनः प्रयास करें।"
+  },
+  "sessionActionsHeader.mcpLabel": {
+    "defaultMessage": "MCP"
+  },
+  "sessionActionsHeader.noMcp": {
+    "defaultMessage": "कोई MCP सर्वर सक्षम नहीं"
+  },
+  "sessionActionsHeader.noPlugins": {
+    "defaultMessage": "कोई प्लगइन सक्षम नहीं"
+  },
+  "sessionActionsHeader.pluginsLabel": {
+    "defaultMessage": "प्लगइन"
+  },
+  "sessionActionsHeader.toggleSidebar": {
+    "defaultMessage": "साइडबार टॉगल करें"
+  },
+  "systemNotification.autoCompacting": {
+    "defaultMessage": "{threshold}k टोकन की स्वतः-संपीड़न सीमा पार हो गई। स्वतः संपीड़न किया जा रहा है…"
+  },
+  "systemNotification.compactionComplete": {
+    "defaultMessage": "संपीड़न पूर्ण"
+  },
+  "toolCallWithResponse.approvalRequired": {
+    "defaultMessage": "स्वीकृति आवश्यक"
+  },
+  "toolConfirmation.approvalRequired": {
+    "defaultMessage": "स्वीकृति आवश्यक"
+  },
+  "titleBar.minimize": {
+    "defaultMessage": "छोटा करें"
+  },
+  "titleBar.maximizeRestore": {
+    "defaultMessage": "बड़ा करें या पुनर्स्थापित करें"
+  },
+  "titleBar.close": {
+    "defaultMessage": "बंद करें"
+  },
+  "previewPanel.loading": {
+    "defaultMessage": "लोड हो रहा है…"
+  },
+  "previewPanel.unsupported": {
+    "defaultMessage": "इस फ़ाइल का यहाँ पूर्वावलोकन नहीं किया जा सकता। इसे सिस्टम में खोलने के लिए ऊपर दिया गया बटन उपयोग करें।"
+  },
+  "previewPanel.openInSystem": {
+    "defaultMessage": "सिस्टम में खोलें"
+  },
+  "previewPanel.closePreview": {
+    "defaultMessage": "पूर्वावलोकन बंद करें"
+  },
+  "modelSettingsPanel.autoPlaceholder": {
+    "defaultMessage": "स्वतः"
+  },
+  "modelSettingsPanel.unlimitedPlaceholder": {
+    "defaultMessage": "असीमित"
+  },
+  "modelSettingsPanel.allPlaceholder": {
+    "defaultMessage": "सभी"
+  },
+  "modelSettingsPanel.randomPlaceholder": {
+    "defaultMessage": "यादृच्छिक"
+  },
+  "switchModelModal.otherGroup": {
+    "defaultMessage": "अन्य"
+  },
+  "importRecipeForm.copyExample": {
+    "defaultMessage": "उदाहरण कॉपी करें"
+  },
+  "memorySettings.searchEmpty": {
+    "defaultMessage": "No matches."
+  },
+  "memorySettings.searchFailed": {
+    "defaultMessage": "Search failed"
+  },
+  "memorySettings.searchKindEpisode": {
+    "defaultMessage": "Recent work"
+  },
+  "memorySettings.searchKindMemory": {
+    "defaultMessage": "Memory"
+  },
+  "memorySettings.searchPlaceholder": {
+    "defaultMessage": "Search saved memories and recent work"
+  },
+  "memorySettings.searchTitle": {
+    "defaultMessage": "Search memories"
   }
 }

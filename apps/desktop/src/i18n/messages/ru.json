@@ -5347,5 +5347,107 @@
   },
   "sessionActionsHeader.saveAsRecipe": {
     "defaultMessage": "Save session as recipe"
+  },
+  "baseChat.liveVoiceGreeting": {
+    "defaultMessage": "Здравствуйте! Чем я могу помочь?"
+  },
+  "gooseMessage.outputTokenLimitBeforeContent": {
+    "defaultMessage": "Ответ достиг лимита выходных токенов модели до возврата содержимого."
+  },
+  "gooseMessage.outputTokenLimitIncomplete": {
+    "defaultMessage": "Ответ достиг лимита выходных токенов модели и может быть неполным."
+  },
+  "markdownContent.compactionComplete": {
+    "defaultMessage": "Сжатие завершено"
+  },
+  "markdownContent.engineCompactError": {
+    "defaultMessage": "При сжатии возникла ошибка: {detail}"
+  },
+  "markdownContent.engineError": {
+    "defaultMessage": "Возникла ошибка: {detail} Повторите попытку, если считаете, что это временная или устранимая ошибка."
+  },
+  "sessionActionsHeader.mcpLabel": {
+    "defaultMessage": "MCP"
+  },
+  "sessionActionsHeader.noMcp": {
+    "defaultMessage": "Нет включённых MCP-серверов"
+  },
+  "sessionActionsHeader.noPlugins": {
+    "defaultMessage": "Нет включённых плагинов"
+  },
+  "sessionActionsHeader.pluginsLabel": {
+    "defaultMessage": "Плагины"
+  },
+  "sessionActionsHeader.toggleSidebar": {
+    "defaultMessage": "Переключить боковую панель"
+  },
+  "systemNotification.autoCompacting": {
+    "defaultMessage": "Превышен порог автосжатия в {threshold}k токенов. Выполняется автоматическое сжатие…"
+  },
+  "systemNotification.compactionComplete": {
+    "defaultMessage": "Сжатие завершено"
+  },
+  "toolCallWithResponse.approvalRequired": {
+    "defaultMessage": "Требуется подтверждение"
+  },
+  "toolConfirmation.approvalRequired": {
+    "defaultMessage": "Требуется подтверждение"
+  },
+  "titleBar.minimize": {
+    "defaultMessage": "Свернуть"
+  },
+  "titleBar.maximizeRestore": {
+    "defaultMessage": "Развернуть или восстановить"
+  },
+  "titleBar.close": {
+    "defaultMessage": "Закрыть"
+  },
+  "previewPanel.loading": {
+    "defaultMessage": "Загрузка…"
+  },
+  "previewPanel.unsupported": {
+    "defaultMessage": "Этот файл нельзя просмотреть здесь. Используйте кнопку выше, чтобы открыть его в системе."
+  },
+  "previewPanel.openInSystem": {
+    "defaultMessage": "Открыть в системе"
+  },
+  "previewPanel.closePreview": {
+    "defaultMessage": "Закрыть предпросмотр"
+  },
+  "modelSettingsPanel.autoPlaceholder": {
+    "defaultMessage": "Авто"
+  },
+  "modelSettingsPanel.unlimitedPlaceholder": {
+    "defaultMessage": "Без ограничений"
+  },
+  "modelSettingsPanel.allPlaceholder": {
+    "defaultMessage": "Все"
+  },
+  "modelSettingsPanel.randomPlaceholder": {
+    "defaultMessage": "Случайно"
+  },
+  "switchModelModal.otherGroup": {
+    "defaultMessage": "Другое"
+  },
+  "importRecipeForm.copyExample": {
+    "defaultMessage": "Копировать пример"
+  },
+  "memorySettings.searchEmpty": {
+    "defaultMessage": "No matches."
+  },
+  "memorySettings.searchFailed": {
+    "defaultMessage": "Search failed"
+  },
+  "memorySettings.searchKindEpisode": {
+    "defaultMessage": "Recent work"
+  },
+  "memorySettings.searchKindMemory": {
+    "defaultMessage": "Memory"
+  },
+  "memorySettings.searchPlaceholder": {
+    "defaultMessage": "Search saved memories and recent work"
+  },
+  "memorySettings.searchTitle": {
+    "defaultMessage": "Search memories"
   }
 }

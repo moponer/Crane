@@ -5347,5 +5347,107 @@
   },
   "sessionActionsHeader.saveAsRecipe": {
     "defaultMessage": "Save session as recipe"
+  },
+  "baseChat.liveVoiceGreeting": {
+    "defaultMessage": "Merhaba! Size nasıl yardımcı olabilirim?"
+  },
+  "gooseMessage.outputTokenLimitBeforeContent": {
+    "defaultMessage": "Yanıt, içerik döndürülmeden önce modelin çıktı belirteci sınırına ulaştı."
+  },
+  "gooseMessage.outputTokenLimitIncomplete": {
+    "defaultMessage": "Yanıt, modelin çıktı belirteci sınırına ulaştı ve eksik olabilir."
+  },
+  "markdownContent.compactionComplete": {
+    "defaultMessage": "Sıkıştırma tamamlandı"
+  },
+  "markdownContent.engineCompactError": {
+    "defaultMessage": "Sıkıştırma sırasında bu hatayla karşılaşıldı: {detail}"
+  },
+  "markdownContent.engineError": {
+    "defaultMessage": "Bu hatayla karşılaşıldı: {detail} Geçici veya giderilebilir bir hata olduğunu düşünüyorsanız lütfen yeniden deneyin."
+  },
+  "sessionActionsHeader.mcpLabel": {
+    "defaultMessage": "MCP"
+  },
+  "sessionActionsHeader.noMcp": {
+    "defaultMessage": "Etkin MCP sunucusu yok"
+  },
+  "sessionActionsHeader.noPlugins": {
+    "defaultMessage": "Etkin eklenti yok"
+  },
+  "sessionActionsHeader.pluginsLabel": {
+    "defaultMessage": "Eklentiler"
+  },
+  "sessionActionsHeader.toggleSidebar": {
+    "defaultMessage": "Kenar çubuğunu aç/kapat"
+  },
+  "systemNotification.autoCompacting": {
+    "defaultMessage": "{threshold}k belirteçlik otomatik sıkıştırma eşiği aşıldı. Otomatik sıkıştırma yapılıyor…"
+  },
+  "systemNotification.compactionComplete": {
+    "defaultMessage": "Sıkıştırma tamamlandı"
+  },
+  "toolCallWithResponse.approvalRequired": {
+    "defaultMessage": "Onay gerekli"
+  },
+  "toolConfirmation.approvalRequired": {
+    "defaultMessage": "Onay gerekli"
+  },
+  "titleBar.minimize": {
+    "defaultMessage": "Simge durumuna küçült"
+  },
+  "titleBar.maximizeRestore": {
+    "defaultMessage": "Büyüt veya geri yükle"
+  },
+  "titleBar.close": {
+    "defaultMessage": "Kapat"
+  },
+  "previewPanel.loading": {
+    "defaultMessage": "Yükleniyor…"
+  },
+  "previewPanel.unsupported": {
+    "defaultMessage": "Bu dosya burada önizlenemiyor. Sistemde açmak için yukarıdaki düğmeyi kullanın."
+  },
+  "previewPanel.openInSystem": {
+    "defaultMessage": "Sistemde aç"
+  },
+  "previewPanel.closePreview": {
+    "defaultMessage": "Önizlemeyi kapat"
+  },
+  "modelSettingsPanel.autoPlaceholder": {
+    "defaultMessage": "Otomatik"
+  },
+  "modelSettingsPanel.unlimitedPlaceholder": {
+    "defaultMessage": "Sınırsız"
+  },
+  "modelSettingsPanel.allPlaceholder": {
+    "defaultMessage": "Tümü"
+  },
+  "modelSettingsPanel.randomPlaceholder": {
+    "defaultMessage": "Rastgele"
+  },
+  "switchModelModal.otherGroup": {
+    "defaultMessage": "Diğer"
+  },
+  "importRecipeForm.copyExample": {
+    "defaultMessage": "Örneği kopyala"
+  },
+  "memorySettings.searchEmpty": {
+    "defaultMessage": "No matches."
+  },
+  "memorySettings.searchFailed": {
+    "defaultMessage": "Search failed"
+  },
+  "memorySettings.searchKindEpisode": {
+    "defaultMessage": "Recent work"
+  },
+  "memorySettings.searchKindMemory": {
+    "defaultMessage": "Memory"
+  },
+  "memorySettings.searchPlaceholder": {
+    "defaultMessage": "Search saved memories and recent work"
+  },
+  "memorySettings.searchTitle": {
+    "defaultMessage": "Search memories"
   }
 }

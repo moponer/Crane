@@ -10,6 +10,7 @@ import { defineMessages, useIntl } from '../../../i18n';
 import { useConfig } from '../../ConfigContext';
 import { nameToKey } from '../extensions/utils';
 import { parseMemoryFile, type MemoryEntry } from '../../../utils/memoryFiles';
+import { searchMemories, type MemorySearchResult } from '../../../utils/memorySearch';
 import MemoryEpisodesSection from './MemoryEpisodesSection';
 
 type Scope = 'global' | 'local';
@@ -100,6 +101,18 @@ const i18n = defineMessages({
     id: 'memorySettings.autoSaveFailed',
     defaultMessage: 'Failed to update the auto-save setting',
   },
+  searchTitle: { id: 'memorySettings.searchTitle', defaultMessage: 'Search memories' },
+  searchPlaceholder: {
+    id: 'memorySettings.searchPlaceholder',
+    defaultMessage: 'Search saved memories and recent work',
+  },
+  searchEmpty: { id: 'memorySettings.searchEmpty', defaultMessage: 'No matches.' },
+  searchFailed: { id: 'memorySettings.searchFailed', defaultMessage: 'Search failed' },
+  searchKindMemory: { id: 'memorySettings.searchKindMemory', defaultMessage: 'Memory' },
+  searchKindEpisode: {
+    id: 'memorySettings.searchKindEpisode',
+    defaultMessage: 'Recent work',
+  },
 });
 
 export default function MemorySettingsSection() {
@@ -113,6 +126,8 @@ export default function MemorySettingsSection() {
   const [newCategory, setNewCategory] = useState('');
   const [loading, setLoading] = useState(false);
   const [autoSaveEpisodes, setAutoSaveEpisodes] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchResults, setSearchResults] = useState<MemorySearchResult[]>([]);
 
   useEffect(() => {
     void (async () => {
@@ -137,6 +152,54 @@ export default function MemorySettingsSection() {
     },
     [intl]
   );
+
+  const loadSearchData = useCallback(async () => {
+    const [globalCategories, localCategories, globalEpisodes, localEpisodes] = await Promise.all([
+      window.electron.memory.list('global'),
+      window.electron.memory.list('local'),
+      window.electron.memory.listEpisodes('global'),
+      window.electron.memory.listEpisodes('local'),
+    ]);
+    const tagged = [
+      ...globalCategories.map((info) => ({ scope: 'global' as const, info })),
+      ...localCategories.map((info) => ({ scope: 'local' as const, info })),
+    ];
+    const categories = await Promise.all(
+      tagged.map(async ({ scope, info }) => ({
+        scope,
+        category: info.name,
+        entries: parseMemoryFile((await window.electron.memory.read(info.name, scope)) ?? ''),
+      }))
+    );
+    return {
+      categories,
+      episodes: [
+        { scope: 'global' as const, episodes: globalEpisodes },
+        { scope: 'local' as const, episodes: localEpisodes },
+      ],
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      void (async () => {
+        try {
+          const data = await loadSearchData();
+          if (!cancelled) {
+            setSearchResults(searchMemories(searchQuery, data.categories, data.episodes));
+          }
+        } catch (error) {
+          console.error(error);
+          if (!cancelled) toast.error(intl.formatMessage(i18n.searchFailed));
+        }
+      })();
+    }, 200);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [searchQuery, loadSearchData, intl]);
 
   const loadCategories = useCallback(async () => {
     setLoading(true);
@@ -306,6 +369,45 @@ export default function MemorySettingsSection() {
           />
         </div>
       </div>
+
+      <section className="space-y-3 rounded-lg border border-border-primary p-4">
+        <h3 className="text-sm font-medium text-text-primary">
+          {intl.formatMessage(i18n.searchTitle)}
+        </h3>
+        <Input
+          value={searchQuery}
+          onChange={(event: ChangeEvent<HTMLInputElement>) => setSearchQuery(event.target.value)}
+          placeholder={intl.formatMessage(i18n.searchPlaceholder)}
+        />
+        {searchQuery.trim() &&
+          (searchResults.length === 0 ? (
+            <p className="text-sm text-text-secondary">{intl.formatMessage(i18n.searchEmpty)}</p>
+          ) : (
+            <div className="space-y-2">
+              {searchResults.map((result) => (
+                <div
+                  key={result.id}
+                  className="rounded-md bg-background-tertiary p-3 text-sm text-text-primary"
+                >
+                  <div className="mb-1 flex flex-wrap items-center gap-1">
+                    <Badge>
+                      {result.scope === 'global'
+                        ? intl.formatMessage(i18n.scopeGlobal)
+                        : intl.formatMessage(i18n.scopeLocal)}
+                    </Badge>
+                    <Badge>
+                      {result.kind === 'memory'
+                        ? intl.formatMessage(i18n.searchKindMemory)
+                        : intl.formatMessage(i18n.searchKindEpisode)}
+                    </Badge>
+                    <span className="font-medium">{result.title}</span>
+                  </div>
+                  <p className="whitespace-pre-wrap text-text-secondary">{result.snippet}</p>
+                </div>
+              ))}
+            </div>
+          ))}
+      </section>
 
       <Tabs value={scope} onValueChange={(value) => setScope(value as Scope)}>
         <TabsList>

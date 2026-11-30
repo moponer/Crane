@@ -5347,5 +5347,107 @@
   },
   "sessionActionsHeader.saveAsRecipe": {
     "defaultMessage": "Save session as recipe"
+  },
+  "baseChat.liveVoiceGreeting": {
+    "defaultMessage": "Bonjour ! Comment puis-je vous aider ?"
+  },
+  "gooseMessage.outputTokenLimitBeforeContent": {
+    "defaultMessage": "La réponse a atteint la limite de tokens de sortie du modèle avant de renvoyer du contenu."
+  },
+  "gooseMessage.outputTokenLimitIncomplete": {
+    "defaultMessage": "La réponse a atteint la limite de tokens de sortie du modèle et peut être incomplète."
+  },
+  "markdownContent.compactionComplete": {
+    "defaultMessage": "Compactage terminé"
+  },
+  "markdownContent.engineCompactError": {
+    "defaultMessage": "Cette erreur s’est produite lors du compactage : {detail}"
+  },
+  "markdownContent.engineError": {
+    "defaultMessage": "Cette erreur s’est produite : {detail} Réessayez si vous pensez qu’il s’agit d’une erreur temporaire ou récupérable."
+  },
+  "sessionActionsHeader.mcpLabel": {
+    "defaultMessage": "MCP"
+  },
+  "sessionActionsHeader.noMcp": {
+    "defaultMessage": "Aucun serveur MCP activé"
+  },
+  "sessionActionsHeader.noPlugins": {
+    "defaultMessage": "Aucun plugin activé"
+  },
+  "sessionActionsHeader.pluginsLabel": {
+    "defaultMessage": "Plugins"
+  },
+  "sessionActionsHeader.toggleSidebar": {
+    "defaultMessage": "Afficher/masquer la barre latérale"
+  },
+  "systemNotification.autoCompacting": {
+    "defaultMessage": "Le seuil de compactage automatique de {threshold}k tokens a été dépassé. Compactage automatique en cours…"
+  },
+  "systemNotification.compactionComplete": {
+    "defaultMessage": "Compactage terminé"
+  },
+  "toolCallWithResponse.approvalRequired": {
+    "defaultMessage": "Approbation requise"
+  },
+  "toolConfirmation.approvalRequired": {
+    "defaultMessage": "Approbation requise"
+  },
+  "titleBar.minimize": {
+    "defaultMessage": "Réduire"
+  },
+  "titleBar.maximizeRestore": {
+    "defaultMessage": "Agrandir ou restaurer"
+  },
+  "titleBar.close": {
+    "defaultMessage": "Fermer"
+  },
+  "previewPanel.loading": {
+    "defaultMessage": "Chargement…"
+  },
+  "previewPanel.unsupported": {
+    "defaultMessage": "Ce fichier ne peut pas être prévisualisé ici. Utilisez le bouton ci-dessus pour l'ouvrir dans le système."
+  },
+  "previewPanel.openInSystem": {
+    "defaultMessage": "Ouvrir dans le système"
+  },
+  "previewPanel.closePreview": {
+    "defaultMessage": "Fermer l'aperçu"
+  },
+  "modelSettingsPanel.autoPlaceholder": {
+    "defaultMessage": "Automatique"
+  },
+  "modelSettingsPanel.unlimitedPlaceholder": {
+    "defaultMessage": "Illimité"
+  },
+  "modelSettingsPanel.allPlaceholder": {
+    "defaultMessage": "Tous"
+  },
+  "modelSettingsPanel.randomPlaceholder": {
+    "defaultMessage": "Aléatoire"
+  },
+  "switchModelModal.otherGroup": {
+    "defaultMessage": "Autres"
+  },
+  "importRecipeForm.copyExample": {
+    "defaultMessage": "Copier l'exemple"
+  },
+  "memorySettings.searchEmpty": {
+    "defaultMessage": "No matches."
+  },
+  "memorySettings.searchFailed": {
+    "defaultMessage": "Search failed"
+  },
+  "memorySettings.searchKindEpisode": {
+    "defaultMessage": "Recent work"
+  },
+  "memorySettings.searchKindMemory": {
+    "defaultMessage": "Memory"
+  },
+  "memorySettings.searchPlaceholder": {
+    "defaultMessage": "Search saved memories and recent work"
+  },
+  "memorySettings.searchTitle": {
+    "defaultMessage": "Search memories"
   }
 }

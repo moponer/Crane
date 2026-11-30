@@ -5429,5 +5429,62 @@
   },
   "sessionActionsHeader.saveAsRecipe": {
     "defaultMessage": "把当前会话保存为工作流"
+  },
+  "titleBar.minimize": {
+    "defaultMessage": "最小化"
+  },
+  "titleBar.maximizeRestore": {
+    "defaultMessage": "最大化或还原"
+  },
+  "titleBar.close": {
+    "defaultMessage": "关闭"
+  },
+  "previewPanel.loading": {
+    "defaultMessage": "加载中…"
+  },
+  "previewPanel.unsupported": {
+    "defaultMessage": "该文件暂不支持预览，可用上方按钮在系统中打开。"
+  },
+  "previewPanel.openInSystem": {
+    "defaultMessage": "在系统中打开"
+  },
+  "previewPanel.closePreview": {
+    "defaultMessage": "关闭预览"
+  },
+  "modelSettingsPanel.autoPlaceholder": {
+    "defaultMessage": "自动"
+  },
+  "modelSettingsPanel.unlimitedPlaceholder": {
+    "defaultMessage": "无限制"
+  },
+  "modelSettingsPanel.allPlaceholder": {
+    "defaultMessage": "全部"
+  },
+  "modelSettingsPanel.randomPlaceholder": {
+    "defaultMessage": "随机"
+  },
+  "switchModelModal.otherGroup": {
+    "defaultMessage": "其他"
+  },
+  "importRecipeForm.copyExample": {
+    "defaultMessage": "复制示例"
+  },
+  "memorySettings.searchEmpty": {
+    "defaultMessage": "没有匹配的结果。"
+  },
+  "memorySettings.searchFailed": {
+    "defaultMessage": "搜索失败"
+  },
+  "memorySettings.searchKindEpisode": {
+    "defaultMessage": "近期工作"
+  },
+  "memorySettings.searchKindMemory": {
+    "defaultMessage": "记忆"
+  },
+  "memorySettings.searchPlaceholder": {
+    "defaultMessage": "搜索已保存的记忆与近期工作"
+  },
+  "memorySettings.searchTitle": {
+    "defaultMessage": "搜索记忆"
   }
 }

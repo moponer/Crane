@@ -5347,5 +5347,107 @@
   },
   "sessionActionsHeader.saveAsRecipe": {
     "defaultMessage": "Save session as recipe"
+  },
+  "baseChat.liveVoiceGreeting": {
+    "defaultMessage": "Helo! Apa yang boleh saya bantu?"
+  },
+  "gooseMessage.outputTokenLimitBeforeContent": {
+    "defaultMessage": "Respons mencapai had token output model sebelum memulangkan kandungan."
+  },
+  "gooseMessage.outputTokenLimitIncomplete": {
+    "defaultMessage": "Respons mencapai had token output model dan mungkin tidak lengkap."
+  },
+  "markdownContent.compactionComplete": {
+    "defaultMessage": "Pemadatan selesai"
+  },
+  "markdownContent.engineCompactError": {
+    "defaultMessage": "Ralat ini berlaku semasa memadatkan: {detail}"
+  },
+  "markdownContent.engineError": {
+    "defaultMessage": "Ralat ini berlaku: {detail} Sila cuba lagi jika anda fikir ini ralat sementara atau boleh dipulihkan."
+  },
+  "sessionActionsHeader.mcpLabel": {
+    "defaultMessage": "MCP"
+  },
+  "sessionActionsHeader.noMcp": {
+    "defaultMessage": "Tiada pelayan MCP didayakan"
+  },
+  "sessionActionsHeader.noPlugins": {
+    "defaultMessage": "Tiada pemalam didayakan"
+  },
+  "sessionActionsHeader.pluginsLabel": {
+    "defaultMessage": "Pemalam"
+  },
+  "sessionActionsHeader.toggleSidebar": {
+    "defaultMessage": "Togol bar sisi"
+  },
+  "systemNotification.autoCompacting": {
+    "defaultMessage": "Melebihi ambang pemadatan automatik {threshold}k token. Melakukan pemadatan automatik…"
+  },
+  "systemNotification.compactionComplete": {
+    "defaultMessage": "Pemadatan selesai"
+  },
+  "toolCallWithResponse.approvalRequired": {
+    "defaultMessage": "Kelulusan diperlukan"
+  },
+  "toolConfirmation.approvalRequired": {
+    "defaultMessage": "Kelulusan diperlukan"
+  },
+  "titleBar.minimize": {
+    "defaultMessage": "Minimumkan"
+  },
+  "titleBar.maximizeRestore": {
+    "defaultMessage": "Maksimumkan atau pulihkan"
+  },
+  "titleBar.close": {
+    "defaultMessage": "Tutup"
+  },
+  "previewPanel.loading": {
+    "defaultMessage": "Memuatkan…"
+  },
+  "previewPanel.unsupported": {
+    "defaultMessage": "Fail ini tidak boleh dipratonton di sini. Gunakan butang di atas untuk membukanya dalam sistem."
+  },
+  "previewPanel.openInSystem": {
+    "defaultMessage": "Buka dalam sistem"
+  },
+  "previewPanel.closePreview": {
+    "defaultMessage": "Tutup pratonton"
+  },
+  "modelSettingsPanel.autoPlaceholder": {
+    "defaultMessage": "Automatik"
+  },
+  "modelSettingsPanel.unlimitedPlaceholder": {
+    "defaultMessage": "Tanpa had"
+  },
+  "modelSettingsPanel.allPlaceholder": {
+    "defaultMessage": "Semua"
+  },
+  "modelSettingsPanel.randomPlaceholder": {
+    "defaultMessage": "Rawak"
+  },
+  "switchModelModal.otherGroup": {
+    "defaultMessage": "Lain-lain"
+  },
+  "importRecipeForm.copyExample": {
+    "defaultMessage": "Salin contoh"
+  },
+  "memorySettings.searchEmpty": {
+    "defaultMessage": "No matches."
+  },
+  "memorySettings.searchFailed": {
+    "defaultMessage": "Search failed"
+  },
+  "memorySettings.searchKindEpisode": {
+    "defaultMessage": "Recent work"
+  },
+  "memorySettings.searchKindMemory": {
+    "defaultMessage": "Memory"
+  },
+  "memorySettings.searchPlaceholder": {
+    "defaultMessage": "Search saved memories and recent work"
+  },
+  "memorySettings.searchTitle": {
+    "defaultMessage": "Search memories"
   }
 }

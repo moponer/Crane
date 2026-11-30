@@ -5347,5 +5347,107 @@
   },
   "sessionActionsHeader.saveAsRecipe": {
     "defaultMessage": "Save session as recipe"
+  },
+  "baseChat.liveVoiceGreeting": {
+    "defaultMessage": "Hallo! Waarmee kan ik je helpen?"
+  },
+  "gooseMessage.outputTokenLimitBeforeContent": {
+    "defaultMessage": "Het antwoord bereikte de uitvoertokenlimiet van het model voordat inhoud werd geretourneerd."
+  },
+  "gooseMessage.outputTokenLimitIncomplete": {
+    "defaultMessage": "Het antwoord bereikte de uitvoertokenlimiet van het model en is mogelijk onvolledig."
+  },
+  "markdownContent.compactionComplete": {
+    "defaultMessage": "Compressie voltooid"
+  },
+  "markdownContent.engineCompactError": {
+    "defaultMessage": "Deze fout trad op tijdens het comprimeren: {detail}"
+  },
+  "markdownContent.engineError": {
+    "defaultMessage": "Deze fout trad op: {detail} Probeer het opnieuw als je denkt dat dit een tijdelijke of herstelbare fout is."
+  },
+  "sessionActionsHeader.mcpLabel": {
+    "defaultMessage": "MCP"
+  },
+  "sessionActionsHeader.noMcp": {
+    "defaultMessage": "Geen MCP-servers ingeschakeld"
+  },
+  "sessionActionsHeader.noPlugins": {
+    "defaultMessage": "Geen plug-ins ingeschakeld"
+  },
+  "sessionActionsHeader.pluginsLabel": {
+    "defaultMessage": "Plug-ins"
+  },
+  "sessionActionsHeader.toggleSidebar": {
+    "defaultMessage": "Zijbalk in-/uitschakelen"
+  },
+  "systemNotification.autoCompacting": {
+    "defaultMessage": "De automatische compressiedrempel van {threshold}k tokens is overschreden. Automatische compressie wordt uitgevoerd…"
+  },
+  "systemNotification.compactionComplete": {
+    "defaultMessage": "Compressie voltooid"
+  },
+  "toolCallWithResponse.approvalRequired": {
+    "defaultMessage": "Goedkeuring vereist"
+  },
+  "toolConfirmation.approvalRequired": {
+    "defaultMessage": "Goedkeuring vereist"
+  },
+  "titleBar.minimize": {
+    "defaultMessage": "Minimaliseren"
+  },
+  "titleBar.maximizeRestore": {
+    "defaultMessage": "Maximaliseren of herstellen"
+  },
+  "titleBar.close": {
+    "defaultMessage": "Sluiten"
+  },
+  "previewPanel.loading": {
+    "defaultMessage": "Laden…"
+  },
+  "previewPanel.unsupported": {
+    "defaultMessage": "Dit bestand kan hier niet worden voorbeeldweergegeven. Gebruik de knop hierboven om het in het systeem te openen."
+  },
+  "previewPanel.openInSystem": {
+    "defaultMessage": "Openen in systeem"
+  },
+  "previewPanel.closePreview": {
+    "defaultMessage": "Voorbeeld sluiten"
+  },
+  "modelSettingsPanel.autoPlaceholder": {
+    "defaultMessage": "Automatisch"
+  },
+  "modelSettingsPanel.unlimitedPlaceholder": {
+    "defaultMessage": "Onbeperkt"
+  },
+  "modelSettingsPanel.allPlaceholder": {
+    "defaultMessage": "Alle"
+  },
+  "modelSettingsPanel.randomPlaceholder": {
+    "defaultMessage": "Willekeurig"
+  },
+  "switchModelModal.otherGroup": {
+    "defaultMessage": "Overig"
+  },
+  "importRecipeForm.copyExample": {
+    "defaultMessage": "Voorbeeld kopiëren"
+  },
+  "memorySettings.searchEmpty": {
+    "defaultMessage": "No matches."
+  },
+  "memorySettings.searchFailed": {
+    "defaultMessage": "Search failed"
+  },
+  "memorySettings.searchKindEpisode": {
+    "defaultMessage": "Recent work"
+  },
+  "memorySettings.searchKindMemory": {
+    "defaultMessage": "Memory"
+  },
+  "memorySettings.searchPlaceholder": {
+    "defaultMessage": "Search saved memories and recent work"
+  },
+  "memorySettings.searchTitle": {
+    "defaultMessage": "Search memories"
   }
 }

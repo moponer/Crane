@@ -1553,6 +1553,9 @@
   "importRecipeForm.cancel": {
     "defaultMessage": "Cancel"
   },
+  "importRecipeForm.copyExample": {
+    "defaultMessage": "Copy example"
+  },
   "importRecipeForm.deeplinkHint": {
     "defaultMessage": "Paste a recipe deeplink starting with \"crane://recipe?config=\""
   },
@@ -2216,6 +2219,24 @@
   "memorySettings.scopeLocal": {
     "defaultMessage": "This project"
   },
+  "memorySettings.searchEmpty": {
+    "defaultMessage": "No matches."
+  },
+  "memorySettings.searchFailed": {
+    "defaultMessage": "Search failed"
+  },
+  "memorySettings.searchKindEpisode": {
+    "defaultMessage": "Recent work"
+  },
+  "memorySettings.searchKindMemory": {
+    "defaultMessage": "Memory"
+  },
+  "memorySettings.searchPlaceholder": {
+    "defaultMessage": "Search saved memories and recent work"
+  },
+  "memorySettings.searchTitle": {
+    "defaultMessage": "Search memories"
+  },
   "memorySettings.selectCategory": {
     "defaultMessage": "Select a category to view its entries."
   },
@@ -2429,6 +2450,12 @@
   "modelAndProviderContext.unknownProviderTitle": {
     "defaultMessage": "Provider name lookup"
   },
+  "modelSettingsPanel.allPlaceholder": {
+    "defaultMessage": "All"
+  },
+  "modelSettingsPanel.autoPlaceholder": {
+    "defaultMessage": "Auto"
+  },
   "modelSettingsPanel.batchSize": {
     "defaultMessage": "Batch size"
   },
@@ -2519,6 +2546,9 @@
   "modelSettingsPanel.presencePenaltyDescription": {
     "defaultMessage": "0.0 = off"
   },
+  "modelSettingsPanel.randomPlaceholder": {
+    "defaultMessage": "Random"
+  },
   "modelSettingsPanel.repeatPenalty": {
     "defaultMessage": "Repeat penalty"
   },
@@ -2581,6 +2611,9 @@
   },
   "modelSettingsPanel.topP": {
     "defaultMessage": "Top P"
+  },
+  "modelSettingsPanel.unlimitedPlaceholder": {
+    "defaultMessage": "Unlimited"
   },
   "modelsBottomBar.changeModel": {
     "defaultMessage": "Change Model"
@@ -2956,6 +2989,18 @@
   },
   "permissionSetting.permissionRulesDescription": {
     "defaultMessage": "Hidden instructions that will be passed to the provider to help direct and add context to your responses."
+  },
+  "previewPanel.closePreview": {
+    "defaultMessage": "Close preview"
+  },
+  "previewPanel.loading": {
+    "defaultMessage": "Loading…"
+  },
+  "previewPanel.openInSystem": {
+    "defaultMessage": "Open in system"
+  },
+  "previewPanel.unsupported": {
+    "defaultMessage": "This file cannot be previewed here. Use the button above to open it in the system."
   },
   "privacyInfoModal.collectErrors": {
     "defaultMessage": "Error types (e.g., \"rate_limit\", \"auth\" - no details)"
@@ -5075,6 +5120,9 @@
   "switchModelModal.noModelsFound": {
     "defaultMessage": "No models found"
   },
+  "switchModelModal.otherGroup": {
+    "defaultMessage": "Other"
+  },
   "switchModelModal.providerPlaceholder": {
     "defaultMessage": "Provider, type to search"
   },
@@ -5209,6 +5257,15 @@
   },
   "thinkingContent.labelWithSeconds": {
     "defaultMessage": "Thought for {seconds}s"
+  },
+  "titleBar.close": {
+    "defaultMessage": "Close"
+  },
+  "titleBar.maximizeRestore": {
+    "defaultMessage": "Maximize or restore"
+  },
+  "titleBar.minimize": {
+    "defaultMessage": "Minimize"
   },
   "toasts.askCrane": {
     "defaultMessage": "Ask Crane"
