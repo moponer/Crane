@@ -5385,6 +5385,72 @@
   "markdownContent.engineCompactError": {
     "defaultMessage": "尝试压缩上下文时出错：{detail}"
   },
+  "globalHintsModal.agentsLabel": {
+    "defaultMessage": "AGENTS.md"
+  },
+  "globalHintsModal.close": {
+    "defaultMessage": "关闭"
+  },
+  "globalHintsModal.confirmSwitchFile": {
+    "defaultMessage": "你有未保存的更改。仍要切换吗？"
+  },
+  "globalHintsModal.dialogDescription": {
+    "defaultMessage": "这些指令适用于所有项目和会话。"
+  },
+  "globalHintsModal.dialogTitle": {
+    "defaultMessage": "编辑全局指令"
+  },
+  "globalHintsModal.errorReading": {
+    "defaultMessage": "读取 {filePath} 时出错：{error}"
+  },
+  "globalHintsModal.failedToAccess": {
+    "defaultMessage": "无法访问全局指令"
+  },
+  "globalHintsModal.failedToSave": {
+    "defaultMessage": "保存全局指令失败"
+  },
+  "globalHintsModal.fileCreating": {
+    "defaultMessage": "将在以下位置创建新文件：{filePath}"
+  },
+  "globalHintsModal.fileFound": {
+    "defaultMessage": "已找到文件：{filePath}"
+  },
+  "globalHintsModal.helpText": {
+    "defaultMessage": "更改将在新会话中生效。全局提示会先于项目指令读取。"
+  },
+  "globalHintsModal.hintsLabel": {
+    "defaultMessage": "全局提示（.cranehints）"
+  },
+  "globalHintsModal.loading": {
+    "defaultMessage": "加载中…"
+  },
+  "globalHintsModal.placeholderAgents": {
+    "defaultMessage": "在此输入 AGENTS.md 内容…"
+  },
+  "globalHintsModal.placeholderHints": {
+    "defaultMessage": "在此输入全局提示…"
+  },
+  "globalHintsModal.save": {
+    "defaultMessage": "保存"
+  },
+  "globalHintsModal.savedSuccessfully": {
+    "defaultMessage": "保存成功"
+  },
+  "globalHintsModal.saving": {
+    "defaultMessage": "保存中…"
+  },
+  "globalHintsSection.configureAgents": {
+    "defaultMessage": "编辑 AGENTS.md"
+  },
+  "globalHintsSection.configureHints": {
+    "defaultMessage": "编辑全局提示"
+  },
+  "globalHintsSection.description": {
+    "defaultMessage": "在此保存的指令适用于所有项目和会话。"
+  },
+  "globalHintsSection.title": {
+    "defaultMessage": "全局指令"
+  },
   "gooseMessage.outputTokenLimitBeforeContent": {
     "defaultMessage": "模型输出达到上限，未能返回内容。"
   },

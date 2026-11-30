@@ -5351,6 +5351,72 @@
   "baseChat.liveVoiceGreeting": {
     "defaultMessage": "Bonjour ! Comment puis-je vous aider ?"
   },
+  "globalHintsModal.agentsLabel": {
+    "defaultMessage": "AGENTS.md"
+  },
+  "globalHintsModal.close": {
+    "defaultMessage": "Fermer"
+  },
+  "globalHintsModal.confirmSwitchFile": {
+    "defaultMessage": "Vous avez des modifications non enregistrées. Changer quand même ?"
+  },
+  "globalHintsModal.dialogDescription": {
+    "defaultMessage": "Ces instructions s’appliquent à tous les projets et à toutes les sessions."
+  },
+  "globalHintsModal.dialogTitle": {
+    "defaultMessage": "Modifier les instructions globales"
+  },
+  "globalHintsModal.errorReading": {
+    "defaultMessage": "Erreur lors de la lecture de {filePath} : {error}"
+  },
+  "globalHintsModal.failedToAccess": {
+    "defaultMessage": "Impossible d’accéder aux instructions globales"
+  },
+  "globalHintsModal.failedToSave": {
+    "defaultMessage": "Impossible d’enregistrer les instructions globales"
+  },
+  "globalHintsModal.fileCreating": {
+    "defaultMessage": "Un nouveau fichier sera créé à l’emplacement : {filePath}"
+  },
+  "globalHintsModal.fileFound": {
+    "defaultMessage": "Fichier trouvé à l’emplacement : {filePath}"
+  },
+  "globalHintsModal.helpText": {
+    "defaultMessage": "Les modifications prennent effet dans les nouvelles sessions. Les indications globales sont lues avant les instructions du projet."
+  },
+  "globalHintsModal.hintsLabel": {
+    "defaultMessage": "Indications globales (.cranehints)"
+  },
+  "globalHintsModal.loading": {
+    "defaultMessage": "Chargement…"
+  },
+  "globalHintsModal.placeholderAgents": {
+    "defaultMessage": "Saisissez le contenu d’AGENTS.md ici…"
+  },
+  "globalHintsModal.placeholderHints": {
+    "defaultMessage": "Saisissez les indications globales ici…"
+  },
+  "globalHintsModal.save": {
+    "defaultMessage": "Enregistrer"
+  },
+  "globalHintsModal.savedSuccessfully": {
+    "defaultMessage": "Enregistré avec succès"
+  },
+  "globalHintsModal.saving": {
+    "defaultMessage": "Enregistrement…"
+  },
+  "globalHintsSection.configureAgents": {
+    "defaultMessage": "Modifier AGENTS.md"
+  },
+  "globalHintsSection.configureHints": {
+    "defaultMessage": "Modifier les indications globales"
+  },
+  "globalHintsSection.description": {
+    "defaultMessage": "Les instructions enregistrées ici s’appliquent à tous les projets et à toutes les sessions."
+  },
+  "globalHintsSection.title": {
+    "defaultMessage": "Instructions globales"
+  },
   "gooseMessage.outputTokenLimitBeforeContent": {
     "defaultMessage": "La réponse a atteint la limite de tokens de sortie du modèle avant de renvoyer du contenu."
   },

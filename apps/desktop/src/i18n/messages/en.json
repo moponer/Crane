@@ -1346,6 +1346,72 @@
   "gitBranchIndicator.uncommittedChanges": {
     "defaultMessage": "You may have uncommitted changes."
   },
+  "globalHintsModal.agentsLabel": {
+    "defaultMessage": "AGENTS.md"
+  },
+  "globalHintsModal.close": {
+    "defaultMessage": "Close"
+  },
+  "globalHintsModal.confirmSwitchFile": {
+    "defaultMessage": "You have unsaved changes. Switch anyway?"
+  },
+  "globalHintsModal.dialogDescription": {
+    "defaultMessage": "These instructions apply to every project and session."
+  },
+  "globalHintsModal.dialogTitle": {
+    "defaultMessage": "Edit Global Instructions"
+  },
+  "globalHintsModal.errorReading": {
+    "defaultMessage": "Error reading {filePath}: {error}"
+  },
+  "globalHintsModal.failedToAccess": {
+    "defaultMessage": "Failed to access global instructions"
+  },
+  "globalHintsModal.failedToSave": {
+    "defaultMessage": "Failed to save global instructions"
+  },
+  "globalHintsModal.fileCreating": {
+    "defaultMessage": "A new file will be created at: {filePath}"
+  },
+  "globalHintsModal.fileFound": {
+    "defaultMessage": "File found at: {filePath}"
+  },
+  "globalHintsModal.helpText": {
+    "defaultMessage": "Changes take effect in new sessions. Global hints are read before project instructions."
+  },
+  "globalHintsModal.hintsLabel": {
+    "defaultMessage": "Global Hints (.cranehints)"
+  },
+  "globalHintsModal.loading": {
+    "defaultMessage": "Loading..."
+  },
+  "globalHintsModal.placeholderAgents": {
+    "defaultMessage": "Enter AGENTS.md content here..."
+  },
+  "globalHintsModal.placeholderHints": {
+    "defaultMessage": "Enter global hints here..."
+  },
+  "globalHintsModal.save": {
+    "defaultMessage": "Save"
+  },
+  "globalHintsModal.savedSuccessfully": {
+    "defaultMessage": "Saved successfully"
+  },
+  "globalHintsModal.saving": {
+    "defaultMessage": "Saving..."
+  },
+  "globalHintsSection.configureAgents": {
+    "defaultMessage": "Edit AGENTS.md"
+  },
+  "globalHintsSection.configureHints": {
+    "defaultMessage": "Edit Global Hints"
+  },
+  "globalHintsSection.description": {
+    "defaultMessage": "Instructions saved here apply to every project and session."
+  },
+  "globalHintsSection.title": {
+    "defaultMessage": "Global Instructions"
+  },
   "gooseMessage.outputTokenLimitBeforeContent": {
     "defaultMessage": "Response reached the model's output-token limit before returning content."
   },

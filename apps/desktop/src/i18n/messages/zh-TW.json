@@ -5385,6 +5385,72 @@
   "markdownContent.engineCompactError": {
     "defaultMessage": "嘗試壓縮上下文時出錯：{detail}"
   },
+  "globalHintsModal.agentsLabel": {
+    "defaultMessage": "AGENTS.md"
+  },
+  "globalHintsModal.close": {
+    "defaultMessage": "關閉"
+  },
+  "globalHintsModal.confirmSwitchFile": {
+    "defaultMessage": "你有未儲存的變更。仍要切換嗎？"
+  },
+  "globalHintsModal.dialogDescription": {
+    "defaultMessage": "這些指令適用於所有專案和工作階段。"
+  },
+  "globalHintsModal.dialogTitle": {
+    "defaultMessage": "編輯全域指令"
+  },
+  "globalHintsModal.errorReading": {
+    "defaultMessage": "讀取 {filePath} 時發生錯誤：{error}"
+  },
+  "globalHintsModal.failedToAccess": {
+    "defaultMessage": "無法存取全域指令"
+  },
+  "globalHintsModal.failedToSave": {
+    "defaultMessage": "儲存全域指令失敗"
+  },
+  "globalHintsModal.fileCreating": {
+    "defaultMessage": "將在以下位置建立新檔案：{filePath}"
+  },
+  "globalHintsModal.fileFound": {
+    "defaultMessage": "已找到檔案：{filePath}"
+  },
+  "globalHintsModal.helpText": {
+    "defaultMessage": "變更將在新工作階段中生效。全域提示會先於專案指令讀取。"
+  },
+  "globalHintsModal.hintsLabel": {
+    "defaultMessage": "全域提示（.cranehints）"
+  },
+  "globalHintsModal.loading": {
+    "defaultMessage": "載入中…"
+  },
+  "globalHintsModal.placeholderAgents": {
+    "defaultMessage": "在此輸入 AGENTS.md 內容…"
+  },
+  "globalHintsModal.placeholderHints": {
+    "defaultMessage": "在此輸入全域提示…"
+  },
+  "globalHintsModal.save": {
+    "defaultMessage": "儲存"
+  },
+  "globalHintsModal.savedSuccessfully": {
+    "defaultMessage": "儲存成功"
+  },
+  "globalHintsModal.saving": {
+    "defaultMessage": "儲存中…"
+  },
+  "globalHintsSection.configureAgents": {
+    "defaultMessage": "編輯 AGENTS.md"
+  },
+  "globalHintsSection.configureHints": {
+    "defaultMessage": "編輯全域提示"
+  },
+  "globalHintsSection.description": {
+    "defaultMessage": "在此儲存的全域指令適用於所有專案和工作階段。"
+  },
+  "globalHintsSection.title": {
+    "defaultMessage": "全域指令"
+  },
   "gooseMessage.outputTokenLimitBeforeContent": {
     "defaultMessage": "模型輸出達到上限，未能回傳內容。"
   },

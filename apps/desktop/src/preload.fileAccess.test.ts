@@ -35,9 +35,17 @@ describe('preload file access boundary', () => {
     electron.selectRecipeFile('/etc/passwd');
     electron.readGoosehints('../secret');
     electron.writeGoosehints('project guidance', '../secret');
+    const globalHints = electron.globalHints as unknown as Record<
+      string,
+      (...args: unknown[]) => unknown
+    >;
+    globalHints.read('hints');
+    globalHints.write('agents', 'global guidance');
 
     expect(invoke).toHaveBeenNthCalledWith(1, 'select-recipe-file');
     expect(invoke).toHaveBeenNthCalledWith(2, 'read-goosehints');
     expect(invoke).toHaveBeenNthCalledWith(3, 'write-goosehints', 'project guidance');
+    expect(invoke).toHaveBeenNthCalledWith(4, 'globalHints:read', 'hints');
+    expect(invoke).toHaveBeenNthCalledWith(5, 'globalHints:write', 'agents', 'global guidance');
   });
 });

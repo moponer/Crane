@@ -5351,6 +5351,72 @@
   "baseChat.liveVoiceGreeting": {
     "defaultMessage": "こんにちは！何をお手伝いしましょうか？"
   },
+  "globalHintsModal.agentsLabel": {
+    "defaultMessage": "AGENTS.md"
+  },
+  "globalHintsModal.close": {
+    "defaultMessage": "閉じる"
+  },
+  "globalHintsModal.confirmSwitchFile": {
+    "defaultMessage": "保存されていない変更があります。このまま切り替えますか？"
+  },
+  "globalHintsModal.dialogDescription": {
+    "defaultMessage": "これらの指示はすべてのプロジェクトとセッションに適用されます。"
+  },
+  "globalHintsModal.dialogTitle": {
+    "defaultMessage": "グローバル指示を編集"
+  },
+  "globalHintsModal.errorReading": {
+    "defaultMessage": "{filePath} の読み取りエラー: {error}"
+  },
+  "globalHintsModal.failedToAccess": {
+    "defaultMessage": "グローバル指示にアクセスできませんでした"
+  },
+  "globalHintsModal.failedToSave": {
+    "defaultMessage": "グローバル指示を保存できませんでした"
+  },
+  "globalHintsModal.fileCreating": {
+    "defaultMessage": "新しいファイルがここに作成されます: {filePath}"
+  },
+  "globalHintsModal.fileFound": {
+    "defaultMessage": "ファイルが見つかりました: {filePath}"
+  },
+  "globalHintsModal.helpText": {
+    "defaultMessage": "変更は新しいセッションで有効になります。グローバルヒントはプロジェクト指示より先に読み込まれます。"
+  },
+  "globalHintsModal.hintsLabel": {
+    "defaultMessage": "グローバルヒント (.cranehints)"
+  },
+  "globalHintsModal.loading": {
+    "defaultMessage": "読み込み中…"
+  },
+  "globalHintsModal.placeholderAgents": {
+    "defaultMessage": "ここに AGENTS.md の内容を入力…"
+  },
+  "globalHintsModal.placeholderHints": {
+    "defaultMessage": "ここにグローバルヒントを入力…"
+  },
+  "globalHintsModal.save": {
+    "defaultMessage": "保存"
+  },
+  "globalHintsModal.savedSuccessfully": {
+    "defaultMessage": "保存しました"
+  },
+  "globalHintsModal.saving": {
+    "defaultMessage": "保存中…"
+  },
+  "globalHintsSection.configureAgents": {
+    "defaultMessage": "AGENTS.md を編集"
+  },
+  "globalHintsSection.configureHints": {
+    "defaultMessage": "グローバルヒントを編集"
+  },
+  "globalHintsSection.description": {
+    "defaultMessage": "ここに保存した指示はすべてのプロジェクトとセッションに適用されます。"
+  },
+  "globalHintsSection.title": {
+    "defaultMessage": "グローバル指示"
+  },
   "gooseMessage.outputTokenLimitBeforeContent": {
     "defaultMessage": "コンテンツを返す前に、応答がモデルの出力トークン上限に達しました。"
   },

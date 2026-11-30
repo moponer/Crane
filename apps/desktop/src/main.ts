@@ -68,6 +68,7 @@ import {
 } from './desktopFileAccess';
 import { getCraneConfigRoot, MemoryAccess, type MemoryScope } from './memoryAccess';
 import { HintsFileAccess } from './hintsFileAccess';
+import { GlobalHintsFileAccess, type GlobalHintsFile } from './globalHintsFileAccess';
 import type { MemoryEpisode } from './utils/memoryEpisodes';
 import { getTrayIconFilename, getWindowIconFilename, resolveIconPath } from './utils/windowIcon';
 import { fetchLatestRelease, isNewerVersion } from './utils/releaseCheck';
@@ -2498,8 +2499,23 @@ ipcMain.handle('write-goosehints', async (event, content) => {
 // Memory Inspector: read/write the engine's goose-memory category files.
 // Paths are confined to Crane's config memory dir (global) or the window's
 // bound working directory (local); category names follow the engine rules.
-const memoryAccess = new MemoryAccess({
-  configRoot: getCraneConfigRoot(app.getPath('appData'), process.platform),
+const craneConfigRoot = getCraneConfigRoot(app.getPath('appData'), process.platform);
+const memoryAccess = new MemoryAccess({ configRoot: craneConfigRoot });
+const globalHintsFileAccess = new GlobalHintsFileAccess({ configRoot: craneConfigRoot });
+
+function parseGlobalHintsFile(value: unknown): GlobalHintsFile {
+  return value === 'agents' ? 'agents' : 'hints';
+}
+
+ipcMain.handle('globalHints:read', async (event, file: unknown) => {
+  requireRegularRendererWindow(event);
+  return globalHintsFileAccess.read(parseGlobalHintsFile(file));
+});
+
+ipcMain.handle('globalHints:write', async (event, file: unknown, content: unknown) => {
+  requireRegularRendererWindow(event);
+  if (typeof content !== 'string') return false;
+  return globalHintsFileAccess.write(parseGlobalHintsFile(file), content);
 });
 
 // A window may follow a remote backend whose working directory differs from the

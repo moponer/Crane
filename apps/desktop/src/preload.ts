@@ -124,6 +124,10 @@ type ElectronAPI = {
   selectRecipeFile: () => Promise<FileResponse | null>;
   readGoosehints: () => Promise<FileResponse>;
   writeGoosehints: (content: string) => Promise<boolean>;
+  globalHints: {
+    read: (file: 'hints' | 'agents') => Promise<FileResponse>;
+    write: (file: 'hints' | 'agents', content: string) => Promise<boolean>;
+  };
   memory: {
     registerSessionDirectory: (directory: string) => Promise<boolean>;
     list: (scope: 'global' | 'local') => Promise<
@@ -300,6 +304,11 @@ const electronAPI: ElectronAPI = {
   selectRecipeFile: () => ipcRenderer.invoke('select-recipe-file'),
   readGoosehints: () => ipcRenderer.invoke('read-goosehints'),
   writeGoosehints: (content: string) => ipcRenderer.invoke('write-goosehints', content),
+  globalHints: {
+    read: (file: 'hints' | 'agents') => ipcRenderer.invoke('globalHints:read', file),
+    write: (file: 'hints' | 'agents', content: string) =>
+      ipcRenderer.invoke('globalHints:write', file, content),
+  },
   memory: {
     registerSessionDirectory: (directory: string) =>
       ipcRenderer.invoke('memory:registerSessionDirectory', directory),

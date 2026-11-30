@@ -5351,6 +5351,72 @@
   "baseChat.liveVoiceGreeting": {
     "defaultMessage": "Hallo! Wie kann ich dir helfen?"
   },
+  "globalHintsModal.agentsLabel": {
+    "defaultMessage": "AGENTS.md"
+  },
+  "globalHintsModal.close": {
+    "defaultMessage": "Schließen"
+  },
+  "globalHintsModal.confirmSwitchFile": {
+    "defaultMessage": "Du hast ungespeicherte Änderungen. Trotzdem wechseln?"
+  },
+  "globalHintsModal.dialogDescription": {
+    "defaultMessage": "Diese Anweisungen gelten für jedes Projekt und jede Sitzung."
+  },
+  "globalHintsModal.dialogTitle": {
+    "defaultMessage": "Globale Anweisungen bearbeiten"
+  },
+  "globalHintsModal.errorReading": {
+    "defaultMessage": "Fehler beim Lesen von {filePath}: {error}"
+  },
+  "globalHintsModal.failedToAccess": {
+    "defaultMessage": "Zugriff auf globale Anweisungen fehlgeschlagen"
+  },
+  "globalHintsModal.failedToSave": {
+    "defaultMessage": "Globale Anweisungen konnten nicht gespeichert werden"
+  },
+  "globalHintsModal.fileCreating": {
+    "defaultMessage": "Eine neue Datei wird erstellt unter: {filePath}"
+  },
+  "globalHintsModal.fileFound": {
+    "defaultMessage": "Datei gefunden unter: {filePath}"
+  },
+  "globalHintsModal.helpText": {
+    "defaultMessage": "Änderungen gelten für neue Sitzungen. Globale Hinweise werden vor Projektanweisungen gelesen."
+  },
+  "globalHintsModal.hintsLabel": {
+    "defaultMessage": "Globale Hinweise (.cranehints)"
+  },
+  "globalHintsModal.loading": {
+    "defaultMessage": "Wird geladen…"
+  },
+  "globalHintsModal.placeholderAgents": {
+    "defaultMessage": "AGENTS.md-Inhalt hier eingeben…"
+  },
+  "globalHintsModal.placeholderHints": {
+    "defaultMessage": "Globale Hinweise hier eingeben…"
+  },
+  "globalHintsModal.save": {
+    "defaultMessage": "Speichern"
+  },
+  "globalHintsModal.savedSuccessfully": {
+    "defaultMessage": "Erfolgreich gespeichert"
+  },
+  "globalHintsModal.saving": {
+    "defaultMessage": "Wird gespeichert…"
+  },
+  "globalHintsSection.configureAgents": {
+    "defaultMessage": "AGENTS.md bearbeiten"
+  },
+  "globalHintsSection.configureHints": {
+    "defaultMessage": "Globale Hinweise bearbeiten"
+  },
+  "globalHintsSection.description": {
+    "defaultMessage": "Hier gespeicherte Anweisungen gelten für jedes Projekt und jede Sitzung."
+  },
+  "globalHintsSection.title": {
+    "defaultMessage": "Globale Anweisungen"
+  },
   "gooseMessage.outputTokenLimitBeforeContent": {
     "defaultMessage": "Die Antwort hat das Ausgabelimit des Modells erreicht, bevor Inhalt zurückgegeben wurde."
   },

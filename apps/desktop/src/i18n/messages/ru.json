@@ -5351,6 +5351,72 @@
   "baseChat.liveVoiceGreeting": {
     "defaultMessage": "Здравствуйте! Чем я могу помочь?"
   },
+  "globalHintsModal.agentsLabel": {
+    "defaultMessage": "AGENTS.md"
+  },
+  "globalHintsModal.close": {
+    "defaultMessage": "Закрыть"
+  },
+  "globalHintsModal.confirmSwitchFile": {
+    "defaultMessage": "У вас есть несохранённые изменения. Всё равно переключить?"
+  },
+  "globalHintsModal.dialogDescription": {
+    "defaultMessage": "Эти инструкции применяются ко всем проектам и сеансам."
+  },
+  "globalHintsModal.dialogTitle": {
+    "defaultMessage": "Изменить глобальные инструкции"
+  },
+  "globalHintsModal.errorReading": {
+    "defaultMessage": "Ошибка чтения {filePath}: {error}"
+  },
+  "globalHintsModal.failedToAccess": {
+    "defaultMessage": "Не удалось получить доступ к глобальным инструкциям"
+  },
+  "globalHintsModal.failedToSave": {
+    "defaultMessage": "Не удалось сохранить глобальные инструкции"
+  },
+  "globalHintsModal.fileCreating": {
+    "defaultMessage": "Новый файл будет создан здесь: {filePath}"
+  },
+  "globalHintsModal.fileFound": {
+    "defaultMessage": "Файл найден здесь: {filePath}"
+  },
+  "globalHintsModal.helpText": {
+    "defaultMessage": "Изменения вступят в силу в новых сеансах. Глобальные подсказки читаются перед инструкциями проекта."
+  },
+  "globalHintsModal.hintsLabel": {
+    "defaultMessage": "Глобальные подсказки (.cranehints)"
+  },
+  "globalHintsModal.loading": {
+    "defaultMessage": "Загрузка…"
+  },
+  "globalHintsModal.placeholderAgents": {
+    "defaultMessage": "Введите содержимое AGENTS.md здесь…"
+  },
+  "globalHintsModal.placeholderHints": {
+    "defaultMessage": "Введите глобальные подсказки здесь…"
+  },
+  "globalHintsModal.save": {
+    "defaultMessage": "Сохранить"
+  },
+  "globalHintsModal.savedSuccessfully": {
+    "defaultMessage": "Успешно сохранено"
+  },
+  "globalHintsModal.saving": {
+    "defaultMessage": "Сохранение…"
+  },
+  "globalHintsSection.configureAgents": {
+    "defaultMessage": "Изменить AGENTS.md"
+  },
+  "globalHintsSection.configureHints": {
+    "defaultMessage": "Изменить глобальные подсказки"
+  },
+  "globalHintsSection.description": {
+    "defaultMessage": "Сохранённые здесь инструкции применяются ко всем проектам и сеансам."
+  },
+  "globalHintsSection.title": {
+    "defaultMessage": "Глобальные инструкции"
+  },
   "gooseMessage.outputTokenLimitBeforeContent": {
     "defaultMessage": "Ответ достиг лимита выходных токенов модели до возврата содержимого."
   },

@@ -5351,6 +5351,72 @@
   "baseChat.liveVoiceGreeting": {
     "defaultMessage": "Helo! Apa yang boleh saya bantu?"
   },
+  "globalHintsModal.agentsLabel": {
+    "defaultMessage": "AGENTS.md"
+  },
+  "globalHintsModal.close": {
+    "defaultMessage": "Tutup"
+  },
+  "globalHintsModal.confirmSwitchFile": {
+    "defaultMessage": "Anda mempunyai perubahan yang belum disimpan. Tukar juga?"
+  },
+  "globalHintsModal.dialogDescription": {
+    "defaultMessage": "Arahan ini terpakai pada setiap projek dan sesi."
+  },
+  "globalHintsModal.dialogTitle": {
+    "defaultMessage": "Edit Arahan Global"
+  },
+  "globalHintsModal.errorReading": {
+    "defaultMessage": "Ralat membaca {filePath}: {error}"
+  },
+  "globalHintsModal.failedToAccess": {
+    "defaultMessage": "Gagal mengakses arahan global"
+  },
+  "globalHintsModal.failedToSave": {
+    "defaultMessage": "Gagal menyimpan arahan global"
+  },
+  "globalHintsModal.fileCreating": {
+    "defaultMessage": "Fail baharu akan dibuat di: {filePath}"
+  },
+  "globalHintsModal.fileFound": {
+    "defaultMessage": "Fail ditemui di: {filePath}"
+  },
+  "globalHintsModal.helpText": {
+    "defaultMessage": "Perubahan berkuat kuasa dalam sesi baharu. Petunjuk global dibaca sebelum arahan projek."
+  },
+  "globalHintsModal.hintsLabel": {
+    "defaultMessage": "Petunjuk Global (.cranehints)"
+  },
+  "globalHintsModal.loading": {
+    "defaultMessage": "Memuatkan…"
+  },
+  "globalHintsModal.placeholderAgents": {
+    "defaultMessage": "Masukkan kandungan AGENTS.md di sini…"
+  },
+  "globalHintsModal.placeholderHints": {
+    "defaultMessage": "Masukkan petunjuk global di sini…"
+  },
+  "globalHintsModal.save": {
+    "defaultMessage": "Simpan"
+  },
+  "globalHintsModal.savedSuccessfully": {
+    "defaultMessage": "Berjaya disimpan"
+  },
+  "globalHintsModal.saving": {
+    "defaultMessage": "Menyimpan…"
+  },
+  "globalHintsSection.configureAgents": {
+    "defaultMessage": "Edit AGENTS.md"
+  },
+  "globalHintsSection.configureHints": {
+    "defaultMessage": "Edit Petunjuk Global"
+  },
+  "globalHintsSection.description": {
+    "defaultMessage": "Arahan yang disimpan di sini terpakai pada setiap projek dan sesi."
+  },
+  "globalHintsSection.title": {
+    "defaultMessage": "Arahan Global"
+  },
   "gooseMessage.outputTokenLimitBeforeContent": {
     "defaultMessage": "Respons mencapai had token output model sebelum memulangkan kandungan."
   },

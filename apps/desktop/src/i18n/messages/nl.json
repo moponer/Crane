@@ -5351,6 +5351,72 @@
   "baseChat.liveVoiceGreeting": {
     "defaultMessage": "Hallo! Waarmee kan ik je helpen?"
   },
+  "globalHintsModal.agentsLabel": {
+    "defaultMessage": "AGENTS.md"
+  },
+  "globalHintsModal.close": {
+    "defaultMessage": "Sluiten"
+  },
+  "globalHintsModal.confirmSwitchFile": {
+    "defaultMessage": "Je hebt niet-opgeslagen wijzigingen. Toch wisselen?"
+  },
+  "globalHintsModal.dialogDescription": {
+    "defaultMessage": "Deze instructies gelden voor elk project en elke sessie."
+  },
+  "globalHintsModal.dialogTitle": {
+    "defaultMessage": "Globale instructies bewerken"
+  },
+  "globalHintsModal.errorReading": {
+    "defaultMessage": "Fout bij lezen van {filePath}: {error}"
+  },
+  "globalHintsModal.failedToAccess": {
+    "defaultMessage": "Geen toegang tot globale instructies"
+  },
+  "globalHintsModal.failedToSave": {
+    "defaultMessage": "Globale instructies opslaan mislukt"
+  },
+  "globalHintsModal.fileCreating": {
+    "defaultMessage": "Er wordt een nieuw bestand aangemaakt op: {filePath}"
+  },
+  "globalHintsModal.fileFound": {
+    "defaultMessage": "Bestand gevonden op: {filePath}"
+  },
+  "globalHintsModal.helpText": {
+    "defaultMessage": "Wijzigingen gelden voor nieuwe sessies. Globale hints worden vóór projectinstructies gelezen."
+  },
+  "globalHintsModal.hintsLabel": {
+    "defaultMessage": "Globale hints (.cranehints)"
+  },
+  "globalHintsModal.loading": {
+    "defaultMessage": "Laden…"
+  },
+  "globalHintsModal.placeholderAgents": {
+    "defaultMessage": "Voer hier de inhoud van AGENTS.md in…"
+  },
+  "globalHintsModal.placeholderHints": {
+    "defaultMessage": "Voer hier globale hints in…"
+  },
+  "globalHintsModal.save": {
+    "defaultMessage": "Opslaan"
+  },
+  "globalHintsModal.savedSuccessfully": {
+    "defaultMessage": "Succesvol opgeslagen"
+  },
+  "globalHintsModal.saving": {
+    "defaultMessage": "Opslaan…"
+  },
+  "globalHintsSection.configureAgents": {
+    "defaultMessage": "AGENTS.md bewerken"
+  },
+  "globalHintsSection.configureHints": {
+    "defaultMessage": "Globale hints bewerken"
+  },
+  "globalHintsSection.description": {
+    "defaultMessage": "Instructies die hier worden opgeslagen, gelden voor elk project en elke sessie."
+  },
+  "globalHintsSection.title": {
+    "defaultMessage": "Globale instructies"
+  },
   "gooseMessage.outputTokenLimitBeforeContent": {
     "defaultMessage": "Het antwoord bereikte de uitvoertokenlimiet van het model voordat inhoud werd geretourneerd."
   },

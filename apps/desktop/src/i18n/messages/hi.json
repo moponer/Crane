@@ -5351,6 +5351,72 @@
   "baseChat.liveVoiceGreeting": {
     "defaultMessage": "नमस्ते! मैं आपकी किस काम में मदद कर सकता हूँ?"
   },
+  "globalHintsModal.agentsLabel": {
+    "defaultMessage": "AGENTS.md"
+  },
+  "globalHintsModal.close": {
+    "defaultMessage": "बंद करें"
+  },
+  "globalHintsModal.confirmSwitchFile": {
+    "defaultMessage": "आपके कुछ बदलाव सहेजे नहीं गए हैं। फिर भी बदलें?"
+  },
+  "globalHintsModal.dialogDescription": {
+    "defaultMessage": "ये निर्देश हर प्रोजेक्ट और सेशन पर लागू होते हैं।"
+  },
+  "globalHintsModal.dialogTitle": {
+    "defaultMessage": "वैश्विक निर्देश संपादित करें"
+  },
+  "globalHintsModal.errorReading": {
+    "defaultMessage": "{filePath} पढ़ने में त्रुटि: {error}"
+  },
+  "globalHintsModal.failedToAccess": {
+    "defaultMessage": "वैश्विक निर्देशों तक पहुँचने में विफल"
+  },
+  "globalHintsModal.failedToSave": {
+    "defaultMessage": "वैश्विक निर्देश सहेजने में विफल"
+  },
+  "globalHintsModal.fileCreating": {
+    "defaultMessage": "इस स्थान पर नई फ़ाइल बनाई जाएगी: {filePath}"
+  },
+  "globalHintsModal.fileFound": {
+    "defaultMessage": "फ़ाइल यहाँ मिली: {filePath}"
+  },
+  "globalHintsModal.helpText": {
+    "defaultMessage": "बदलाव नए सेशन में लागू होते हैं। वैश्विक संकेत प्रोजेक्ट निर्देशों से पहले पढ़े जाते हैं।"
+  },
+  "globalHintsModal.hintsLabel": {
+    "defaultMessage": "वैश्विक संकेत (.cranehints)"
+  },
+  "globalHintsModal.loading": {
+    "defaultMessage": "लोड हो रहा है…"
+  },
+  "globalHintsModal.placeholderAgents": {
+    "defaultMessage": "यहाँ AGENTS.md सामग्री दर्ज करें…"
+  },
+  "globalHintsModal.placeholderHints": {
+    "defaultMessage": "यहाँ वैश्विक संकेत दर्ज करें…"
+  },
+  "globalHintsModal.save": {
+    "defaultMessage": "सहेजें"
+  },
+  "globalHintsModal.savedSuccessfully": {
+    "defaultMessage": "सफलतापूर्वक सहेजा गया"
+  },
+  "globalHintsModal.saving": {
+    "defaultMessage": "सहेजा जा रहा है…"
+  },
+  "globalHintsSection.configureAgents": {
+    "defaultMessage": "AGENTS.md संपादित करें"
+  },
+  "globalHintsSection.configureHints": {
+    "defaultMessage": "वैश्विक संकेत संपादित करें"
+  },
+  "globalHintsSection.description": {
+    "defaultMessage": "यहाँ सहेजे गए निर्देश हर प्रोजेक्ट और सेशन पर लागू होते हैं।"
+  },
+  "globalHintsSection.title": {
+    "defaultMessage": "वैश्विक निर्देश"
+  },
   "gooseMessage.outputTokenLimitBeforeContent": {
     "defaultMessage": "सामग्री लौटाने से पहले प्रतिक्रिया मॉडल की आउटपुट-टोकन सीमा तक पहुँच गई।"
   },

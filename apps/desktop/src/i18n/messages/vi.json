@@ -5351,6 +5351,72 @@
   "baseChat.liveVoiceGreeting": {
     "defaultMessage": "Xin chào! Tôi có thể giúp gì cho bạn?"
   },
+  "globalHintsModal.agentsLabel": {
+    "defaultMessage": "AGENTS.md"
+  },
+  "globalHintsModal.close": {
+    "defaultMessage": "Đóng"
+  },
+  "globalHintsModal.confirmSwitchFile": {
+    "defaultMessage": "Bạn có thay đổi chưa lưu. Vẫn chuyển đổi?"
+  },
+  "globalHintsModal.dialogDescription": {
+    "defaultMessage": "Các hướng dẫn này áp dụng cho mọi dự án và phiên."
+  },
+  "globalHintsModal.dialogTitle": {
+    "defaultMessage": "Chỉnh sửa hướng dẫn toàn cục"
+  },
+  "globalHintsModal.errorReading": {
+    "defaultMessage": "Lỗi khi đọc {filePath}: {error}"
+  },
+  "globalHintsModal.failedToAccess": {
+    "defaultMessage": "Không thể truy cập hướng dẫn toàn cục"
+  },
+  "globalHintsModal.failedToSave": {
+    "defaultMessage": "Không thể lưu hướng dẫn toàn cục"
+  },
+  "globalHintsModal.fileCreating": {
+    "defaultMessage": "Một tệp mới sẽ được tạo tại: {filePath}"
+  },
+  "globalHintsModal.fileFound": {
+    "defaultMessage": "Đã tìm thấy tệp tại: {filePath}"
+  },
+  "globalHintsModal.helpText": {
+    "defaultMessage": "Thay đổi có hiệu lực trong phiên mới. Gợi ý toàn cục được đọc trước hướng dẫn dự án."
+  },
+  "globalHintsModal.hintsLabel": {
+    "defaultMessage": "Gợi ý toàn cục (.cranehints)"
+  },
+  "globalHintsModal.loading": {
+    "defaultMessage": "Đang tải…"
+  },
+  "globalHintsModal.placeholderAgents": {
+    "defaultMessage": "Nhập nội dung AGENTS.md tại đây…"
+  },
+  "globalHintsModal.placeholderHints": {
+    "defaultMessage": "Nhập gợi ý toàn cục tại đây…"
+  },
+  "globalHintsModal.save": {
+    "defaultMessage": "Lưu"
+  },
+  "globalHintsModal.savedSuccessfully": {
+    "defaultMessage": "Đã lưu thành công"
+  },
+  "globalHintsModal.saving": {
+    "defaultMessage": "Đang lưu…"
+  },
+  "globalHintsSection.configureAgents": {
+    "defaultMessage": "Chỉnh sửa AGENTS.md"
+  },
+  "globalHintsSection.configureHints": {
+    "defaultMessage": "Chỉnh sửa gợi ý toàn cục"
+  },
+  "globalHintsSection.description": {
+    "defaultMessage": "Các hướng dẫn được lưu tại đây áp dụng cho mọi dự án và phiên."
+  },
+  "globalHintsSection.title": {
+    "defaultMessage": "Hướng dẫn toàn cục"
+  },
   "gooseMessage.outputTokenLimitBeforeContent": {
     "defaultMessage": "Phản hồi đã đạt giới hạn token đầu ra của mô hình trước khi trả về nội dung."
   },

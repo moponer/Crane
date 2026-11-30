@@ -5351,6 +5351,72 @@
   "baseChat.liveVoiceGreeting": {
     "defaultMessage": "¡Hola! ¿En qué puedo ayudarte?"
   },
+  "globalHintsModal.agentsLabel": {
+    "defaultMessage": "AGENTS.md"
+  },
+  "globalHintsModal.close": {
+    "defaultMessage": "Cerrar"
+  },
+  "globalHintsModal.confirmSwitchFile": {
+    "defaultMessage": "Tienes cambios sin guardar. ¿Cambiar de todos modos?"
+  },
+  "globalHintsModal.dialogDescription": {
+    "defaultMessage": "Estas instrucciones se aplican a todos los proyectos y sesiones."
+  },
+  "globalHintsModal.dialogTitle": {
+    "defaultMessage": "Editar instrucciones globales"
+  },
+  "globalHintsModal.errorReading": {
+    "defaultMessage": "Error al leer {filePath}: {error}"
+  },
+  "globalHintsModal.failedToAccess": {
+    "defaultMessage": "No se pudo acceder a las instrucciones globales"
+  },
+  "globalHintsModal.failedToSave": {
+    "defaultMessage": "No se pudieron guardar las instrucciones globales"
+  },
+  "globalHintsModal.fileCreating": {
+    "defaultMessage": "Se creará un nuevo archivo en: {filePath}"
+  },
+  "globalHintsModal.fileFound": {
+    "defaultMessage": "Archivo encontrado en: {filePath}"
+  },
+  "globalHintsModal.helpText": {
+    "defaultMessage": "Los cambios se aplican a las sesiones nuevas. Las indicaciones globales se leen antes que las instrucciones del proyecto."
+  },
+  "globalHintsModal.hintsLabel": {
+    "defaultMessage": "Indicaciones globales (.cranehints)"
+  },
+  "globalHintsModal.loading": {
+    "defaultMessage": "Cargando…"
+  },
+  "globalHintsModal.placeholderAgents": {
+    "defaultMessage": "Introduce aquí el contenido de AGENTS.md…"
+  },
+  "globalHintsModal.placeholderHints": {
+    "defaultMessage": "Introduce aquí las indicaciones globales…"
+  },
+  "globalHintsModal.save": {
+    "defaultMessage": "Guardar"
+  },
+  "globalHintsModal.savedSuccessfully": {
+    "defaultMessage": "Guardado correctamente"
+  },
+  "globalHintsModal.saving": {
+    "defaultMessage": "Guardando…"
+  },
+  "globalHintsSection.configureAgents": {
+    "defaultMessage": "Editar AGENTS.md"
+  },
+  "globalHintsSection.configureHints": {
+    "defaultMessage": "Editar indicaciones globales"
+  },
+  "globalHintsSection.description": {
+    "defaultMessage": "Las instrucciones guardadas aquí se aplican a todos los proyectos y sesiones."
+  },
+  "globalHintsSection.title": {
+    "defaultMessage": "Instrucciones globales"
+  },
   "gooseMessage.outputTokenLimitBeforeContent": {
     "defaultMessage": "La respuesta alcanzó el límite de tokens de salida del modelo antes de devolver contenido."
   },

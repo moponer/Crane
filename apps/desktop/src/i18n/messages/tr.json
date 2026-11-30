@@ -5351,6 +5351,72 @@
   "baseChat.liveVoiceGreeting": {
     "defaultMessage": "Merhaba! Size nasıl yardımcı olabilirim?"
   },
+  "globalHintsModal.agentsLabel": {
+    "defaultMessage": "AGENTS.md"
+  },
+  "globalHintsModal.close": {
+    "defaultMessage": "Kapat"
+  },
+  "globalHintsModal.confirmSwitchFile": {
+    "defaultMessage": "Kaydedilmemiş değişiklikleriniz var. Yine de geçilsin mi?"
+  },
+  "globalHintsModal.dialogDescription": {
+    "defaultMessage": "Bu talimatlar tüm projeler ve oturumlar için geçerlidir."
+  },
+  "globalHintsModal.dialogTitle": {
+    "defaultMessage": "Genel talimatları düzenle"
+  },
+  "globalHintsModal.errorReading": {
+    "defaultMessage": "{filePath} okunurken hata: {error}"
+  },
+  "globalHintsModal.failedToAccess": {
+    "defaultMessage": "Genel talimatlara erişilemedi"
+  },
+  "globalHintsModal.failedToSave": {
+    "defaultMessage": "Genel talimatlar kaydedilemedi"
+  },
+  "globalHintsModal.fileCreating": {
+    "defaultMessage": "Şu konumda yeni bir dosya oluşturulacak: {filePath}"
+  },
+  "globalHintsModal.fileFound": {
+    "defaultMessage": "Dosya şurada bulundu: {filePath}"
+  },
+  "globalHintsModal.helpText": {
+    "defaultMessage": "Değişiklikler yeni oturumlarda geçerli olur. Genel ipuçları proje talimatlarından önce okunur."
+  },
+  "globalHintsModal.hintsLabel": {
+    "defaultMessage": "Genel ipuçları (.cranehints)"
+  },
+  "globalHintsModal.loading": {
+    "defaultMessage": "Yükleniyor…"
+  },
+  "globalHintsModal.placeholderAgents": {
+    "defaultMessage": "AGENTS.md içeriğini buraya girin…"
+  },
+  "globalHintsModal.placeholderHints": {
+    "defaultMessage": "Genel ipuçlarını buraya girin…"
+  },
+  "globalHintsModal.save": {
+    "defaultMessage": "Kaydet"
+  },
+  "globalHintsModal.savedSuccessfully": {
+    "defaultMessage": "Başarıyla kaydedildi"
+  },
+  "globalHintsModal.saving": {
+    "defaultMessage": "Kaydediliyor…"
+  },
+  "globalHintsSection.configureAgents": {
+    "defaultMessage": "AGENTS.md düzenle"
+  },
+  "globalHintsSection.configureHints": {
+    "defaultMessage": "Genel ipuçlarını düzenle"
+  },
+  "globalHintsSection.description": {
+    "defaultMessage": "Burada kaydedilen talimatlar tüm projeler ve oturumlar için geçerlidir."
+  },
+  "globalHintsSection.title": {
+    "defaultMessage": "Genel talimatlar"
+  },
   "gooseMessage.outputTokenLimitBeforeContent": {
     "defaultMessage": "Yanıt, içerik döndürülmeden önce modelin çıktı belirteci sınırına ulaştı."
   },
