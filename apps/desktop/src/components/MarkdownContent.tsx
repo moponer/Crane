@@ -404,7 +404,10 @@ const MarkdownContent = memo(function MarkdownContent({
   const intl = useIntl();
   const processedContent = useMemo(() => {
     try {
-      return wrapHTMLInCodeBlock(content);
+      // remark-breaks turns every newline into <br>; trailing newlines then
+      // render as empty lines at the end of a message. Trim them so message
+      // spacing stays even, regardless of how the model ends its output.
+      return wrapHTMLInCodeBlock(content.replace(/\s+$/, ''));
     } catch (error) {
       console.error('Error processing content:', error);
       return content;

@@ -118,10 +118,16 @@ function MessageRowComponent({
   const hasOnlyToolResponses = message.content.every((content) => content.type === 'toolResponse');
 
   // Usage-only / whitespace-only assistant messages (very common mid-stream)
-  // would otherwise render an empty row plus its top margin — the blank strips
-  // users see between "thinking" and tool calls.
-  if (!isUser && !modelChangeMessage && !hasRenderableAssistantContent(message)) {
-    return null;
+  // and tool-response carrier rows render an empty row plus its top margin —
+  // the blank strips users see between "thinking" and tool calls.
+  if (!modelChangeMessage) {
+    if (isUser) {
+      if (message.content.length === 0 || hasOnlyToolResponses) {
+        return null;
+      }
+    } else if (!hasRenderableAssistantContent(message)) {
+      return null;
+    }
   }
 
   return (
