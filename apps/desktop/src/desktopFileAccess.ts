@@ -119,6 +119,12 @@ export class DesktopFileAccess {
     this.workingDirectories.delete(windowId);
   }
 
+  /** Return the bound working directory path for a window, if available. */
+  getWorkingDirectory(windowId: number): string | null {
+    const binding = this.workingDirectories.get(windowId);
+    return binding && binding.status === 'ready' ? binding.path : null;
+  }
+
   async readGoosehints(windowId: number): Promise<FileReadResult> {
     const binding = this.bindingForWindow(windowId);
     const cranePath = path.join(binding.path, '.cranehints');

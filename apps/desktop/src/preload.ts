@@ -123,6 +123,19 @@ type ElectronAPI = {
   selectRecipeFile: () => Promise<FileResponse | null>;
   readGoosehints: () => Promise<FileResponse>;
   writeGoosehints: (content: string) => Promise<boolean>;
+  memory: {
+    list: (scope: 'global' | 'local') => Promise<
+      Array<{
+        name: string;
+        scope: 'global' | 'local';
+        entryCount: number;
+        filePath: string;
+      }>
+    >;
+    read: (category: string, scope: 'global' | 'local') => Promise<string | null>;
+    write: (category: string, scope: 'global' | 'local', content: string) => Promise<boolean>;
+    delete: (category: string, scope: 'global' | 'local') => Promise<boolean>;
+  };
   writeFile: (directory: string, content: string) => Promise<boolean>;
   ensureDirectory: (dirPath: string) => Promise<boolean>;
   listFiles: (dirPath: string, extension?: string) => Promise<string[]>;
@@ -281,6 +294,15 @@ const electronAPI: ElectronAPI = {
   selectRecipeFile: () => ipcRenderer.invoke('select-recipe-file'),
   readGoosehints: () => ipcRenderer.invoke('read-goosehints'),
   writeGoosehints: (content: string) => ipcRenderer.invoke('write-goosehints', content),
+  memory: {
+    list: (scope: 'global' | 'local') => ipcRenderer.invoke('memory:list', scope),
+    read: (category: string, scope: 'global' | 'local') =>
+      ipcRenderer.invoke('memory:read', category, scope),
+    write: (category: string, scope: 'global' | 'local', content: string) =>
+      ipcRenderer.invoke('memory:write', category, scope, content),
+    delete: (category: string, scope: 'global' | 'local') =>
+      ipcRenderer.invoke('memory:delete', category, scope),
+  },
   writeFile: (filePath: string, content: string) =>
     ipcRenderer.invoke('write-file', filePath, content),
   ensureDirectory: (dirPath: string) => ipcRenderer.invoke('ensure-directory', dirPath),

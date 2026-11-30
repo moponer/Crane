@@ -66,6 +66,7 @@ import {
   isAuthorizedFileAccessRequest,
   readSelectedRecipe,
 } from './desktopFileAccess';
+import { getCraneConfigRoot, MemoryAccess, type MemoryScope } from './memoryAccess';
 import { getTrayIconFilename, getWindowIconFilename, resolveIconPath } from './utils/windowIcon';
 import { fetchLatestRelease, isNewerVersion } from './utils/releaseCheck';
 import {
@@ -2441,6 +2442,55 @@ ipcMain.handle('read-goosehints', async (event) => {
 ipcMain.handle('write-goosehints', async (event, content) => {
   const senderWindow = requireRegularRendererWindow(event);
   return desktopFileAccess.writeGoosehints(senderWindow.id, content);
+});
+
+// Memory Inspector: read/write the engine's goose-memory category files.
+// Paths are confined to Crane's config memory dir (global) or the window's
+// bound working directory (local); category names follow the engine rules.
+const memoryAccess = new MemoryAccess({
+  configRoot: getCraneConfigRoot(app.getPath('appData'), process.platform),
+});
+
+function parseMemoryScope(value: unknown): MemoryScope {
+  return value === 'local' ? 'local' : 'global';
+}
+
+ipcMain.handle('memory:list', async (event, scope: unknown) => {
+  const senderWindow = requireRegularRendererWindow(event);
+  const resolvedScope = parseMemoryScope(scope);
+  const workingDir =
+    resolvedScope === 'local' ? desktopFileAccess.getWorkingDirectory(senderWindow.id) : null;
+  return memoryAccess.listCategories(resolvedScope, workingDir);
+});
+
+ipcMain.handle('memory:read', async (event, category: string, scope: unknown) => {
+  const senderWindow = requireRegularRendererWindow(event);
+  const resolvedScope = parseMemoryScope(scope);
+  if (!/^[A-Za-z0-9._-]+$/.test(category)) return null;
+  const workingDir =
+    resolvedScope === 'local' ? desktopFileAccess.getWorkingDirectory(senderWindow.id) : null;
+  return memoryAccess.readCategory(category, resolvedScope, workingDir);
+});
+
+ipcMain.handle(
+  'memory:write',
+  async (event, category: string, scope: unknown, content: string) => {
+    const senderWindow = requireRegularRendererWindow(event);
+    const resolvedScope = parseMemoryScope(scope);
+    if (!/^[A-Za-z0-9._-]+$/.test(category) || typeof content !== 'string') return false;
+    const workingDir =
+      resolvedScope === 'local' ? desktopFileAccess.getWorkingDirectory(senderWindow.id) : null;
+    return memoryAccess.writeCategory(category, resolvedScope, content, workingDir);
+  }
+);
+
+ipcMain.handle('memory:delete', async (event, category: string, scope: unknown) => {
+  const senderWindow = requireRegularRendererWindow(event);
+  const resolvedScope = parseMemoryScope(scope);
+  if (!/^[A-Za-z0-9._-]+$/.test(category)) return false;
+  const workingDir =
+    resolvedScope === 'local' ? desktopFileAccess.getWorkingDirectory(senderWindow.id) : null;
+  return memoryAccess.deleteCategory(category, resolvedScope, workingDir);
 });
 
 // Native picker tailored for session imports: shows hidden files (so users can
