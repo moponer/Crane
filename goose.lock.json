@@ -8,8 +8,8 @@
     "rustc": "1.99.0（third_party/goose/rust-toolchain.toml 钉版）",
     "build_command": "cargo build --release -p goose-cli --bin goose --no-default-features --features \"rustls-tls,acp-http,scheduler,platform-apps,bundled-mcp,code-mode,tree-sitter,system-keyring,chat-recall,telemetry,otel,online-model-meta\"",
     "build_excludes": "local-inference（需 cmake）、aws-providers、live-voice、update（goose 自更新）、cuda/vulkan",
-    "size_bytes": 144260096,
-    "sha256": "46a2b05bce02f896e2831d78223ce3a40f9c8a65ee9a117a29e3c92af1f1cc6f",
+    "size_bytes": 144312320,
+    "sha256": "7796aba991bd62a8d4a24ef314f0daaa3158ecb74ef911cf58de287a416678eb",
     "verify": {
       "--version": "crane 1.61.1",
       "serve --help": "Start ACP server over HTTP and WebSocket",
@@ -66,6 +66,12 @@
       "target": "crates/goose/src/prompts/system.md",
       "applied_at": "2026-11-30",
       "note": "系统提示要求调用工具前用一句话说明意图、一批结束后用一句话总结结果，避免长任务只有命令没有叙述。详见 next/patches/goose/0007-process-narration.md"
+    },
+    {
+      "id": "crane-rebrand-aliases",
+      "target": "crates/goose/src/{skills,agents,recipe,prompt_template,config}; crates/goose-mcp/src/{lib,memory,tutorial,computercontroller,autovisualiser}",
+      "applied_at": "2026-11-30",
+      "note": "内置技能改名 crane-doc-guide；扩展/工具/提示词文案去 goose；AGENT=crane；MCP server 名 crane-*；新增 .cranehints/.crane/skills/.crane/memory/.crane/{recipes,agents}（保留 .goose* 回退）；goose-mcp APP_STRATEGY 改 Crane。详见 next/patches/goose/0008-crane-rebrand-aliases.md"
     }
   ]
 }
