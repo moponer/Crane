@@ -187,8 +187,7 @@ const i18n = defineMessages({
   },
   shortcutConflictToggleMessage: {
     id: 'keyboardShortcuts.shortcutConflictToggleMessage',
-    defaultMessage:
-      'The shortcut {shortcut} is already assigned to "{conflictLabel}".',
+    defaultMessage: 'The shortcut {shortcut} is already assigned to "{conflictLabel}".',
   },
   shortcutConflictToggleDetail: {
     id: 'keyboardShortcuts.shortcutConflictToggleDetail',
@@ -385,10 +384,7 @@ export default function KeyboardShortcutsSection() {
             conflictLabel: getShortcutLabel(conflictingKey, intl.formatMessage),
             targetLabel: getShortcutLabel(key, intl.formatMessage),
           }),
-          buttons: [
-            intl.formatMessage(i18n.reassignShortcut),
-            intl.formatMessage(i18n.cancel),
-          ],
+          buttons: [intl.formatMessage(i18n.reassignShortcut), intl.formatMessage(i18n.cancel)],
           defaultId: 1,
         });
 
@@ -435,10 +431,7 @@ export default function KeyboardShortcutsSection() {
           conflictLabel: getShortcutLabel(conflictingKey, intl.formatMessage),
           targetLabel: getShortcutLabel(editingKey, intl.formatMessage),
         }),
-        buttons: [
-          intl.formatMessage(i18n.reassignShortcut),
-          intl.formatMessage(i18n.cancel),
-        ],
+        buttons: [intl.formatMessage(i18n.reassignShortcut), intl.formatMessage(i18n.cancel)],
         defaultId: 1,
       });
 
@@ -473,10 +466,7 @@ export default function KeyboardShortcutsSection() {
       title: intl.formatMessage(i18n.resetShortcutsTitle),
       message: intl.formatMessage(i18n.resetShortcutsMessage),
       detail: intl.formatMessage(i18n.resetShortcutsDetail),
-      buttons: [
-        intl.formatMessage(i18n.resetToDefaultsHeading),
-        intl.formatMessage(i18n.cancel),
-      ],
+      buttons: [intl.formatMessage(i18n.resetToDefaultsHeading), intl.formatMessage(i18n.cancel)],
       defaultId: 1,
     });
 
@@ -506,7 +496,7 @@ export default function KeyboardShortcutsSection() {
   return (
     <div className="space-y-4 pr-4 pb-8 mt-1">
       {showRestartNotice && (
-        <Card className="rounded-lg border-yellow-600/50 bg-yellow-600/10">
+        <Card className="rounded-lg border-border-warning/40 bg-background-warning/5">
           <CardContent className="pt-4 px-4 pb-4">
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1">
@@ -532,65 +522,69 @@ export default function KeyboardShortcutsSection() {
       {Object.entries(groupedShortcuts).map(([category, configs]) => (
         <Card key={category} className="rounded-lg">
           <CardHeader className="pb-0">
-            <CardTitle>{intl.formatMessage(categoryLabelMessages[category])}</CardTitle>
+            <CardTitle className="text-base font-semibold text-text-primary">
+              {intl.formatMessage(categoryLabelMessages[category])}
+            </CardTitle>
             <CardDescription>
               {intl.formatMessage(categoryDescriptionMessages[category])}
             </CardDescription>
           </CardHeader>
-          <CardContent className="pt-4 space-y-4 px-4">
-            {configs.map((config) => {
-              const shortcut = shortcuts[config.key];
-              const isEditing = editingKey === config.key;
+          <CardContent className="px-4 pt-2">
+            <div className="divide-y divide-border-primary">
+              {configs.map((config) => {
+                const shortcut = shortcuts[config.key];
+                const isEditing = editingKey === config.key;
 
-              return (
-                <div key={config.key} className="flex items-center justify-between">
-                  <div className="flex-1">
-                    <h3 className="text-text-primary text-xs">
-                      {intl.formatMessage(config.label)}
-                    </h3>
-                    <p className="text-xs text-text-secondary max-w-md mt-[2px]">
-                      {intl.formatMessage(config.description)}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    {!isEditing ? (
-                      <>
-                        {shortcut ? (
-                          <span className="text-xs font-mono px-2 py-1 bg-background-secondary rounded min-w-[120px] text-center">
-                            {formatShortcut(shortcut)}
-                          </span>
-                        ) : (
-                          <span className="text-xs text-text-secondary min-w-[120px] text-center">
-                            {intl.formatMessage(i18n.disabled)}
-                          </span>
-                        )}
-                        <Button
-                          variant="secondary"
-                          size="sm"
-                          onClick={() => handleEdit(config.key)}
-                          className="text-xs"
-                        >
-                          {intl.formatMessage(i18n.change)}
-                        </Button>
-                        <Switch
-                          checked={shortcut !== null}
-                          onCheckedChange={(checked) => handleToggle(config.key, checked)}
-                          variant="mono"
+                return (
+                  <div key={config.key} className="flex items-center justify-between gap-4 py-3">
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-sm font-medium text-text-primary">
+                        {intl.formatMessage(config.label)}
+                      </h3>
+                      <p className="text-xs text-text-secondary max-w-md mt-0.5">
+                        {intl.formatMessage(config.description)}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {!isEditing ? (
+                        <>
+                          {shortcut ? (
+                            <span className="min-w-[120px] rounded border border-border-primary bg-background-secondary px-2 py-1 text-center font-mono text-xs text-text-primary">
+                              {formatShortcut(shortcut)}
+                            </span>
+                          ) : (
+                            <span className="text-xs text-text-secondary min-w-[120px] text-center">
+                              {intl.formatMessage(i18n.disabled)}
+                            </span>
+                          )}
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => handleEdit(config.key)}
+                            className="text-xs"
+                          >
+                            {intl.formatMessage(i18n.change)}
+                          </Button>
+                          <Switch
+                            checked={shortcut !== null}
+                            onCheckedChange={(checked) => handleToggle(config.key, checked)}
+                            variant="mono"
+                          />
+                        </>
+                      ) : (
+                        <ShortcutRecorder
+                          value={shortcut || ''}
+                          onSave={handleSave}
+                          onCancel={handleCancel}
+                          allShortcuts={shortcuts}
+                          currentKey={config.key}
                         />
-                      </>
-                    ) : (
-                      <ShortcutRecorder
-                        value={shortcut || ''}
-                        onSave={handleSave}
-                        onCancel={handleCancel}
-                        allShortcuts={shortcuts}
-                        currentKey={config.key}
-                      />
-                    )}
+                      )}
+                    </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </CardContent>
         </Card>
       ))}
