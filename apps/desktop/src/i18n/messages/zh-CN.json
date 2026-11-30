@@ -5399,5 +5399,14 @@
   },
   "markdownContent.compactionComplete": {
     "defaultMessage": "压缩完成"
+  },
+  "memorySettings.autoSaveDesc": {
+    "defaultMessage": "每轮完成后，在“此项目”作用域下更新一条该会话的紧凑情景记忆。"
+  },
+  "memorySettings.autoSaveEpisodes": {
+    "defaultMessage": "自动保存会话情景记忆"
+  },
+  "memorySettings.autoSaveFailed": {
+    "defaultMessage": "更新自动保存设置失败"
   }
 }

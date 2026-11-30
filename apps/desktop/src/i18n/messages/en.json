@@ -158,6 +158,9 @@
   "baseChat.goHome": {
     "defaultMessage": "Go home"
   },
+  "baseChat.liveVoiceGreeting": {
+    "defaultMessage": "Hello! What can I help you with?"
+  },
   "baseChat.reconnecting": {
     "defaultMessage": "Connection lost. Reconnecting…"
   },
@@ -1343,6 +1346,12 @@
   "gitBranchIndicator.uncommittedChanges": {
     "defaultMessage": "You may have uncommitted changes."
   },
+  "gooseMessage.outputTokenLimitBeforeContent": {
+    "defaultMessage": "Response reached the model's output-token limit before returning content."
+  },
+  "gooseMessage.outputTokenLimitIncomplete": {
+    "defaultMessage": "Response reached the model's output-token limit and may be incomplete."
+  },
   "goosehintsModal.close": {
     "defaultMessage": "Close"
   },
@@ -2021,6 +2030,9 @@
   "localModelPicker.useModel": {
     "defaultMessage": "Use {modelId}"
   },
+  "markdownContent.compactionComplete": {
+    "defaultMessage": "Compaction complete"
+  },
   "markdownContent.copyCode": {
     "defaultMessage": "Copy code"
   },
@@ -2113,6 +2125,15 @@
   },
   "memorySettings.add": {
     "defaultMessage": "Add"
+  },
+  "memorySettings.autoSaveDesc": {
+    "defaultMessage": "After each completed turn, update one compact episode for the session under “This project”."
+  },
+  "memorySettings.autoSaveEpisodes": {
+    "defaultMessage": "Auto-save session episodes"
+  },
+  "memorySettings.autoSaveFailed": {
+    "defaultMessage": "Failed to update the auto-save setting"
   },
   "memorySettings.capabilities": {
     "defaultMessage": "Memory capabilities"
@@ -5105,6 +5126,9 @@
   "systemNotification.autoCompacting": {
     "defaultMessage": "Exceeded auto-compact threshold of {threshold}k tokens. Performing auto-compaction…"
   },
+  "systemNotification.compactionComplete": {
+    "defaultMessage": "Compaction complete"
+  },
   "telemetryConsentPrompt.description": {
     "defaultMessage": "Would you like to share anonymous usage data to help improve Crane? We never collect your conversations, code, or personal data."
   },
@@ -5347,20 +5371,5 @@
   },
   "userMessage.removeImageFromEdit": {
     "defaultMessage": "Remove image from message"
-  },
-  "gooseMessage.outputTokenLimitBeforeContent": {
-    "defaultMessage": "Response reached the model's output-token limit before returning content."
-  },
-  "gooseMessage.outputTokenLimitIncomplete": {
-    "defaultMessage": "Response reached the model's output-token limit and may be incomplete."
-  },
-  "baseChat.liveVoiceGreeting": {
-    "defaultMessage": "Hello! What can I help you with?"
-  },
-  "systemNotification.compactionComplete": {
-    "defaultMessage": "Compaction complete"
-  },
-  "markdownContent.compactionComplete": {
-    "defaultMessage": "Compaction complete"
   }
 }

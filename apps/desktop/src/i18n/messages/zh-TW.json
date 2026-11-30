@@ -5399,5 +5399,14 @@
   },
   "markdownContent.compactionComplete": {
     "defaultMessage": "壓縮完成"
+  },
+  "memorySettings.autoSaveDesc": {
+    "defaultMessage": "每輪完成後，在「此專案」作用域下更新一筆該工作階段的緊湊情景記憶。"
+  },
+  "memorySettings.autoSaveEpisodes": {
+    "defaultMessage": "自動儲存工作階段情景記憶"
+  },
+  "memorySettings.autoSaveFailed": {
+    "defaultMessage": "更新自動儲存設定失敗"
   }
 }

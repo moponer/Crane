@@ -87,6 +87,19 @@ const i18n = defineMessages({
     id: 'memorySettings.extensionToggleFailed',
     defaultMessage: 'Failed to update the setting',
   },
+  autoSaveEpisodes: {
+    id: 'memorySettings.autoSaveEpisodes',
+    defaultMessage: 'Auto-save session episodes',
+  },
+  autoSaveDesc: {
+    id: 'memorySettings.autoSaveDesc',
+    defaultMessage:
+      'After each completed turn, update one compact episode for the session under “This project”.',
+  },
+  autoSaveFailed: {
+    id: 'memorySettings.autoSaveFailed',
+    defaultMessage: 'Failed to update the auto-save setting',
+  },
 });
 
 export default function MemorySettingsSection() {
@@ -99,6 +112,31 @@ export default function MemorySettingsSection() {
   const [entries, setEntries] = useState<MemoryEntry[]>([]);
   const [newCategory, setNewCategory] = useState('');
   const [loading, setLoading] = useState(false);
+  const [autoSaveEpisodes, setAutoSaveEpisodes] = useState(false);
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        const value = await window.electron.getSetting('autoSaveEpisodes');
+        setAutoSaveEpisodes(value === true);
+      } catch (error) {
+        console.error(error);
+      }
+    })();
+  }, []);
+
+  const handleAutoSaveChange = useCallback(
+    async (checked: boolean) => {
+      try {
+        await window.electron.setSetting('autoSaveEpisodes', checked);
+        setAutoSaveEpisodes(checked);
+      } catch (error) {
+        console.error(error);
+        toast.error(intl.formatMessage(i18n.autoSaveFailed));
+      }
+    },
+    [intl]
+  );
 
   const loadCategories = useCallback(async () => {
     setLoading(true);
@@ -249,6 +287,21 @@ export default function MemorySettingsSection() {
           <Switch
             checked={isExtensionEnabled('chatrecall')}
             onCheckedChange={(checked) => void handleToggleExtension('chatrecall', checked)}
+            variant="mono"
+          />
+        </div>
+        <div className="flex items-center justify-between gap-4 border-t border-border-primary py-2">
+          <div className="min-w-0">
+            <h4 className="text-sm text-text-primary">
+              {intl.formatMessage(i18n.autoSaveEpisodes)}
+            </h4>
+            <p className="mt-0.5 text-xs text-text-secondary">
+              {intl.formatMessage(i18n.autoSaveDesc)}
+            </p>
+          </div>
+          <Switch
+            checked={autoSaveEpisodes}
+            onCheckedChange={(checked) => void handleAutoSaveChange(checked)}
             variant="mono"
           />
         </div>
