@@ -58,6 +58,7 @@ export interface Settings {
   seenAnnouncementIds: string[];
   recentModels: RecentModel[];
   showThinking: ShowThinking;
+  autoSaveEpisodes: boolean;
 }
 
 export type SettingKey = keyof Settings;
@@ -100,6 +101,7 @@ export const defaultSettings: Settings = {
   seenAnnouncementIds: [],
   recentModels: [],
   showThinking: 'collapsed',
+  autoSaveEpisodes: false,
 };
 
 export function getKeyboardShortcuts(settings: Settings): KeyboardShortcuts {

@@ -2126,6 +2126,7 @@ const validSettingKeys: Set<string> = new Set([
   'disableAutoDownload',
   'recentModels',
   'showThinking',
+  'autoSaveEpisodes',
 ]);
 
 ipcMain.handle('set-setting', (_event, key: SettingKey, value: unknown) => {
@@ -2524,6 +2525,15 @@ ipcMain.handle('memory:addEpisode', async (event, episode: unknown, scope: unkno
   const workingDir =
     resolvedScope === 'local' ? desktopFileAccess.getWorkingDirectory(senderWindow.id) : null;
   return memoryAccess.addEpisode(episode, resolvedScope, workingDir);
+});
+
+ipcMain.handle('memory:upsertEpisode', async (event, episode: unknown, scope: unknown) => {
+  const senderWindow = requireRegularRendererWindow(event);
+  if (!isValidEpisode(episode)) return false;
+  const resolvedScope = parseMemoryScope(scope);
+  const workingDir =
+    resolvedScope === 'local' ? desktopFileAccess.getWorkingDirectory(senderWindow.id) : null;
+  return memoryAccess.upsertEpisode(episode, resolvedScope, workingDir);
 });
 
 ipcMain.handle('memory:deleteEpisode', async (event, id: unknown, scope: unknown) => {

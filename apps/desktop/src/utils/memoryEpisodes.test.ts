@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buildSessionEpisode,
   createEpisode,
   parseEpisodes,
   serializeEpisodes,
   type MemoryEpisode,
 } from './memoryEpisodes';
+import type { Message } from '../types/message';
 
 const episode: MemoryEpisode = {
   id: 'ep-1',
@@ -69,5 +71,53 @@ describe('createEpisode', () => {
     expect(created.source).toBe('manual');
     expect(created.id).toMatch(/^[a-z0-9]+-[a-z0-9]+$/);
     expect(Number.isNaN(Date.parse(created.createdAt))).toBe(false);
+  });
+});
+
+describe('buildSessionEpisode', () => {
+  const message = (role: Message['role'], text: string, userVisible = true): Message => ({
+    role,
+    content: [{ type: 'text', text }],
+    created: 0,
+    metadata: { agentVisible: true, userVisible },
+  });
+
+  it('derives title and summary from the session', () => {
+    const episode = buildSessionEpisode({
+      sessionId: 'abc-123',
+      sessionName: '  Memory work  ',
+      messages: [
+        message('user', 'Please fix the memory page'),
+        message('assistant', 'I added episode editing.'),
+        message('assistant', 'All tests pass.'),
+      ],
+      project: 'crane',
+    });
+    expect(episode).toMatchObject({
+      id: 'session-abc-123',
+      title: 'Memory work',
+      summary: 'All tests pass.',
+      tags: ['session', 'crane'],
+      source: 'session',
+    });
+  });
+
+  it('falls back to the first user message and sanitizes ids', () => {
+    const episode = buildSessionEpisode({
+      sessionId: 'session/with:chars',
+      messages: [message('user', 'What changed?'), message('assistant', 'Nothing yet.')],
+    });
+    expect(episode?.id).toBe('session-session-with-chars');
+    expect(episode?.title).toBe('What changed?');
+    expect(episode?.tags).toEqual(['session']);
+  });
+
+  it('ignores hidden messages and returns null when nothing is visible', () => {
+    expect(
+      buildSessionEpisode({
+        sessionId: 's1',
+        messages: [message('assistant', 'internal', false)],
+      })
+    ).toBeNull();
   });
 });

@@ -128,4 +128,20 @@ describe('MemoryAccess', () => {
     await access.addEpisode({ ...episode, title: 'Changed' }, 'global');
     expect(await access.listEpisodes('global')).toEqual([episode]);
   });
+
+  it('upserts session episodes by id', async () => {
+    const original = {
+      id: 'session-1',
+      title: 'First',
+      summary: 'Old summary',
+      tags: ['session'],
+      createdAt: '2026-11-30T12:00:00.000Z',
+      source: 'session' as const,
+    };
+    const updated = { ...original, summary: 'New summary' };
+
+    expect(await access.upsertEpisode(original, 'local', workingDirectory)).toBe(true);
+    expect(await access.upsertEpisode(updated, 'local', workingDirectory)).toBe(true);
+    expect(await access.listEpisodes('local', workingDirectory)).toEqual([updated]);
+  });
 });

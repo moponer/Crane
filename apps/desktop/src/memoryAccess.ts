@@ -215,6 +215,28 @@ export class MemoryAccess {
     }
   }
 
+  async upsertEpisode(
+    episode: MemoryEpisode,
+    scope: MemoryScope,
+    workingDirectory?: string | null
+  ): Promise<boolean> {
+    const { base, filePath } = this.episodesPath(scope, workingDirectory);
+    try {
+      await this.assertRegularOrMissing(filePath);
+      const episodes = await this.readEpisodes(filePath);
+      const index = episodes.findIndex((item) => item.id === episode.id);
+      const next = [...episodes];
+      if (index >= 0) next[index] = episode;
+      else next.push(episode);
+      await fs.mkdir(base, { recursive: true });
+      await fs.writeFile(filePath, serializeEpisodes(next), 'utf8');
+      return true;
+    } catch (error) {
+      console.error('[MemoryAccess] Failed to upsert episode', error);
+      return false;
+    }
+  }
+
   async deleteEpisode(
     id: string,
     scope: MemoryScope,

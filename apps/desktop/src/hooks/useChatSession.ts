@@ -15,6 +15,8 @@ import {
   type UserInput,
 } from '../types/message';
 import { errorMessage } from '../utils/conversionUtils';
+import { buildSessionEpisode } from '../utils/memoryEpisodes';
+import { getInitialWorkingDir } from '../utils/workingDir';
 import type { UseChatSessionParams, UseChatSessionResult } from './useChatSessionTypes';
 import { resolveAcpElicitationRequest } from '../acp/elicitationRequests';
 import { acpChatSessionController, type PromptOutcome } from '../acp/chatSessionController';
@@ -129,11 +131,29 @@ export function useChatSession({
         } catch (notifyError) {
           console.warn('Failed to show task completion notification:', notifyError);
         }
+
+        try {
+          const autoSave = await window.electron.getSetting('autoSaveEpisodes');
+          if (autoSave === true) {
+            const snapshot = getCurrentSnapshot();
+            const episode = buildSessionEpisode({
+              sessionId,
+              sessionName: snapshot?.session?.name,
+              messages: snapshot?.messages ?? [],
+              project: getInitialWorkingDir().split(/[\\/]/).filter(Boolean).pop(),
+            });
+            if (episode) {
+              await window.electron.memory.upsertEpisode(episode, 'local');
+            }
+          }
+        } catch (memoryError) {
+          console.warn('Failed to auto-save session episode:', memoryError);
+        }
       }
 
       onStreamFinish();
     },
-    [intl, onStreamFinish]
+    [intl, onStreamFinish, getCurrentSnapshot, sessionId]
   );
 
   const submitToAcpSession = useCallback(

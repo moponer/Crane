@@ -138,6 +138,7 @@ type ElectronAPI = {
     delete: (category: string, scope: 'global' | 'local') => Promise<boolean>;
     listEpisodes: (scope: 'global' | 'local') => Promise<MemoryEpisode[]>;
     addEpisode: (episode: MemoryEpisode, scope: 'global' | 'local') => Promise<boolean>;
+    upsertEpisode: (episode: MemoryEpisode, scope: 'global' | 'local') => Promise<boolean>;
     deleteEpisode: (id: string, scope: 'global' | 'local') => Promise<boolean>;
   };
   writeFile: (directory: string, content: string) => Promise<boolean>;
@@ -310,6 +311,8 @@ const electronAPI: ElectronAPI = {
       ipcRenderer.invoke('memory:listEpisodes', scope),
     addEpisode: (episode: MemoryEpisode, scope: 'global' | 'local') =>
       ipcRenderer.invoke('memory:addEpisode', episode, scope),
+    upsertEpisode: (episode: MemoryEpisode, scope: 'global' | 'local') =>
+      ipcRenderer.invoke('memory:upsertEpisode', episode, scope),
     deleteEpisode: (id: string, scope: 'global' | 'local') =>
       ipcRenderer.invoke('memory:deleteEpisode', id, scope),
   },
