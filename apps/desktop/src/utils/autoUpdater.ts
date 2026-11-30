@@ -739,26 +739,22 @@ function updateTrayIcon(hasUpdate: boolean) {
     hasUpdate = false;
   }
 
-  const isDev = !app.isPackaged;
+  const imagesDir = app.isPackaged
+    ? path.join(process.resourcesPath, 'images')
+    : path.join(process.cwd(), 'src', 'images');
+
   let iconPath: string;
 
-  if (hasUpdate) {
-    // Use icon with update indicator
-    if (isDev) {
-      iconPath = path.join(process.cwd(), 'src', 'images', 'iconTemplateUpdate.png');
-    } else {
-      iconPath = path.join(process.resourcesPath, 'images', 'iconTemplateUpdate.png');
-    }
-    trayRef.setToolTip('Crane - Update Available');
+  if (process.platform === 'darwin') {
+    iconPath = path.join(imagesDir, hasUpdate ? 'iconTemplateUpdate.png' : 'iconTemplate.png');
+  } else if (process.platform === 'win32') {
+    // Windows 托盘图标必须有实底：透明剪影在深色任务栏上几乎看不见。
+    iconPath = path.join(imagesDir, hasUpdate ? 'icon-update.ico' : 'icon.ico');
   } else {
-    // Use normal icon
-    if (isDev) {
-      iconPath = path.join(process.cwd(), 'src', 'images', 'iconTemplate.png');
-    } else {
-      iconPath = path.join(process.resourcesPath, 'images', 'iconTemplate.png');
-    }
-    trayRef.setToolTip('Crane');
+    iconPath = path.join(imagesDir, 'icon.png');
   }
+
+  trayRef.setToolTip(hasUpdate ? 'Crane - Update Available' : 'Crane');
 
   const icon = nativeImage.createFromPath(iconPath);
   if (process.platform === 'darwin') {

@@ -1703,12 +1703,15 @@ export default function ChatInput({
         </div>
       )}
 
-      {/* Bottom action bar. Single flat row; no dividers. Left side: model
-          + working dir. Right side (after spacer): context indicator,
-          extensions, diagnostics, attach, mic, send. When the bar is narrow
-          (e.g. on a small window), the secondary controls drop out so the
-          model selector + send button always stay visible. */}
-      <div ref={bottomBarRef} className="flex flex-row items-center gap-2 px-3 pt-1.5 pb-3 relative">
+      {/* Bottom action bar: a divider separates the text field from the
+          controls row. Left side: model + working dir. Right side (after
+          spacer): context indicator, extensions, diagnostics, attach, mic,
+          send. When the bar is narrow (e.g. on a small window), the secondary
+          controls drop out so the model selector + send button stay visible. */}
+      <div
+        ref={bottomBarRef}
+        className="flex flex-row items-center gap-2 px-3 mt-2 pt-2 pb-3 relative border-t border-border-primary"
+      >
         {/* Left: model selector */}
         <Tooltip>
           <div>
