@@ -35,8 +35,7 @@ const i18n = defineMessages({
   },
   permissionRulesDescription: {
     id: 'chatSettings.permissionRulesDescription',
-    defaultMessage:
-      'Review which tools may run without asking and which are always blocked.',
+    defaultMessage: 'Review which tools may run without asking and which are always blocked.',
   },
   openPermissionRules: {
     id: 'chatSettings.openPermissionRules',
