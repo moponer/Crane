@@ -1,12 +1,38 @@
 # Crane
 
-本地优先的 Windows 桌面 AI 助手。Electron 外壳 + Rust 引擎（基于 goose v1.61.1 源码编译），
-会话、记忆、文件索引全部落在本机，不依赖云服务。
+Crane 是一个**本地优先的 Windows 桌面 AI 助手**：Electron 界面 + Rust 引擎
+（基于 [goose](https://github.com/aaif-goose/goose) v1.61.1 源码编译）。
+会话、记忆、权限规则、模型配置都保存在本机；模型请求只发往你选择的提供商。
+界面默认简体中文。
 
-- 应用标识：`dev.crane.desktop` ｜ 深链：`crane://` ｜ 引擎：`crane-engine.exe`
-- 底座：[aaif-goose/goose](https://github.com/aaif-goose/goose) v1.61.1（Apache-2.0），UI 自其
-  `ui/desktop` fork，品牌、深链、界面全面重构
-- 语言：界面与文档默认中文
+> 当前为早期版本（Windows x64），安装包**未签名**，SmartScreen 可能提示。
+> 版本号跟随上游底座（1.61.1）。
+
+## 功能
+
+- **对话与工具**：文件读写、命令执行、代码检索（内置 `grep`）、MCP 扩展、Recipe、子代理
+- **权限审批**：自主执行 / 每次询问 / 智能审批三种模式；支持工具级「永不允许」，会话内可随时切换
+- **内置截图**：全局热键框选、矩形/箭头/画笔/文字/马赛克、撤销、复制到剪贴板或保存
+- **记忆**：项目提示（`.cranehints`）、技能（`.agents/skills`、`.crane/skills`）、长期记忆与历史会话
+- **模块系统**：`hx-module` 模块清单/生命周期，`hx-mcp-bridge` 把模块工具聚合为一个 MCP 端点
+- **日常使用**：多窗口、消息队列、定时计划、技能、主题（light / dark / aura）、17 种界面语言
+
+## 快速开始（使用安装包）
+
+1. 从 [Releases](https://github.com/moponer/Crane/releases) 下载
+   `Crane-win32-x64-setup.exe`
+2. 退出正在运行的 Crane，双击安装（按用户安装，可改目录）
+3. 启动后按提示配置模型提供商；API Key 加密保存在本机
+
+默认快捷键：
+
+| 功能 | 快捷键 |
+|---|---|
+| 聚焦 Crane 窗口 | `Ctrl+Alt+G` |
+| 快速启动器 | `Ctrl+Alt+Shift+G` |
+| 截图 | `Ctrl+Shift+A` |
+
+覆盖安装会尝试先卸载旧版本；旧版卸载器失败时会继续覆盖安装（文件会被重写）。
 
 ## 架构
 
@@ -14,15 +40,16 @@
 Electron 壳（apps/desktop，React 19 + TS + Vite + Tailwind）
    │  ACP over HTTP/WS（crane serve）
    ▼
-crane-engine.exe（goose-cli 源码编译，版本与 sha256 钉在 goose.lock.json）
+crane-engine.exe（goose-cli v1.61.1 源码编译，版本与 sha256 钉在 goose.lock.json）
    │  MCP
    ▼
 hx-mcp-bridge（把 hx-module 的模块工具聚合成单一 MCP 端点）
 ```
 
-引擎二进制**不入库**：由 `scripts/fetch-goose.ps1` 下载或本地编译后落到
-`vendor/goose/<version>/`（已 gitignore）。goose 源码不入库，品牌补丁以
-`patches/goose/*.md` 记录原文与重放步骤。
+- 引擎二进制**不入库**：由 `scripts/fetch-goose.ps1` 下载，或本地编译后放到
+  `vendor/goose/<version>/`（已 gitignore）。
+- goose 源码不入库；对上游的改动以 `patches/goose/*.md` 记录原文与重放步骤。
+- 前端主题令牌唯一来源：`apps/desktop/src/theme/theme-tokens.ts`。
 
 ## 目录
 
@@ -35,22 +62,23 @@ crates/hx-acp           ACP 客户端（Rust）
 crates/hx-module        模块清单 / 注册表 / 生命周期 / RPC / 安装管线
 crates/hx-shell         GPUI 外壳（实验线，非主路径）
 examples/modules/echo   模块示例
-patches/goose           对 goose 底座的品牌补丁记录
+patches/goose           对 goose 底座的补丁记录
+patches/electron-builder NSIS 覆盖安装补丁记录
 branding/crane          Logo、托盘、图标生成脚本
-docs/notes              架构与决策记录
+docs/notes              架构、审计与决策记录
 scripts                 fetch-goose.ps1 / bridge_acceptance.py
 ```
 
-## 环境
+## 开发
+
+要求：
 
 | 项 | 要求 |
 |---|---|
 | 系统 | Windows x64（主目标） |
-| Node | ^24.22.3（26.x 也可跑，仅有 engine 警告） |
+| Node | ^24.22.3（26.x 可运行，仅有 engine 警告） |
 | pnpm | >= 10.30 |
-| Rust | 1.99.0（引擎从源码编译时用，见 `goose.lock.json`） |
-
-## 运行
+| Rust | 1.99.0（从源码编译引擎时需要，见 `goose.lock.json`） |
 
 ```powershell
 # 安装依赖（apps/ 是 pnpm workspace 根）
@@ -59,49 +87,51 @@ pnpm install
 
 # 启动开发版
 pnpm --dir apps/desktop run start-gui
-```
 
-首次启动前若本机没有引擎二进制：
-
-```powershell
+# 首次使用且本机没有引擎二进制时
 powershell -ExecutionPolicy Bypass -File scripts/fetch-goose.ps1
 ```
 
-## 校验
+校验：
 
 ```powershell
 # 前端（apps/desktop）
 pnpm typecheck        # tsc --noEmit
-pnpm lint:check       # typecheck + eslint + i18n 检查
+pnpm lint:check       # typecheck + eslint + i18n 一致性
 pnpm test:run         # vitest
 
 # Rust
 cargo check --workspace --all-targets
 ```
 
-提交前至少跑 `pnpm typecheck` 与相关测试；改动 Rust 侧再跑 `cargo check`。
-
-## 发版
-
-`apps/desktop` 使用 electron-forge + electron-builder（NSIS）：
+## 打包与发版
 
 ```powershell
-pnpm --dir apps/desktop run make
+# 应用目录（含 resources/bin 引擎与 uv/npx shims）
+pnpm --dir apps/desktop run package
+
+# NSIS 安装包（会先给 electron-builder 模板打覆盖安装补丁）
 pnpm --dir apps/desktop run make:win32-installer
+
+# 安装 → 覆盖安装冒烟
+pnpm --dir apps/desktop run smoke:installer
 ```
+
+产物：`apps/desktop/out/make/nsis/win32/x64/Crane-win32-x64-setup.exe`。
+
+## 数据与兼容
+
+- 配置/数据/状态：`%APPDATA%\Crane\crane\{config,data,state}`；首次启动会从旧的
+  `Block\goose` 目录迁移。
+- 新路径优先、旧路径兼容读取：
+  - 项目提示：`.cranehints`（仍读 `.goosehints`、`AGENTS.md`）
+  - 技能：`.crane/skills`（仍读 `.goose/skills`、`.agents/skills`、`.claude/skills`）
+  - 记忆：`.crane/memory`（旧 `.goose/memory` 可读）
+  - 配方/子代理：`.crane/{recipes,agents}`（旧 `.goose/*` 可读）
+- `GOOSE_*` 环境变量与 recipe schema（`goose_model` / `goose_provider`）保留，
+  用于兼容现有配置与脚本。
 
 ## 许可
 
-Apache-2.0。见 `apps/desktop/NOTICE`（goose 派生声明与修改摘要）。
-
-## 仓库
-
-- GitHub：<https://github.com/moponer/Crane>
-- Gitee：<https://gitee.com/cena926/crane>
-
-## 决策记录
-
-- `docs/notes/proposed/architecture/2026-11-28-engine-replacement-goose-acp.md`
-- `docs/notes/proposed/architecture/2026-11-28-ui-fork-goose-desktop.md`
-- `docs/notes/proposed/architecture/2026-11-28-hermix-next-development-plan.md`
-- `docs/notes/proposed/feature/2026-11-28-crane-brand-naming.md`
+Apache-2.0。派生与修改声明见 `apps/desktop/NOTICE`；上游版权归 Goose 项目
+（AAIF）及其贡献者所有。

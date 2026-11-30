@@ -12,8 +12,9 @@ Crane project. Summary of modifications:
     package identity (appId dev.crane.desktop), window/tray/menu strings.
   * Update feed: upstream automatic-update endpoints removed; updates are
     disabled until Crane operates its own release channel.
-  * Engine: the unmodified goose engine binary (goose serve) is loaded at
-    runtime; see next/goose.lock.json for the pinned version.
+  * Engine: goose v1.61.1 compiled from source with Crane patches (grep tool,
+    auto-mode NeverAllow, process-narration prompt, branding and .crane* path
+    aliases); see next/goose.lock.json and next/patches/goose/.
   * User-facing copy: localized brand wording across all supported locales.
 
 The engine, MCP tooling, and the ACP protocol implementation remain
