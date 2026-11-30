@@ -73,8 +73,8 @@ module.exports = {
       name: '@electron-forge/publisher-github',
       config: {
         repository: {
-          owner: process.env.GITHUB_OWNER || 'crane',
-          name: process.env.GITHUB_REPO || 'crane',
+          owner: process.env.GITHUB_OWNER || 'moponer',
+          name: process.env.GITHUB_REPO || 'Crane',
         },
         prerelease: false,
         draft: true,

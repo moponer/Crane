@@ -500,8 +500,8 @@ export async function prepareUpdateInstall(options: {
 }
 
 export class GitHubUpdater {
-  private readonly owner = process.env.GITHUB_OWNER || 'crane';
-  private readonly repo = process.env.GITHUB_REPO || 'crane';
+  private readonly owner = process.env.GITHUB_OWNER || 'moponer';
+  private readonly repo = process.env.GITHUB_REPO || 'Crane';
   private readonly bundleName = process.env.GOOSE_BUNDLE_NAME || 'Crane';
   private readonly apiUrl = `https://api.github.com/repos/${this.owner}/${this.repo}/releases/latest`;
 

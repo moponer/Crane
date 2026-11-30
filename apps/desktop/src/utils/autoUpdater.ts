@@ -354,8 +354,8 @@ export function setupAutoUpdater() {
   // release repository exists; the upstream goose feed must never be used here.
   const feedConfig = {
     provider: 'github' as const,
-    owner: 'crane',
-    repo: 'crane',
+    owner: process.env.GITHUB_OWNER || 'moponer',
+    repo: process.env.GITHUB_REPO || 'Crane',
     releaseType: 'release' as const,
     // The installer manifest has its own name (scripts/generate-windows-update-manifest.js) so
     // ZIP copies, which request latest.yml, are never moved onto the installer.
