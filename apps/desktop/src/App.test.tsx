@@ -169,6 +169,7 @@ const mockElectron = {
   on: vi.fn(),
   off: vi.fn(),
   reactReady: vi.fn(),
+  checkForOllama: vi.fn().mockResolvedValue(false),
   getAllowedExtensions: vi.fn().mockResolvedValue(null),
   platform: 'darwin',
   createChatWindow: vi.fn(),

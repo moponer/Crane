@@ -108,7 +108,8 @@ describe('ToolCallWithResponse live output', () => {
   it('renders raw live output while running and replaces it with the final result', async () => {
     const { rerender } = renderToolCall();
 
-    expect(screen.getByText(/starting/)).toHaveTextContent('starting checking');
+    expect(screen.getByText('starting')).toBeInTheDocument();
+    expect(screen.getByText('checking')).toBeInTheDocument();
     expect(screen.queryByText(/stdout|stderr/)).not.toBeInTheDocument();
 
     rerender(
@@ -122,7 +123,7 @@ describe('ToolCallWithResponse live output', () => {
       />
     );
 
-    expect(screen.queryByText(/starting/)).not.toBeInTheDocument();
+    expect(screen.queryByText('starting')).not.toBeInTheDocument();
     expect(await screen.findByText('final result')).toBeInTheDocument();
   });
 
