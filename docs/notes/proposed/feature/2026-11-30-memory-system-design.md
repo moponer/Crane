@@ -10,7 +10,8 @@
 > - P1 chatrecall 入口完成——Memory 页顶部「记忆能力」区提供 memory / chatrecall 两个扩展的开关与说明。
 > - P1 情景记忆索引完成——Memory 页按 global/local 列出、添加、删除 `episodes.jsonl` 事件；21 个单测通过。
 > - P1 会话结束自动写 episode 完成——Memory 页 opt-in 开关开启后，每轮完成按 sessionId upsert 一条精简 episode 到“此项目”作用域。
-> - P1 剩余（hints 编辑器、保存会话为 Recipe）与 P2/P3 尚未开始。
+> - P1 把当前会话保存为配方完成——会话菜单生成可编辑草稿，打开配方编辑窗口由用户确认保存；3 个单测通过。
+> - P1 剩余（hints 编辑器）与 P2/P3 尚未开始。
 
 ## 0. 现状（已核实）
 
@@ -111,7 +112,7 @@
 - 项目隔离：按工作目录规范化路径 hash 作为 `project_id`；检索默认只搜当前项目 + global；跨项目提升需用户确认。
 - 情景记忆索引已完成：Memory 页按 global/local 维护 `episodes.jsonl`（标题、摘要、标签、时间），IPC 路径隔离；opt-in 开启后每轮完成按 sessionId upsert 一条会话 episode。
 - `.cranehints` / 全局 hints 编辑器：修审计里「作用域是窗口初始目录」的问题（至少 UI 上明确指向当前会话目录）。
-- 「保存当前会话为 Recipe」：复用 `CreateEditRecipeModal` + `saveRecipe`。
+- 「保存当前会话为 Recipe」已完成：会话菜单从可见消息生成草稿，复用 `CreateEditRecipeModal`，用户确认后再保存。
 
 ### P2 — 引擎侧注入与写入增强（补丁，需重编引擎）
 

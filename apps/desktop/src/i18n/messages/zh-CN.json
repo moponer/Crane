@@ -5411,5 +5411,23 @@
   },
   "goosehintsSection.scope": {
     "defaultMessage": "作用域为 {directory}，即打开此窗口时使用的目录，不是当前会话所在的目录。"
+  },
+  "sessionActionsHeader.recipeDraftAssistant": {
+    "defaultMessage": "助手"
+  },
+  "sessionActionsHeader.recipeDraftDescription": {
+    "defaultMessage": "由会话“{title}”生成的工作流草稿，保存前请检查并修改。"
+  },
+  "sessionActionsHeader.recipeDraftEmpty": {
+    "defaultMessage": "当前会话还没有可以转成工作流的内容。"
+  },
+  "sessionActionsHeader.recipeDraftIntro": {
+    "defaultMessage": "由一次会话生成。运行前请检查并修改下面的步骤。"
+  },
+  "sessionActionsHeader.recipeDraftUser": {
+    "defaultMessage": "用户"
+  },
+  "sessionActionsHeader.saveAsRecipe": {
+    "defaultMessage": "把当前会话保存为工作流"
   }
 }

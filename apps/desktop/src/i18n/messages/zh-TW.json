@@ -5411,5 +5411,23 @@
   },
   "goosehintsSection.scope": {
     "defaultMessage": "作用域為 {directory}，即開啟此視窗時使用的目錄，不是目前工作階段所在的目錄。"
+  },
+  "sessionActionsHeader.recipeDraftAssistant": {
+    "defaultMessage": "助理"
+  },
+  "sessionActionsHeader.recipeDraftDescription": {
+    "defaultMessage": "由工作階段「{title}」生成的工作流草稿，儲存前請檢查並修改。"
+  },
+  "sessionActionsHeader.recipeDraftEmpty": {
+    "defaultMessage": "目前工作階段還沒有可以轉換為工作流的內容。"
+  },
+  "sessionActionsHeader.recipeDraftIntro": {
+    "defaultMessage": "由一次工作階段生成。執行前請檢查並修改下面的步驟。"
+  },
+  "sessionActionsHeader.recipeDraftUser": {
+    "defaultMessage": "使用者"
+  },
+  "sessionActionsHeader.saveAsRecipe": {
+    "defaultMessage": "將目前工作階段儲存為工作流"
   }
 }

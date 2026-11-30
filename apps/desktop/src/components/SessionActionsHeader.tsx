@@ -29,6 +29,10 @@ import { errorMessage } from '../utils/conversionUtils';
 import { cn } from '../utils';
 import { Button } from './ui/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from './ui/dialog';
+import CreateEditRecipeModal from './recipes/CreateEditRecipeModal';
+import { acpChatSessionStore } from '../acp/chatSessionStore';
+import type { Recipe } from '../recipe';
+import { buildRecipeDraftFromSession } from '../utils/sessionRecipe';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -57,6 +61,30 @@ const i18n = defineMessages({
   viewJson: {
     id: 'sessionActionsHeader.viewJson',
     defaultMessage: 'View session JSON',
+  },
+  saveAsRecipe: {
+    id: 'sessionActionsHeader.saveAsRecipe',
+    defaultMessage: 'Save session as recipe',
+  },
+  recipeDraftDescription: {
+    id: 'sessionActionsHeader.recipeDraftDescription',
+    defaultMessage: 'Draft generated from session “{title}”. Review and edit before saving.',
+  },
+  recipeDraftIntro: {
+    id: 'sessionActionsHeader.recipeDraftIntro',
+    defaultMessage: 'Generated from a Crane session. Review and edit these steps before running.',
+  },
+  recipeDraftUser: {
+    id: 'sessionActionsHeader.recipeDraftUser',
+    defaultMessage: 'User',
+  },
+  recipeDraftAssistant: {
+    id: 'sessionActionsHeader.recipeDraftAssistant',
+    defaultMessage: 'Assistant',
+  },
+  recipeDraftEmpty: {
+    id: 'sessionActionsHeader.recipeDraftEmpty',
+    defaultMessage: 'There is no session content to turn into a recipe yet.',
   },
   viewModelInteractions: {
     id: 'sessionActionsHeader.viewModelInteractions',
@@ -504,6 +532,7 @@ export default function SessionActionsHeader({
   const [isJsonLoading, setIsJsonLoading] = useState(false);
   const [isModelInteractionsLoading, setIsModelInteractionsLoading] = useState(false);
   const [isDuplicating, setIsDuplicating] = useState(false);
+  const [recipeDraft, setRecipeDraft] = useState<Recipe | null>(null);
   const [fullTextSelection, setFullTextSelection] = useState<FullTextSelection | null>(null);
   const [contextOpen, setContextOpen] = useState(false);
   const [contextLoading, setContextLoading] = useState(false);
@@ -572,6 +601,27 @@ export default function SessionActionsHeader({
       setIsDuplicating(false);
     }
   }, [intl, isDuplicating, session]);
+
+  const handleSaveAsRecipe = useCallback(() => {
+    if (!session?.id) return;
+    const snapshot = acpChatSessionStore.getSnapshot(session.id);
+    const sessionTitle = getSessionDisplayName(session);
+    const draft = buildRecipeDraftFromSession({
+      sessionName: sessionTitle,
+      messages: snapshot?.messages ?? [],
+      labels: {
+        description: intl.formatMessage(i18n.recipeDraftDescription, { title: sessionTitle }),
+        intro: intl.formatMessage(i18n.recipeDraftIntro),
+        user: intl.formatMessage(i18n.recipeDraftUser),
+        assistant: intl.formatMessage(i18n.recipeDraftAssistant),
+      },
+    });
+    if (!draft) {
+      toast.error(intl.formatMessage(i18n.recipeDraftEmpty));
+      return;
+    }
+    setRecipeDraft(draft);
+  }, [session, intl]);
 
   const handleViewJson = useCallback(async () => {
     if (!session) return;
@@ -778,6 +828,10 @@ export default function SessionActionsHeader({
                   <Copy className="size-4" />
                 )}
                 {intl.formatMessage(i18n.duplicateSession)}
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={handleSaveAsRecipe}>
+                <Sparkles className="size-4" />
+                {intl.formatMessage(i18n.saveAsRecipe)}
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => void handleViewJson()}>
                 {isJsonLoading ? (
@@ -1051,6 +1105,16 @@ export default function SessionActionsHeader({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {recipeDraft && (
+        <CreateEditRecipeModal
+          isOpen
+          onClose={() => setRecipeDraft(null)}
+          recipe={recipeDraft}
+          isCreateMode
+          recipeId={null}
+        />
+      )}
     </>
   );
 }
