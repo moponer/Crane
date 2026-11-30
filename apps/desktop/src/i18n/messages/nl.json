@@ -23,6 +23,9 @@
   "announcementModal.gotIt": {
     "defaultMessage": "Duidelijk!"
   },
+  "app.toastNotifications": {
+    "defaultMessage": "Toast notifications"
+  },
   "appLayout.collapseNavigation": {
     "defaultMessage": "Navigatie inklappen"
   },
@@ -40,6 +43,9 @@
   },
   "appsView.description": {
     "defaultMessage": "Apps uit je MCP-servers en apps die Crane zelf heeft gebouwd. Je kunt in de chat om een nieuwe app vragen; die verschijnt dan hier."
+  },
+  "appsView.downloadApp": {
+    "defaultMessage": "Download app"
   },
   "appsView.errorLoading": {
     "defaultMessage": "Apps laden mislukt: {error}"
@@ -188,8 +194,20 @@
   "chat.notification.taskComplete.title": {
     "defaultMessage": "Crane is klaar met de taak."
   },
+  "chatInput.attachFile": {
+    "defaultMessage": "Bestand bijvoegen"
+  },
+  "chatInput.composerPlaceholder": {
+    "defaultMessage": "Message Crane…"
+  },
+  "chatInput.diagnosticsBundle": {
+    "defaultMessage": "Generate diagnostics bundle"
+  },
   "chatInput.dictationError": {
     "defaultMessage": "Fout bij dicteren"
+  },
+  "chatInput.dictationNotConfigured": {
+    "defaultMessage": "Dictation not configured (Settings)"
   },
   "chatInput.failedToReadImage": {
     "defaultMessage": "Afbeelding lezen mislukt"
@@ -215,6 +233,9 @@
   "chatInput.send": {
     "defaultMessage": "Verstuur"
   },
+  "chatInput.stop": {
+    "defaultMessage": "Stop"
+  },
   "chatInput.transcribing": {
     "defaultMessage": "Bezig met uitschrijven..."
   },
@@ -227,6 +248,12 @@
   "chatInput.viewEditRecipe": {
     "defaultMessage": "Recept bekijken/bewerken"
   },
+  "chatInput.voiceDictation": {
+    "defaultMessage": "Voice dictation"
+  },
+  "chatInput.voiceSubmitHint": {
+    "defaultMessage": "Say \"submit\" to send"
+  },
   "chatInput.waitingForCancellation": {
     "defaultMessage": "Wachten tot het afbreken klaar is"
   },
@@ -238,6 +265,15 @@
   },
   "chatSettings.modeTitle": {
     "defaultMessage": "Standaardmodus"
+  },
+  "chatSettings.openPermissionRules": {
+    "defaultMessage": "Open permission rules"
+  },
+  "chatSettings.permissionRulesDescription": {
+    "defaultMessage": "Review which tools may run without asking and which are always blocked."
+  },
+  "chatSettings.permissionRulesTitle": {
+    "defaultMessage": "Permission rules"
   },
   "chatSettings.responseStylesDescription": {
     "defaultMessage": "Kies hoe Crane zijn antwoorden opmaakt"
@@ -884,6 +920,9 @@
   "diagnosticsModal.systemInfoErrorTitle": {
     "defaultMessage": "Fout"
   },
+  "diagnosticsModal.warningLabel": {
+    "defaultMessage": "Warning:"
+  },
   "dialog.close": {
     "defaultMessage": "Sluiten"
   },
@@ -1196,9 +1235,6 @@
   "extensionsView.browseExtensions": {
     "defaultMessage": "Extensies bekijken"
   },
-  "extensionsView.defaultNote": {
-    "defaultMessage": "Extensies die je hier aanzet, staan standaard aan in nieuwe chats. Je kunt ze ook tijdens een chat aan- en uitzetten."
-  },
   "extensionsView.description": {
     "defaultMessage": "Deze extensies werken met het Model Context Protocol (MCP). Ze breiden uit wat Crane kan, met drie onderdelen: prompts, bronnen en tools. {searchShortcut} om te zoeken."
   },
@@ -1207,6 +1243,9 @@
   },
   "extensionsView.searchPlaceholder": {
     "defaultMessage": "Zoek extensies..."
+  },
+  "externalBackend.noteLabel": {
+    "defaultMessage": "Note:"
   },
   "externalBackendSection.certFingerprint": {
     "defaultMessage": "Vingerafdruk van het certificaat (niet verplicht)"
@@ -1423,6 +1462,9 @@
   },
   "hub.goodMorning": {
     "defaultMessage": "Goedemorgen"
+  },
+  "hub.subtitle": {
+    "defaultMessage": "What would you like to do?"
   },
   "huggingFaceModelSearch.download": {
     "defaultMessage": "Downloaden"
@@ -1741,6 +1783,12 @@
   },
   "keyboardShortcuts.restartRequired": {
     "defaultMessage": "Herstart nodig"
+  },
+  "keyboardShortcuts.screenshotDescription": {
+    "defaultMessage": "Select an area of the screen to copy or save"
+  },
+  "keyboardShortcuts.screenshotLabel": {
+    "defaultMessage": "Screenshot"
   },
   "keyboardShortcuts.settingsDescription": {
     "defaultMessage": "Instellingen openen"
@@ -2402,6 +2450,72 @@
   "modelsSection.resetTitle": {
     "defaultMessage": "Provider en model terugzetten"
   },
+  "modulesView.crashedAutoDisabled": {
+    "defaultMessage": "Crashed · auto-disabled"
+  },
+  "modulesView.description": {
+    "defaultMessage": "Enable a module to expose its tools in chats. Install new ones from a GitHub release asset, a URL, or a local zip."
+  },
+  "modulesView.disabled": {
+    "defaultMessage": "Disabled"
+  },
+  "modulesView.empty": {
+    "defaultMessage": "No modules installed"
+  },
+  "modulesView.emptyDescription": {
+    "defaultMessage": "Install a module to add tools. Install sources: a GitHub release asset, a URL, or a local zip/directory."
+  },
+  "modulesView.install": {
+    "defaultMessage": "Install"
+  },
+  "modulesView.installFailed": {
+    "defaultMessage": "Install failed"
+  },
+  "modulesView.installing": {
+    "defaultMessage": "Installing…"
+  },
+  "modulesView.loadFailed": {
+    "defaultMessage": "Failed to load modules"
+  },
+  "modulesView.refresh": {
+    "defaultMessage": "Refresh"
+  },
+  "modulesView.running": {
+    "defaultMessage": "Running"
+  },
+  "modulesView.sourceGithub": {
+    "defaultMessage": "GitHub (repo asset)"
+  },
+  "modulesView.sourceLocal": {
+    "defaultMessage": "Local directory"
+  },
+  "modulesView.sourcePlaceholder": {
+    "defaultMessage": "owner/repo · https://…/module.zip · C:\\path\\to\\module"
+  },
+  "modulesView.sourceUrl": {
+    "defaultMessage": "URL"
+  },
+  "modulesView.sourceZip": {
+    "defaultMessage": "Local zip"
+  },
+  "modulesView.title": {
+    "defaultMessage": "Modules"
+  },
+  "modulesView.toggleFailed": {
+    "defaultMessage": "Failed to change module state"
+  },
+  "modulesView.toolsCount": {
+    "defaultMessage": "{count,plural,other{# tools} =0{no tools}}"
+  },
+  "modulesView.tryAgain": {
+    "defaultMessage": "Try again"
+  },
+  "modulesView.uninstall": {
+    "defaultMessage": "Uninstall"
+  },
+  "modulesView.uninstallConfirm": {
+    "defaultMessage": "Uninstall module {id}?"
+  },
   "navigation.itemApps": {
     "defaultMessage": "Apps"
   },
@@ -2410,6 +2524,9 @@
   },
   "navigation.itemHome": {
     "defaultMessage": "Nieuwe chat"
+  },
+  "navigation.itemModules": {
+    "defaultMessage": "Modules"
   },
   "navigation.itemRecipes": {
     "defaultMessage": "Recepten"
@@ -3614,6 +3731,9 @@
   "schedulesView.createSchedule": {
     "defaultMessage": "Planning maken"
   },
+  "schedulesView.deleteSchedule": {
+    "defaultMessage": "Delete schedule"
+  },
   "schedulesView.description": {
     "defaultMessage": "Maak en beheer taken die recepten automatisch op vaste tijden uitvoeren."
   },
@@ -3646,6 +3766,9 @@
   },
   "schedulesView.lastRun": {
     "defaultMessage": "Laatste keer: {date}"
+  },
+  "schedulesView.loadingSchedules": {
+    "defaultMessage": "Loading schedules..."
   },
   "schedulesView.noSchedules": {
     "defaultMessage": "Nog geen planningen"
@@ -3694,6 +3817,57 @@
   },
   "schedulesView.unpauseError": {
     "defaultMessage": "Fout bij hervatten van de planning"
+  },
+  "screenshot.cancel": {
+    "defaultMessage": "Cancel"
+  },
+  "screenshot.color": {
+    "defaultMessage": "Color"
+  },
+  "screenshot.copy": {
+    "defaultMessage": "Copy"
+  },
+  "screenshot.failed": {
+    "defaultMessage": "Screenshot failed: {error}"
+  },
+  "screenshot.hint": {
+    "defaultMessage": "Drag to select an area · Enter to copy · Esc to cancel"
+  },
+  "screenshot.hintSelected": {
+    "defaultMessage": "Drag to adjust · draw to annotate · Enter to copy · Esc to deselect"
+  },
+  "screenshot.redo": {
+    "defaultMessage": "Redo"
+  },
+  "screenshot.save": {
+    "defaultMessage": "Save"
+  },
+  "screenshot.textPlaceholder": {
+    "defaultMessage": "Type, Enter to confirm"
+  },
+  "screenshot.tool.arrow": {
+    "defaultMessage": "Arrow"
+  },
+  "screenshot.tool.ellipse": {
+    "defaultMessage": "Ellipse"
+  },
+  "screenshot.tool.mosaic": {
+    "defaultMessage": "Mosaic"
+  },
+  "screenshot.tool.pen": {
+    "defaultMessage": "Pen"
+  },
+  "screenshot.tool.rect": {
+    "defaultMessage": "Rectangle"
+  },
+  "screenshot.tool.select": {
+    "defaultMessage": "Select area"
+  },
+  "screenshot.tool.text": {
+    "defaultMessage": "Text"
+  },
+  "screenshot.undo": {
+    "defaultMessage": "Undo"
   },
   "searchBar.caseSensitive": {
     "defaultMessage": "Hoofdlettergevoelig"
@@ -3775,6 +3949,9 @@
   },
   "sessionActionsHeader.actionsLabel": {
     "defaultMessage": "Sessieacties"
+  },
+  "sessionActionsHeader.cacheHit": {
+    "defaultMessage": "Cache hit"
   },
   "sessionActionsHeader.cancel": {
     "defaultMessage": "Annuleren"
@@ -3859,6 +4036,30 @@
   },
   "sessionIndicators.streaming": {
     "defaultMessage": "Bezig"
+  },
+  "sessionMode.approve": {
+    "defaultMessage": "Ask every time"
+  },
+  "sessionMode.approveHint": {
+    "defaultMessage": "Every tool call needs approval"
+  },
+  "sessionMode.auto": {
+    "defaultMessage": "Autonomous"
+  },
+  "sessionMode.autoHint": {
+    "defaultMessage": "Run tools without asking"
+  },
+  "sessionMode.failed": {
+    "defaultMessage": "Failed to switch permission mode: {error}"
+  },
+  "sessionMode.label": {
+    "defaultMessage": "Permission mode"
+  },
+  "sessionMode.smart": {
+    "defaultMessage": "Smart approval"
+  },
+  "sessionMode.smartHint": {
+    "defaultMessage": "Approve only risky tools"
   },
   "sessions.acpBadge": {
     "defaultMessage": "ACP"
@@ -4295,17 +4496,29 @@
   "showThinkingSetting.title": {
     "defaultMessage": "Denkwerk tonen"
   },
-  "skillsView.addSkill": {
-    "defaultMessage": "Vaardigheid toevoegen"
-  },
   "skillsView.adjustSearchTerms": {
     "defaultMessage": "Probeer het met andere zoekwoorden"
   },
-  "skillsView.comingSoon": {
-    "defaultMessage": "Komt nog"
+  "skillsView.disableSkill": {
+    "defaultMessage": "Disable skill"
+  },
+  "skillsView.enableSkill": {
+    "defaultMessage": "Enable skill"
   },
   "skillsView.errorLoadingSkills": {
     "defaultMessage": "Vaardigheden laden mislukt"
+  },
+  "skillsView.groupBuiltin": {
+    "defaultMessage": "Built-in"
+  },
+  "skillsView.groupDisabled": {
+    "defaultMessage": "Disabled"
+  },
+  "skillsView.groupGlobal": {
+    "defaultMessage": "Global"
+  },
+  "skillsView.groupProject": {
+    "defaultMessage": "Project"
   },
   "skillsView.noMatchingSkills": {
     "defaultMessage": "Geen vaardigheden gevonden"
@@ -4315,6 +4528,15 @@
   },
   "skillsView.noSkillsInstalled": {
     "defaultMessage": "Geen vaardigheden geïnstalleerd"
+  },
+  "skillsView.scopeBuiltin": {
+    "defaultMessage": "Built-in"
+  },
+  "skillsView.scopeGlobal": {
+    "defaultMessage": "Global"
+  },
+  "skillsView.scopeProject": {
+    "defaultMessage": "Project"
   },
   "skillsView.searchSkillsPlaceholder": {
     "defaultMessage": "Zoek vaardigheden..."
@@ -4622,6 +4844,18 @@
   "themeSelector.theme": {
     "defaultMessage": "Thema"
   },
+  "thinkingContent.label": {
+    "defaultMessage": "Thinking"
+  },
+  "thinkingContent.labelWithSeconds": {
+    "defaultMessage": "Thought for {seconds}s"
+  },
+  "toasts.askCrane": {
+    "defaultMessage": "Ask Crane"
+  },
+  "toasts.copyError": {
+    "defaultMessage": "Copy error"
+  },
   "toolApprovalButtons.allowOnce": {
     "defaultMessage": "Eenmalig toestaan"
   },
@@ -4645,6 +4879,9 @@
   },
   "toolApprovalButtons.deny": {
     "defaultMessage": "Weigeren"
+  },
+  "toolApprovalButtons.neverAllow": {
+    "defaultMessage": "Never allow"
   },
   "toolApprovalButtons.staleApprovalRequest": {
     "defaultMessage": "Deze vraag om goedkeuring is niet meer actief."
@@ -4789,8 +5026,5 @@
   },
   "userMessage.removeImageFromEdit": {
     "defaultMessage": "Afbeelding uit het bericht halen"
-  },
-  "chatInput.attachFile": {
-    "defaultMessage": "Bestand bijvoegen"
   }
 }

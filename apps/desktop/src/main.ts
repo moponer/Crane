@@ -233,6 +233,9 @@ function getSettings(): Settings {
     return {
       ...defaultSettings,
       ...stored,
+      // 旧版本把语言存成 'system'；现在产品默认中文，读取时就归一为 zh-CN。
+      language:
+        stored.language && stored.language !== 'system' ? stored.language : 'zh-CN',
       externalGoosed: {
         ...defaultSettings.externalGoosed,
         ...(stored.externalGoosed ?? {}),
@@ -252,7 +255,12 @@ function updateSettings(modifier: (settings: Settings) => void): void {
   fsSync.writeFileSync(SETTINGS_FILE, JSON.stringify(settings, null, 2));
 }
 
-function getConfiguredGooseLocale(): string | undefined {
+/**
+ * 解析界面语言。产品默认简体中文：只有用户在设置里显式选了其它语言才切换，
+ * 不再嗅探系统语言（与 src/i18n/index.ts 的默认策略保持一致）。
+ * 'system' 是旧版本留下的取值，按中文处理。
+ */
+function getConfiguredGooseLocale(): string {
   const language = getSettings().language;
   if (isValidLanguageSetting(language) && language !== 'system') {
     return language;
@@ -262,11 +270,7 @@ function getConfiguredGooseLocale(): string | undefined {
     return process.env.GOOSE_LOCALE;
   }
 
-  try {
-    return app.isReady() ? app.getSystemLocale() || undefined : undefined;
-  } catch {
-    return undefined;
-  }
+  return 'zh-CN';
 }
 
 function listGitWorktreeDirs(dir: string): Promise<string[]> {

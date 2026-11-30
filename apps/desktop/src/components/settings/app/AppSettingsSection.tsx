@@ -66,7 +66,10 @@ const i18n = defineMessages({
     id: 'settings.language.description',
     defaultMessage: 'Choose the display language for goose',
   },
-  languageSystem: { id: 'settings.language.systemDefault', defaultMessage: 'System Default' },
+  languageSystem: {
+    id: 'settings.language.systemDefault',
+    defaultMessage: 'Default (Simplified Chinese)',
+  },
   languageEnglish: { id: 'settings.language.english', defaultMessage: 'English' },
   languageChineseSimplified: {
     id: 'settings.language.zhCN',
@@ -183,7 +186,7 @@ export default function AppSettingsSection({ scrollToSection }: AppSettingsSecti
   const [isMacOS, setIsMacOS] = useState(false);
   const [isDockSwitchDisabled, setIsDockSwitchDisabled] = useState(false);
   const [showNotificationModal, setShowNotificationModal] = useState(false);
-  const [language, setLanguage] = useState<LanguageSetting>('system');
+  const [language, setLanguage] = useState<LanguageSetting>('zh-CN');
   const [isDarkMode, setIsDarkMode] = useState(false);
   const updateSectionRef = useRef<HTMLDivElement>(null);
   const shouldShowUpdates = !window.appConfig.get('GOOSE_VERSION');
@@ -209,7 +212,7 @@ export default function AppSettingsSection({ scrollToSection }: AppSettingsSecti
   }, []);
 
   useEffect(() => {
-    window.electron.getSetting('language').then((value) => setLanguage(value ?? 'system'));
+    window.electron.getSetting('language').then((value) => setLanguage(value ?? 'zh-CN'));
   }, []);
 
   useEffect(() => {

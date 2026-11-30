@@ -1,6 +1,30 @@
 {
+  "acpReadinessPanel.adapterFound": {
+    "defaultMessage": "Adaptador ACP encontrado"
+  },
+  "acpReadinessPanel.adapterNotFound": {
+    "defaultMessage": "Adaptador ACP no encontrado"
+  },
+  "acpReadinessPanel.authenticationHelp": {
+    "defaultMessage": "Inicia sesión mediante la CLI del proveedor y vuelve a comprobarlo."
+  },
+  "acpReadinessPanel.checkAgain": {
+    "defaultMessage": "Comprobar de nuevo"
+  },
+  "acpReadinessPanel.checking": {
+    "defaultMessage": "Comprobando..."
+  },
+  "acpReadinessPanel.connected": {
+    "defaultMessage": "Conectado correctamente"
+  },
+  "acpReadinessPanel.connectionNotChecked": {
+    "defaultMessage": "Comprueba la conexión de tu cuenta antes de continuar."
+  },
   "announcementModal.gotIt": {
     "defaultMessage": "¡Entendido!"
+  },
+  "app.toastNotifications": {
+    "defaultMessage": "Toast notifications"
   },
   "appLayout.collapseNavigation": {
     "defaultMessage": "Contraer navegación"
@@ -19,6 +43,9 @@
   },
   "appsView.description": {
     "defaultMessage": "Aplicaciones de tus servidores MCP y Apps creadas por goose. Puedes pedirle que cree nuevas apps desde la interfaz de chat y aparecerán aquí."
+  },
+  "appsView.downloadApp": {
+    "defaultMessage": "Download app"
   },
   "appsView.errorLoading": {
     "defaultMessage": "Error al cargar las apps: {error}"
@@ -167,8 +194,20 @@
   "chat.notification.taskComplete.title": {
     "defaultMessage": "Crane terminó la tarea."
   },
+  "chatInput.attachFile": {
+    "defaultMessage": "Adjuntar archivo"
+  },
+  "chatInput.composerPlaceholder": {
+    "defaultMessage": "Message Crane…"
+  },
+  "chatInput.diagnosticsBundle": {
+    "defaultMessage": "Generate diagnostics bundle"
+  },
   "chatInput.dictationError": {
     "defaultMessage": "Error de dictado"
+  },
+  "chatInput.dictationNotConfigured": {
+    "defaultMessage": "Dictation not configured (Settings)"
   },
   "chatInput.failedToReadImage": {
     "defaultMessage": "No se pudo leer el archivo de imagen"
@@ -194,6 +233,9 @@
   "chatInput.send": {
     "defaultMessage": "Enviar"
   },
+  "chatInput.stop": {
+    "defaultMessage": "Stop"
+  },
   "chatInput.transcribing": {
     "defaultMessage": "Transcribiendo..."
   },
@@ -206,6 +248,12 @@
   "chatInput.viewEditRecipe": {
     "defaultMessage": "Ver/Editar Receta"
   },
+  "chatInput.voiceDictation": {
+    "defaultMessage": "Voice dictation"
+  },
+  "chatInput.voiceSubmitHint": {
+    "defaultMessage": "Say \"submit\" to send"
+  },
   "chatInput.waitingForCancellation": {
     "defaultMessage": "Esperando a que finalice la cancelación"
   },
@@ -217,6 +265,15 @@
   },
   "chatSettings.modeTitle": {
     "defaultMessage": "Modo"
+  },
+  "chatSettings.openPermissionRules": {
+    "defaultMessage": "Open permission rules"
+  },
+  "chatSettings.permissionRulesDescription": {
+    "defaultMessage": "Review which tools may run without asking and which are always blocked."
+  },
+  "chatSettings.permissionRulesTitle": {
+    "defaultMessage": "Permission rules"
   },
   "chatSettings.responseStylesDescription": {
     "defaultMessage": "Elige cómo debe formatear y dar estilo Crane a sus respuestas"
@@ -280,6 +337,63 @@
   },
   "confirmationModal.processing": {
     "defaultMessage": "Procesando..."
+  },
+  "contextWindowIndicator.open": {
+    "defaultMessage": "{used} de {limit} tokens usados. Mostrar qué hay en la ventana de contexto"
+  },
+  "contextXray.autoCompactionPending": {
+    "defaultMessage": "Se superó el umbral de compactación automática: la conversación se compacta antes de enviar la siguiente solicitud."
+  },
+  "contextXray.category.additionalInstructions": {
+    "defaultMessage": "Instrucciones y sugerencias"
+  },
+  "contextXray.category.compactionSummary": {
+    "defaultMessage": "Resumen de compactación"
+  },
+  "contextXray.category.extensionInstructions": {
+    "defaultMessage": "Instrucciones de extensiones"
+  },
+  "contextXray.category.messages": {
+    "defaultMessage": "Conversación"
+  },
+  "contextXray.category.systemPrompt": {
+    "defaultMessage": "Prompt del sistema"
+  },
+  "contextXray.category.toolDefinitions": {
+    "defaultMessage": "Definiciones de herramientas"
+  },
+  "contextXray.category.turnContext": {
+    "defaultMessage": "Contexto del turno"
+  },
+  "contextXray.compactNow": {
+    "defaultMessage": "Compactar ahora"
+  },
+  "contextXray.free": {
+    "defaultMessage": "Libre"
+  },
+  "contextXray.loadError": {
+    "defaultMessage": "No se pudo cargar el informe de contexto."
+  },
+  "contextXray.modelSummary": {
+    "defaultMessage": "{model} · ventana de contexto de {limit} tokens"
+  },
+  "contextXray.providerManagesContext": {
+    "defaultMessage": "{provider} mantiene su propio historial de conversación y solo recibe de Crane el último mensaje, así que no hay ninguna solicitud que desglosar."
+  },
+  "contextXray.refresh": {
+    "defaultMessage": "Actualizar"
+  },
+  "contextXray.retry": {
+    "defaultMessage": "Reintentar"
+  },
+  "contextXray.title": {
+    "defaultMessage": "Ventana de contexto"
+  },
+  "contextXray.tokenizerNote": {
+    "defaultMessage": "El recuento de tokens se estima con el tokenizador o200k."
+  },
+  "contextXray.usage": {
+    "defaultMessage": "de {limit} tokens · {percent} de la ventana de contexto"
   },
   "createEditRecipe.clickToGenerateDeeplink": {
     "defaultMessage": "Haz clic para generar el deeplink"
@@ -806,6 +920,9 @@
   "diagnosticsModal.systemInfoErrorTitle": {
     "defaultMessage": "Error"
   },
+  "diagnosticsModal.warningLabel": {
+    "defaultMessage": "Warning:"
+  },
   "dialog.close": {
     "defaultMessage": "Cerrar"
   },
@@ -863,11 +980,11 @@
   "dirSwitcher.enterPath": {
     "defaultMessage": "Enter path"
   },
-  "dirSwitcher.enterPathPlaceholder": {
-    "defaultMessage": "Enter an absolute path (e.g. /home/goose/workspace)"
-  },
   "dirSwitcher.enterPathInvalid": {
     "defaultMessage": "Working directory must be an absolute path"
+  },
+  "dirSwitcher.enterPathPlaceholder": {
+    "defaultMessage": "Enter an absolute path (e.g. /home/goose/workspace)"
   },
   "dirSwitcher.failedToUpdateWorkingDir": {
     "defaultMessage": "No se pudo actualizar el directorio de trabajo"
@@ -883,30 +1000,6 @@
   },
   "dirSwitcher.recentDirectories": {
     "defaultMessage": "Directorios recientes"
-  },
-  "finalOutputLine.notCollected": {
-    "defaultMessage": "No se recopiló el resultado estructurado"
-  },
-  "finalOutputLine.rejected": {
-    "defaultMessage": "El resultado estructurado fue rechazado"
-  },
-  "finalOutputLine.returned": {
-    "defaultMessage": "Resultado estructurado devuelto"
-  },
-  "finalOutputLine.returning": {
-    "defaultMessage": "Devolviendo resultado estructurado…"
-  },
-  "gitBranchIndicator.failedToSwitch": {
-    "defaultMessage": "No se pudo cambiar a {branch}"
-  },
-  "gitBranchIndicator.noBranchesFound": {
-    "defaultMessage": "No se encontraron ramas"
-  },
-  "gitBranchIndicator.searchBranches": {
-    "defaultMessage": "Buscar ramas…"
-  },
-  "gitBranchIndicator.uncommittedChanges": {
-    "defaultMessage": "Puede que tengas cambios sin confirmar."
   },
   "elicitationRequest.accept": {
     "defaultMessage": "Aceptar"
@@ -1142,9 +1235,6 @@
   "extensionsView.browseExtensions": {
     "defaultMessage": "Explorar extensiones"
   },
-  "extensionsView.defaultNote": {
-    "defaultMessage": "Las extensiones habilitadas aquí se usan por defecto en los chats nuevos. También puedes activar extensiones durante el chat."
-  },
   "extensionsView.description": {
     "defaultMessage": "Estas extensiones usan el Model Context Protocol (MCP). Pueden ampliar las capacidades de Crane mediante tres componentes principales: Prompts, Recursos y Herramientas. {searchShortcut} para buscar."
   },
@@ -1153,6 +1243,9 @@
   },
   "extensionsView.searchPlaceholder": {
     "defaultMessage": "Buscar extensiones..."
+  },
+  "externalBackend.noteLabel": {
+    "defaultMessage": "Note:"
   },
   "externalBackendSection.certFingerprint": {
     "defaultMessage": "Huella del certificado (opcional)"
@@ -1216,6 +1309,30 @@
   },
   "fileDrop.remoteAttachmentUnsupported": {
     "defaultMessage": "Solo se pueden adjuntar imágenes cuando hay conexión con un backend externo"
+  },
+  "finalOutputLine.notCollected": {
+    "defaultMessage": "No se recopiló el resultado estructurado"
+  },
+  "finalOutputLine.rejected": {
+    "defaultMessage": "El resultado estructurado fue rechazado"
+  },
+  "finalOutputLine.returned": {
+    "defaultMessage": "Resultado estructurado devuelto"
+  },
+  "finalOutputLine.returning": {
+    "defaultMessage": "Devolviendo resultado estructurado…"
+  },
+  "gitBranchIndicator.failedToSwitch": {
+    "defaultMessage": "No se pudo cambiar a {branch}"
+  },
+  "gitBranchIndicator.noBranchesFound": {
+    "defaultMessage": "No se encontraron ramas"
+  },
+  "gitBranchIndicator.searchBranches": {
+    "defaultMessage": "Buscar ramas…"
+  },
+  "gitBranchIndicator.uncommittedChanges": {
+    "defaultMessage": "Puede que tengas cambios sin confirmar."
   },
   "goosehintsModal.close": {
     "defaultMessage": "Cerrar"
@@ -1345,6 +1462,9 @@
   },
   "hub.goodMorning": {
     "defaultMessage": "Buenos días"
+  },
+  "hub.subtitle": {
+    "defaultMessage": "What would you like to do?"
   },
   "huggingFaceModelSearch.download": {
     "defaultMessage": "Descargar"
@@ -1664,6 +1784,12 @@
   "keyboardShortcuts.restartRequired": {
     "defaultMessage": "Reinicio necesario"
   },
+  "keyboardShortcuts.screenshotDescription": {
+    "defaultMessage": "Select an area of the screen to copy or save"
+  },
+  "keyboardShortcuts.screenshotLabel": {
+    "defaultMessage": "Screenshot"
+  },
   "keyboardShortcuts.settingsDescription": {
     "defaultMessage": "Abrir el panel de ajustes"
   },
@@ -1951,6 +2077,18 @@
   },
   "messageCopyLink.copy": {
     "defaultMessage": "Copiar"
+  },
+  "messageList.hiddenMessages": {
+    "defaultMessage": "{count, plural, one {# mensaje oculto} other {# mensajes ocultos}}"
+  },
+  "messageList.modelChanged": {
+    "defaultMessage": "Modelo cambiado: {previousModel} → {currentModel}"
+  },
+  "messageList.requestedModel": {
+    "defaultMessage": "{model} (solicitado)"
+  },
+  "messageList.showAllMessages": {
+    "defaultMessage": "Mostrar todo"
   },
   "messageQueue.cancel": {
     "defaultMessage": "Cancelar"
@@ -2297,6 +2435,9 @@
   "modelsBottomBar.localModelSettingsTitle": {
     "defaultMessage": "Ajustes del modelo local — {modelName}"
   },
+  "modelsBottomBar.recentModels": {
+    "defaultMessage": "Recientes"
+  },
   "modelsBottomBar.resolvedModel": {
     "defaultMessage": "Modelo resuelto"
   },
@@ -2309,6 +2450,72 @@
   "modelsSection.resetTitle": {
     "defaultMessage": "Restablecer proveedor y modelo"
   },
+  "modulesView.crashedAutoDisabled": {
+    "defaultMessage": "Crashed · auto-disabled"
+  },
+  "modulesView.description": {
+    "defaultMessage": "Enable a module to expose its tools in chats. Install new ones from a GitHub release asset, a URL, or a local zip."
+  },
+  "modulesView.disabled": {
+    "defaultMessage": "Disabled"
+  },
+  "modulesView.empty": {
+    "defaultMessage": "No modules installed"
+  },
+  "modulesView.emptyDescription": {
+    "defaultMessage": "Install a module to add tools. Install sources: a GitHub release asset, a URL, or a local zip/directory."
+  },
+  "modulesView.install": {
+    "defaultMessage": "Install"
+  },
+  "modulesView.installFailed": {
+    "defaultMessage": "Install failed"
+  },
+  "modulesView.installing": {
+    "defaultMessage": "Installing…"
+  },
+  "modulesView.loadFailed": {
+    "defaultMessage": "Failed to load modules"
+  },
+  "modulesView.refresh": {
+    "defaultMessage": "Refresh"
+  },
+  "modulesView.running": {
+    "defaultMessage": "Running"
+  },
+  "modulesView.sourceGithub": {
+    "defaultMessage": "GitHub (repo asset)"
+  },
+  "modulesView.sourceLocal": {
+    "defaultMessage": "Local directory"
+  },
+  "modulesView.sourcePlaceholder": {
+    "defaultMessage": "owner/repo · https://…/module.zip · C:\\path\\to\\module"
+  },
+  "modulesView.sourceUrl": {
+    "defaultMessage": "URL"
+  },
+  "modulesView.sourceZip": {
+    "defaultMessage": "Local zip"
+  },
+  "modulesView.title": {
+    "defaultMessage": "Modules"
+  },
+  "modulesView.toggleFailed": {
+    "defaultMessage": "Failed to change module state"
+  },
+  "modulesView.toolsCount": {
+    "defaultMessage": "{count,plural,other{# tools} =0{no tools}}"
+  },
+  "modulesView.tryAgain": {
+    "defaultMessage": "Try again"
+  },
+  "modulesView.uninstall": {
+    "defaultMessage": "Uninstall"
+  },
+  "modulesView.uninstallConfirm": {
+    "defaultMessage": "Uninstall module {id}?"
+  },
   "navigation.itemApps": {
     "defaultMessage": "Apps"
   },
@@ -2317,6 +2524,9 @@
   },
   "navigation.itemHome": {
     "defaultMessage": "Nuevo chat"
+  },
+  "navigation.itemModules": {
+    "defaultMessage": "Modules"
   },
   "navigation.itemRecipes": {
     "defaultMessage": "Recetas"
@@ -2585,18 +2795,6 @@
   "privacyInfoModal.whatWeCollect": {
     "defaultMessage": "Lo que recopilamos:"
   },
-  "messageList.hiddenMessages": {
-    "defaultMessage": "{count, plural, one {# mensaje oculto} other {# mensajes ocultos}}"
-  },
-  "messageList.modelChanged": {
-    "defaultMessage": "Modelo cambiado: {previousModel} → {currentModel}"
-  },
-  "messageList.requestedModel": {
-    "defaultMessage": "{model} (solicitado)"
-  },
-  "messageList.showAllMessages": {
-    "defaultMessage": "Mostrar todo"
-  },
   "promptsSettings.allPromptsReset": {
     "defaultMessage": "Todos los prompts se restablecieron a sus valores por defecto"
   },
@@ -2675,6 +2873,9 @@
   "promptsSettings.unsavedChanges": {
     "defaultMessage": "Tienes cambios sin guardar"
   },
+  "providerCard.deprecatedReplacement": {
+    "defaultMessage": "Obsoleto: usa {replacement} en su lugar."
+  },
   "providerCard.unknownProvider": {
     "defaultMessage": "Proveedor desconocido"
   },
@@ -2723,8 +2924,17 @@
   "providerConfigForm.continue": {
     "defaultMessage": "Continuar"
   },
+  "providerConfigForm.deviceCodeAndEnter": {
+    "defaultMessage": "e ingresa:"
+  },
+  "providerConfigForm.deviceCodeCopy": {
+    "defaultMessage": "Copiar"
+  },
   "providerConfigForm.deviceCodeFlowHint": {
     "defaultMessage": "Se abrirá una ventana del navegador. El código de verificación aparecerá aquí para que puedas introducirlo y completar el inicio de sesión."
+  },
+  "providerConfigForm.deviceCodeVisit": {
+    "defaultMessage": "Visita"
   },
   "providerConfigForm.noApiKey": {
     "defaultMessage": "¿No tienes una clave de API?"
@@ -2750,6 +2960,9 @@
   "providerConfigurationModal.checkConfigAgain": {
     "defaultMessage": "Vuelve a comprobar tu configuración para usar este proveedor."
   },
+  "providerConfigurationModal.chooseModel": {
+    "defaultMessage": "Elegir modelo"
+  },
   "providerConfigurationModal.close": {
     "defaultMessage": "Cerrar"
   },
@@ -2762,8 +2975,17 @@
   "providerConfigurationModal.deleteConfirmation": {
     "defaultMessage": "Esto eliminará permanentemente la configuración actual del proveedor."
   },
+  "providerConfigurationModal.deviceCodeAndEnter": {
+    "defaultMessage": "e ingresa:"
+  },
+  "providerConfigurationModal.deviceCodeCopy": {
+    "defaultMessage": "Copiar"
+  },
   "providerConfigurationModal.deviceCodeFlowHint": {
     "defaultMessage": "Se abrirá una ventana del navegador. El código de verificación aparecerá aquí para que puedas introducirlo y completar el inicio de sesión."
+  },
+  "providerConfigurationModal.deviceCodeVisit": {
+    "defaultMessage": "Visita"
   },
   "providerConfigurationModal.errorCheckingConfig": {
     "defaultMessage": "Hubo un error al comprobar la configuración de este proveedor."
@@ -3509,6 +3731,9 @@
   "schedulesView.createSchedule": {
     "defaultMessage": "Crear programación"
   },
+  "schedulesView.deleteSchedule": {
+    "defaultMessage": "Delete schedule"
+  },
   "schedulesView.description": {
     "defaultMessage": "Crea y gestiona tareas programadas para ejecutar recetas automáticamente en los horarios que definas."
   },
@@ -3541,6 +3766,9 @@
   },
   "schedulesView.lastRun": {
     "defaultMessage": "Última ejecución: {date}"
+  },
+  "schedulesView.loadingSchedules": {
+    "defaultMessage": "Loading schedules..."
   },
   "schedulesView.noSchedules": {
     "defaultMessage": "Aún no hay programaciones"
@@ -3589,6 +3817,57 @@
   },
   "schedulesView.unpauseError": {
     "defaultMessage": "Error al reanudar la programación"
+  },
+  "screenshot.cancel": {
+    "defaultMessage": "Cancel"
+  },
+  "screenshot.color": {
+    "defaultMessage": "Color"
+  },
+  "screenshot.copy": {
+    "defaultMessage": "Copy"
+  },
+  "screenshot.failed": {
+    "defaultMessage": "Screenshot failed: {error}"
+  },
+  "screenshot.hint": {
+    "defaultMessage": "Drag to select an area · Enter to copy · Esc to cancel"
+  },
+  "screenshot.hintSelected": {
+    "defaultMessage": "Drag to adjust · draw to annotate · Enter to copy · Esc to deselect"
+  },
+  "screenshot.redo": {
+    "defaultMessage": "Redo"
+  },
+  "screenshot.save": {
+    "defaultMessage": "Save"
+  },
+  "screenshot.textPlaceholder": {
+    "defaultMessage": "Type, Enter to confirm"
+  },
+  "screenshot.tool.arrow": {
+    "defaultMessage": "Arrow"
+  },
+  "screenshot.tool.ellipse": {
+    "defaultMessage": "Ellipse"
+  },
+  "screenshot.tool.mosaic": {
+    "defaultMessage": "Mosaic"
+  },
+  "screenshot.tool.pen": {
+    "defaultMessage": "Pen"
+  },
+  "screenshot.tool.rect": {
+    "defaultMessage": "Rectangle"
+  },
+  "screenshot.tool.select": {
+    "defaultMessage": "Select area"
+  },
+  "screenshot.tool.text": {
+    "defaultMessage": "Text"
+  },
+  "screenshot.undo": {
+    "defaultMessage": "Undo"
   },
   "searchBar.caseSensitive": {
     "defaultMessage": "Distinguir mayúsculas"
@@ -3670,6 +3949,9 @@
   },
   "sessionActionsHeader.actionsLabel": {
     "defaultMessage": "Acciones de la sesión"
+  },
+  "sessionActionsHeader.cacheHit": {
+    "defaultMessage": "Cache hit"
   },
   "sessionActionsHeader.cancel": {
     "defaultMessage": "Cancelar"
@@ -3754,6 +4036,30 @@
   },
   "sessionIndicators.streaming": {
     "defaultMessage": "Streaming"
+  },
+  "sessionMode.approve": {
+    "defaultMessage": "Ask every time"
+  },
+  "sessionMode.approveHint": {
+    "defaultMessage": "Every tool call needs approval"
+  },
+  "sessionMode.auto": {
+    "defaultMessage": "Autonomous"
+  },
+  "sessionMode.autoHint": {
+    "defaultMessage": "Run tools without asking"
+  },
+  "sessionMode.failed": {
+    "defaultMessage": "Failed to switch permission mode: {error}"
+  },
+  "sessionMode.label": {
+    "defaultMessage": "Permission mode"
+  },
+  "sessionMode.smart": {
+    "defaultMessage": "Smart approval"
+  },
+  "sessionMode.smartHint": {
+    "defaultMessage": "Approve only risky tools"
   },
   "sessions.acpBadge": {
     "defaultMessage": "ACP"
@@ -3877,6 +4183,96 @@
   },
   "sessions.toast.updated": {
     "defaultMessage": "Descripción de la sesión actualizada correctamente"
+  },
+  "settings.agentLoop.operations.auto.placeholder": {
+    "defaultMessage": "Automático"
+  },
+  "settings.agentLoop.operations.autoEffort.apiKey.configured": {
+    "defaultMessage": "Configurada"
+  },
+  "settings.agentLoop.operations.autoEffort.apiKey.label": {
+    "defaultMessage": "Clave de API de TypeSafe"
+  },
+  "settings.agentLoop.operations.autoEffort.apiKey.placeholder": {
+    "defaultMessage": "Introduce la clave de API"
+  },
+  "settings.agentLoop.operations.autoEffort.apiKey.remove": {
+    "defaultMessage": "Eliminar clave"
+  },
+  "settings.agentLoop.operations.autoEffort.apiKey.save": {
+    "defaultMessage": "Guardar clave"
+  },
+  "settings.agentLoop.operations.autoEffort.description": {
+    "defaultMessage": "Usa Jev para elegir el esfuerzo de razonamiento de cada solicitud. El texto se envía a TypeSafe AI; los comandos de habilidades y recetas incluyen sus instrucciones locales ampliadas."
+  },
+  "settings.agentLoop.operations.autoEffort.title": {
+    "defaultMessage": "Esfuerzo de razonamiento automático"
+  },
+  "settings.agentLoop.operations.blockLimit.label": {
+    "defaultMessage": "Límite de bloqueos"
+  },
+  "settings.agentLoop.operations.contextCompaction.description": {
+    "defaultMessage": "Resume el historial de la conversación antes de que se llene la ventana de contexto."
+  },
+  "settings.agentLoop.operations.contextCompaction.title": {
+    "defaultMessage": "Compactación del contexto"
+  },
+  "settings.agentLoop.operations.cutoff.label": {
+    "defaultMessage": "Límite"
+  },
+  "settings.agentLoop.operations.enable": {
+    "defaultMessage": "Activar {operation}"
+  },
+  "settings.agentLoop.operations.failureTimeout.label": {
+    "defaultMessage": "Tiempo de espera por fallo"
+  },
+  "settings.agentLoop.operations.heading": {
+    "defaultMessage": "Operaciones configurables"
+  },
+  "settings.agentLoop.operations.maxTurns.description": {
+    "defaultMessage": "Detiene el trabajo autónomo y pregunta al usuario antes de continuar."
+  },
+  "settings.agentLoop.operations.maxTurns.title": {
+    "defaultMessage": "Máximo de turnos"
+  },
+  "settings.agentLoop.operations.recipeRetry.description": {
+    "defaultMessage": "Vuelve a ejecutar las comprobaciones de la receta cuando falla una comprobación de éxito configurada."
+  },
+  "settings.agentLoop.operations.recipeRetry.title": {
+    "defaultMessage": "Reintento de receta"
+  },
+  "settings.agentLoop.operations.retryTimeout.label": {
+    "defaultMessage": "Tiempo de espera de reintento"
+  },
+  "settings.agentLoop.operations.slashCommands.description": {
+    "defaultMessage": "Reconoce comandos como /compact, /skills y accesos directos de recetas."
+  },
+  "settings.agentLoop.operations.slashCommands.title": {
+    "defaultMessage": "Comandos de barra"
+  },
+  "settings.agentLoop.operations.stopHooks.description": {
+    "defaultMessage": "Permite que los hooks bloqueen la finalización y evita ciclos de detención infinitos."
+  },
+  "settings.agentLoop.operations.stopHooks.title": {
+    "defaultMessage": "Hooks de detención"
+  },
+  "settings.agentLoop.operations.threshold.label": {
+    "defaultMessage": "Umbral %"
+  },
+  "settings.agentLoop.operations.tokenLimit.label": {
+    "defaultMessage": "Límite de tokens"
+  },
+  "settings.agentLoop.operations.toolPairCompaction.description": {
+    "defaultMessage": "Resume solicitudes y respuestas de herramientas antiguas para ahorrar contexto. El límite es automático si se deja vacío."
+  },
+  "settings.agentLoop.operations.toolPairCompaction.title": {
+    "defaultMessage": "Compactación de pares de herramientas"
+  },
+  "settings.agentLoop.operations.turns.label": {
+    "defaultMessage": "Turnos"
+  },
+  "settings.agentLoop.title": {
+    "defaultMessage": "Bucle del agente"
   },
   "settings.appearance.description": {
     "defaultMessage": "Configura cómo se ve Crane en tu sistema"
@@ -4100,17 +4496,29 @@
   "showThinkingSetting.title": {
     "defaultMessage": "Mostrar pensamiento"
   },
-  "skillsView.addSkill": {
-    "defaultMessage": "Agregar Skill"
-  },
   "skillsView.adjustSearchTerms": {
     "defaultMessage": "Intenta ajustar los términos de búsqueda"
   },
-  "skillsView.comingSoon": {
-    "defaultMessage": "Próximamente"
+  "skillsView.disableSkill": {
+    "defaultMessage": "Disable skill"
+  },
+  "skillsView.enableSkill": {
+    "defaultMessage": "Enable skill"
   },
   "skillsView.errorLoadingSkills": {
     "defaultMessage": "Error al cargar las Skills"
+  },
+  "skillsView.groupBuiltin": {
+    "defaultMessage": "Built-in"
+  },
+  "skillsView.groupDisabled": {
+    "defaultMessage": "Disabled"
+  },
+  "skillsView.groupGlobal": {
+    "defaultMessage": "Global"
+  },
+  "skillsView.groupProject": {
+    "defaultMessage": "Project"
   },
   "skillsView.noMatchingSkills": {
     "defaultMessage": "No se encontraron Skills que coincidan"
@@ -4120,6 +4528,15 @@
   },
   "skillsView.noSkillsInstalled": {
     "defaultMessage": "No hay Skills instaladas"
+  },
+  "skillsView.scopeBuiltin": {
+    "defaultMessage": "Built-in"
+  },
+  "skillsView.scopeGlobal": {
+    "defaultMessage": "Global"
+  },
+  "skillsView.scopeProject": {
+    "defaultMessage": "Project"
   },
   "skillsView.searchSkillsPlaceholder": {
     "defaultMessage": "Buscar Skills..."
@@ -4427,6 +4844,18 @@
   "themeSelector.theme": {
     "defaultMessage": "Tema"
   },
+  "thinkingContent.label": {
+    "defaultMessage": "Thinking"
+  },
+  "thinkingContent.labelWithSeconds": {
+    "defaultMessage": "Thought for {seconds}s"
+  },
+  "toasts.askCrane": {
+    "defaultMessage": "Ask Crane"
+  },
+  "toasts.copyError": {
+    "defaultMessage": "Copy error"
+  },
   "toolApprovalButtons.allowOnce": {
     "defaultMessage": "Permitir una vez"
   },
@@ -4450,6 +4879,9 @@
   },
   "toolApprovalButtons.deny": {
     "defaultMessage": "Denegar"
+  },
+  "toolApprovalButtons.neverAllow": {
+    "defaultMessage": "Never allow"
   },
   "toolApprovalButtons.staleApprovalRequest": {
     "defaultMessage": "This approval request is no longer active."
@@ -4594,203 +5026,5 @@
   },
   "userMessage.removeImageFromEdit": {
     "defaultMessage": "Eliminar imagen del mensaje"
-  },
-  "modelsBottomBar.recentModels": {
-    "defaultMessage": "Recientes"
-  },
-  "providerConfigurationModal.chooseModel": {
-    "defaultMessage": "Elegir modelo"
-  },
-  "providerCard.deprecatedReplacement": {
-    "defaultMessage": "Obsoleto: usa {replacement} en su lugar."
-  },
-  "acpReadinessPanel.adapterFound": {
-    "defaultMessage": "Adaptador ACP encontrado"
-  },
-  "acpReadinessPanel.adapterNotFound": {
-    "defaultMessage": "Adaptador ACP no encontrado"
-  },
-  "acpReadinessPanel.authenticationHelp": {
-    "defaultMessage": "Inicia sesión mediante la CLI del proveedor y vuelve a comprobarlo."
-  },
-  "acpReadinessPanel.checkAgain": {
-    "defaultMessage": "Comprobar de nuevo"
-  },
-  "acpReadinessPanel.checking": {
-    "defaultMessage": "Comprobando..."
-  },
-  "acpReadinessPanel.connected": {
-    "defaultMessage": "Conectado correctamente"
-  },
-  "acpReadinessPanel.connectionNotChecked": {
-    "defaultMessage": "Comprueba la conexión de tu cuenta antes de continuar."
-  },
-  "providerConfigForm.deviceCodeAndEnter": {
-    "defaultMessage": "e ingresa:"
-  },
-  "providerConfigForm.deviceCodeCopy": {
-    "defaultMessage": "Copiar"
-  },
-  "providerConfigForm.deviceCodeVisit": {
-    "defaultMessage": "Visita"
-  },
-  "providerConfigurationModal.deviceCodeAndEnter": {
-    "defaultMessage": "e ingresa:"
-  },
-  "providerConfigurationModal.deviceCodeCopy": {
-    "defaultMessage": "Copiar"
-  },
-  "providerConfigurationModal.deviceCodeVisit": {
-    "defaultMessage": "Visita"
-  },
-  "contextWindowIndicator.open": {
-    "defaultMessage": "{used} de {limit} tokens usados. Mostrar qué hay en la ventana de contexto"
-  },
-  "contextXray.compactNow": {
-    "defaultMessage": "Compactar ahora"
-  },
-  "contextXray.free": {
-    "defaultMessage": "Libre"
-  },
-  "contextXray.loadError": {
-    "defaultMessage": "No se pudo cargar el informe de contexto."
-  },
-  "contextXray.modelSummary": {
-    "defaultMessage": "{model} · ventana de contexto de {limit} tokens"
-  },
-  "contextXray.refresh": {
-    "defaultMessage": "Actualizar"
-  },
-  "contextXray.retry": {
-    "defaultMessage": "Reintentar"
-  },
-  "contextXray.title": {
-    "defaultMessage": "Ventana de contexto"
-  },
-  "contextXray.tokenizerNote": {
-    "defaultMessage": "El recuento de tokens se estima con el tokenizador o200k."
-  },
-  "contextXray.usage": {
-    "defaultMessage": "de {limit} tokens · {percent} de la ventana de contexto"
-  },
-  "contextXray.category.additionalInstructions": {
-    "defaultMessage": "Instrucciones y sugerencias"
-  },
-  "contextXray.category.compactionSummary": {
-    "defaultMessage": "Resumen de compactación"
-  },
-  "contextXray.category.extensionInstructions": {
-    "defaultMessage": "Instrucciones de extensiones"
-  },
-  "contextXray.category.messages": {
-    "defaultMessage": "Conversación"
-  },
-  "contextXray.category.systemPrompt": {
-    "defaultMessage": "Prompt del sistema"
-  },
-  "contextXray.category.toolDefinitions": {
-    "defaultMessage": "Definiciones de herramientas"
-  },
-  "contextXray.category.turnContext": {
-    "defaultMessage": "Contexto del turno"
-  },
-  "settings.agentLoop.operations.auto.placeholder": {
-    "defaultMessage": "Automático"
-  },
-  "settings.agentLoop.operations.autoEffort.apiKey.configured": {
-    "defaultMessage": "Configurada"
-  },
-  "settings.agentLoop.operations.autoEffort.apiKey.label": {
-    "defaultMessage": "Clave de API de TypeSafe"
-  },
-  "settings.agentLoop.operations.autoEffort.apiKey.placeholder": {
-    "defaultMessage": "Introduce la clave de API"
-  },
-  "settings.agentLoop.operations.autoEffort.apiKey.remove": {
-    "defaultMessage": "Eliminar clave"
-  },
-  "settings.agentLoop.operations.autoEffort.apiKey.save": {
-    "defaultMessage": "Guardar clave"
-  },
-  "settings.agentLoop.operations.autoEffort.description": {
-    "defaultMessage": "Usa Jev para elegir el esfuerzo de razonamiento de cada solicitud. El texto se envía a TypeSafe AI; los comandos de habilidades y recetas incluyen sus instrucciones locales ampliadas."
-  },
-  "settings.agentLoop.operations.autoEffort.title": {
-    "defaultMessage": "Esfuerzo de razonamiento automático"
-  },
-  "settings.agentLoop.operations.blockLimit.label": {
-    "defaultMessage": "Límite de bloqueos"
-  },
-  "settings.agentLoop.operations.contextCompaction.description": {
-    "defaultMessage": "Resume el historial de la conversación antes de que se llene la ventana de contexto."
-  },
-  "settings.agentLoop.operations.contextCompaction.title": {
-    "defaultMessage": "Compactación del contexto"
-  },
-  "settings.agentLoop.operations.cutoff.label": {
-    "defaultMessage": "Límite"
-  },
-  "settings.agentLoop.operations.enable": {
-    "defaultMessage": "Activar {operation}"
-  },
-  "settings.agentLoop.operations.failureTimeout.label": {
-    "defaultMessage": "Tiempo de espera por fallo"
-  },
-  "settings.agentLoop.operations.heading": {
-    "defaultMessage": "Operaciones configurables"
-  },
-  "settings.agentLoop.operations.maxTurns.description": {
-    "defaultMessage": "Detiene el trabajo autónomo y pregunta al usuario antes de continuar."
-  },
-  "settings.agentLoop.operations.maxTurns.title": {
-    "defaultMessage": "Máximo de turnos"
-  },
-  "settings.agentLoop.operations.recipeRetry.description": {
-    "defaultMessage": "Vuelve a ejecutar las comprobaciones de la receta cuando falla una comprobación de éxito configurada."
-  },
-  "settings.agentLoop.operations.recipeRetry.title": {
-    "defaultMessage": "Reintento de receta"
-  },
-  "settings.agentLoop.operations.retryTimeout.label": {
-    "defaultMessage": "Tiempo de espera de reintento"
-  },
-  "settings.agentLoop.operations.slashCommands.description": {
-    "defaultMessage": "Reconoce comandos como /compact, /skills y accesos directos de recetas."
-  },
-  "settings.agentLoop.operations.slashCommands.title": {
-    "defaultMessage": "Comandos de barra"
-  },
-  "settings.agentLoop.operations.stopHooks.description": {
-    "defaultMessage": "Permite que los hooks bloqueen la finalización y evita ciclos de detención infinitos."
-  },
-  "settings.agentLoop.operations.stopHooks.title": {
-    "defaultMessage": "Hooks de detención"
-  },
-  "settings.agentLoop.operations.threshold.label": {
-    "defaultMessage": "Umbral %"
-  },
-  "settings.agentLoop.operations.tokenLimit.label": {
-    "defaultMessage": "Límite de tokens"
-  },
-  "settings.agentLoop.operations.toolPairCompaction.description": {
-    "defaultMessage": "Resume solicitudes y respuestas de herramientas antiguas para ahorrar contexto. El límite es automático si se deja vacío."
-  },
-  "settings.agentLoop.operations.toolPairCompaction.title": {
-    "defaultMessage": "Compactación de pares de herramientas"
-  },
-  "settings.agentLoop.operations.turns.label": {
-    "defaultMessage": "Turnos"
-  },
-  "settings.agentLoop.title": {
-    "defaultMessage": "Bucle del agente"
-  },
-  "contextXray.providerManagesContext": {
-    "defaultMessage": "{provider} mantiene su propio historial de conversación y solo recibe de Crane el último mensaje, así que no hay ninguna solicitud que desglosar."
-  },
-  "contextXray.autoCompactionPending": {
-    "defaultMessage": "Se superó el umbral de compactación automática: la conversación se compacta antes de enviar la siguiente solicitud."
-  },
-  "chatInput.attachFile": {
-    "defaultMessage": "Adjuntar archivo"
   }
 }

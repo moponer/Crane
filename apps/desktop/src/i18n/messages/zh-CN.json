@@ -1,6 +1,38 @@
 {
+  "acpReadinessPanel.adapterFound": {
+    "defaultMessage": "已找到 ACP 适配器"
+  },
+  "acpReadinessPanel.adapterNotFound": {
+    "defaultMessage": "未找到 ACP 适配器"
+  },
+  "acpReadinessPanel.authenticationHelp": {
+    "defaultMessage": "请通过提供商 CLI 登录，然后再次检查。"
+  },
+  "acpReadinessPanel.checkAgain": {
+    "defaultMessage": "再次检查"
+  },
+  "acpReadinessPanel.checking": {
+    "defaultMessage": "正在检查…"
+  },
+  "acpReadinessPanel.connected": {
+    "defaultMessage": "连接成功"
+  },
+  "acpReadinessPanel.connectionNotChecked": {
+    "defaultMessage": "请先检查账户连接，然后再继续。"
+  },
   "announcementModal.gotIt": {
     "defaultMessage": "知道了！"
+  },
+  "app.toastNotifications": {
+    "defaultMessage": "通知消息"
+  },
+  "appLayout.collapseNavigation": {
+    "id": "appLayout.collapseNavigation",
+    "defaultMessage": "收起导航"
+  },
+  "appLayout.openNavigation": {
+    "id": "appLayout.openNavigation",
+    "defaultMessage": "打开导航"
   },
   "appsView.customApp": {
     "defaultMessage": "自定义应用"
@@ -13,6 +45,9 @@
   },
   "appsView.description": {
     "defaultMessage": "来自你 MCP 服务器的应用，以及 Crane 自己构建的应用。你可以通过聊天界面让它创建新应用，新应用会显示在这里。"
+  },
+  "appsView.downloadApp": {
+    "defaultMessage": "下载应用"
   },
   "appsView.errorLoading": {
     "defaultMessage": "加载应用出错：{error}"
@@ -161,8 +196,20 @@
   "chat.notification.taskComplete.title": {
     "defaultMessage": "Crane 完成任务了。"
   },
+  "chatInput.attachFile": {
+    "defaultMessage": "上传文件"
+  },
+  "chatInput.composerPlaceholder": {
+    "defaultMessage": "给 Crane 发消息…"
+  },
+  "chatInput.diagnosticsBundle": {
+    "defaultMessage": "生成诊断包"
+  },
   "chatInput.dictationError": {
     "defaultMessage": "语音输入错误"
+  },
+  "chatInput.dictationNotConfigured": {
+    "defaultMessage": "语音输入未配置（去设置）"
   },
   "chatInput.failedToReadImage": {
     "defaultMessage": "读取图片文件失败"
@@ -188,6 +235,9 @@
   "chatInput.send": {
     "defaultMessage": "发送"
   },
+  "chatInput.stop": {
+    "defaultMessage": "停止"
+  },
   "chatInput.transcribing": {
     "defaultMessage": "转写中…"
   },
@@ -200,6 +250,12 @@
   "chatInput.viewEditRecipe": {
     "defaultMessage": "查看/编辑工作流"
   },
+  "chatInput.voiceDictation": {
+    "defaultMessage": "语音输入"
+  },
+  "chatInput.voiceSubmitHint": {
+    "defaultMessage": "说「提交」即可发送"
+  },
   "chatInput.waitingForCancellation": {
     "defaultMessage": "正在等待取消完成"
   },
@@ -211,6 +267,15 @@
   },
   "chatSettings.modeTitle": {
     "defaultMessage": "默认模式"
+  },
+  "chatSettings.openPermissionRules": {
+    "defaultMessage": "打开权限规则"
+  },
+  "chatSettings.permissionRulesDescription": {
+    "defaultMessage": "查看哪些工具无需询问即可运行，哪些始终被禁止。"
+  },
+  "chatSettings.permissionRulesTitle": {
+    "defaultMessage": "权限规则"
   },
   "chatSettings.responseStylesDescription": {
     "defaultMessage": "选择 Crane 格式化和呈现回复的方式"
@@ -274,6 +339,63 @@
   },
   "confirmationModal.processing": {
     "defaultMessage": "处理中…"
+  },
+  "contextWindowIndicator.open": {
+    "defaultMessage": "已使用 {used} / {limit} 个词元。查看上下文窗口内容"
+  },
+  "contextXray.autoCompactionPending": {
+    "defaultMessage": "已超过自动压缩阈值：在发送下一个请求之前会先压缩对话。"
+  },
+  "contextXray.category.additionalInstructions": {
+    "defaultMessage": "指令与提示"
+  },
+  "contextXray.category.compactionSummary": {
+    "defaultMessage": "压缩摘要"
+  },
+  "contextXray.category.extensionInstructions": {
+    "defaultMessage": "扩展指令"
+  },
+  "contextXray.category.messages": {
+    "defaultMessage": "对话"
+  },
+  "contextXray.category.systemPrompt": {
+    "defaultMessage": "系统提示词"
+  },
+  "contextXray.category.toolDefinitions": {
+    "defaultMessage": "工具定义"
+  },
+  "contextXray.category.turnContext": {
+    "defaultMessage": "回合上下文"
+  },
+  "contextXray.compactNow": {
+    "defaultMessage": "立即压缩"
+  },
+  "contextXray.free": {
+    "defaultMessage": "空闲"
+  },
+  "contextXray.loadError": {
+    "defaultMessage": "无法加载上下文报告。"
+  },
+  "contextXray.modelSummary": {
+    "defaultMessage": "{model} · {limit} 词元上下文窗口"
+  },
+  "contextXray.providerManagesContext": {
+    "defaultMessage": "{provider} 自行保存对话历史，只从 Crane 接收最新的提示，因此没有可拆解的请求。"
+  },
+  "contextXray.refresh": {
+    "defaultMessage": "刷新"
+  },
+  "contextXray.retry": {
+    "defaultMessage": "重试"
+  },
+  "contextXray.title": {
+    "defaultMessage": "上下文窗口"
+  },
+  "contextXray.tokenizerNote": {
+    "defaultMessage": "词元数量由 o200k 分词器估算。"
+  },
+  "contextXray.usage": {
+    "defaultMessage": "/ {limit} 个词元 · 占上下文窗口的 {percent}"
   },
   "createEditRecipe.clickToGenerateDeeplink": {
     "defaultMessage": "点击生成深层链接"
@@ -800,6 +922,9 @@
   "diagnosticsModal.systemInfoErrorTitle": {
     "defaultMessage": "错误"
   },
+  "diagnosticsModal.warningLabel": {
+    "defaultMessage": "注意："
+  },
   "dialog.close": {
     "defaultMessage": "关闭"
   },
@@ -857,11 +982,11 @@
   "dirSwitcher.enterPath": {
     "defaultMessage": "输入路径"
   },
-  "dirSwitcher.enterPathPlaceholder": {
-    "defaultMessage": "输入绝对路径（例如 /home/goose/workspace）"
-  },
   "dirSwitcher.enterPathInvalid": {
     "defaultMessage": "工作目录必须是绝对路径"
+  },
+  "dirSwitcher.enterPathPlaceholder": {
+    "defaultMessage": "输入绝对路径（例如 /home/goose/workspace）"
   },
   "dirSwitcher.failedToUpdateWorkingDir": {
     "defaultMessage": "更新工作目录失败"
@@ -877,30 +1002,6 @@
   },
   "dirSwitcher.recentDirectories": {
     "defaultMessage": "最近的目录"
-  },
-  "finalOutputLine.notCollected": {
-    "defaultMessage": "未收集到结构化结果"
-  },
-  "finalOutputLine.rejected": {
-    "defaultMessage": "结构化结果被拒绝"
-  },
-  "finalOutputLine.returned": {
-    "defaultMessage": "已返回结构化结果"
-  },
-  "finalOutputLine.returning": {
-    "defaultMessage": "正在返回结构化结果…"
-  },
-  "gitBranchIndicator.failedToSwitch": {
-    "defaultMessage": "无法切换到 {branch}"
-  },
-  "gitBranchIndicator.noBranchesFound": {
-    "defaultMessage": "未找到分支"
-  },
-  "gitBranchIndicator.searchBranches": {
-    "defaultMessage": "搜索分支…"
-  },
-  "gitBranchIndicator.uncommittedChanges": {
-    "defaultMessage": "你可能有尚未提交的更改。"
   },
   "elicitationRequest.accept": {
     "defaultMessage": "接受"
@@ -1145,6 +1246,9 @@
   "extensionsView.searchPlaceholder": {
     "defaultMessage": "搜索扩展…"
   },
+  "externalBackend.noteLabel": {
+    "defaultMessage": "说明："
+  },
   "externalBackendSection.certFingerprint": {
     "defaultMessage": "证书指纹（可选）"
   },
@@ -1207,6 +1311,30 @@
   },
   "fileDrop.remoteAttachmentUnsupported": {
     "defaultMessage": "连接到外部后端时只能附加图片"
+  },
+  "finalOutputLine.notCollected": {
+    "defaultMessage": "未收集到结构化结果"
+  },
+  "finalOutputLine.rejected": {
+    "defaultMessage": "结构化结果被拒绝"
+  },
+  "finalOutputLine.returned": {
+    "defaultMessage": "已返回结构化结果"
+  },
+  "finalOutputLine.returning": {
+    "defaultMessage": "正在返回结构化结果…"
+  },
+  "gitBranchIndicator.failedToSwitch": {
+    "defaultMessage": "无法切换到 {branch}"
+  },
+  "gitBranchIndicator.noBranchesFound": {
+    "defaultMessage": "未找到分支"
+  },
+  "gitBranchIndicator.searchBranches": {
+    "defaultMessage": "搜索分支…"
+  },
+  "gitBranchIndicator.uncommittedChanges": {
+    "defaultMessage": "你可能有尚未提交的更改。"
   },
   "goosehintsModal.close": {
     "defaultMessage": "关闭"
@@ -1336,6 +1464,9 @@
   },
   "hub.goodMorning": {
     "defaultMessage": "早上好"
+  },
+  "hub.subtitle": {
+    "defaultMessage": "想做什么？"
   },
   "huggingFaceModelSearch.download": {
     "defaultMessage": "下载"
@@ -1655,6 +1786,12 @@
   "keyboardShortcuts.restartRequired": {
     "defaultMessage": "需要重启"
   },
+  "keyboardShortcuts.screenshotDescription": {
+    "defaultMessage": "框选屏幕区域，复制或保存为图片"
+  },
+  "keyboardShortcuts.screenshotLabel": {
+    "defaultMessage": "截图"
+  },
   "keyboardShortcuts.settingsDescription": {
     "defaultMessage": "打开设置面板"
   },
@@ -1942,6 +2079,18 @@
   },
   "messageCopyLink.copy": {
     "defaultMessage": "复制"
+  },
+  "messageList.hiddenMessages": {
+    "defaultMessage": "已隐藏 {count, plural, other {# 条消息}}"
+  },
+  "messageList.modelChanged": {
+    "defaultMessage": "模型已更改：{previousModel} → {currentModel}"
+  },
+  "messageList.requestedModel": {
+    "defaultMessage": "{model}（已请求）"
+  },
+  "messageList.showAllMessages": {
+    "defaultMessage": "全部显示"
   },
   "messageQueue.cancel": {
     "defaultMessage": "取消"
@@ -2288,6 +2437,9 @@
   "modelsBottomBar.localModelSettingsTitle": {
     "defaultMessage": "本地模型设置 — {modelName}"
   },
+  "modelsBottomBar.recentModels": {
+    "defaultMessage": "最近"
+  },
   "modelsBottomBar.resolvedModel": {
     "defaultMessage": "解析后的模型"
   },
@@ -2300,6 +2452,92 @@
   "modelsSection.resetTitle": {
     "defaultMessage": "重置提供商和模型"
   },
+  "modulesView.crashedAutoDisabled": {
+    "id": "modulesView.crashedAutoDisabled",
+    "defaultMessage": "异常 · 已自动停用"
+  },
+  "modulesView.description": {
+    "defaultMessage": "启用模块后，它的工具会出现在对话里。可以从 GitHub 发布资源、URL 或本地 zip 安装新模块。"
+  },
+  "modulesView.disabled": {
+    "id": "modulesView.disabled",
+    "defaultMessage": "已停用"
+  },
+  "modulesView.empty": {
+    "id": "modulesView.empty",
+    "defaultMessage": "未安装任何模块"
+  },
+  "modulesView.emptyDescription": {
+    "id": "modulesView.emptyDescription",
+    "defaultMessage": "安装模块即可为 Crane 添加工具。来源：GitHub Release 资产、URL 或本地 zip/目录。"
+  },
+  "modulesView.install": {
+    "id": "modulesView.install",
+    "defaultMessage": "安装"
+  },
+  "modulesView.installFailed": {
+    "id": "modulesView.installFailed",
+    "defaultMessage": "安装失败"
+  },
+  "modulesView.installing": {
+    "id": "modulesView.installing",
+    "defaultMessage": "安装中…"
+  },
+  "modulesView.loadFailed": {
+    "id": "modulesView.loadFailed",
+    "defaultMessage": "模块加载失败"
+  },
+  "modulesView.refresh": {
+    "id": "modulesView.refresh",
+    "defaultMessage": "刷新"
+  },
+  "modulesView.running": {
+    "id": "modulesView.running",
+    "defaultMessage": "运行中"
+  },
+  "modulesView.sourceGithub": {
+    "id": "modulesView.sourceGithub",
+    "defaultMessage": "GitHub（仓库资产）"
+  },
+  "modulesView.sourceLocal": {
+    "id": "modulesView.sourceLocal",
+    "defaultMessage": "本地目录"
+  },
+  "modulesView.sourcePlaceholder": {
+    "id": "modulesView.sourcePlaceholder",
+    "defaultMessage": "owner/repo · https://…/module.zip · C:\\path\to\\module"
+  },
+  "modulesView.sourceUrl": {
+    "id": "modulesView.sourceUrl",
+    "defaultMessage": "URL"
+  },
+  "modulesView.sourceZip": {
+    "id": "modulesView.sourceZip",
+    "defaultMessage": "本地 zip"
+  },
+  "modulesView.title": {
+    "id": "modulesView.title",
+    "defaultMessage": "模块"
+  },
+  "modulesView.toggleFailed": {
+    "id": "modulesView.toggleFailed",
+    "defaultMessage": "修改模块状态失败"
+  },
+  "modulesView.toolsCount": {
+    "id": "modulesView.toolsCount",
+    "defaultMessage": "{count, plural, =0 {无工具} other {# 个工具}}"
+  },
+  "modulesView.tryAgain": {
+    "defaultMessage": "重试"
+  },
+  "modulesView.uninstall": {
+    "id": "modulesView.uninstall",
+    "defaultMessage": "卸载"
+  },
+  "modulesView.uninstallConfirm": {
+    "id": "modulesView.uninstallConfirm",
+    "defaultMessage": "卸载模块 {id}？"
+  },
   "navigation.itemApps": {
     "defaultMessage": "应用"
   },
@@ -2308,6 +2546,10 @@
   },
   "navigation.itemHome": {
     "defaultMessage": "新对话"
+  },
+  "navigation.itemModules": {
+    "id": "navigation.itemModules",
+    "defaultMessage": "模块"
   },
   "navigation.itemRecipes": {
     "defaultMessage": "工作流"
@@ -2576,18 +2818,6 @@
   "privacyInfoModal.whatWeCollect": {
     "defaultMessage": "我们采集的内容："
   },
-  "messageList.hiddenMessages": {
-    "defaultMessage": "已隐藏 {count, plural, other {# 条消息}}"
-  },
-  "messageList.modelChanged": {
-    "defaultMessage": "模型已更改：{previousModel} → {currentModel}"
-  },
-  "messageList.requestedModel": {
-    "defaultMessage": "{model}（已请求）"
-  },
-  "messageList.showAllMessages": {
-    "defaultMessage": "全部显示"
-  },
   "promptsSettings.allPromptsReset": {
     "defaultMessage": "所有提示词已重置为默认"
   },
@@ -2666,6 +2896,9 @@
   "promptsSettings.unsavedChanges": {
     "defaultMessage": "你有未保存的更改"
   },
+  "providerCard.deprecatedReplacement": {
+    "defaultMessage": "已弃用 — 请改用 {replacement}。"
+  },
   "providerCard.unknownProvider": {
     "defaultMessage": "未知提供商"
   },
@@ -2714,8 +2947,17 @@
   "providerConfigForm.continue": {
     "defaultMessage": "继续"
   },
+  "providerConfigForm.deviceCodeAndEnter": {
+    "defaultMessage": "并输入："
+  },
+  "providerConfigForm.deviceCodeCopy": {
+    "defaultMessage": "复制"
+  },
   "providerConfigForm.deviceCodeFlowHint": {
     "defaultMessage": "将打开浏览器窗口。验证码会显示在此处，输入验证码即可完成登录。"
+  },
+  "providerConfigForm.deviceCodeVisit": {
+    "defaultMessage": "访问"
   },
   "providerConfigForm.noApiKey": {
     "defaultMessage": "没有 API 密钥？"
@@ -2741,6 +2983,9 @@
   "providerConfigurationModal.checkConfigAgain": {
     "defaultMessage": "再次检查你的配置以使用此提供商。"
   },
+  "providerConfigurationModal.chooseModel": {
+    "defaultMessage": "选择模型"
+  },
   "providerConfigurationModal.close": {
     "defaultMessage": "关闭"
   },
@@ -2753,8 +2998,17 @@
   "providerConfigurationModal.deleteConfirmation": {
     "defaultMessage": "这将永久删除当前的提供商配置。"
   },
+  "providerConfigurationModal.deviceCodeAndEnter": {
+    "defaultMessage": "并输入："
+  },
+  "providerConfigurationModal.deviceCodeCopy": {
+    "defaultMessage": "复制"
+  },
   "providerConfigurationModal.deviceCodeFlowHint": {
     "defaultMessage": "将打开浏览器窗口。验证码会显示在此处，输入验证码即可完成登录。"
+  },
+  "providerConfigurationModal.deviceCodeVisit": {
+    "defaultMessage": "访问"
   },
   "providerConfigurationModal.errorCheckingConfig": {
     "defaultMessage": "检查此提供商配置时出错。"
@@ -3500,6 +3754,9 @@
   "schedulesView.createSchedule": {
     "defaultMessage": "创建计划"
   },
+  "schedulesView.deleteSchedule": {
+    "defaultMessage": "删除计划"
+  },
   "schedulesView.description": {
     "defaultMessage": "创建和管理定时任务，在指定时间自动运行工作流。"
   },
@@ -3532,6 +3789,9 @@
   },
   "schedulesView.lastRun": {
     "defaultMessage": "上次运行：{date}"
+  },
+  "schedulesView.loadingSchedules": {
+    "defaultMessage": "正在加载计划…"
   },
   "schedulesView.noSchedules": {
     "defaultMessage": "暂无计划"
@@ -3580,6 +3840,57 @@
   },
   "schedulesView.unpauseError": {
     "defaultMessage": "恢复计划错误"
+  },
+  "screenshot.cancel": {
+    "defaultMessage": "取消"
+  },
+  "screenshot.color": {
+    "defaultMessage": "颜色"
+  },
+  "screenshot.copy": {
+    "defaultMessage": "复制"
+  },
+  "screenshot.failed": {
+    "defaultMessage": "截图失败：{error}"
+  },
+  "screenshot.hint": {
+    "defaultMessage": "拖动鼠标选择截图区域 · 回车复制 · Esc 取消"
+  },
+  "screenshot.hintSelected": {
+    "defaultMessage": "拖动调整选区 · 选择工具标注 · 回车复制 · Esc 取消选区"
+  },
+  "screenshot.redo": {
+    "defaultMessage": "重做"
+  },
+  "screenshot.save": {
+    "defaultMessage": "保存"
+  },
+  "screenshot.textPlaceholder": {
+    "defaultMessage": "输入文字，回车确认"
+  },
+  "screenshot.tool.arrow": {
+    "defaultMessage": "箭头"
+  },
+  "screenshot.tool.ellipse": {
+    "defaultMessage": "椭圆"
+  },
+  "screenshot.tool.mosaic": {
+    "defaultMessage": "马赛克"
+  },
+  "screenshot.tool.pen": {
+    "defaultMessage": "画笔"
+  },
+  "screenshot.tool.rect": {
+    "defaultMessage": "矩形"
+  },
+  "screenshot.tool.select": {
+    "defaultMessage": "选择区域"
+  },
+  "screenshot.tool.text": {
+    "defaultMessage": "文字"
+  },
+  "screenshot.undo": {
+    "defaultMessage": "撤销"
   },
   "searchBar.caseSensitive": {
     "defaultMessage": "区分大小写"
@@ -3661,6 +3972,9 @@
   },
   "sessionActionsHeader.actionsLabel": {
     "defaultMessage": "会话操作"
+  },
+  "sessionActionsHeader.cacheHit": {
+    "defaultMessage": "缓存命中"
   },
   "sessionActionsHeader.cancel": {
     "defaultMessage": "取消"
@@ -3745,6 +4059,30 @@
   },
   "sessionIndicators.streaming": {
     "defaultMessage": "流式传输中"
+  },
+  "sessionMode.approve": {
+    "defaultMessage": "每次询问"
+  },
+  "sessionMode.approveHint": {
+    "defaultMessage": "每次工具调用都需要批准"
+  },
+  "sessionMode.auto": {
+    "defaultMessage": "自主执行"
+  },
+  "sessionMode.autoHint": {
+    "defaultMessage": "工具直接运行，不询问"
+  },
+  "sessionMode.failed": {
+    "defaultMessage": "切换权限模式失败：{error}"
+  },
+  "sessionMode.label": {
+    "defaultMessage": "权限模式"
+  },
+  "sessionMode.smart": {
+    "defaultMessage": "智能审批"
+  },
+  "sessionMode.smartHint": {
+    "defaultMessage": "只对高风险工具请求批准"
   },
   "sessions.acpBadge": {
     "defaultMessage": "ACP"
@@ -3869,6 +4207,96 @@
   "sessions.toast.updated": {
     "defaultMessage": "会话描述更新成功"
   },
+  "settings.agentLoop.operations.auto.placeholder": {
+    "defaultMessage": "自动"
+  },
+  "settings.agentLoop.operations.autoEffort.apiKey.configured": {
+    "defaultMessage": "已配置"
+  },
+  "settings.agentLoop.operations.autoEffort.apiKey.label": {
+    "defaultMessage": "TypeSafe API 密钥"
+  },
+  "settings.agentLoop.operations.autoEffort.apiKey.placeholder": {
+    "defaultMessage": "输入 API 密钥"
+  },
+  "settings.agentLoop.operations.autoEffort.apiKey.remove": {
+    "defaultMessage": "移除密钥"
+  },
+  "settings.agentLoop.operations.autoEffort.apiKey.save": {
+    "defaultMessage": "保存密钥"
+  },
+  "settings.agentLoop.operations.autoEffort.description": {
+    "defaultMessage": "使用 Jev 为每个请求选择思考强度。请求文本会发送给 TypeSafe AI；技能和工作流斜杠命令会包含展开后的本地指令。"
+  },
+  "settings.agentLoop.operations.autoEffort.title": {
+    "defaultMessage": "自动思考强度"
+  },
+  "settings.agentLoop.operations.blockLimit.label": {
+    "defaultMessage": "阻止上限"
+  },
+  "settings.agentLoop.operations.contextCompaction.description": {
+    "defaultMessage": "在上下文窗口填满前汇总对话历史。"
+  },
+  "settings.agentLoop.operations.contextCompaction.title": {
+    "defaultMessage": "上下文压缩"
+  },
+  "settings.agentLoop.operations.cutoff.label": {
+    "defaultMessage": "截断值"
+  },
+  "settings.agentLoop.operations.enable": {
+    "defaultMessage": "启用{operation}"
+  },
+  "settings.agentLoop.operations.failureTimeout.label": {
+    "defaultMessage": "失败超时"
+  },
+  "settings.agentLoop.operations.heading": {
+    "defaultMessage": "可配置操作"
+  },
+  "settings.agentLoop.operations.maxTurns.description": {
+    "defaultMessage": "停止自主工作，并在继续前询问用户。"
+  },
+  "settings.agentLoop.operations.maxTurns.title": {
+    "defaultMessage": "最大轮次"
+  },
+  "settings.agentLoop.operations.recipeRetry.description": {
+    "defaultMessage": "当配置的成功检查失败时，重新运行工作流检查。"
+  },
+  "settings.agentLoop.operations.recipeRetry.title": {
+    "defaultMessage": "重试工作流"
+  },
+  "settings.agentLoop.operations.retryTimeout.label": {
+    "defaultMessage": "重试超时"
+  },
+  "settings.agentLoop.operations.slashCommands.description": {
+    "defaultMessage": "识别 /compact、/skills 和工作流快捷方式等命令。"
+  },
+  "settings.agentLoop.operations.slashCommands.title": {
+    "defaultMessage": "斜杠命令"
+  },
+  "settings.agentLoop.operations.stopHooks.description": {
+    "defaultMessage": "允许钩子阻止完成，同时防止无限停止循环。"
+  },
+  "settings.agentLoop.operations.stopHooks.title": {
+    "defaultMessage": "停止钩子"
+  },
+  "settings.agentLoop.operations.threshold.label": {
+    "defaultMessage": "阈值 %（0 = 关闭）"
+  },
+  "settings.agentLoop.operations.tokenLimit.label": {
+    "defaultMessage": "词元上限"
+  },
+  "settings.agentLoop.operations.toolPairCompaction.description": {
+    "defaultMessage": "汇总较早的工具请求和响应以节省上下文。留空时自动设置截断值。"
+  },
+  "settings.agentLoop.operations.toolPairCompaction.title": {
+    "defaultMessage": "工具对压缩"
+  },
+  "settings.agentLoop.operations.turns.label": {
+    "defaultMessage": "轮次"
+  },
+  "settings.agentLoop.title": {
+    "defaultMessage": "Agent 循环"
+  },
   "settings.appearance.description": {
     "defaultMessage": "配置 Crane 在你系统中的外观"
   },
@@ -3939,7 +4367,7 @@
     "defaultMessage": "西班牙语"
   },
   "settings.language.systemDefault": {
-    "defaultMessage": "系统默认"
+    "defaultMessage": "默认（简体中文）"
   },
   "settings.language.title": {
     "defaultMessage": "语言"
@@ -4091,17 +4519,29 @@
   "showThinkingSetting.title": {
     "defaultMessage": "显示思考过程"
   },
-  "skillsView.addSkill": {
-    "defaultMessage": "添加技能"
-  },
   "skillsView.adjustSearchTerms": {
     "defaultMessage": "尝试调整搜索关键词"
   },
-  "skillsView.comingSoon": {
-    "defaultMessage": "即将推出"
+  "skillsView.disableSkill": {
+    "defaultMessage": "关闭技能"
+  },
+  "skillsView.enableSkill": {
+    "defaultMessage": "启用技能"
   },
   "skillsView.errorLoadingSkills": {
     "defaultMessage": "加载技能出错"
+  },
+  "skillsView.groupBuiltin": {
+    "defaultMessage": "内置"
+  },
+  "skillsView.groupDisabled": {
+    "defaultMessage": "已关闭"
+  },
+  "skillsView.groupGlobal": {
+    "defaultMessage": "全局"
+  },
+  "skillsView.groupProject": {
+    "defaultMessage": "项目"
   },
   "skillsView.noMatchingSkills": {
     "defaultMessage": "未找到匹配的技能"
@@ -4111,6 +4551,15 @@
   },
   "skillsView.noSkillsInstalled": {
     "defaultMessage": "未安装任何技能"
+  },
+  "skillsView.scopeBuiltin": {
+    "defaultMessage": "内置"
+  },
+  "skillsView.scopeGlobal": {
+    "defaultMessage": "全局"
+  },
+  "skillsView.scopeProject": {
+    "defaultMessage": "项目"
   },
   "skillsView.searchSkillsPlaceholder": {
     "defaultMessage": "搜索技能…"
@@ -4418,6 +4867,18 @@
   "themeSelector.theme": {
     "defaultMessage": "主题"
   },
+  "thinkingContent.label": {
+    "defaultMessage": "思考"
+  },
+  "thinkingContent.labelWithSeconds": {
+    "defaultMessage": "思考 {seconds} 秒"
+  },
+  "toasts.askCrane": {
+    "defaultMessage": "询问 Crane"
+  },
+  "toasts.copyError": {
+    "defaultMessage": "复制错误信息"
+  },
   "toolApprovalButtons.allowOnce": {
     "defaultMessage": "仅此次允许"
   },
@@ -4441,6 +4902,9 @@
   },
   "toolApprovalButtons.deny": {
     "defaultMessage": "拒绝"
+  },
+  "toolApprovalButtons.neverAllow": {
+    "defaultMessage": "永不允许"
   },
   "toolApprovalButtons.staleApprovalRequest": {
     "defaultMessage": "此批准请求已失效。"
@@ -4585,445 +5049,5 @@
   },
   "userMessage.removeImageFromEdit": {
     "defaultMessage": "从消息中移除图片"
-  },
-  "modelsBottomBar.recentModels": {
-    "defaultMessage": "最近"
-  },
-  "providerConfigurationModal.chooseModel": {
-    "defaultMessage": "选择模型"
-  },
-  "providerCard.deprecatedReplacement": {
-    "defaultMessage": "已弃用 — 请改用 {replacement}。"
-  },
-  "acpReadinessPanel.adapterFound": {
-    "defaultMessage": "已找到 ACP 适配器"
-  },
-  "acpReadinessPanel.adapterNotFound": {
-    "defaultMessage": "未找到 ACP 适配器"
-  },
-  "acpReadinessPanel.authenticationHelp": {
-    "defaultMessage": "请通过提供商 CLI 登录，然后再次检查。"
-  },
-  "acpReadinessPanel.checkAgain": {
-    "defaultMessage": "再次检查"
-  },
-  "acpReadinessPanel.checking": {
-    "defaultMessage": "正在检查…"
-  },
-  "acpReadinessPanel.connected": {
-    "defaultMessage": "连接成功"
-  },
-  "acpReadinessPanel.connectionNotChecked": {
-    "defaultMessage": "请先检查账户连接，然后再继续。"
-  },
-  "providerConfigForm.deviceCodeAndEnter": {
-    "defaultMessage": "并输入："
-  },
-  "providerConfigForm.deviceCodeCopy": {
-    "defaultMessage": "复制"
-  },
-  "providerConfigForm.deviceCodeVisit": {
-    "defaultMessage": "访问"
-  },
-  "providerConfigurationModal.deviceCodeAndEnter": {
-    "defaultMessage": "并输入："
-  },
-  "providerConfigurationModal.deviceCodeCopy": {
-    "defaultMessage": "复制"
-  },
-  "providerConfigurationModal.deviceCodeVisit": {
-    "defaultMessage": "访问"
-  },
-  "contextWindowIndicator.open": {
-    "defaultMessage": "已使用 {used} / {limit} 个词元。查看上下文窗口内容"
-  },
-  "contextXray.compactNow": {
-    "defaultMessage": "立即压缩"
-  },
-  "contextXray.free": {
-    "defaultMessage": "空闲"
-  },
-  "contextXray.loadError": {
-    "defaultMessage": "无法加载上下文报告。"
-  },
-  "contextXray.modelSummary": {
-    "defaultMessage": "{model} · {limit} 词元上下文窗口"
-  },
-  "contextXray.refresh": {
-    "defaultMessage": "刷新"
-  },
-  "contextXray.retry": {
-    "defaultMessage": "重试"
-  },
-  "contextXray.title": {
-    "defaultMessage": "上下文窗口"
-  },
-  "contextXray.tokenizerNote": {
-    "defaultMessage": "词元数量由 o200k 分词器估算。"
-  },
-  "contextXray.usage": {
-    "defaultMessage": "/ {limit} 个词元 · 占上下文窗口的 {percent}"
-  },
-  "contextXray.category.additionalInstructions": {
-    "defaultMessage": "指令与提示"
-  },
-  "contextXray.category.compactionSummary": {
-    "defaultMessage": "压缩摘要"
-  },
-  "contextXray.category.extensionInstructions": {
-    "defaultMessage": "扩展指令"
-  },
-  "contextXray.category.messages": {
-    "defaultMessage": "对话"
-  },
-  "contextXray.category.systemPrompt": {
-    "defaultMessage": "系统提示词"
-  },
-  "contextXray.category.toolDefinitions": {
-    "defaultMessage": "工具定义"
-  },
-  "contextXray.category.turnContext": {
-    "defaultMessage": "回合上下文"
-  },
-  "settings.agentLoop.operations.auto.placeholder": {
-    "defaultMessage": "自动"
-  },
-  "settings.agentLoop.operations.autoEffort.apiKey.configured": {
-    "defaultMessage": "已配置"
-  },
-  "settings.agentLoop.operations.autoEffort.apiKey.label": {
-    "defaultMessage": "TypeSafe API 密钥"
-  },
-  "settings.agentLoop.operations.autoEffort.apiKey.placeholder": {
-    "defaultMessage": "输入 API 密钥"
-  },
-  "settings.agentLoop.operations.autoEffort.apiKey.remove": {
-    "defaultMessage": "移除密钥"
-  },
-  "settings.agentLoop.operations.autoEffort.apiKey.save": {
-    "defaultMessage": "保存密钥"
-  },
-  "settings.agentLoop.operations.autoEffort.description": {
-    "defaultMessage": "使用 Jev 为每个请求选择思考强度。请求文本会发送给 TypeSafe AI；技能和工作流斜杠命令会包含展开后的本地指令。"
-  },
-  "settings.agentLoop.operations.autoEffort.title": {
-    "defaultMessage": "自动思考强度"
-  },
-  "settings.agentLoop.operations.blockLimit.label": {
-    "defaultMessage": "阻止上限"
-  },
-  "settings.agentLoop.operations.contextCompaction.description": {
-    "defaultMessage": "在上下文窗口填满前汇总对话历史。"
-  },
-  "settings.agentLoop.operations.contextCompaction.title": {
-    "defaultMessage": "上下文压缩"
-  },
-  "settings.agentLoop.operations.cutoff.label": {
-    "defaultMessage": "截断值"
-  },
-  "settings.agentLoop.operations.enable": {
-    "defaultMessage": "启用{operation}"
-  },
-  "settings.agentLoop.operations.failureTimeout.label": {
-    "defaultMessage": "失败超时"
-  },
-  "settings.agentLoop.operations.heading": {
-    "defaultMessage": "可配置操作"
-  },
-  "settings.agentLoop.operations.maxTurns.description": {
-    "defaultMessage": "停止自主工作，并在继续前询问用户。"
-  },
-  "settings.agentLoop.operations.maxTurns.title": {
-    "defaultMessage": "最大轮次"
-  },
-  "settings.agentLoop.operations.recipeRetry.description": {
-    "defaultMessage": "当配置的成功检查失败时，重新运行工作流检查。"
-  },
-  "settings.agentLoop.operations.recipeRetry.title": {
-    "defaultMessage": "重试工作流"
-  },
-  "settings.agentLoop.operations.retryTimeout.label": {
-    "defaultMessage": "重试超时"
-  },
-  "settings.agentLoop.operations.slashCommands.description": {
-    "defaultMessage": "识别 /compact、/skills 和工作流快捷方式等命令。"
-  },
-  "settings.agentLoop.operations.slashCommands.title": {
-    "defaultMessage": "斜杠命令"
-  },
-  "settings.agentLoop.operations.stopHooks.description": {
-    "defaultMessage": "允许钩子阻止完成，同时防止无限停止循环。"
-  },
-  "settings.agentLoop.operations.stopHooks.title": {
-    "defaultMessage": "停止钩子"
-  },
-  "settings.agentLoop.operations.threshold.label": {
-    "defaultMessage": "阈值 %（0 = 关闭）"
-  },
-  "settings.agentLoop.operations.tokenLimit.label": {
-    "defaultMessage": "词元上限"
-  },
-  "settings.agentLoop.operations.toolPairCompaction.description": {
-    "defaultMessage": "汇总较早的工具请求和响应以节省上下文。留空时自动设置截断值。"
-  },
-  "settings.agentLoop.operations.toolPairCompaction.title": {
-    "defaultMessage": "工具对压缩"
-  },
-  "settings.agentLoop.operations.turns.label": {
-    "defaultMessage": "轮次"
-  },
-  "settings.agentLoop.title": {
-    "defaultMessage": "Agent 循环"
-  },
-  "contextXray.providerManagesContext": {
-    "defaultMessage": "{provider} 自行保存对话历史，只从 Crane 接收最新的提示，因此没有可拆解的请求。"
-  },
-  "contextXray.autoCompactionPending": {
-    "defaultMessage": "已超过自动压缩阈值：在发送下一个请求之前会先压缩对话。"
-  },
-  "navigation.itemModules": {
-    "id": "navigation.itemModules",
-    "defaultMessage": "模块"
-  },
-  "modulesView.title": {
-    "id": "modulesView.title",
-    "defaultMessage": "模块"
-  },
-  "modulesView.refresh": {
-    "id": "modulesView.refresh",
-    "defaultMessage": "刷新"
-  },
-  "modulesView.install": {
-    "id": "modulesView.install",
-    "defaultMessage": "安装"
-  },
-  "modulesView.installing": {
-    "id": "modulesView.installing",
-    "defaultMessage": "安装中…"
-  },
-  "modulesView.uninstall": {
-    "id": "modulesView.uninstall",
-    "defaultMessage": "卸载"
-  },
-  "modulesView.running": {
-    "id": "modulesView.running",
-    "defaultMessage": "运行中"
-  },
-  "modulesView.disabled": {
-    "id": "modulesView.disabled",
-    "defaultMessage": "已停用"
-  },
-  "modulesView.crashedAutoDisabled": {
-    "id": "modulesView.crashedAutoDisabled",
-    "defaultMessage": "异常 · 已自动停用"
-  },
-  "modulesView.toolsCount": {
-    "id": "modulesView.toolsCount",
-    "defaultMessage": "{count, plural, =0 {无工具} other {# 个工具}}"
-  },
-  "modulesView.empty": {
-    "id": "modulesView.empty",
-    "defaultMessage": "未安装任何模块"
-  },
-  "modulesView.emptyDescription": {
-    "id": "modulesView.emptyDescription",
-    "defaultMessage": "安装模块即可为 Crane 添加工具。来源：GitHub Release 资产、URL 或本地 zip/目录。"
-  },
-  "modulesView.sourceGithub": {
-    "id": "modulesView.sourceGithub",
-    "defaultMessage": "GitHub（仓库资产）"
-  },
-  "modulesView.sourceUrl": {
-    "id": "modulesView.sourceUrl",
-    "defaultMessage": "URL"
-  },
-  "modulesView.sourceZip": {
-    "id": "modulesView.sourceZip",
-    "defaultMessage": "本地 zip"
-  },
-  "modulesView.sourceLocal": {
-    "id": "modulesView.sourceLocal",
-    "defaultMessage": "本地目录"
-  },
-  "modulesView.sourcePlaceholder": {
-    "id": "modulesView.sourcePlaceholder",
-    "defaultMessage": "owner/repo · https://…/module.zip · C:\\path\to\\module"
-  },
-  "modulesView.installFailed": {
-    "id": "modulesView.installFailed",
-    "defaultMessage": "安装失败"
-  },
-  "modulesView.loadFailed": {
-    "id": "modulesView.loadFailed",
-    "defaultMessage": "模块加载失败"
-  },
-  "modulesView.toggleFailed": {
-    "id": "modulesView.toggleFailed",
-    "defaultMessage": "修改模块状态失败"
-  },
-  "modulesView.uninstallConfirm": {
-    "id": "modulesView.uninstallConfirm",
-    "defaultMessage": "卸载模块 {id}？"
-  },
-  "appLayout.openNavigation": {
-    "id": "appLayout.openNavigation",
-    "defaultMessage": "打开导航"
-  },
-  "appLayout.collapseNavigation": {
-    "id": "appLayout.collapseNavigation",
-    "defaultMessage": "收起导航"
-  },
-  "appsView.downloadApp": {
-    "defaultMessage": "下载应用"
-  },
-  "modulesView.description": {
-    "defaultMessage": "启用模块后，它的工具会出现在对话里。可以从 GitHub 发布资源、URL 或本地 zip 安装新模块。"
-  },
-  "modulesView.tryAgain": {
-    "defaultMessage": "重试"
-  },
-  "schedulesView.deleteSchedule": {
-    "defaultMessage": "删除计划"
-  },
-  "schedulesView.loadingSchedules": {
-    "defaultMessage": "正在加载计划…"
-  },
-  "thinkingContent.label": {
-    "defaultMessage": "思考"
-  },
-  "thinkingContent.labelWithSeconds": {
-    "defaultMessage": "思考 {seconds} 秒"
-  },
-  "chatInput.composerPlaceholder": {
-    "defaultMessage": "给 Crane 发消息…"
-  },
-  "hub.subtitle": {
-    "defaultMessage": "想做什么？"
-  },
-  "skillsView.groupBuiltin": {
-    "defaultMessage": "内置"
-  },
-  "skillsView.groupGlobal": {
-    "defaultMessage": "全局"
-  },
-  "skillsView.groupProject": {
-    "defaultMessage": "项目"
-  },
-  "skillsView.scopeBuiltin": {
-    "defaultMessage": "内置"
-  },
-  "skillsView.scopeGlobal": {
-    "defaultMessage": "全局"
-  },
-  "skillsView.scopeProject": {
-    "defaultMessage": "项目"
-  },
-  "skillsView.groupDisabled": {
-    "defaultMessage": "已关闭"
-  },
-  "skillsView.disableSkill": {
-    "defaultMessage": "关闭技能"
-  },
-  "skillsView.enableSkill": {
-    "defaultMessage": "启用技能"
-  },
-  "sessionActionsHeader.cacheHit": {
-    "defaultMessage": "缓存命中"
-  },
-  "chatInput.attachFile": {
-    "defaultMessage": "上传文件"
-  },
-  "screenshot.hint": {
-    "defaultMessage": "拖动鼠标选择截图区域 · 回车复制 · Esc 取消"
-  },
-  "screenshot.hintSelected": {
-    "defaultMessage": "拖动调整选区 · 选择工具标注 · 回车复制 · Esc 取消选区"
-  },
-  "screenshot.tool.select": {
-    "defaultMessage": "选择区域"
-  },
-  "screenshot.tool.rect": {
-    "defaultMessage": "矩形"
-  },
-  "screenshot.tool.ellipse": {
-    "defaultMessage": "椭圆"
-  },
-  "screenshot.tool.arrow": {
-    "defaultMessage": "箭头"
-  },
-  "screenshot.tool.pen": {
-    "defaultMessage": "画笔"
-  },
-  "screenshot.tool.text": {
-    "defaultMessage": "文字"
-  },
-  "screenshot.tool.mosaic": {
-    "defaultMessage": "马赛克"
-  },
-  "screenshot.undo": {
-    "defaultMessage": "撤销"
-  },
-  "screenshot.redo": {
-    "defaultMessage": "重做"
-  },
-  "screenshot.copy": {
-    "defaultMessage": "复制"
-  },
-  "screenshot.save": {
-    "defaultMessage": "保存"
-  },
-  "screenshot.cancel": {
-    "defaultMessage": "取消"
-  },
-  "screenshot.color": {
-    "defaultMessage": "颜色"
-  },
-  "screenshot.textPlaceholder": {
-    "defaultMessage": "输入文字，回车确认"
-  },
-  "screenshot.failed": {
-    "defaultMessage": "截图失败：{error}"
-  },
-  "keyboardShortcuts.screenshotLabel": {
-    "defaultMessage": "截图"
-  },
-  "keyboardShortcuts.screenshotDescription": {
-    "defaultMessage": "框选屏幕区域，复制或保存为图片"
-  },
-  "toolApprovalButtons.neverAllow": {
-    "defaultMessage": "永不允许"
-  },
-  "chatSettings.permissionRulesTitle": {
-    "defaultMessage": "权限规则"
-  },
-  "chatSettings.permissionRulesDescription": {
-    "defaultMessage": "查看哪些工具无需询问即可运行，哪些始终被禁止。"
-  },
-  "chatSettings.openPermissionRules": {
-    "defaultMessage": "打开权限规则"
-  },
-  "sessionMode.label": {
-    "defaultMessage": "权限模式"
-  },
-  "sessionMode.auto": {
-    "defaultMessage": "自主执行"
-  },
-  "sessionMode.autoHint": {
-    "defaultMessage": "工具直接运行，不询问"
-  },
-  "sessionMode.approve": {
-    "defaultMessage": "每次询问"
-  },
-  "sessionMode.approveHint": {
-    "defaultMessage": "每次工具调用都需要批准"
-  },
-  "sessionMode.smart": {
-    "defaultMessage": "智能审批"
-  },
-  "sessionMode.smartHint": {
-    "defaultMessage": "只对高风险工具请求批准"
-  },
-  "sessionMode.failed": {
-    "defaultMessage": "切换权限模式失败：{error}"
   }
 }

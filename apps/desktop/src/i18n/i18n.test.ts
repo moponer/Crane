@@ -57,19 +57,21 @@ describe('getLocale', () => {
     vi.restoreAllMocks();
   });
 
-  it('returns "en" as the default fallback', () => {
-    // navigator.languages contains only unsupported tags
-    vi.stubGlobal('navigator', { languages: ['xx-XX'] });
-    expect(getLocale()).toEqual({ locale: 'en', messageLocale: 'en' });
+  it('returns "zh-CN" as the default fallback', () => {
+    // 产品默认简体中文，不再嗅探 navigator.languages。
+    vi.stubGlobal('navigator', { languages: ['en-US'] });
+    expect(getLocale()).toEqual({ locale: 'zh-CN', messageLocale: 'zh-CN' });
   });
 
   it('preserves regional tag for formatting when base language is supported', () => {
-    vi.stubGlobal('navigator', { languages: ['en-US'] });
+    mockAppConfig({ GOOSE_LOCALE: 'en-US' });
+    vi.stubGlobal('navigator', { languages: ['xx-XX'] });
     expect(getLocale()).toEqual({ locale: 'en-US', messageLocale: 'en' });
   });
 
-  it('returns exact match when navigator.languages contains a supported locale', () => {
-    vi.stubGlobal('navigator', { languages: ['en'] });
+  it('returns exact match when GOOSE_LOCALE is a supported locale', () => {
+    mockAppConfig({ GOOSE_LOCALE: 'en' });
+    vi.stubGlobal('navigator', { languages: ['xx-XX'] });
     expect(getLocale()).toEqual({ locale: 'en', messageLocale: 'en' });
   });
 
@@ -104,8 +106,9 @@ describe('getLocale', () => {
     expect(getLocale()).toEqual({ locale: 'ru-Cyrl-BY', messageLocale: 'ru' });
   });
 
-  it('normalizes a region override from navigator.languages', () => {
-    vi.stubGlobal('navigator', { languages: ['en-US@rg=nozzzz'] });
+  it('normalizes a region override from GOOSE_LOCALE', () => {
+    mockAppConfig({ GOOSE_LOCALE: 'en-US@rg=nozzzz' });
+    vi.stubGlobal('navigator', { languages: ['xx-XX'] });
     expect(getLocale()).toEqual({ locale: 'en-NO', messageLocale: 'en' });
   });
 
@@ -127,8 +130,9 @@ describe('getLocale', () => {
     }
   );
 
-  it('keeps the Chinese catalog for a region override from navigator.languages', () => {
-    vi.stubGlobal('navigator', { languages: ['zh_CN@rg=hkzzzz'] });
+  it('keeps the Chinese catalog for a region override from GOOSE_LOCALE', () => {
+    mockAppConfig({ GOOSE_LOCALE: 'zh_CN@rg=hkzzzz' });
+    vi.stubGlobal('navigator', { languages: ['xx-XX'] });
     expect(getLocale()).toEqual({ locale: 'zh-HK', messageLocale: 'zh-CN' });
   });
 
@@ -136,8 +140,8 @@ describe('getLocale', () => {
     ['en', 'en', 'en'],
     ['en-US', 'en-US', 'en'],
     ['en-GB', 'en-GB', 'en'],
-    ['nb-NO', 'en', 'en'],
-    ['nn-NO', 'en', 'en'],
+    ['nb-NO', 'zh-CN', 'zh-CN'],
+    ['nn-NO', 'zh-CN', 'zh-CN'],
     ['ru-Cyrl-RU', 'ru-Cyrl-RU', 'ru'],
     ['zh-CN', 'zh-CN', 'zh-CN'],
     ['zh-Hans-CN', 'zh-CN', 'zh-CN'],
@@ -154,22 +158,26 @@ describe('getLocale', () => {
 
   it('falls back to base language tag for message catalog', () => {
     // "en-GB" should use "en" catalog but keep "en-GB" for formatting
-    vi.stubGlobal('navigator', { languages: ['en-GB'] });
+    mockAppConfig({ GOOSE_LOCALE: 'en-GB' });
+    vi.stubGlobal('navigator', { languages: ['xx-XX'] });
     expect(getLocale()).toEqual({ locale: 'en-GB', messageLocale: 'en' });
   });
 
-  it('returns Russian when navigator.languages contains ru', () => {
-    vi.stubGlobal('navigator', { languages: ['ru'] });
+  it('returns Russian when GOOSE_LOCALE is ru', () => {
+    mockAppConfig({ GOOSE_LOCALE: 'ru' });
+    vi.stubGlobal('navigator', { languages: ['xx-XX'] });
     expect(getLocale()).toEqual({ locale: 'ru', messageLocale: 'ru' });
   });
 
   it('preserves Russian regional tag for formatting', () => {
-    vi.stubGlobal('navigator', { languages: ['ru-RU'] });
+    mockAppConfig({ GOOSE_LOCALE: 'ru-RU' });
+    vi.stubGlobal('navigator', { languages: ['xx-XX'] });
     expect(getLocale()).toEqual({ locale: 'ru-RU', messageLocale: 'ru' });
   });
 
-  it('supports Turkish from navigator.languages', () => {
-    vi.stubGlobal('navigator', { languages: ['tr-TR'] });
+  it('supports Turkish from GOOSE_LOCALE', () => {
+    mockAppConfig({ GOOSE_LOCALE: 'tr-TR' });
+    vi.stubGlobal('navigator', { languages: ['xx-XX'] });
     expect(getLocale()).toEqual({ locale: 'tr-TR', messageLocale: 'tr' });
   });
 
@@ -179,8 +187,9 @@ describe('getLocale', () => {
     expect(getLocale()).toEqual({ locale: 'tr', messageLocale: 'tr' });
   });
 
-  it('supports Korean from navigator.languages', () => {
-    vi.stubGlobal('navigator', { languages: ['ko-KR'] });
+  it('supports Korean from GOOSE_LOCALE', () => {
+    mockAppConfig({ GOOSE_LOCALE: 'ko-KR' });
+    vi.stubGlobal('navigator', { languages: ['xx-XX'] });
     expect(getLocale()).toEqual({ locale: 'ko-KR', messageLocale: 'ko' });
   });
 
@@ -196,8 +205,9 @@ describe('getLocale', () => {
     expect(getLocale()).toEqual({ locale: 'ko-KR', messageLocale: 'ko' });
   });
 
-  it('supports Japanese from navigator.languages', () => {
-    vi.stubGlobal('navigator', { languages: ['ja-JP'] });
+  it('supports Japanese from GOOSE_LOCALE', () => {
+    mockAppConfig({ GOOSE_LOCALE: 'ja-JP' });
+    vi.stubGlobal('navigator', { languages: ['xx-XX'] });
     expect(getLocale()).toEqual({ locale: 'ja-JP', messageLocale: 'ja' });
   });
 
@@ -207,8 +217,9 @@ describe('getLocale', () => {
     expect(getLocale()).toEqual({ locale: 'ja-JP', messageLocale: 'ja' });
   });
 
-  it('supports Hindi from navigator.languages', () => {
-    vi.stubGlobal('navigator', { languages: ['hi-IN'] });
+  it('supports Hindi from GOOSE_LOCALE', () => {
+    mockAppConfig({ GOOSE_LOCALE: 'hi-IN' });
+    vi.stubGlobal('navigator', { languages: ['xx-XX'] });
     expect(getLocale()).toEqual({ locale: 'hi-IN', messageLocale: 'hi' });
   });
 
@@ -218,8 +229,9 @@ describe('getLocale', () => {
     expect(getLocale()).toEqual({ locale: 'hi', messageLocale: 'hi' });
   });
 
-  it('supports Spanish from navigator.languages', () => {
-    vi.stubGlobal('navigator', { languages: ['es-ES'] });
+  it('supports Spanish from GOOSE_LOCALE', () => {
+    mockAppConfig({ GOOSE_LOCALE: 'es-ES' });
+    vi.stubGlobal('navigator', { languages: ['xx-XX'] });
     expect(getLocale()).toEqual({ locale: 'es-ES', messageLocale: 'es' });
   });
 

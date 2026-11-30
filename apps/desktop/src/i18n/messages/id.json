@@ -1,6 +1,30 @@
 {
+  "acpReadinessPanel.adapterFound": {
+    "defaultMessage": "Adaptor ACP ditemukan"
+  },
+  "acpReadinessPanel.adapterNotFound": {
+    "defaultMessage": "Adaptor ACP tidak ditemukan"
+  },
+  "acpReadinessPanel.authenticationHelp": {
+    "defaultMessage": "Masuk melalui CLI penyedia, lalu periksa lagi."
+  },
+  "acpReadinessPanel.checkAgain": {
+    "defaultMessage": "Periksa lagi"
+  },
+  "acpReadinessPanel.checking": {
+    "defaultMessage": "Memeriksa..."
+  },
+  "acpReadinessPanel.connected": {
+    "defaultMessage": "Berhasil terhubung"
+  },
+  "acpReadinessPanel.connectionNotChecked": {
+    "defaultMessage": "Periksa koneksi akun Anda sebelum melanjutkan."
+  },
   "announcementModal.gotIt": {
     "defaultMessage": "Mengerti!"
+  },
+  "app.toastNotifications": {
+    "defaultMessage": "Toast notifications"
   },
   "appLayout.collapseNavigation": {
     "defaultMessage": "Ciutkan navigasi"
@@ -19,6 +43,9 @@
   },
   "appsView.description": {
     "defaultMessage": "Aplikasi dari server MCP Anda dan Aplikasi yang dibuat oleh Crane sendiri. Anda dapat memintanya membuat aplikasi baru melalui antarmuka obrolan dan aplikasi tersebut akan muncul di sini."
+  },
+  "appsView.downloadApp": {
+    "defaultMessage": "Download app"
   },
   "appsView.errorLoading": {
     "defaultMessage": "Kesalahan saat memuat aplikasi: {error}"
@@ -167,8 +194,20 @@
   "chat.notification.taskComplete.title": {
     "defaultMessage": "Crane telah menyelesaikan tugas."
   },
+  "chatInput.attachFile": {
+    "defaultMessage": "Lampirkan file"
+  },
+  "chatInput.composerPlaceholder": {
+    "defaultMessage": "Message Crane…"
+  },
+  "chatInput.diagnosticsBundle": {
+    "defaultMessage": "Generate diagnostics bundle"
+  },
   "chatInput.dictationError": {
     "defaultMessage": "Kesalahan Dikte"
+  },
+  "chatInput.dictationNotConfigured": {
+    "defaultMessage": "Dictation not configured (Settings)"
   },
   "chatInput.failedToReadImage": {
     "defaultMessage": "Gagal membaca berkas gambar"
@@ -194,6 +233,9 @@
   "chatInput.send": {
     "defaultMessage": "Kirim"
   },
+  "chatInput.stop": {
+    "defaultMessage": "Stop"
+  },
   "chatInput.transcribing": {
     "defaultMessage": "Mentranskripsikan..."
   },
@@ -206,6 +248,12 @@
   "chatInput.viewEditRecipe": {
     "defaultMessage": "Lihat/Edit Resep"
   },
+  "chatInput.voiceDictation": {
+    "defaultMessage": "Voice dictation"
+  },
+  "chatInput.voiceSubmitHint": {
+    "defaultMessage": "Say \"submit\" to send"
+  },
   "chatInput.waitingForCancellation": {
     "defaultMessage": "Menunggu pembatalan selesai"
   },
@@ -217,6 +265,15 @@
   },
   "chatSettings.modeTitle": {
     "defaultMessage": "Mode Default"
+  },
+  "chatSettings.openPermissionRules": {
+    "defaultMessage": "Open permission rules"
+  },
+  "chatSettings.permissionRulesDescription": {
+    "defaultMessage": "Review which tools may run without asking and which are always blocked."
+  },
+  "chatSettings.permissionRulesTitle": {
+    "defaultMessage": "Permission rules"
   },
   "chatSettings.responseStylesDescription": {
     "defaultMessage": "Pilih bagaimana Crane memformat dan menata respons-nya"
@@ -280,6 +337,63 @@
   },
   "confirmationModal.processing": {
     "defaultMessage": "Memproses..."
+  },
+  "contextWindowIndicator.open": {
+    "defaultMessage": "{used} dari {limit} token terpakai. Tampilkan isi jendela konteks"
+  },
+  "contextXray.autoCompactionPending": {
+    "defaultMessage": "Melewati ambang pemadatan otomatis: percakapan dipadatkan sebelum permintaan berikutnya dikirim."
+  },
+  "contextXray.category.additionalInstructions": {
+    "defaultMessage": "Instruksi & petunjuk"
+  },
+  "contextXray.category.compactionSummary": {
+    "defaultMessage": "Ringkasan kompaksi"
+  },
+  "contextXray.category.extensionInstructions": {
+    "defaultMessage": "Instruksi ekstensi"
+  },
+  "contextXray.category.messages": {
+    "defaultMessage": "Percakapan"
+  },
+  "contextXray.category.systemPrompt": {
+    "defaultMessage": "Prompt sistem"
+  },
+  "contextXray.category.toolDefinitions": {
+    "defaultMessage": "Definisi alat"
+  },
+  "contextXray.category.turnContext": {
+    "defaultMessage": "Konteks giliran"
+  },
+  "contextXray.compactNow": {
+    "defaultMessage": "Kompaksi sekarang"
+  },
+  "contextXray.free": {
+    "defaultMessage": "Kosong"
+  },
+  "contextXray.loadError": {
+    "defaultMessage": "Tidak dapat memuat laporan konteks."
+  },
+  "contextXray.modelSummary": {
+    "defaultMessage": "{model} · jendela konteks {limit} token"
+  },
+  "contextXray.providerManagesContext": {
+    "defaultMessage": "{provider} menyimpan riwayat percakapannya sendiri dan hanya menerima prompt terbaru dari Crane, sehingga tidak ada permintaan yang bisa diuraikan."
+  },
+  "contextXray.refresh": {
+    "defaultMessage": "Muat ulang"
+  },
+  "contextXray.retry": {
+    "defaultMessage": "Coba lagi"
+  },
+  "contextXray.title": {
+    "defaultMessage": "Jendela konteks"
+  },
+  "contextXray.tokenizerNote": {
+    "defaultMessage": "Jumlah token diperkirakan dengan tokenizer o200k."
+  },
+  "contextXray.usage": {
+    "defaultMessage": "dari {limit} token · {percent} dari jendela konteks"
   },
   "createEditRecipe.clickToGenerateDeeplink": {
     "defaultMessage": "Klik untuk membuat deeplink"
@@ -806,6 +920,9 @@
   "diagnosticsModal.systemInfoErrorTitle": {
     "defaultMessage": "Kesalahan"
   },
+  "diagnosticsModal.warningLabel": {
+    "defaultMessage": "Warning:"
+  },
   "dialog.close": {
     "defaultMessage": "Tutup"
   },
@@ -863,11 +980,11 @@
   "dirSwitcher.enterPath": {
     "defaultMessage": "Enter path"
   },
-  "dirSwitcher.enterPathPlaceholder": {
-    "defaultMessage": "Enter an absolute path (e.g. /home/goose/workspace)"
-  },
   "dirSwitcher.enterPathInvalid": {
     "defaultMessage": "Working directory must be an absolute path"
+  },
+  "dirSwitcher.enterPathPlaceholder": {
+    "defaultMessage": "Enter an absolute path (e.g. /home/goose/workspace)"
   },
   "dirSwitcher.failedToUpdateWorkingDir": {
     "defaultMessage": "Gagal memperbarui direktori kerja"
@@ -883,30 +1000,6 @@
   },
   "dirSwitcher.recentDirectories": {
     "defaultMessage": "Direktori terbaru"
-  },
-  "finalOutputLine.notCollected": {
-    "defaultMessage": "Hasil terstruktur tidak dikumpulkan"
-  },
-  "finalOutputLine.rejected": {
-    "defaultMessage": "Hasil terstruktur ditolak"
-  },
-  "finalOutputLine.returned": {
-    "defaultMessage": "Hasil terstruktur dikembalikan"
-  },
-  "finalOutputLine.returning": {
-    "defaultMessage": "Mengembalikan hasil terstruktur…"
-  },
-  "gitBranchIndicator.failedToSwitch": {
-    "defaultMessage": "Gagal beralih ke {branch}"
-  },
-  "gitBranchIndicator.noBranchesFound": {
-    "defaultMessage": "Tidak ada branch yang ditemukan"
-  },
-  "gitBranchIndicator.searchBranches": {
-    "defaultMessage": "Cari branch…"
-  },
-  "gitBranchIndicator.uncommittedChanges": {
-    "defaultMessage": "Anda mungkin memiliki perubahan yang belum di-commit."
   },
   "elicitationRequest.accept": {
     "defaultMessage": "Terima"
@@ -1142,9 +1235,6 @@
   "extensionsView.browseExtensions": {
     "defaultMessage": "Jelajahi ekstensi"
   },
-  "extensionsView.defaultNote": {
-    "defaultMessage": "Ekstensi yang diaktifkan di sini digunakan sebagai bawaan untuk obrolan baru. Anda juga dapat mengaktifkan ekstensi aktif selama obrolan."
-  },
   "extensionsView.description": {
     "defaultMessage": "Ekstensi ini menggunakan Model Context Protocol (MCP). Mereka dapat memperluas kemampuan Crane menggunakan tiga komponen utama: Prompt, Sumber Daya, dan Alat. {searchShortcut} untuk mencari."
   },
@@ -1153,6 +1243,9 @@
   },
   "extensionsView.searchPlaceholder": {
     "defaultMessage": "Cari ekstensi..."
+  },
+  "externalBackend.noteLabel": {
+    "defaultMessage": "Note:"
   },
   "externalBackendSection.certFingerprint": {
     "defaultMessage": "Sidik Jari Sertifikat (opsional)"
@@ -1216,6 +1309,30 @@
   },
   "fileDrop.remoteAttachmentUnsupported": {
     "defaultMessage": "Hanya gambar yang dapat dilampirkan saat terhubung ke backend eksternal"
+  },
+  "finalOutputLine.notCollected": {
+    "defaultMessage": "Hasil terstruktur tidak dikumpulkan"
+  },
+  "finalOutputLine.rejected": {
+    "defaultMessage": "Hasil terstruktur ditolak"
+  },
+  "finalOutputLine.returned": {
+    "defaultMessage": "Hasil terstruktur dikembalikan"
+  },
+  "finalOutputLine.returning": {
+    "defaultMessage": "Mengembalikan hasil terstruktur…"
+  },
+  "gitBranchIndicator.failedToSwitch": {
+    "defaultMessage": "Gagal beralih ke {branch}"
+  },
+  "gitBranchIndicator.noBranchesFound": {
+    "defaultMessage": "Tidak ada branch yang ditemukan"
+  },
+  "gitBranchIndicator.searchBranches": {
+    "defaultMessage": "Cari branch…"
+  },
+  "gitBranchIndicator.uncommittedChanges": {
+    "defaultMessage": "Anda mungkin memiliki perubahan yang belum di-commit."
   },
   "goosehintsModal.close": {
     "defaultMessage": "Tutup"
@@ -1345,6 +1462,9 @@
   },
   "hub.goodMorning": {
     "defaultMessage": "Selamat pagi"
+  },
+  "hub.subtitle": {
+    "defaultMessage": "What would you like to do?"
   },
   "huggingFaceModelSearch.download": {
     "defaultMessage": "Unduh"
@@ -1664,6 +1784,12 @@
   "keyboardShortcuts.restartRequired": {
     "defaultMessage": "Perlu Memulai Ulang"
   },
+  "keyboardShortcuts.screenshotDescription": {
+    "defaultMessage": "Select an area of the screen to copy or save"
+  },
+  "keyboardShortcuts.screenshotLabel": {
+    "defaultMessage": "Screenshot"
+  },
   "keyboardShortcuts.settingsDescription": {
     "defaultMessage": "Buka panel pengaturan"
   },
@@ -1951,6 +2077,18 @@
   },
   "messageCopyLink.copy": {
     "defaultMessage": "Salin"
+  },
+  "messageList.hiddenMessages": {
+    "defaultMessage": "{count, plural, other {# pesan disembunyikan}}"
+  },
+  "messageList.modelChanged": {
+    "defaultMessage": "Model diubah: {previousModel} → {currentModel}"
+  },
+  "messageList.requestedModel": {
+    "defaultMessage": "{model} (diminta)"
+  },
+  "messageList.showAllMessages": {
+    "defaultMessage": "Tampilkan semua"
   },
   "messageQueue.cancel": {
     "defaultMessage": "Batal"
@@ -2297,6 +2435,9 @@
   "modelsBottomBar.localModelSettingsTitle": {
     "defaultMessage": "Pengaturan Model Lokal — {modelName}"
   },
+  "modelsBottomBar.recentModels": {
+    "defaultMessage": "Terbaru"
+  },
   "modelsBottomBar.resolvedModel": {
     "defaultMessage": "Model yang diselesaikan"
   },
@@ -2309,6 +2450,72 @@
   "modelsSection.resetTitle": {
     "defaultMessage": "Atur Ulang Penyedia dan Model"
   },
+  "modulesView.crashedAutoDisabled": {
+    "defaultMessage": "Crashed · auto-disabled"
+  },
+  "modulesView.description": {
+    "defaultMessage": "Enable a module to expose its tools in chats. Install new ones from a GitHub release asset, a URL, or a local zip."
+  },
+  "modulesView.disabled": {
+    "defaultMessage": "Disabled"
+  },
+  "modulesView.empty": {
+    "defaultMessage": "No modules installed"
+  },
+  "modulesView.emptyDescription": {
+    "defaultMessage": "Install a module to add tools. Install sources: a GitHub release asset, a URL, or a local zip/directory."
+  },
+  "modulesView.install": {
+    "defaultMessage": "Install"
+  },
+  "modulesView.installFailed": {
+    "defaultMessage": "Install failed"
+  },
+  "modulesView.installing": {
+    "defaultMessage": "Installing…"
+  },
+  "modulesView.loadFailed": {
+    "defaultMessage": "Failed to load modules"
+  },
+  "modulesView.refresh": {
+    "defaultMessage": "Refresh"
+  },
+  "modulesView.running": {
+    "defaultMessage": "Running"
+  },
+  "modulesView.sourceGithub": {
+    "defaultMessage": "GitHub (repo asset)"
+  },
+  "modulesView.sourceLocal": {
+    "defaultMessage": "Local directory"
+  },
+  "modulesView.sourcePlaceholder": {
+    "defaultMessage": "owner/repo · https://…/module.zip · C:\\path\\to\\module"
+  },
+  "modulesView.sourceUrl": {
+    "defaultMessage": "URL"
+  },
+  "modulesView.sourceZip": {
+    "defaultMessage": "Local zip"
+  },
+  "modulesView.title": {
+    "defaultMessage": "Modules"
+  },
+  "modulesView.toggleFailed": {
+    "defaultMessage": "Failed to change module state"
+  },
+  "modulesView.toolsCount": {
+    "defaultMessage": "{count,plural,other{# tools} =0{no tools}}"
+  },
+  "modulesView.tryAgain": {
+    "defaultMessage": "Try again"
+  },
+  "modulesView.uninstall": {
+    "defaultMessage": "Uninstall"
+  },
+  "modulesView.uninstallConfirm": {
+    "defaultMessage": "Uninstall module {id}?"
+  },
   "navigation.itemApps": {
     "defaultMessage": "Aplikasi"
   },
@@ -2317,6 +2524,9 @@
   },
   "navigation.itemHome": {
     "defaultMessage": "Obrolan Baru"
+  },
+  "navigation.itemModules": {
+    "defaultMessage": "Modules"
   },
   "navigation.itemRecipes": {
     "defaultMessage": "Resep"
@@ -2585,18 +2795,6 @@
   "privacyInfoModal.whatWeCollect": {
     "defaultMessage": "Apa yang kami kumpulkan:"
   },
-  "messageList.hiddenMessages": {
-    "defaultMessage": "{count, plural, other {# pesan disembunyikan}}"
-  },
-  "messageList.modelChanged": {
-    "defaultMessage": "Model diubah: {previousModel} → {currentModel}"
-  },
-  "messageList.requestedModel": {
-    "defaultMessage": "{model} (diminta)"
-  },
-  "messageList.showAllMessages": {
-    "defaultMessage": "Tampilkan semua"
-  },
   "promptsSettings.allPromptsReset": {
     "defaultMessage": "Semua prompt disetel ulang ke default"
   },
@@ -2675,6 +2873,9 @@
   "promptsSettings.unsavedChanges": {
     "defaultMessage": "Anda memiliki perubahan yang belum disimpan"
   },
+  "providerCard.deprecatedReplacement": {
+    "defaultMessage": "Tidak digunakan lagi — gunakan {replacement} sebagai gantinya."
+  },
   "providerCard.unknownProvider": {
     "defaultMessage": "Penyedia Tidak Dikenal"
   },
@@ -2723,8 +2924,17 @@
   "providerConfigForm.continue": {
     "defaultMessage": "Lanjutkan"
   },
+  "providerConfigForm.deviceCodeAndEnter": {
+    "defaultMessage": "dan masukkan:"
+  },
+  "providerConfigForm.deviceCodeCopy": {
+    "defaultMessage": "Salin"
+  },
   "providerConfigForm.deviceCodeFlowHint": {
     "defaultMessage": "Jendela browser akan terbuka. Kode verifikasi akan muncul di sini agar Anda dapat memasukkannya untuk menyelesaikan proses masuk."
+  },
+  "providerConfigForm.deviceCodeVisit": {
+    "defaultMessage": "Kunjungi"
   },
   "providerConfigForm.noApiKey": {
     "defaultMessage": "Tidak punya kunci API?"
@@ -2750,6 +2960,9 @@
   "providerConfigurationModal.checkConfigAgain": {
     "defaultMessage": "Periksa kembali konfigurasi Anda untuk menggunakan penyedia ini."
   },
+  "providerConfigurationModal.chooseModel": {
+    "defaultMessage": "Pilih Model"
+  },
   "providerConfigurationModal.close": {
     "defaultMessage": "Tutup"
   },
@@ -2762,8 +2975,17 @@
   "providerConfigurationModal.deleteConfirmation": {
     "defaultMessage": "Tindakan ini akan menghapus konfigurasi penyedia saat ini secara permanen."
   },
+  "providerConfigurationModal.deviceCodeAndEnter": {
+    "defaultMessage": "dan masukkan:"
+  },
+  "providerConfigurationModal.deviceCodeCopy": {
+    "defaultMessage": "Salin"
+  },
   "providerConfigurationModal.deviceCodeFlowHint": {
     "defaultMessage": "Jendela browser akan terbuka. Kode verifikasi akan muncul di sini agar Anda dapat memasukkannya untuk menyelesaikan proses masuk."
+  },
+  "providerConfigurationModal.deviceCodeVisit": {
+    "defaultMessage": "Kunjungi"
   },
   "providerConfigurationModal.errorCheckingConfig": {
     "defaultMessage": "Terjadi kesalahan saat memeriksa konfigurasi penyedia ini."
@@ -3509,6 +3731,9 @@
   "schedulesView.createSchedule": {
     "defaultMessage": "Buat Jadwal"
   },
+  "schedulesView.deleteSchedule": {
+    "defaultMessage": "Delete schedule"
+  },
   "schedulesView.description": {
     "defaultMessage": "Buat dan kelola tugas terjadwal untuk menjalankan resep secara otomatis pada waktu yang ditentukan."
   },
@@ -3541,6 +3766,9 @@
   },
   "schedulesView.lastRun": {
     "defaultMessage": "Terakhir berjalan: {date}"
+  },
+  "schedulesView.loadingSchedules": {
+    "defaultMessage": "Loading schedules..."
   },
   "schedulesView.noSchedules": {
     "defaultMessage": "Belum ada jadwal"
@@ -3589,6 +3817,57 @@
   },
   "schedulesView.unpauseError": {
     "defaultMessage": "Kesalahan Melanjutkan Jadwal"
+  },
+  "screenshot.cancel": {
+    "defaultMessage": "Cancel"
+  },
+  "screenshot.color": {
+    "defaultMessage": "Color"
+  },
+  "screenshot.copy": {
+    "defaultMessage": "Copy"
+  },
+  "screenshot.failed": {
+    "defaultMessage": "Screenshot failed: {error}"
+  },
+  "screenshot.hint": {
+    "defaultMessage": "Drag to select an area · Enter to copy · Esc to cancel"
+  },
+  "screenshot.hintSelected": {
+    "defaultMessage": "Drag to adjust · draw to annotate · Enter to copy · Esc to deselect"
+  },
+  "screenshot.redo": {
+    "defaultMessage": "Redo"
+  },
+  "screenshot.save": {
+    "defaultMessage": "Save"
+  },
+  "screenshot.textPlaceholder": {
+    "defaultMessage": "Type, Enter to confirm"
+  },
+  "screenshot.tool.arrow": {
+    "defaultMessage": "Arrow"
+  },
+  "screenshot.tool.ellipse": {
+    "defaultMessage": "Ellipse"
+  },
+  "screenshot.tool.mosaic": {
+    "defaultMessage": "Mosaic"
+  },
+  "screenshot.tool.pen": {
+    "defaultMessage": "Pen"
+  },
+  "screenshot.tool.rect": {
+    "defaultMessage": "Rectangle"
+  },
+  "screenshot.tool.select": {
+    "defaultMessage": "Select area"
+  },
+  "screenshot.tool.text": {
+    "defaultMessage": "Text"
+  },
+  "screenshot.undo": {
+    "defaultMessage": "Undo"
   },
   "searchBar.caseSensitive": {
     "defaultMessage": "Peka Huruf Besar/Kecil"
@@ -3670,6 +3949,9 @@
   },
   "sessionActionsHeader.actionsLabel": {
     "defaultMessage": "Tindakan sesi"
+  },
+  "sessionActionsHeader.cacheHit": {
+    "defaultMessage": "Cache hit"
   },
   "sessionActionsHeader.cancel": {
     "defaultMessage": "Batal"
@@ -3754,6 +4036,30 @@
   },
   "sessionIndicators.streaming": {
     "defaultMessage": "Streaming"
+  },
+  "sessionMode.approve": {
+    "defaultMessage": "Ask every time"
+  },
+  "sessionMode.approveHint": {
+    "defaultMessage": "Every tool call needs approval"
+  },
+  "sessionMode.auto": {
+    "defaultMessage": "Autonomous"
+  },
+  "sessionMode.autoHint": {
+    "defaultMessage": "Run tools without asking"
+  },
+  "sessionMode.failed": {
+    "defaultMessage": "Failed to switch permission mode: {error}"
+  },
+  "sessionMode.label": {
+    "defaultMessage": "Permission mode"
+  },
+  "sessionMode.smart": {
+    "defaultMessage": "Smart approval"
+  },
+  "sessionMode.smartHint": {
+    "defaultMessage": "Approve only risky tools"
   },
   "sessions.acpBadge": {
     "defaultMessage": "ACP"
@@ -3877,6 +4183,96 @@
   },
   "sessions.toast.updated": {
     "defaultMessage": "Deskripsi sesi berhasil diperbarui"
+  },
+  "settings.agentLoop.operations.auto.placeholder": {
+    "defaultMessage": "Otomatis"
+  },
+  "settings.agentLoop.operations.autoEffort.apiKey.configured": {
+    "defaultMessage": "Terkonfigurasi"
+  },
+  "settings.agentLoop.operations.autoEffort.apiKey.label": {
+    "defaultMessage": "Kunci API TypeSafe"
+  },
+  "settings.agentLoop.operations.autoEffort.apiKey.placeholder": {
+    "defaultMessage": "Masukkan kunci API"
+  },
+  "settings.agentLoop.operations.autoEffort.apiKey.remove": {
+    "defaultMessage": "Hapus kunci"
+  },
+  "settings.agentLoop.operations.autoEffort.apiKey.save": {
+    "defaultMessage": "Simpan kunci"
+  },
+  "settings.agentLoop.operations.autoEffort.description": {
+    "defaultMessage": "Menggunakan Jev untuk memilih tingkat penalaran bagi setiap permintaan. Teks permintaan dikirim ke TypeSafe AI; perintah garis miring skill dan resep menyertakan instruksi lokal yang telah diperluas."
+  },
+  "settings.agentLoop.operations.autoEffort.title": {
+    "defaultMessage": "Tingkat penalaran otomatis"
+  },
+  "settings.agentLoop.operations.blockLimit.label": {
+    "defaultMessage": "Batas pemblokiran"
+  },
+  "settings.agentLoop.operations.contextCompaction.description": {
+    "defaultMessage": "Meringkas riwayat percakapan sebelum jendela konteks penuh."
+  },
+  "settings.agentLoop.operations.contextCompaction.title": {
+    "defaultMessage": "Pemadatan konteks"
+  },
+  "settings.agentLoop.operations.cutoff.label": {
+    "defaultMessage": "Batas"
+  },
+  "settings.agentLoop.operations.enable": {
+    "defaultMessage": "Aktifkan {operation}"
+  },
+  "settings.agentLoop.operations.failureTimeout.label": {
+    "defaultMessage": "Batas waktu kegagalan"
+  },
+  "settings.agentLoop.operations.heading": {
+    "defaultMessage": "Operasi yang dapat dikonfigurasi"
+  },
+  "settings.agentLoop.operations.maxTurns.description": {
+    "defaultMessage": "Menghentikan kerja otonom dan meminta pengguna sebelum melanjutkan."
+  },
+  "settings.agentLoop.operations.maxTurns.title": {
+    "defaultMessage": "Putaran maksimum"
+  },
+  "settings.agentLoop.operations.recipeRetry.description": {
+    "defaultMessage": "Menjalankan ulang pemeriksaan resep saat pemeriksaan keberhasilan yang dikonfigurasi gagal."
+  },
+  "settings.agentLoop.operations.recipeRetry.title": {
+    "defaultMessage": "Coba ulang resep"
+  },
+  "settings.agentLoop.operations.retryTimeout.label": {
+    "defaultMessage": "Batas waktu coba ulang"
+  },
+  "settings.agentLoop.operations.slashCommands.description": {
+    "defaultMessage": "Mengenali perintah seperti /compact, /skills, dan pintasan resep."
+  },
+  "settings.agentLoop.operations.slashCommands.title": {
+    "defaultMessage": "Perintah garis miring"
+  },
+  "settings.agentLoop.operations.stopHooks.description": {
+    "defaultMessage": "Memungkinkan hook memblokir penyelesaian sekaligus mencegah siklus berhenti tanpa akhir."
+  },
+  "settings.agentLoop.operations.stopHooks.title": {
+    "defaultMessage": "Hook penghentian"
+  },
+  "settings.agentLoop.operations.threshold.label": {
+    "defaultMessage": "Ambang %"
+  },
+  "settings.agentLoop.operations.tokenLimit.label": {
+    "defaultMessage": "Batas token"
+  },
+  "settings.agentLoop.operations.toolPairCompaction.description": {
+    "defaultMessage": "Meringkas permintaan dan respons alat lama untuk menghemat konteks. Batas ditentukan otomatis jika dikosongkan."
+  },
+  "settings.agentLoop.operations.toolPairCompaction.title": {
+    "defaultMessage": "Pemadatan pasangan alat"
+  },
+  "settings.agentLoop.operations.turns.label": {
+    "defaultMessage": "Putaran"
+  },
+  "settings.agentLoop.title": {
+    "defaultMessage": "Loop agen"
   },
   "settings.appearance.description": {
     "defaultMessage": "Konfigurasikan tampilan Crane di sistem Anda"
@@ -4100,17 +4496,29 @@
   "showThinkingSetting.title": {
     "defaultMessage": "Tampilkan Pemikiran"
   },
-  "skillsView.addSkill": {
-    "defaultMessage": "Tambah Keterampilan"
-  },
   "skillsView.adjustSearchTerms": {
     "defaultMessage": "Coba sesuaikan kata kunci pencarian Anda"
   },
-  "skillsView.comingSoon": {
-    "defaultMessage": "Segera hadir"
+  "skillsView.disableSkill": {
+    "defaultMessage": "Disable skill"
+  },
+  "skillsView.enableSkill": {
+    "defaultMessage": "Enable skill"
   },
   "skillsView.errorLoadingSkills": {
     "defaultMessage": "Kesalahan Memuat Keterampilan"
+  },
+  "skillsView.groupBuiltin": {
+    "defaultMessage": "Built-in"
+  },
+  "skillsView.groupDisabled": {
+    "defaultMessage": "Disabled"
+  },
+  "skillsView.groupGlobal": {
+    "defaultMessage": "Global"
+  },
+  "skillsView.groupProject": {
+    "defaultMessage": "Project"
   },
   "skillsView.noMatchingSkills": {
     "defaultMessage": "Tidak ada keterampilan yang cocok ditemukan"
@@ -4120,6 +4528,15 @@
   },
   "skillsView.noSkillsInstalled": {
     "defaultMessage": "Tidak ada keterampilan yang terpasang"
+  },
+  "skillsView.scopeBuiltin": {
+    "defaultMessage": "Built-in"
+  },
+  "skillsView.scopeGlobal": {
+    "defaultMessage": "Global"
+  },
+  "skillsView.scopeProject": {
+    "defaultMessage": "Project"
   },
   "skillsView.searchSkillsPlaceholder": {
     "defaultMessage": "Cari keterampilan..."
@@ -4427,6 +4844,18 @@
   "themeSelector.theme": {
     "defaultMessage": "Tema"
   },
+  "thinkingContent.label": {
+    "defaultMessage": "Thinking"
+  },
+  "thinkingContent.labelWithSeconds": {
+    "defaultMessage": "Thought for {seconds}s"
+  },
+  "toasts.askCrane": {
+    "defaultMessage": "Ask Crane"
+  },
+  "toasts.copyError": {
+    "defaultMessage": "Copy error"
+  },
   "toolApprovalButtons.allowOnce": {
     "defaultMessage": "Izinkan Sekali"
   },
@@ -4450,6 +4879,9 @@
   },
   "toolApprovalButtons.deny": {
     "defaultMessage": "Tolak"
+  },
+  "toolApprovalButtons.neverAllow": {
+    "defaultMessage": "Never allow"
   },
   "toolApprovalButtons.staleApprovalRequest": {
     "defaultMessage": "Permintaan persetujuan ini sudah tidak aktif lagi."
@@ -4594,203 +5026,5 @@
   },
   "userMessage.removeImageFromEdit": {
     "defaultMessage": "Hapus gambar dari pesan"
-  },
-  "modelsBottomBar.recentModels": {
-    "defaultMessage": "Terbaru"
-  },
-  "providerConfigurationModal.chooseModel": {
-    "defaultMessage": "Pilih Model"
-  },
-  "providerCard.deprecatedReplacement": {
-    "defaultMessage": "Tidak digunakan lagi — gunakan {replacement} sebagai gantinya."
-  },
-  "acpReadinessPanel.adapterFound": {
-    "defaultMessage": "Adaptor ACP ditemukan"
-  },
-  "acpReadinessPanel.adapterNotFound": {
-    "defaultMessage": "Adaptor ACP tidak ditemukan"
-  },
-  "acpReadinessPanel.authenticationHelp": {
-    "defaultMessage": "Masuk melalui CLI penyedia, lalu periksa lagi."
-  },
-  "acpReadinessPanel.checkAgain": {
-    "defaultMessage": "Periksa lagi"
-  },
-  "acpReadinessPanel.checking": {
-    "defaultMessage": "Memeriksa..."
-  },
-  "acpReadinessPanel.connected": {
-    "defaultMessage": "Berhasil terhubung"
-  },
-  "acpReadinessPanel.connectionNotChecked": {
-    "defaultMessage": "Periksa koneksi akun Anda sebelum melanjutkan."
-  },
-  "providerConfigForm.deviceCodeAndEnter": {
-    "defaultMessage": "dan masukkan:"
-  },
-  "providerConfigForm.deviceCodeCopy": {
-    "defaultMessage": "Salin"
-  },
-  "providerConfigForm.deviceCodeVisit": {
-    "defaultMessage": "Kunjungi"
-  },
-  "providerConfigurationModal.deviceCodeAndEnter": {
-    "defaultMessage": "dan masukkan:"
-  },
-  "providerConfigurationModal.deviceCodeCopy": {
-    "defaultMessage": "Salin"
-  },
-  "providerConfigurationModal.deviceCodeVisit": {
-    "defaultMessage": "Kunjungi"
-  },
-  "contextWindowIndicator.open": {
-    "defaultMessage": "{used} dari {limit} token terpakai. Tampilkan isi jendela konteks"
-  },
-  "contextXray.compactNow": {
-    "defaultMessage": "Kompaksi sekarang"
-  },
-  "contextXray.free": {
-    "defaultMessage": "Kosong"
-  },
-  "contextXray.loadError": {
-    "defaultMessage": "Tidak dapat memuat laporan konteks."
-  },
-  "contextXray.modelSummary": {
-    "defaultMessage": "{model} · jendela konteks {limit} token"
-  },
-  "contextXray.refresh": {
-    "defaultMessage": "Muat ulang"
-  },
-  "contextXray.retry": {
-    "defaultMessage": "Coba lagi"
-  },
-  "contextXray.title": {
-    "defaultMessage": "Jendela konteks"
-  },
-  "contextXray.tokenizerNote": {
-    "defaultMessage": "Jumlah token diperkirakan dengan tokenizer o200k."
-  },
-  "contextXray.usage": {
-    "defaultMessage": "dari {limit} token · {percent} dari jendela konteks"
-  },
-  "contextXray.category.additionalInstructions": {
-    "defaultMessage": "Instruksi & petunjuk"
-  },
-  "contextXray.category.compactionSummary": {
-    "defaultMessage": "Ringkasan kompaksi"
-  },
-  "contextXray.category.extensionInstructions": {
-    "defaultMessage": "Instruksi ekstensi"
-  },
-  "contextXray.category.messages": {
-    "defaultMessage": "Percakapan"
-  },
-  "contextXray.category.systemPrompt": {
-    "defaultMessage": "Prompt sistem"
-  },
-  "contextXray.category.toolDefinitions": {
-    "defaultMessage": "Definisi alat"
-  },
-  "contextXray.category.turnContext": {
-    "defaultMessage": "Konteks giliran"
-  },
-  "settings.agentLoop.operations.auto.placeholder": {
-    "defaultMessage": "Otomatis"
-  },
-  "settings.agentLoop.operations.autoEffort.apiKey.configured": {
-    "defaultMessage": "Terkonfigurasi"
-  },
-  "settings.agentLoop.operations.autoEffort.apiKey.label": {
-    "defaultMessage": "Kunci API TypeSafe"
-  },
-  "settings.agentLoop.operations.autoEffort.apiKey.placeholder": {
-    "defaultMessage": "Masukkan kunci API"
-  },
-  "settings.agentLoop.operations.autoEffort.apiKey.remove": {
-    "defaultMessage": "Hapus kunci"
-  },
-  "settings.agentLoop.operations.autoEffort.apiKey.save": {
-    "defaultMessage": "Simpan kunci"
-  },
-  "settings.agentLoop.operations.autoEffort.description": {
-    "defaultMessage": "Menggunakan Jev untuk memilih tingkat penalaran bagi setiap permintaan. Teks permintaan dikirim ke TypeSafe AI; perintah garis miring skill dan resep menyertakan instruksi lokal yang telah diperluas."
-  },
-  "settings.agentLoop.operations.autoEffort.title": {
-    "defaultMessage": "Tingkat penalaran otomatis"
-  },
-  "settings.agentLoop.operations.blockLimit.label": {
-    "defaultMessage": "Batas pemblokiran"
-  },
-  "settings.agentLoop.operations.contextCompaction.description": {
-    "defaultMessage": "Meringkas riwayat percakapan sebelum jendela konteks penuh."
-  },
-  "settings.agentLoop.operations.contextCompaction.title": {
-    "defaultMessage": "Pemadatan konteks"
-  },
-  "settings.agentLoop.operations.cutoff.label": {
-    "defaultMessage": "Batas"
-  },
-  "settings.agentLoop.operations.enable": {
-    "defaultMessage": "Aktifkan {operation}"
-  },
-  "settings.agentLoop.operations.failureTimeout.label": {
-    "defaultMessage": "Batas waktu kegagalan"
-  },
-  "settings.agentLoop.operations.heading": {
-    "defaultMessage": "Operasi yang dapat dikonfigurasi"
-  },
-  "settings.agentLoop.operations.maxTurns.description": {
-    "defaultMessage": "Menghentikan kerja otonom dan meminta pengguna sebelum melanjutkan."
-  },
-  "settings.agentLoop.operations.maxTurns.title": {
-    "defaultMessage": "Putaran maksimum"
-  },
-  "settings.agentLoop.operations.recipeRetry.description": {
-    "defaultMessage": "Menjalankan ulang pemeriksaan resep saat pemeriksaan keberhasilan yang dikonfigurasi gagal."
-  },
-  "settings.agentLoop.operations.recipeRetry.title": {
-    "defaultMessage": "Coba ulang resep"
-  },
-  "settings.agentLoop.operations.retryTimeout.label": {
-    "defaultMessage": "Batas waktu coba ulang"
-  },
-  "settings.agentLoop.operations.slashCommands.description": {
-    "defaultMessage": "Mengenali perintah seperti /compact, /skills, dan pintasan resep."
-  },
-  "settings.agentLoop.operations.slashCommands.title": {
-    "defaultMessage": "Perintah garis miring"
-  },
-  "settings.agentLoop.operations.stopHooks.description": {
-    "defaultMessage": "Memungkinkan hook memblokir penyelesaian sekaligus mencegah siklus berhenti tanpa akhir."
-  },
-  "settings.agentLoop.operations.stopHooks.title": {
-    "defaultMessage": "Hook penghentian"
-  },
-  "settings.agentLoop.operations.threshold.label": {
-    "defaultMessage": "Ambang %"
-  },
-  "settings.agentLoop.operations.tokenLimit.label": {
-    "defaultMessage": "Batas token"
-  },
-  "settings.agentLoop.operations.toolPairCompaction.description": {
-    "defaultMessage": "Meringkas permintaan dan respons alat lama untuk menghemat konteks. Batas ditentukan otomatis jika dikosongkan."
-  },
-  "settings.agentLoop.operations.toolPairCompaction.title": {
-    "defaultMessage": "Pemadatan pasangan alat"
-  },
-  "settings.agentLoop.operations.turns.label": {
-    "defaultMessage": "Putaran"
-  },
-  "settings.agentLoop.title": {
-    "defaultMessage": "Loop agen"
-  },
-  "contextXray.providerManagesContext": {
-    "defaultMessage": "{provider} menyimpan riwayat percakapannya sendiri dan hanya menerima prompt terbaru dari Crane, sehingga tidak ada permintaan yang bisa diuraikan."
-  },
-  "contextXray.autoCompactionPending": {
-    "defaultMessage": "Melewati ambang pemadatan otomatis: percakapan dipadatkan sebelum permintaan berikutnya dikirim."
-  },
-  "chatInput.attachFile": {
-    "defaultMessage": "Lampirkan file"
   }
 }

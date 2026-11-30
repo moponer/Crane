@@ -8,6 +8,10 @@ import { defineMessages, useIntl } from '../../../i18n';
 import { normalizeAcpHttpBaseUrl } from '../../../acp/url';
 
 const i18n = defineMessages({
+  noteLabel: {
+    id: 'externalBackend.noteLabel',
+    defaultMessage: 'Note:',
+  },
   title: {
     id: 'externalBackendSection.title',
     defaultMessage: 'External Backend (ACP)',
@@ -292,7 +296,7 @@ export default function ExternalBackendSection() {
 
               <div className="bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 rounded-md p-3">
                 <p className="text-xs text-amber-800 dark:text-amber-200">
-                  <strong>Note:</strong> {intl.formatMessage(i18n.restartNote)}
+                  <strong>{intl.formatMessage(i18n.noteLabel)}</strong> {intl.formatMessage(i18n.restartNote)}
                 </p>
               </div>
             </>

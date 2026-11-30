@@ -6,6 +6,10 @@ import { defineMessages, useIntl } from '../../i18n';
 import { getDiagnosticsReport } from '../../acp/diagnostics';
 
 const i18n = defineMessages({
+  warningLabel: {
+    id: 'diagnosticsModal.warningLabel',
+    defaultMessage: 'Warning:',
+  },
   reportProblem: {
     id: 'diagnosticsModal.reportProblem',
     defaultMessage: 'Report a Problem',
@@ -219,7 +223,7 @@ Add any other context about the problem here.
               <li>{intl.formatMessage(i18n.configSettings)}</li>
             </ul>
             <p className="text-sm text-text-secondary">
-              <strong>Warning:</strong> {intl.formatMessage(i18n.sensitiveWarning)}
+              <strong>{intl.formatMessage(i18n.warningLabel)}</strong> {intl.formatMessage(i18n.sensitiveWarning)}
             </p>
             <p className="text-sm text-text-secondary">
               {intl.formatMessage(i18n.attachHint)}

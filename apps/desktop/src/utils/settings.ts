@@ -95,7 +95,7 @@ export const defaultSettings: Settings = {
   // UI preferences
   theme: 'light',
   useSystemTheme: true,
-  language: 'system',
+  language: 'zh-CN',
   responseStyle: 'concise',
   seenAnnouncementIds: [],
   recentModels: [],

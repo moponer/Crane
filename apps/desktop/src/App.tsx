@@ -60,6 +60,14 @@ import { AppEvents } from './constants/events';
 import { registerPlatformEventHandlers } from './utils/platform_events';
 import { reconnectAcpAfterSystemResume } from './acp/acpConnection';
 import { useLiveVoice, type LiveVoiceController } from './liveVoice/useLiveVoice';
+import { defineMessages, useIntl } from './i18n';
+
+const i18n = defineMessages({
+  toastNotifications: {
+    id: 'app.toastNotifications',
+    defaultMessage: 'Toast notifications',
+  },
+});
 
 function PageViewTracker() {
   usePageViewTracking();
@@ -335,6 +343,7 @@ const ExtensionsRoute = () => {
 };
 
 export function AppInner() {
+  const intl = useIntl();
   const [fatalError, setFatalError] = useState<string | null>(null);
 
   const navigate = useNavigate();
@@ -621,7 +630,7 @@ export function AppInner() {
     <>
       <PageViewTracker />
       <ToastContainer
-        aria-label="Toast notifications"
+        aria-label={intl.formatMessage(i18n.toastNotifications)}
         toastClassName={() =>
           `relative min-h-16 mb-4 p-2 rounded-lg
                flex justify-between overflow-hidden cursor-pointer

@@ -23,6 +23,9 @@
   "announcementModal.gotIt": {
     "defaultMessage": "Got it!"
   },
+  "app.toastNotifications": {
+    "defaultMessage": "Toast notifications"
+  },
   "appLayout.collapseNavigation": {
     "defaultMessage": "Collapse navigation"
   },
@@ -197,8 +200,14 @@
   "chatInput.composerPlaceholder": {
     "defaultMessage": "Message Crane…"
   },
+  "chatInput.diagnosticsBundle": {
+    "defaultMessage": "Generate diagnostics bundle"
+  },
   "chatInput.dictationError": {
     "defaultMessage": "Dictation Error"
+  },
+  "chatInput.dictationNotConfigured": {
+    "defaultMessage": "Dictation not configured (Settings)"
   },
   "chatInput.failedToReadImage": {
     "defaultMessage": "Failed to read image file"
@@ -224,6 +233,9 @@
   "chatInput.send": {
     "defaultMessage": "Send"
   },
+  "chatInput.stop": {
+    "defaultMessage": "Stop"
+  },
   "chatInput.transcribing": {
     "defaultMessage": "Transcribing..."
   },
@@ -235,6 +247,12 @@
   },
   "chatInput.viewEditRecipe": {
     "defaultMessage": "View/Edit Recipe"
+  },
+  "chatInput.voiceDictation": {
+    "defaultMessage": "Voice dictation"
+  },
+  "chatInput.voiceSubmitHint": {
+    "defaultMessage": "Say \"submit\" to send"
   },
   "chatInput.waitingForCancellation": {
     "defaultMessage": "Waiting for cancellation to finish"
@@ -902,6 +920,9 @@
   "diagnosticsModal.systemInfoErrorTitle": {
     "defaultMessage": "Error"
   },
+  "diagnosticsModal.warningLabel": {
+    "defaultMessage": "Warning:"
+  },
   "dialog.close": {
     "defaultMessage": "Close"
   },
@@ -1222,6 +1243,9 @@
   },
   "extensionsView.searchPlaceholder": {
     "defaultMessage": "Search extensions..."
+  },
+  "externalBackend.noteLabel": {
+    "defaultMessage": "Note:"
   },
   "externalBackendSection.certFingerprint": {
     "defaultMessage": "Certificate Fingerprint (optional)"
@@ -4320,7 +4344,7 @@
     "defaultMessage": "Spanish"
   },
   "settings.language.systemDefault": {
-    "defaultMessage": "System Default"
+    "defaultMessage": "Default (Simplified Chinese)"
   },
   "settings.language.title": {
     "defaultMessage": "Language"
@@ -4825,6 +4849,12 @@
   },
   "thinkingContent.labelWithSeconds": {
     "defaultMessage": "Thought for {seconds}s"
+  },
+  "toasts.askCrane": {
+    "defaultMessage": "Ask Crane"
+  },
+  "toasts.copyError": {
+    "defaultMessage": "Copy error"
   },
   "toolApprovalButtons.allowOnce": {
     "defaultMessage": "Allow Once"

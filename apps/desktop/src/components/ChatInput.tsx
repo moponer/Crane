@@ -162,6 +162,26 @@ const i18n = defineMessages({
     id: 'chatInput.attachFile',
     defaultMessage: 'Attach file',
   },
+  diagnosticsBundle: {
+    id: 'chatInput.diagnosticsBundle',
+    defaultMessage: 'Generate diagnostics bundle',
+  },
+  dictationNotConfigured: {
+    id: 'chatInput.dictationNotConfigured',
+    defaultMessage: 'Dictation not configured (Settings)',
+  },
+  voiceDictation: {
+    id: 'chatInput.voiceDictation',
+    defaultMessage: 'Voice dictation',
+  },
+  voiceSubmitHint: {
+    id: 'chatInput.voiceSubmitHint',
+    defaultMessage: 'Say "submit" to send',
+  },
+  stop: {
+    id: 'chatInput.stop',
+    defaultMessage: 'Stop',
+  },
 });
 
 interface ChatInputProps {
@@ -1760,7 +1780,7 @@ export default function ChatInput({
                     <Bug className="w-4 h-4" />
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent>Generate diagnostics bundle</TooltipContent>
+                <TooltipContent>{intl.formatMessage(i18n.diagnosticsBundle)}</TooltipContent>
               </Tooltip>
             )}
 
@@ -1842,9 +1862,12 @@ export default function ChatInput({
             </TooltipTrigger>
             <TooltipContent>
               {!isEnabled ? (
-                <p>Dictation not configured (Settings)</p>
+                <p>{intl.formatMessage(i18n.dictationNotConfigured)}</p>
               ) : (
-                <p>Voice dictation{isRecording ? '' : ' • Say "submit" to send'}</p>
+                <p>
+                {intl.formatMessage(i18n.voiceDictation)}
+                {isRecording ? '' : ` • ${intl.formatMessage(i18n.voiceSubmitHint)}`}
+              </p>
               )}
             </TooltipContent>
           </Tooltip>
@@ -1858,7 +1881,7 @@ export default function ChatInput({
             size="sm"
             shape="round"
             variant="ghost"
-            aria-label="Stop"
+            aria-label={intl.formatMessage(i18n.stop)}
             className="bg-background-tertiary text-text-primary hover:bg-background-tertiary/70"
           >
             <Stop />
