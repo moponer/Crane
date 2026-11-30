@@ -125,6 +125,7 @@ type ElectronAPI = {
   readGoosehints: () => Promise<FileResponse>;
   writeGoosehints: (content: string) => Promise<boolean>;
   memory: {
+    registerSessionDirectory: (directory: string) => Promise<boolean>;
     list: (scope: 'global' | 'local') => Promise<
       Array<{
         name: string;
@@ -300,6 +301,8 @@ const electronAPI: ElectronAPI = {
   readGoosehints: () => ipcRenderer.invoke('read-goosehints'),
   writeGoosehints: (content: string) => ipcRenderer.invoke('write-goosehints', content),
   memory: {
+    registerSessionDirectory: (directory: string) =>
+      ipcRenderer.invoke('memory:registerSessionDirectory', directory),
     list: (scope: 'global' | 'local') => ipcRenderer.invoke('memory:list', scope),
     read: (category: string, scope: 'global' | 'local') =>
       ipcRenderer.invoke('memory:read', category, scope),

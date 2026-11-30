@@ -2453,15 +2453,46 @@ const memoryAccess = new MemoryAccess({
   configRoot: getCraneConfigRoot(app.getPath('appData'), process.platform),
 });
 
+// A window may follow a remote backend whose working directory differs from the
+// directory it was opened with. The renderer registers that session directory;
+// main process only accepts the window-bound path or the active backend path.
+const sessionMemoryDirectories = new Map<number, string>();
+
+function resolveMemoryWorkingDirectory(windowId: number): string | null {
+  return sessionMemoryDirectories.get(windowId) ?? desktopFileAccess.getWorkingDirectory(windowId);
+}
+
 function parseMemoryScope(value: unknown): MemoryScope {
   return value === 'local' ? 'local' : 'global';
 }
+
+ipcMain.handle('memory:registerSessionDirectory', async (event, directory: unknown) => {
+  const senderWindow = requireRegularRendererWindow(event);
+  if (typeof directory !== 'string' || !path.isAbsolute(directory)) return false;
+  const normalized = path.resolve(directory);
+  if (!fsSync.existsSync(normalized) || !fsSync.statSync(normalized).isDirectory()) return false;
+
+  const bound = desktopFileAccess.getWorkingDirectory(senderWindow.id);
+  if (bound && path.resolve(bound) === normalized) {
+    sessionMemoryDirectories.set(senderWindow.id, normalized);
+    return true;
+  }
+
+  const backend = getActiveExternalBackend(getSettings());
+  const backendDir = backend?.workingDir?.trim();
+  if (backendDir && path.resolve(backendDir) === normalized) {
+    sessionMemoryDirectories.set(senderWindow.id, normalized);
+    return true;
+  }
+
+  return false;
+});
 
 ipcMain.handle('memory:list', async (event, scope: unknown) => {
   const senderWindow = requireRegularRendererWindow(event);
   const resolvedScope = parseMemoryScope(scope);
   const workingDir =
-    resolvedScope === 'local' ? desktopFileAccess.getWorkingDirectory(senderWindow.id) : null;
+    resolvedScope === 'local' ? resolveMemoryWorkingDirectory(senderWindow.id) : null;
   return memoryAccess.listCategories(resolvedScope, workingDir);
 });
 
@@ -2470,7 +2501,7 @@ ipcMain.handle('memory:read', async (event, category: string, scope: unknown) =>
   const resolvedScope = parseMemoryScope(scope);
   if (!/^[A-Za-z0-9._-]+$/.test(category)) return null;
   const workingDir =
-    resolvedScope === 'local' ? desktopFileAccess.getWorkingDirectory(senderWindow.id) : null;
+    resolvedScope === 'local' ? resolveMemoryWorkingDirectory(senderWindow.id) : null;
   return memoryAccess.readCategory(category, resolvedScope, workingDir);
 });
 
@@ -2481,7 +2512,7 @@ ipcMain.handle(
     const resolvedScope = parseMemoryScope(scope);
     if (!/^[A-Za-z0-9._-]+$/.test(category) || typeof content !== 'string') return false;
     const workingDir =
-      resolvedScope === 'local' ? desktopFileAccess.getWorkingDirectory(senderWindow.id) : null;
+      resolvedScope === 'local' ? resolveMemoryWorkingDirectory(senderWindow.id) : null;
     return memoryAccess.writeCategory(category, resolvedScope, content, workingDir);
   }
 );
@@ -2491,7 +2522,7 @@ ipcMain.handle('memory:delete', async (event, category: string, scope: unknown) 
   const resolvedScope = parseMemoryScope(scope);
   if (!/^[A-Za-z0-9._-]+$/.test(category)) return false;
   const workingDir =
-    resolvedScope === 'local' ? desktopFileAccess.getWorkingDirectory(senderWindow.id) : null;
+    resolvedScope === 'local' ? resolveMemoryWorkingDirectory(senderWindow.id) : null;
   return memoryAccess.deleteCategory(category, resolvedScope, workingDir);
 });
 
@@ -2514,7 +2545,7 @@ ipcMain.handle('memory:listEpisodes', async (event, scope: unknown) => {
   const senderWindow = requireRegularRendererWindow(event);
   const resolvedScope = parseMemoryScope(scope);
   const workingDir =
-    resolvedScope === 'local' ? desktopFileAccess.getWorkingDirectory(senderWindow.id) : null;
+    resolvedScope === 'local' ? resolveMemoryWorkingDirectory(senderWindow.id) : null;
   return memoryAccess.listEpisodes(resolvedScope, workingDir);
 });
 
@@ -2523,7 +2554,7 @@ ipcMain.handle('memory:addEpisode', async (event, episode: unknown, scope: unkno
   if (!isValidEpisode(episode)) return false;
   const resolvedScope = parseMemoryScope(scope);
   const workingDir =
-    resolvedScope === 'local' ? desktopFileAccess.getWorkingDirectory(senderWindow.id) : null;
+    resolvedScope === 'local' ? resolveMemoryWorkingDirectory(senderWindow.id) : null;
   return memoryAccess.addEpisode(episode, resolvedScope, workingDir);
 });
 
@@ -2532,7 +2563,7 @@ ipcMain.handle('memory:upsertEpisode', async (event, episode: unknown, scope: un
   if (!isValidEpisode(episode)) return false;
   const resolvedScope = parseMemoryScope(scope);
   const workingDir =
-    resolvedScope === 'local' ? desktopFileAccess.getWorkingDirectory(senderWindow.id) : null;
+    resolvedScope === 'local' ? resolveMemoryWorkingDirectory(senderWindow.id) : null;
   return memoryAccess.upsertEpisode(episode, resolvedScope, workingDir);
 });
 
@@ -2541,7 +2572,7 @@ ipcMain.handle('memory:deleteEpisode', async (event, id: unknown, scope: unknown
   if (typeof id !== 'string' || !/^[A-Za-z0-9_-]+$/.test(id)) return false;
   const resolvedScope = parseMemoryScope(scope);
   const workingDir =
-    resolvedScope === 'local' ? desktopFileAccess.getWorkingDirectory(senderWindow.id) : null;
+    resolvedScope === 'local' ? resolveMemoryWorkingDirectory(senderWindow.id) : null;
   return memoryAccess.deleteEpisode(id, resolvedScope, workingDir);
 });
 

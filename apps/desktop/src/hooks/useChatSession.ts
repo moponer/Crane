@@ -16,7 +16,7 @@ import {
 } from '../types/message';
 import { errorMessage } from '../utils/conversionUtils';
 import { buildSessionEpisode } from '../utils/memoryEpisodes';
-import { getInitialWorkingDir } from '../utils/workingDir';
+import { getEffectiveWorkingDir } from '../utils/workingDir';
 import type { UseChatSessionParams, UseChatSessionResult } from './useChatSessionTypes';
 import { resolveAcpElicitationRequest } from '../acp/elicitationRequests';
 import { acpChatSessionController, type PromptOutcome } from '../acp/chatSessionController';
@@ -26,6 +26,7 @@ import {
   useAcpChatSessionSnapshot,
 } from '../acp/chatSessionStore';
 import { acpSteerSession } from '../acp/prompt';
+import { getConfiguredExtensions } from '../acp/extensions';
 import { isAcpRecovering } from '../acp/acpConnection';
 
 const initialTokenState: TokenState = {
@@ -135,15 +136,22 @@ export function useChatSession({
         try {
           const autoSave = await window.electron.getSetting('autoSaveEpisodes');
           if (autoSave === true) {
-            const snapshot = getCurrentSnapshot();
-            const episode = buildSessionEpisode({
-              sessionId,
-              sessionName: snapshot?.session?.name,
-              messages: snapshot?.messages ?? [],
-              project: getInitialWorkingDir().split(/[\\/]/).filter(Boolean).pop(),
-            });
-            if (episode) {
-              await window.electron.memory.upsertEpisode(episode, 'local');
+            const { extensions } = await getConfiguredExtensions();
+            const memoryEnabled = extensions.some(
+              (entry) => entry.name === 'memory' && entry.enabled
+            );
+            if (memoryEnabled) {
+              const snapshot = getCurrentSnapshot();
+              const directory = await getEffectiveWorkingDir();
+              const episode = buildSessionEpisode({
+                sessionId,
+                sessionName: snapshot?.session?.name,
+                messages: snapshot?.messages ?? [],
+                project: directory.split(/[\\/]/).filter(Boolean).pop(),
+              });
+              if (episode) {
+                await window.electron.memory.upsertEpisode(episode, 'local');
+              }
             }
           }
         } catch (memoryError) {
@@ -183,6 +191,18 @@ export function useChatSession({
   useEffect(() => {
     void retrySessionLoad();
   }, [retrySessionLoad]);
+
+  // Keep local memories pointed at the directory this session actually uses.
+  useEffect(() => {
+    void (async () => {
+      try {
+        const directory = await getEffectiveWorkingDir();
+        if (directory) await window.electron.memory.registerSessionDirectory(directory);
+      } catch (error) {
+        console.warn('Failed to register session memory directory:', error);
+      }
+    })();
+  }, [sessionId]);
 
   const handleSubmit = useCallback(
     async (input: UserInput) => {
