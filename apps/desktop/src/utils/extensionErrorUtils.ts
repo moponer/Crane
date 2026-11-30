@@ -4,6 +4,7 @@
 
 import type { ExtensionLoadResult } from '../types/extensions';
 import { toastService, ExtensionLoadingStatus } from '../toasts';
+import { MODULES_ENABLED } from '../featureFlags';
 
 export const MAX_ERROR_MESSAGE_LENGTH = 70;
 
@@ -42,14 +43,28 @@ export function showExtensionLoadResults(results: ExtensionLoadResult[] | null |
     return;
   }
 
-  const failedExtensions = results.filter((r) => !r.success);
+  // 模块系统关闭时，历史会话快照里的 hx-modules 会以“路径不存在”失败；
+  // 这属于已下线功能，不再打扰用户（条目由 retireStaleModulesExtension 清理）。
+  const visibleResults = MODULES_ENABLED
+    ? results
+    : results.filter((r) => {
+        const normalized = r.name.trim().toLowerCase().replace(/\s+/g, '-');
+        return normalized !== 'hx-modules';
+      });
+
+  if (visibleResults.length === 0) {
+    toastService.dismiss('extension-loading');
+    return;
+  }
+
+  const failedExtensions = visibleResults.filter((r) => !r.success);
 
   if (failedExtensions.length === 0) {
     toastService.dismiss('extension-loading');
     return;
   }
 
-  if (results.length === 1 && failedExtensions.length === 1) {
+  if (visibleResults.length === 1 && failedExtensions.length === 1) {
     const failed = failedExtensions[0];
     const errorMsg = failed.error || 'Unknown error';
     const recoverHints = createExtensionRecoverHints(errorMsg);
@@ -64,7 +79,7 @@ export function showExtensionLoadResults(results: ExtensionLoadResult[] | null |
     return;
   }
 
-  const extensionStatuses: ExtensionLoadingStatus[] = results.map((r) => {
+  const extensionStatuses: ExtensionLoadingStatus[] = visibleResults.map((r) => {
     const errorMsg = r.error || 'Unknown error';
     return {
       name: r.name,
@@ -74,5 +89,5 @@ export function showExtensionLoadResults(results: ExtensionLoadResult[] | null |
     };
   });
 
-  toastService.extensionLoading(extensionStatuses, results.length, true);
+  toastService.extensionLoading(extensionStatuses, visibleResults.length, true);
 }

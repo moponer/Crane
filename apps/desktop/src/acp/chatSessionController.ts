@@ -24,6 +24,7 @@ import {
 } from './errors';
 import { cancelAcpPermissionRequestsForSession } from './permissionRequests';
 import { acpCancelPrompt, acpPromptSession } from './prompt';
+import { retireStaleModulesExtension } from './session-extensions';
 import {
   acpForkSession,
   acpLoadSession,
@@ -168,6 +169,7 @@ async function loadSessionFromServer(
     }
 
     showExtensionLoadResults(meta.extensionResults);
+    void retireStaleModulesExtension(sessionId);
     window.dispatchEvent(
       new CustomEvent(AppEvents.SESSION_EXTENSIONS_LOADED, { detail: { sessionId } })
     );
