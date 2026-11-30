@@ -5408,5 +5408,8 @@
   },
   "memorySettings.autoSaveFailed": {
     "defaultMessage": "更新自動儲存設定失敗"
+  },
+  "goosehintsSection.scope": {
+    "defaultMessage": "作用域為 {directory}，即開啟此視窗時使用的目錄，不是目前工作階段所在的目錄。"
   }
 }

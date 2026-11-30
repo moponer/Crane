@@ -5326,5 +5326,8 @@
   },
   "memorySettings.autoSaveFailed": {
     "defaultMessage": "Failed to update the auto-save setting"
+  },
+  "goosehintsSection.scope": {
+    "defaultMessage": "Applies to {directory} — the folder this window was opened with, not the folder of the current session."
   }
 }

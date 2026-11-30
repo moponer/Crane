@@ -18,6 +18,11 @@ const i18n = defineMessages({
     id: 'goosehintsSection.configure',
     defaultMessage: 'Configure',
   },
+  scope: {
+    id: 'goosehintsSection.scope',
+    defaultMessage:
+      'Applies to {directory} — the folder this window was opened with, not the folder of the current session.',
+  },
 });
 
 export const GoosehintsSection = () => {
@@ -32,6 +37,9 @@ export const GoosehintsSection = () => {
           <h3 className="text-text-primary">{intl.formatMessage(i18n.title)}</h3>
           <p className="text-xs text-text-secondary mt-[2px]">
             {intl.formatMessage(i18n.description)}
+          </p>
+          <p className="text-xs text-text-secondary mt-[2px]">
+            {intl.formatMessage(i18n.scope, { directory: directory || '—' })}
           </p>
         </div>
         <Button

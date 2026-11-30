@@ -5408,5 +5408,8 @@
   },
   "memorySettings.autoSaveFailed": {
     "defaultMessage": "更新自动保存设置失败"
+  },
+  "goosehintsSection.scope": {
+    "defaultMessage": "作用域为 {directory}，即打开此窗口时使用的目录，不是当前会话所在的目录。"
   }
 }

@@ -1409,6 +1409,9 @@
   "goosehintsSection.description": {
     "defaultMessage": "Configure your project's .cranehints file to provide additional context to Crane"
   },
+  "goosehintsSection.scope": {
+    "defaultMessage": "Applies to {directory} — the folder this window was opened with, not the folder of the current session."
+  },
   "goosehintsSection.title": {
     "defaultMessage": "Project Hints (.cranehints)"
   },
