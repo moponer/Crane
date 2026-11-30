@@ -3,6 +3,26 @@ import { ExternalLink, X } from 'lucide-react';
 import * as pdfjsLib from 'pdfjs-dist';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import MarkdownContent from './MarkdownContent';
+import { defineMessages, useIntl } from '../i18n';
+
+const i18n = defineMessages({
+  loading: {
+    id: 'previewPanel.loading',
+    defaultMessage: 'Loading…',
+  },
+  unsupported: {
+    id: 'previewPanel.unsupported',
+    defaultMessage: 'This file cannot be previewed here. Use the button above to open it in the system.',
+  },
+  openInSystem: {
+    id: 'previewPanel.openInSystem',
+    defaultMessage: 'Open in system',
+  },
+  closePreview: {
+    id: 'previewPanel.closePreview',
+    defaultMessage: 'Close preview',
+  },
+});
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
 
@@ -18,6 +38,7 @@ interface PreviewData {
 const PREVIEW_EVENT = 'crane:preview-file';
 
 export default function PreviewPanel() {
+  const intl = useIntl();
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState<PreviewData | null>(null);
@@ -75,12 +96,12 @@ export default function PreviewPanel() {
   if (!open) return null;
 
   const renderBody = () => {
-    if (loading) return <p className="text-xs text-text-secondary">加载中…</p>;
+    if (loading) return <p className="text-xs text-text-secondary">{intl.formatMessage(i18n.loading)}</p>;
     if (!data) return null;
     if (data.kind === 'error' || data.kind === 'unsupported' || data.kind === 'too-large') {
       return (
         <p className="text-xs text-text-secondary">
-          {data.message ?? '该文件暂不支持预览，可用右上角在系统中打开。'}
+          {data.message ?? intl.formatMessage(i18n.unsupported)}
         </p>
       );
     }
@@ -108,8 +129,8 @@ export default function PreviewPanel() {
         </span>
         <button
           type="button"
-          aria-label="在系统中打开"
-          title="在系统中打开"
+          aria-label={intl.formatMessage(i18n.openInSystem)}
+          title={intl.formatMessage(i18n.openInSystem)}
           className="grid size-7 place-items-center rounded-md text-text-secondary hover:bg-background-secondary hover:text-text-primary"
           onClick={() => data && window.electron.preview.open(data.path)}
         >
@@ -117,8 +138,8 @@ export default function PreviewPanel() {
         </button>
         <button
           type="button"
-          aria-label="关闭预览"
-          title="关闭预览"
+          aria-label={intl.formatMessage(i18n.closePreview)}
+          title={intl.formatMessage(i18n.closePreview)}
           className="grid size-7 place-items-center rounded-md text-text-secondary hover:bg-background-secondary hover:text-text-primary"
           onClick={() => setOpen(false)}
         >

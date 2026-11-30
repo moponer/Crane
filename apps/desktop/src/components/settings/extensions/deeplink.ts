@@ -104,7 +104,7 @@ export async function addExtensionFromDeepLink(
 ) {
   const parsedUrl = new URL(url);
 
-  if (parsedUrl.protocol !== 'goose:') {
+  if (parsedUrl.protocol !== 'crane:') {
     toastService.handleError(
       'Invalid Protocol',
       'Failed to install extension: Invalid protocol: URL must use the crane:// scheme',

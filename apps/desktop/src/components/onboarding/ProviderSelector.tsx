@@ -84,8 +84,8 @@ export default function ProviderSelector({
   useEffect(() => {
     let active = true;
     window.electron
-      .checkForOllama()
-      .then((detected) => {
+      ?.checkForOllama?.()
+      ?.then((detected) => {
         if (active) setOllamaDetected(detected);
       })
       .catch(() => {

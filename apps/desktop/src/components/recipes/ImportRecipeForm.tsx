@@ -68,6 +68,10 @@ const i18n = defineMessages({
     id: 'importRecipeForm.schemaDescription',
     defaultMessage: 'Your YAML or JSON file should follow this structure. Required fields are: title, description, and either instructions or prompt.',
   },
+  copyExample: {
+    id: 'importRecipeForm.copyExample',
+    defaultMessage: 'Copy example',
+  },
 });
 
 interface ImportRecipeFormProps {
@@ -121,8 +125,32 @@ settings:
   goose_provider: magpie
   goose_model: group/smart-split`;
 
+const WORKFLOW_EXAMPLE_EN = `# Workflow example: weekly report generator
+version: 1.0.0
+title: Weekly report generator
+description: Summarize this week's commits and notes into a weekly report in a fixed format
+instructions: |
+  Read this repository's commits and notes for the current week,
+  then output a weekly report with: summary / key changes / metrics / next week.
+  Generate text only and do not perform any write operations.
+prompt: Generate this week's report
+parameters:
+  - key: repo_path
+    type: string
+    description: Repository path
+    default: .
+extensions:
+  - developer
+  - recall
+settings:
+  goose_provider: magpie
+  goose_model: group/smart-split`;
+
 export default function ImportRecipeForm({ isOpen, onClose, onSuccess }: ImportRecipeFormProps) {
   const intl = useIntl();
+  const workflowExample = intl.locale.toLowerCase().startsWith('zh')
+    ? WORKFLOW_EXAMPLE_ZH
+    : WORKFLOW_EXAMPLE_EN;
   const [importing, setImporting] = useState(false);
   const [showSchemaModal, setShowSchemaModal] = useState(false);
 
@@ -411,15 +439,15 @@ export default function ImportRecipeForm({ isOpen, onClose, onSuccess }: ImportR
             </p>
             <div className="flex-1 overflow-auto">
               <pre className="text-xs bg-background-tertiary text-text-primary p-4 rounded overflow-auto whitespace-pre font-mono">
-                {WORKFLOW_EXAMPLE_ZH}
+                {workflowExample}
               </pre>
               <div className="mt-2 flex justify-end">
                 <button
                   type="button"
-                  onClick={() => navigator.clipboard.writeText(WORKFLOW_EXAMPLE_ZH)}
+                  onClick={() => navigator.clipboard.writeText(workflowExample)}
                   className="text-xs text-blue-500 hover:text-blue-700 underline"
                 >
-                  复制示例
+                  {intl.formatMessage(i18n.copyExample)}
                 </button>
               </div>
             </div>

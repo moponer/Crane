@@ -30,6 +30,22 @@ const i18n = defineMessages({
     id: 'modelSettingsPanel.resetToDefaults',
     defaultMessage: 'Reset to defaults',
   },
+  autoPlaceholder: {
+    id: 'modelSettingsPanel.autoPlaceholder',
+    defaultMessage: 'Auto',
+  },
+  unlimitedPlaceholder: {
+    id: 'modelSettingsPanel.unlimitedPlaceholder',
+    defaultMessage: 'Unlimited',
+  },
+  allPlaceholder: {
+    id: 'modelSettingsPanel.allPlaceholder',
+    defaultMessage: 'All',
+  },
+  randomPlaceholder: {
+    id: 'modelSettingsPanel.randomPlaceholder',
+    defaultMessage: 'Random',
+  },
   contextAndGeneration: {
     id: 'modelSettingsPanel.contextAndGeneration',
     defaultMessage: 'Context & Generation',
@@ -274,6 +290,7 @@ function NumberField({
   step?: number;
   allowNull?: boolean;
 }) {
+  const intl = useIntl();
   return (
     <div className="flex flex-col gap-1">
       <label className="text-xs font-medium text-text-primary">{label}</label>
@@ -291,7 +308,7 @@ function NumberField({
             if (!isNaN(n)) onChange(n);
           }
         }}
-        placeholder={placeholder ?? 'Auto'}
+        placeholder={placeholder ?? intl.formatMessage(i18n.autoPlaceholder)}
         min={min}
         max={max}
         step={step}
@@ -537,7 +554,7 @@ export const ModelSettingsPanel = ({ modelId }: { modelId: string }) => {
             description={intl.formatMessage(i18n.contextSizeDescription)}
             value={settings.contextSize}
             onChange={(v) => updateField('contextSize', v)}
-            placeholder="自动"
+            placeholder={intl.formatMessage(i18n.autoPlaceholder)}
             min={0}
             allowNull
           />
@@ -546,7 +563,7 @@ export const ModelSettingsPanel = ({ modelId }: { modelId: string }) => {
             description={intl.formatMessage(i18n.maxOutputTokensDescription)}
             value={settings.maxOutputTokens}
             onChange={(v) => updateField('maxOutputTokens', v)}
-            placeholder="无限制"
+            placeholder={intl.formatMessage(i18n.unlimitedPlaceholder)}
             min={1}
             allowNull
           />
@@ -602,7 +619,7 @@ export const ModelSettingsPanel = ({ modelId }: { modelId: string }) => {
               label={intl.formatMessage(i18n.seed)}
               value={settings.sampling.seed}
               onChange={(v) => updateSampling({ seed: v })}
-              placeholder="随机"
+              placeholder={intl.formatMessage(i18n.randomPlaceholder)}
               min={0}
               allowNull
             />
@@ -630,7 +647,7 @@ export const ModelSettingsPanel = ({ modelId }: { modelId: string }) => {
               label={intl.formatMessage(i18n.seed)}
               value={settings.sampling.seed}
               onChange={(v) => updateSampling({ seed: v })}
-              placeholder="随机"
+              placeholder={intl.formatMessage(i18n.randomPlaceholder)}
               min={0}
               allowNull
             />
@@ -687,7 +704,7 @@ export const ModelSettingsPanel = ({ modelId }: { modelId: string }) => {
             description={intl.formatMessage(i18n.batchSizeDescription)}
             value={settings.nBatch}
             onChange={(v) => updateField('nBatch', v)}
-            placeholder="自动"
+            placeholder={intl.formatMessage(i18n.autoPlaceholder)}
             min={1}
             allowNull
           />
@@ -696,7 +713,7 @@ export const ModelSettingsPanel = ({ modelId }: { modelId: string }) => {
             description={intl.formatMessage(i18n.gpuLayersDescription)}
             value={settings.nGpuLayers}
             onChange={(v) => updateField('nGpuLayers', v)}
-            placeholder="全部"
+            placeholder={intl.formatMessage(i18n.allPlaceholder)}
             min={0}
             allowNull
           />
@@ -705,7 +722,7 @@ export const ModelSettingsPanel = ({ modelId }: { modelId: string }) => {
             description={intl.formatMessage(i18n.threadsDescription)}
             value={settings.nThreads}
             onChange={(v) => updateField('nThreads', v)}
-            placeholder="自动"
+            placeholder={intl.formatMessage(i18n.autoPlaceholder)}
             min={1}
             allowNull
           />

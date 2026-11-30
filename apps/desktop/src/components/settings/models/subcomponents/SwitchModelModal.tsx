@@ -32,6 +32,10 @@ import { trackModelChanged } from '../../../../utils/analytics';
 import { addToRecentModels } from '../../../../utils/recentModels';
 
 const i18n = defineMessages({
+  otherGroup: {
+    id: 'switchModelModal.otherGroup',
+    defaultMessage: 'Other',
+  },
   thinkingEffortOff: {
     id: 'switchModelModal.thinkingEffortOff',
     defaultMessage: 'Off - No extended thinking',
@@ -591,7 +595,9 @@ export const SwitchModelModal = ({
             if (p.provider_type === 'Custom' && options.length > 6) {
               const byPrefix = new Map<string, typeof options>();
               for (const option of options) {
-                const prefix = option.value.includes('/') ? option.value.split('/')[0] : '其他';
+                const prefix = option.value.includes('/')
+                  ? option.value.split('/')[0]
+                  : intl.formatMessage(i18n.otherGroup);
                 const bucket = byPrefix.get(prefix);
                 if (bucket) {
                   bucket.push(option);

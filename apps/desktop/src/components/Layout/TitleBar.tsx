@@ -1,17 +1,34 @@
-// Windows/Linux 自绘标题栏（44px）：品牌 + 全局拖拽区 + 窗口控制。
-// macOS 不走这里（原生交通灯 + hidden titlebar，见 App.tsx 的平台分支）。
+// Windows/Linux 自绘标题栏：44px 高，品牌区 + 全窗口拖拽区 + 窗口控制。
+// macOS 不渲染这里（原生标题栏 + hidden titlebar，由 App.tsx 做平台分支）。
 
 import { Minus, Square, X } from 'lucide-react';
 import { Goose } from '../icons/Goose';
 import { cn } from '../../utils';
+import { defineMessages, useIntl } from '../../i18n';
+
+const i18n = defineMessages({
+  minimize: {
+    id: 'titleBar.minimize',
+    defaultMessage: 'Minimize',
+  },
+  maximizeRestore: {
+    id: 'titleBar.maximizeRestore',
+    defaultMessage: 'Maximize or restore',
+  },
+  close: {
+    id: 'titleBar.close',
+    defaultMessage: 'Close',
+  },
+});
 
 const winBtnClass =
   'no-drag grid h-[30px] w-[42px] place-items-center text-text-secondary transition-colors hover:bg-background-tertiary hover:text-text-primary';
 
 export const TitleBar: React.FC = () => {
+  const intl = useIntl();
   return (
     <div className="titlebar-drag flex h-[44px] flex-shrink-0 select-none items-center bg-background-secondary">
-      {/* 品牌区（可拖拽） */}
+      {/* 品牌区（不参与拖拽） */}
       <div className="flex h-full flex-1 items-center gap-2 pl-3">
         <Goose className="size-4 text-text-secondary" />
         <span className="text-sm font-semibold text-text-primary">Crane</span>
@@ -21,24 +38,24 @@ export const TitleBar: React.FC = () => {
         <button
           onClick={() => window.electron.windowControls.minimize()}
           className={winBtnClass}
-          aria-label="最小化"
-          title="最小化"
+          aria-label={intl.formatMessage(i18n.minimize)}
+          title={intl.formatMessage(i18n.minimize)}
         >
           <Minus className="size-4" />
         </button>
         <button
           onClick={() => window.electron.windowControls.maximizeToggle()}
           className={winBtnClass}
-          aria-label="最大化/还原"
-          title="最大化/还原"
+          aria-label={intl.formatMessage(i18n.maximizeRestore)}
+          title={intl.formatMessage(i18n.maximizeRestore)}
         >
           <Square className="size-3.5" />
         </button>
         <button
           onClick={() => window.electron.windowControls.close()}
           className={cn(winBtnClass, 'hover:!bg-background-danger hover:!text-text-inverse')}
-          aria-label="关闭"
-          title="关闭"
+          aria-label={intl.formatMessage(i18n.close)}
+          title={intl.formatMessage(i18n.close)}
         >
           <X className="size-4" />
         </button>
