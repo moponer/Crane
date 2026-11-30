@@ -3,6 +3,7 @@ import { useConfig } from '../ConfigContext';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
+import { Switch } from '../ui/switch';
 import { defineMessages, useIntl } from '../../i18n';
 import { hasConfiguredSecret } from '../../acp/config';
 
@@ -176,12 +177,11 @@ function OperationRow({
       <div className="min-w-0">
         <div className="flex items-center gap-2">
           {enabled !== undefined && onEnabledChange && (
-            <input
-              type="checkbox"
+            <Switch
               aria-label={intl.formatMessage(i18n.enableOperation, { operation: title })}
               checked={enabled}
-              onChange={(event) => onEnabledChange(event.target.checked)}
-              className="h-4 w-4 cursor-pointer rounded border-border-primary accent-bgApp"
+              onCheckedChange={onEnabledChange}
+              variant="mono"
             />
           )}
           <h4 className="text-sm font-medium text-text-primary">{title}</h4>
@@ -360,9 +360,11 @@ export default function AgentLoopSettings() {
 
   return (
     <section className="pr-4">
-      <Card className="rounded-xl">
-        <CardHeader>
-          <CardTitle>{intl.formatMessage(i18n.title)}</CardTitle>
+      <Card className="rounded-lg">
+        <CardHeader className="pb-0">
+          <CardTitle className="text-base font-semibold text-text-primary">
+            {intl.formatMessage(i18n.title)}
+          </CardTitle>
         </CardHeader>
 
         <CardContent className="px-4">
@@ -387,7 +389,7 @@ export default function AgentLoopSettings() {
               <label className="text-xs text-text-secondary">
                 {intl.formatMessage(i18n.typesafeApiKeyLabel)}
                 {typesafeApiKeyConfigured && (
-                  <span className="ml-2 text-green-600">
+                  <span className="ml-2 text-text-success">
                     {intl.formatMessage(i18n.apiKeyConfigured)}
                   </span>
                 )}
