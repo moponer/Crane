@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { Bot, ExternalLink } from 'lucide-react';
+import { Bot, Check, ExternalLink, Plus, Search } from 'lucide-react';
 import { defineMessages, useIntl } from '../../../../i18n';
 
 import {
@@ -185,6 +185,30 @@ const i18n = defineMessages({
     id: 'switchModelModal.enterModelNotListed',
     defaultMessage: 'Enter a model not listed...',
   },
+  providersLabel: {
+    id: 'switchModelModal.providersLabel',
+    defaultMessage: 'Providers',
+  },
+  addProvider: {
+    id: 'switchModelModal.addProvider',
+    defaultMessage: 'Add provider',
+  },
+  inUse: {
+    id: 'switchModelModal.inUse',
+    defaultMessage: 'In use',
+  },
+  selectProviderHint: {
+    id: 'switchModelModal.selectProviderHint',
+    defaultMessage: 'Pick a provider on the left to see its models.',
+  },
+  searchModels: {
+    id: 'switchModelModal.searchModels',
+    defaultMessage: 'Search models…',
+  },
+  noModelsFound: {
+    id: 'switchModelModal.noModelsFound',
+    defaultMessage: 'No models found',
+  },
   claudeAdaptive: {
     id: 'switchModelModal.claudeAdaptive',
     defaultMessage: 'Adaptive - Claude decides when and how much to think',
@@ -246,6 +270,8 @@ type SwitchModelModalProps = {
   onModelSelected?: (model: string, provider: string) => void;
   initialProvider?: string | null;
   titleOverride?: string;
+  /** 提供时「添加供应商」交给调用方处理（就地开表单），否则跳转供应商页。 */
+  onAddProvider?: () => void;
   sessionModel?: string | null;
   sessionProvider?: string | null;
 };
@@ -256,6 +282,7 @@ export const SwitchModelModal = ({
   onModelSelected,
   initialProvider,
   titleOverride,
+  onAddProvider,
   sessionModel,
   sessionProvider,
 }: SwitchModelModalProps) => {
@@ -277,7 +304,6 @@ export const SwitchModelModal = ({
   // Use session-specific model/provider if available, otherwise fall back to config defaults
   const currentModel = sessionModel ?? configModel;
   const currentProvider = sessionProvider ?? configProvider;
-  const [providerOptions, setProviderOptions] = useState<{ value: string; label: string }[]>([]);
   type ModelOption = {
     value: string;
     label: string;
@@ -285,7 +311,9 @@ export const SwitchModelModal = ({
     isDisabled?: boolean;
     reasoning?: boolean;
   };
-  const [modelOptions, setModelOptions] = useState<{ options: ModelOption[] }[]>([]);
+  const [modelOptions, setModelOptions] = useState<{ label?: string; options: ModelOption[] }[]>(
+    []
+  );
   const [provider, setProvider] = useState<string | null>(
     initialProvider || currentProvider || null
   );
@@ -293,6 +321,7 @@ export const SwitchModelModal = ({
     initialProvider && initialProvider !== currentProvider ? '' : currentModel || ''
   );
   const [isCustomModel, setIsCustomModel] = useState(false);
+  const [modelSearch, setModelSearch] = useState('');
   const [validationErrors, setValidationErrors] = useState({
     provider: '',
     model: '',
@@ -490,16 +519,6 @@ export const SwitchModelModal = ({
         const providersResponse = await acpListProviderDetails();
         const activeProviders = providersResponse.filter((provider) => provider.is_configured);
         setActiveProvidersList(activeProviders);
-        setProviderOptions([
-          ...activeProviders.map(({ metadata, name }) => ({
-            value: name,
-            label: metadata.display_name,
-          })),
-          {
-            value: 'configure_providers',
-            label: intl.formatMessage(i18n.useOtherProvider),
-          },
-        ]);
       } catch (error: unknown) {
         console.error('Failed to query providers:', error);
       }
@@ -572,9 +591,7 @@ export const SwitchModelModal = ({
             if (p.provider_type === 'Custom' && options.length > 6) {
               const byPrefix = new Map<string, typeof options>();
               for (const option of options) {
-                const prefix = option.value.includes('/')
-                  ? option.value.split('/')[0]
-                  : '其他';
+                const prefix = option.value.includes('/') ? option.value.split('/')[0] : '其他';
                 const bucket = byPrefix.get(prefix);
                 if (bucket) {
                   bucket.push(option);
@@ -660,46 +677,9 @@ export const SwitchModelModal = ({
     resolveSelectedModelReasoning(model.provider, model.name, model.reasoning);
   };
 
-  // Handle model selection change
-  const handleModelChange = (newValue: unknown) => {
-    const selectedOption = newValue as {
-      value: string;
-      label: string;
-      provider: string;
-      reasoning?: boolean;
-    } | null;
-    if (selectedOption?.value === 'custom') {
-      setIsCustomModel(true);
-      setModel('');
-      setProvider(selectedOption.provider);
-      setSelectedModelReasoning(null);
-      setUserClearedModel(false);
-    } else if (selectedOption === null) {
-      // User cleared the selection
-      setIsCustomModel(false);
-      setModel('');
-      setSelectedModelReasoning(null);
-      setUserClearedModel(true);
-    } else {
-      setIsCustomModel(false);
-      setModel(selectedOption?.value || '');
-      setProvider(selectedOption?.provider || '');
-      if (selectedOption?.provider && selectedOption.value) {
-        resolveSelectedModelReasoning(
-          selectedOption.provider,
-          selectedOption.value,
-          selectedOption.reasoning
-        );
-      } else {
-        setSelectedModelReasoning(selectedOption?.reasoning ?? null);
-      }
-      setUserClearedModel(false);
-    }
-  };
-
   // Store the original model options in state, initialized from modelOptions
   const [originalModelOptions, setOriginalModelOptions] =
-    useState<{ options: ModelOption[] }[]>(modelOptions);
+    useState<{ label?: string; options: ModelOption[] }[]>(modelOptions);
 
   const handleInputChange = (inputValue: string) => {
     if (!provider) return;
@@ -715,6 +695,7 @@ export const SwitchModelModal = ({
     // Filter through the original model options to find matches
     const matchingOptions = originalModelOptions
       .map((group) => ({
+        label: group.label,
         options: group.options.filter(
           (option) =>
             option.value.toLowerCase().includes(trimmedInput.toLowerCase()) &&
@@ -762,7 +743,7 @@ export const SwitchModelModal = ({
 
   return (
     <Dialog open={true} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-[500px]">
+      <DialogContent className="sm:max-w-[720px]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Bot size={24} className="text-text-primary" />
@@ -771,230 +752,276 @@ export const SwitchModelModal = ({
           <DialogDescription>{intl.formatMessage(i18n.description)}</DialogDescription>
         </DialogHeader>
 
-        <div className="flex flex-col gap-4 py-4">
-          {usePredefinedModels ? (
-            <div className="w-full flex flex-col gap-4">
-              <div className="flex justify-between items-center">
-                <label className="text-sm font-medium text-text-primary">
-                  {intl.formatMessage(i18n.chooseModel)}
-                </label>
-              </div>
+        {usePredefinedModels ? (
+          <div className="flex flex-col gap-4 py-4">
+            <div className="space-y-1 max-h-72 overflow-y-auto">
+              {predefinedModels.map((predefinedModel) => (
+                <button
+                  key={predefinedModel.id || predefinedModel.name}
+                  type="button"
+                  onClick={() => handlePredefinedModelChange(predefinedModel)}
+                  className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-sm transition-colors ${
+                    selectedPredefinedModel?.name === predefinedModel.name
+                      ? 'bg-background-secondary text-text-primary'
+                      : 'text-text-primary hover:bg-background-secondary/60'
+                  }`}
+                >
+                  <span className="min-w-0">
+                    <span className="flex items-center gap-2">
+                      <span className="truncate font-medium">
+                        {predefinedModel.alias || predefinedModel.name}
+                      </span>
+                      {predefinedModel.alias?.includes('recommended') && (
+                        <span className="shrink-0 rounded-full border border-border-primary bg-background-secondary px-2 py-0.5 text-[11px] text-text-primary">
+                          {intl.formatMessage(i18n.recommended)}
+                        </span>
+                      )}
+                    </span>
+                    <span className="mt-0.5 flex items-center gap-1.5 text-xs text-text-secondary">
+                      {predefinedModel.subtext}
+                      <span>•</span>
+                      {predefinedModel.provider}
+                    </span>
+                  </span>
+                  {selectedPredefinedModel?.name === predefinedModel.name && (
+                    <Check className="h-4 w-4 shrink-0 text-text-info" />
+                  )}
+                </button>
+              ))}
+            </div>
 
-              <div className="space-y-2 max-h-64 overflow-y-auto">
-                {predefinedModels.map((model) => (
-                  <div key={model.id || model.name} className="group hover:cursor-pointer text-sm">
-                    <div
-                      className={`flex items-center justify-between text-text-primary py-2 px-2 ${
-                        selectedPredefinedModel?.name === model.name
-                          ? 'bg-background-secondary'
-                          : 'bg-background-primary hover:bg-background-secondary'
-                      } rounded-lg transition-all`}
-                      onClick={() => handlePredefinedModelChange(model)}
+            {attemptedSubmit && validationErrors.model && (
+              <div className="text-red-500 text-sm">{validationErrors.model}</div>
+            )}
+
+            {thinkingEffortControl}
+          </div>
+        ) : (
+          /* 左供应商、右模型：一屏看全，不再级联两次下拉 */
+          <div className="grid min-h-[340px] grid-cols-1 gap-4 py-4 sm:grid-cols-[200px_minmax(0,1fr)]">
+            <div className="flex min-h-0 flex-col gap-1 sm:border-r sm:border-border-primary sm:pr-3">
+              <p className="px-2 pb-1 text-[11px] font-medium uppercase tracking-wide text-text-secondary">
+                {intl.formatMessage(i18n.providersLabel)}
+              </p>
+              <div className="min-h-0 flex-1 space-y-1 overflow-y-auto sm:max-h-[380px]">
+                {activeProvidersList.map((activeProvider) => {
+                  const selected = activeProvider.name === provider;
+                  return (
+                    <button
+                      key={activeProvider.name}
+                      type="button"
+                      onClick={() => {
+                        setProvider(activeProvider.name);
+                        setModel('');
+                        setModelSearch('');
+                        setIsCustomModel(false);
+                        setUserClearedModel(false);
+                        setModelOptions([...originalModelOptions]);
+                      }}
+                      className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-sm transition-colors ${
+                        selected
+                          ? 'bg-background-secondary font-medium text-text-primary'
+                          : 'text-text-secondary hover:bg-background-secondary/60'
+                      }`}
                     >
-                      <div className="flex-1">
-                        <div className="flex items-center justify-between">
-                          <span className="text-text-primary font-medium">
-                            {model.alias || model.name}
-                          </span>
-                          {model.alias?.includes('recommended') && (
-                            <span className="text-xs bg-background-secondary text-text-primary px-2 py-1 rounded-full border border-border-primary ml-2">
-                              {intl.formatMessage(i18n.recommended)}
-                            </span>
-                          )}
-                        </div>
-                        <div className="flex items-center gap-2 mt-[2px]">
-                          <span className="text-xs text-text-secondary">{model.subtext}</span>
-                          <span className="text-xs text-text-secondary">•</span>
-                          <span className="text-xs text-text-secondary">{model.provider}</span>
-                        </div>
-                      </div>
-
-                      <div className="relative flex items-center ml-3">
-                        <input
-                          type="radio"
-                          name="predefined-model"
-                          value={model.name}
-                          checked={selectedPredefinedModel?.name === model.name}
-                          onChange={() => handlePredefinedModelChange(model)}
-                          className="peer sr-only"
-                        />
-                        <div
-                          className="h-4 w-4 rounded-full border border-border-primary
-                                peer-checked:border-[6px] peer-checked:border-black dark:peer-checked:border-white
-                                peer-checked:bg-white dark:peer-checked:bg-black
-                                transition-all duration-200 ease-in-out group-hover:border-border-primary"
-                        ></div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
+                      <span className="truncate">{activeProvider.metadata.display_name}</span>
+                      {activeProvider.name === currentProvider && (
+                        <span className="shrink-0 rounded-full bg-background-info/10 px-1.5 py-0.5 text-[10px] font-medium text-text-info">
+                          {intl.formatMessage(i18n.inUse)}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    if (onAddProvider) {
+                      onAddProvider();
+                      return;
+                    }
+                    setView('ConfigureProviders');
+                  }}
+                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm text-text-secondary transition-colors hover:bg-background-secondary/60"
+                >
+                  <Plus className="h-4 w-4" />
+                  {intl.formatMessage(i18n.addProvider)}
+                </button>
               </div>
+            </div>
 
-              {attemptedSubmit && validationErrors.model && (
-                <div className="text-red-500 text-sm mt-1">{validationErrors.model}</div>
+            <div className="flex min-w-0 flex-col gap-2">
+              {!provider ? (
+                <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-border-primary px-4 py-8 text-center text-sm text-text-secondary">
+                  {intl.formatMessage(i18n.selectProviderHint)}
+                </div>
+              ) : provider === 'local' &&
+                !loadingModels &&
+                filteredModelOptions
+                  .flatMap((group) => group.options)
+                  .filter((option) => option.value !== 'custom').length === 0 ? (
+                <div className="rounded-lg border border-border-info/40 bg-background-info/5 p-4">
+                  <h3 className="text-sm font-medium text-text-primary">
+                    {intl.formatMessage(i18n.localModelsTitle)}
+                  </h3>
+                  <p className="mt-1 text-sm text-text-secondary">
+                    {intl.formatMessage(i18n.localModelsDescription)}
+                  </p>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="mt-3"
+                    onClick={() => {
+                      setView('settings');
+                      onClose();
+                    }}
+                  >
+                    {intl.formatMessage(i18n.goToSettings)}
+                  </Button>
+                </div>
+              ) : providerErrors[provider] ? (
+                <div className="flex flex-col gap-2">
+                  <div className="rounded-lg border border-border-warning/40 bg-background-warning/5 p-3">
+                    <h3 className="text-sm font-medium text-text-warning">
+                      {intl.formatMessage(i18n.couldNotContactProvider)}
+                    </h3>
+                    <p className="mt-1 text-sm text-text-secondary">{providerErrors[provider]}</p>
+                    <p className="mt-1 text-xs text-text-secondary">
+                      {intl.formatMessage(i18n.checkProviderConfig)}
+                    </p>
+                  </div>
+                  <label className="text-xs font-medium text-text-secondary">
+                    {intl.formatMessage(i18n.customModelName)}
+                  </label>
+                  <Input
+                    placeholder={intl.formatMessage(i18n.typeModelName)}
+                    onChange={(event) => setModel(event.target.value)}
+                    value={model}
+                  />
+                  {attemptedSubmit && validationErrors.model && (
+                    <div className="text-red-500 text-sm">{validationErrors.model}</div>
+                  )}
+                </div>
+              ) : isCustomModel ? (
+                <div className="flex flex-col gap-2">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-medium text-text-secondary">
+                      {intl.formatMessage(i18n.customModelName)}
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setIsCustomModel(false)}
+                      className="text-xs text-text-secondary hover:text-text-primary"
+                    >
+                      {intl.formatMessage(i18n.backToModelList)}
+                    </button>
+                  </div>
+                  <Input
+                    placeholder={intl.formatMessage(i18n.typeModelName)}
+                    onChange={(event) => setModel(event.target.value)}
+                    value={model}
+                  />
+                  {attemptedSubmit && validationErrors.model && (
+                    <div className="text-red-500 text-sm">{validationErrors.model}</div>
+                  )}
+                </div>
+              ) : (
+                <>
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-secondary" />
+                    <Input
+                      type="search"
+                      value={modelSearch}
+                      onChange={(event) => {
+                        setModelSearch(event.target.value);
+                        handleInputChange(event.target.value);
+                      }}
+                      placeholder={intl.formatMessage(i18n.searchModels)}
+                      className="pl-9"
+                    />
+                  </div>
+                  <div className="min-h-0 flex-1 space-y-0.5 overflow-y-auto sm:max-h-[300px]">
+                    {loadingModels ? (
+                      <div className="px-2 py-6 text-center text-sm text-text-secondary">
+                        {intl.formatMessage(i18n.loadingModels)}
+                      </div>
+                    ) : filteredModelOptions.length === 0 ? (
+                      <div className="px-2 py-6 text-center text-sm text-text-secondary">
+                        {intl.formatMessage(i18n.noModelsFound)}
+                      </div>
+                    ) : (
+                      filteredModelOptions.map((group, groupIndex) => (
+                        <div key={group.label ?? `group-${groupIndex}`} className="space-y-0.5">
+                          {group.label && (
+                            <p className="px-2 pt-2 text-[11px] font-medium uppercase tracking-wide text-text-secondary">
+                              {group.label}
+                            </p>
+                          )}
+                          {group.options.map((option) => {
+                            const selected = option.value === model && option.provider === provider;
+                            return (
+                              <button
+                                key={`${option.provider}:${option.value}`}
+                                type="button"
+                                onClick={() => {
+                                  if (option.value === 'custom') {
+                                    setIsCustomModel(true);
+                                    setModel('');
+                                    setSelectedModelReasoning(null);
+                                    return;
+                                  }
+                                  setModel(option.value);
+                                  setProvider(option.provider);
+                                  setIsCustomModel(false);
+                                  setUserClearedModel(false);
+                                  resolveSelectedModelReasoning(
+                                    option.provider,
+                                    option.value,
+                                    option.reasoning
+                                  );
+                                }}
+                                className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-sm transition-colors ${
+                                  selected
+                                    ? 'bg-background-secondary font-medium text-text-primary'
+                                    : 'text-text-primary hover:bg-background-secondary/60'
+                                }`}
+                              >
+                                <span className="truncate">{option.label}</span>
+                                {selected && <Check className="h-4 w-4 shrink-0 text-text-info" />}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      ))
+                    )}
+                  </div>
+                  {providerWarnings[provider] && (
+                    <div className="rounded-lg border border-border-warning/40 bg-background-warning/5 p-3 text-sm text-text-secondary">
+                      {providerWarnings[provider]}
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsCustomModel(true);
+                      setModel('');
+                    }}
+                    className="self-start text-xs text-text-secondary underline-offset-2 hover:text-text-primary hover:underline"
+                  >
+                    {intl.formatMessage(i18n.enterModelNotListed)}
+                  </button>
+                </>
+              )}
+
+              {attemptedSubmit && validationErrors.provider && (
+                <div className="text-red-500 text-sm">{validationErrors.provider}</div>
               )}
 
               {thinkingEffortControl}
             </div>
-          ) : (
-            /* Manual Provider/Model Selection */
-            <div className="w-full flex flex-col gap-4">
-              <div>
-                <Select
-                  options={providerOptions}
-                  value={providerOptions.find((option) => option.value === provider) || null}
-                  onChange={(newValue: unknown) => {
-                    const option = newValue as { value: string; label: string } | null;
-                    if (option?.value === 'configure_providers') {
-                      // Navigate to ConfigureProviders view
-                      setView('ConfigureProviders');
-                      onClose(); // Close the current modal
-                    } else {
-                      setProvider(option?.value || null);
-                      setModel('');
-                      setIsCustomModel(false);
-                      setUserClearedModel(false);
-                    }
-                  }}
-                  placeholder={intl.formatMessage(i18n.providerPlaceholder)}
-                  isClearable
-                />
-                {attemptedSubmit && validationErrors.provider && (
-                  <div className="text-red-500 text-sm mt-1">{validationErrors.provider}</div>
-                )}
-              </div>
-
-              {provider && (
-                <>
-                  {provider === 'local' &&
-                  !loadingModels &&
-                  filteredModelOptions.flatMap((g) => g.options).filter((o) => o.value !== 'custom')
-                    .length === 0 ? (
-                    /* Show special UI for local provider when no models are downloaded */
-                    <div className="rounded-md bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 p-4">
-                      <div className="flex flex-col gap-3">
-                        <div>
-                          <h3 className="text-sm font-medium text-blue-800 dark:text-blue-200">
-                            {intl.formatMessage(i18n.localModelsTitle)}
-                          </h3>
-                          <div className="mt-1 text-sm text-blue-700 dark:text-blue-300">
-                            {intl.formatMessage(i18n.localModelsDescription)}
-                          </div>
-                        </div>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => {
-                            setView('settings');
-                            onClose();
-                          }}
-                          className="self-start border-blue-300 dark:border-blue-700 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/40"
-                        >
-                          {intl.formatMessage(i18n.goToSettings)}
-                        </Button>
-                      </div>
-                    </div>
-                  ) : providerErrors[provider] ? (
-                    /* Show error with custom model input so users aren't stuck */
-                    <div className="flex flex-col gap-2">
-                      <div className="rounded-md bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 p-3">
-                        <div className="flex items-start">
-                          <div className="flex-1">
-                            <h3 className="text-sm font-medium text-yellow-800 dark:text-yellow-200">
-                              {intl.formatMessage(i18n.couldNotContactProvider)}
-                            </h3>
-                            <div className="mt-1 text-sm text-yellow-700 dark:text-yellow-300">
-                              {providerErrors[provider]}
-                            </div>
-                            <div className="mt-2 text-xs text-yellow-600 dark:text-yellow-400">
-                              {intl.formatMessage(i18n.checkProviderConfig)}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <label className="text-sm text-text-secondary">
-                        {intl.formatMessage(i18n.customModelName)}
-                      </label>
-                      <Input
-                        className="border-2 px-4 py-5"
-                        placeholder={intl.formatMessage(i18n.typeModelName)}
-                        onChange={(event) => setModel(event.target.value)}
-                        value={model}
-                      />
-                      {attemptedSubmit && validationErrors.model && (
-                        <div className="text-red-500 text-sm mt-1">{validationErrors.model}</div>
-                      )}
-                    </div>
-                  ) : !isCustomModel ? (
-                    <div>
-                      <Select
-                        options={
-                          loadingModels
-                            ? []
-                            : filteredModelOptions.length > 0
-                              ? filteredModelOptions
-                              : []
-                        }
-                        onChange={handleModelChange}
-                        onInputChange={handleInputChange}
-                        value={
-                          loadingModels
-                            ? {
-                                value: '',
-                                label: intl.formatMessage(i18n.loadingModels),
-                                isDisabled: true,
-                              }
-                            : model
-                              ? { value: model, label: model }
-                              : null
-                        }
-                        placeholder={intl.formatMessage(i18n.selectModelPlaceholder)}
-                        isClearable
-                        isDisabled={loadingModels}
-                      />
-
-                      {attemptedSubmit && validationErrors.model && (
-                        <div className="text-red-500 text-sm mt-1">{validationErrors.model}</div>
-                      )}
-                      {provider && providerWarnings[provider] && (
-                        <div className="rounded-md bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 p-3 mt-2">
-                          <div className="text-sm text-yellow-700 dark:text-yellow-300">
-                            {providerWarnings[provider]}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  ) : (
-                    <div className="flex flex-col gap-2">
-                      <div className="flex justify-between">
-                        <label className="text-sm text-text-secondary">
-                          {intl.formatMessage(i18n.customModelName)}
-                        </label>
-                        <button
-                          onClick={() => setIsCustomModel(false)}
-                          className="text-sm text-text-secondary"
-                        >
-                          {intl.formatMessage(i18n.backToModelList)}
-                        </button>
-                      </div>
-                      <Input
-                        className="border-2 px-4 py-5"
-                        placeholder={intl.formatMessage(i18n.typeModelName)}
-                        onChange={(event) => setModel(event.target.value)}
-                        value={model}
-                      />
-                      {attemptedSubmit && validationErrors.model && (
-                        <div className="text-red-500 text-sm mt-1">{validationErrors.model}</div>
-                      )}
-                    </div>
-                  )}
-
-                  {thinkingEffortControl}
-                </>
-              )}
-            </div>
-          )}
-        </div>
+          </div>
+        )}
 
         <DialogFooter className="pt-4 flex-col sm:flex-row gap-3">
           <a
