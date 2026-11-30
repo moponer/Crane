@@ -2471,56 +2471,14 @@ ipcMain.handle('select-import-session-file', async () => {
 });
 
 ipcMain.handle('check-ollama', async () => {
+  // Probe the local Ollama server instead of grepping process lists: works on
+  // Windows/macOS/Linux and also covers Ollama started as a service.
   try {
-    return new Promise((resolve) => {
-      // Run `ps` and filter for "ollama"
-      const ps = spawn('ps', ['aux']);
-      const grep = spawn('grep', ['-iw', '[o]llama']);
-
-      let output = '';
-      let errorOutput = '';
-
-      // Pipe ps output to grep
-      ps.stdout.pipe(grep.stdin);
-
-      grep.stdout.on('data', (data) => {
-        output += data.toString();
-      });
-
-      grep.stderr.on('data', (data) => {
-        errorOutput += data.toString();
-      });
-
-      grep.on('close', (code) => {
-        if (code !== null && code !== 0 && code !== 1) {
-          // grep returns 1 when no matches found
-          console.error('Error executing grep command:', errorOutput);
-          return resolve(false);
-        }
-
-        const trimmedOutput = output.trim();
-
-        const isRunning = trimmedOutput.length > 0;
-        resolve(isRunning);
-      });
-
-      ps.on('error', (error) => {
-        console.error('Error executing ps command:', error);
-        resolve(false);
-      });
-
-      grep.on('error', (error) => {
-        console.error('Error executing grep command:', error);
-        resolve(false);
-      });
-
-      // Close ps stdin when done
-      ps.stdout.on('end', () => {
-        grep.stdin.end();
-      });
+    const response = await net.fetch('http://127.0.0.1:11434/api/tags', {
+      signal: AbortSignal.timeout(1500),
     });
-  } catch (err) {
-    console.error('Error checking for Ollama:', err);
+    return response.ok;
+  } catch {
     return false;
   }
 });

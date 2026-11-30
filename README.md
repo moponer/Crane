@@ -18,6 +18,32 @@ Crane 是一个**本地优先的 Windows 桌面 AI 助手**：Electron 界面 + 
 - **模块系统**：`hx-module` 模块清单/生命周期，`hx-mcp-bridge` 把模块工具聚合为一个 MCP 端点
 - **日常使用**：多窗口、消息队列、定时计划、技能、主题（light / dark / aura）、17 种界面语言
 - **Live Voice**：实时语音对话（需所选提供商支持）
+- **本地模型（可选）**：通过 Ollama 或 OpenAI 兼容的本地服务接入；不内置推理引擎，云端模型仍是主路径
+
+## 本地模型（可选，不内置）
+
+Crane 不在安装包里打包本地推理引擎。需要本地模型时，用 **Ollama** 或任意
+**OpenAI 兼容**的本地服务（LM Studio、vLLM、llama.cpp server 等），在
+设置 → 提供商里接入即可；模型请求仍然只发生在你的机器上。
+
+Ollama：
+
+```powershell
+# 安装 Ollama 后拉一个适合本机的模型
+ollama pull qwen2.5:7b
+```
+
+1. 设置 → Providers → Add / Connect Provider → **Ollama**
+2. Host 默认 `http://localhost:11434`，保存后选择 `qwen2.5:7b`
+3. 首次引导页如果检测到本机 Ollama，会显示提示
+
+LM Studio / vLLM / llama.cpp server 等：Add Provider → **OpenAI Compatible**，
+API URL 填对应的 `/v1` 地址（如 LM Studio 的 `http://localhost:1234/v1`），
+模型名按服务端实际名称填写，通常不需要 API Key。
+
+参考配置：7–8B 的 4-bit 量化模型在 16 GB 内存的机器上可运行，但 agent 场景
+（长系统提示 + 工具循环）建议 32 GB 内存或 8–12 GB 显存；本地模型的速度与
+工具调用稳定性取决于硬件和模型，不承诺与云端模型一致。
 
 ## 快速开始（使用安装包）
 

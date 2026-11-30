@@ -653,7 +653,12 @@ export default function CustomProviderForm({
             value={engineOptions.find((option) => option.value === engine)}
             onChange={(option: unknown) => {
               const selectedOption = option as { value: ProviderEngine } | null;
-              if (selectedOption) setEngine(selectedOption.value);
+              if (selectedOption) {
+                setEngine(selectedOption.value);
+                if (selectedOption.value === 'ollama_compatible' && !apiUrl) {
+                  setApiUrl('http://localhost:11434');
+                }
+              }
             }}
             isSearchable={false}
           />
@@ -706,7 +711,11 @@ export default function CustomProviderForm({
             id="api-url"
             value={apiUrl}
             onChange={(e) => setApiUrl(e.target.value)}
-            placeholder={intl.formatMessage(i18n.apiUrlPlaceholder)}
+            placeholder={
+              engine === 'ollama_compatible'
+                ? 'http://localhost:11434'
+                : intl.formatMessage(i18n.apiUrlPlaceholder)
+            }
             aria-invalid={!!validationErrors.apiUrl}
             aria-describedby={validationErrors.apiUrl ? 'api-url-error' : undefined}
             className={validationErrors.apiUrl ? 'border-red-500' : ''}

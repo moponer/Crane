@@ -28,7 +28,7 @@ const i18n = defineMessages({
   },
   connectProviderDescription: {
     id: 'providerSelector.connectProviderDescription',
-    defaultMessage: 'Connect OpenAI, Anthropic, Google, etc',
+    defaultMessage: 'Connect OpenAI, Anthropic, Google, Ollama, or another provider',
   },
   selectProvider: {
     id: 'providerSelector.selectProvider',
@@ -41,6 +41,15 @@ const i18n = defineMessages({
   addCustomProviderTitle: {
     id: 'providerSelector.addCustomProviderTitle',
     defaultMessage: 'Add Custom Provider',
+  },
+  ollamaDetected: {
+    id: 'providerSelector.ollamaDetected',
+    defaultMessage: 'Ollama detected on this machine',
+  },
+  ollamaDetectedDescription: {
+    id: 'providerSelector.ollamaDetectedDescription',
+    defaultMessage:
+      'Choose “Connect to a Provider” → Ollama. The default host http://localhost:11434 usually works.',
   },
 });
 
@@ -70,6 +79,22 @@ export default function ProviderSelector({
   const [selectedOption, setSelectedOption] = useState<ProviderOption | null>(null);
   const [selectedPath, setSelectedPath] = useState<SelectedPath>(null);
   const [showCustomModal, setShowCustomModal] = useState(false);
+  const [ollamaDetected, setOllamaDetected] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    window.electron
+      .checkForOllama()
+      .then((detected) => {
+        if (active) setOllamaDetected(detected);
+      })
+      .catch(() => {
+        /* detection is best-effort */
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     const load = async () => {
@@ -170,6 +195,17 @@ export default function ProviderSelector({
           </p>
         </div>
       </div>
+
+      {ollamaDetected && (
+        <div className="mb-4 rounded-lg border border-border-primary bg-background-secondary px-3 py-2 text-sm text-text-secondary">
+          <span className="font-medium text-text-primary">
+            {intl.formatMessage(i18n.ollamaDetected)}
+          </span>
+          <span className="block text-xs mt-0.5">
+            {intl.formatMessage(i18n.ollamaDetectedDescription)}
+          </span>
+        </div>
+      )}
 
       {localInference && selectedPath === LOCAL_MODEL && (
         <div className="animate-in fade-in slide-in-from-top-2 duration-300">
