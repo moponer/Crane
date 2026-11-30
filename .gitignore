@@ -45,3 +45,6 @@ desktop.ini
 .idea/
 .vscode/
 *.log
+
+# ── 本地临时检查产物 ──────────────────────────────────
+.icon-check/
