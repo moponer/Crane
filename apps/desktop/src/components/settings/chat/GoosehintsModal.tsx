@@ -105,7 +105,7 @@ const HelpText = () => {
               className="text-blue-500 hover:text-blue-600 p-0 h-auto"
               onClick={() =>
                 window.open(
-                  'https://crane.dev/docs/guides/using-goosehints/',
+                  'https://github.com/moponer/Crane/blob/main/README.md',
                   '_blank'
                 )
               }

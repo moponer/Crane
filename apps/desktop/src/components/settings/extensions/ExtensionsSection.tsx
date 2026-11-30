@@ -222,7 +222,7 @@ export default function ExtensionsSection({
             <Button
               className="flex items-center gap-2 justify-center"
               variant="secondary"
-              onClick={() => window.open('https://crane.dev/v1/extensions/', '_blank')}
+              onClick={() => window.open('https://github.com/moponer/Crane/blob/main/README.md', '_blank')}
             >
               <GPSIcon size={12} />
               {intl.formatMessage(i18n.browseExtensions)}

@@ -134,7 +134,7 @@ export default function ExtensionsView({
         <>
           <Button
             variant="outline"
-            onClick={() => window.open('https://crane.dev/v1/extensions/', '_blank')}
+            onClick={() => window.open('https://github.com/moponer/Crane/blob/main/README.md', '_blank')}
           >
             <GPSIcon size={12} />
             {intl.formatMessage(i18n.browseExtensions)}
