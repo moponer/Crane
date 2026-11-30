@@ -5384,5 +5384,20 @@
   },
   "markdownContent.engineCompactError": {
     "defaultMessage": "嘗試壓縮上下文時出錯：{detail}"
+  },
+  "gooseMessage.outputTokenLimitBeforeContent": {
+    "defaultMessage": "模型輸出達到上限，未能回傳內容。"
+  },
+  "gooseMessage.outputTokenLimitIncomplete": {
+    "defaultMessage": "模型輸出達到上限，回覆可能不完整。"
+  },
+  "baseChat.liveVoiceGreeting": {
+    "defaultMessage": "你好！有什麼可以幫你的？"
+  },
+  "systemNotification.compactionComplete": {
+    "defaultMessage": "壓縮完成"
+  },
+  "markdownContent.compactionComplete": {
+    "defaultMessage": "壓縮完成"
   }
 }

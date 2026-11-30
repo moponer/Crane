@@ -37,9 +37,11 @@ import type { LiveVoiceAvailabilityResponse_unstable } from '@aaif/goose-acp-cli
 import { acpGetLiveVoiceAvailability } from '../acp/liveVoice';
 import type { LiveVoiceController } from '../liveVoice/useLiveVoice';
 
-const NEW_LIVE_VOICE_GREETING = 'Hello! What can I help you with?';
-
 const i18n = defineMessages({
+  liveVoiceGreeting: {
+    id: 'baseChat.liveVoiceGreeting',
+    defaultMessage: 'Hello! What can I help you with?',
+  },
   failedToLoadSession: {
     id: 'baseChat.failedToLoadSession',
     defaultMessage: 'Failed to Load Session',
@@ -179,7 +181,7 @@ export default function BaseChat({
     }
 
     if (liveVoiceAvailability.status === 'ready') {
-      void startLiveVoice(NEW_LIVE_VOICE_GREETING);
+      void startLiveVoice(intl.formatMessage(i18n.liveVoiceGreeting));
     }
 
     navigate(location, {
@@ -193,6 +195,7 @@ export default function BaseChat({
     startLiveVoice,
     location,
     navigate,
+    intl,
   ]);
 
   useEffect(() => {

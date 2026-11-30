@@ -5384,5 +5384,20 @@
   },
   "markdownContent.engineCompactError": {
     "defaultMessage": "尝试压缩上下文时出错：{detail}"
+  },
+  "gooseMessage.outputTokenLimitBeforeContent": {
+    "defaultMessage": "模型输出达到上限，未能返回内容。"
+  },
+  "gooseMessage.outputTokenLimitIncomplete": {
+    "defaultMessage": "模型输出达到上限，回复可能不完整。"
+  },
+  "baseChat.liveVoiceGreeting": {
+    "defaultMessage": "你好！有什么可以帮你的？"
+  },
+  "systemNotification.compactionComplete": {
+    "defaultMessage": "压缩完成"
+  },
+  "markdownContent.compactionComplete": {
+    "defaultMessage": "压缩完成"
   }
 }

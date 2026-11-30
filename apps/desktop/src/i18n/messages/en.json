@@ -5347,5 +5347,20 @@
   },
   "userMessage.removeImageFromEdit": {
     "defaultMessage": "Remove image from message"
+  },
+  "gooseMessage.outputTokenLimitBeforeContent": {
+    "defaultMessage": "Response reached the model's output-token limit before returning content."
+  },
+  "gooseMessage.outputTokenLimitIncomplete": {
+    "defaultMessage": "Response reached the model's output-token limit and may be incomplete."
+  },
+  "baseChat.liveVoiceGreeting": {
+    "defaultMessage": "Hello! What can I help you with?"
+  },
+  "systemNotification.compactionComplete": {
+    "defaultMessage": "Compaction complete"
+  },
+  "markdownContent.compactionComplete": {
+    "defaultMessage": "Compaction complete"
   }
 }

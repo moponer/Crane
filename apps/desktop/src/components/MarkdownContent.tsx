@@ -55,6 +55,10 @@ const i18n = defineMessages({
     id: 'markdownContent.engineCompactError',
     defaultMessage: 'Ran into this error trying to compact: {detail}',
   },
+  compactionComplete: {
+    id: 'markdownContent.compactionComplete',
+    defaultMessage: 'Compaction complete',
+  },
 });
 
 // 引擎在 provider 报错时会把英文包装文案直接写进消息正文。
@@ -448,6 +452,8 @@ const MarkdownContent = memo(function MarkdownContent({
             text = intl.formatMessage(i18n.engineCompactError, {
               detail: localizeEngineErrorDetail(compact[1]),
             });
+          } else if (content.trim().toLowerCase() === 'compaction complete') {
+            text = intl.formatMessage(i18n.compactionComplete);
           }
         }
       }

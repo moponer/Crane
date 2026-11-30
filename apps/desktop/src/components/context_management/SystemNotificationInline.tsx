@@ -12,6 +12,10 @@ const i18n = defineMessages({
     defaultMessage:
       'Exceeded auto-compact threshold of {threshold}k tokens. Performing auto-compaction…',
   },
+  compactionComplete: {
+    id: 'systemNotification.compactionComplete',
+    defaultMessage: 'Compaction complete',
+  },
 });
 
 // 引擎发出的自动压缩提示是英文硬编码，这里在渲染层做本地化，
@@ -26,7 +30,9 @@ export const SystemNotificationInline: React.FC<SystemNotificationInlineProps> =
   const match = AUTO_COMPACT_RE.exec(notification.msg.trim());
   const text = match
     ? intl.formatMessage(i18n.autoCompacting, { threshold: match[1] })
-    : notification.msg;
+    : notification.msg.trim().toLowerCase() === 'compaction complete'
+      ? intl.formatMessage(i18n.compactionComplete)
+      : notification.msg;
 
   return <div className="text-xs text-gray-400 py-2 text-left">{text}</div>;
 };

@@ -26,9 +26,21 @@ import {
   STREAMING_RENDER_COOLDOWN_MS,
   useThrottledStreamingText,
 } from '../hooks/useThrottledStreamingText';
+import { defineMessages, useIntl } from '../i18n';
 
 const MAX_STREAMING_MARKDOWN_LENGTH = 16_000;
 const LARGE_STREAMING_RENDER_COOLDOWN_MS = 250;
+
+const i18n = defineMessages({
+  outputTokenLimitBeforeContent: {
+    id: 'gooseMessage.outputTokenLimitBeforeContent',
+    defaultMessage: "Response reached the model's output-token limit before returning content.",
+  },
+  outputTokenLimitIncomplete: {
+    id: 'gooseMessage.outputTokenLimitIncomplete',
+    defaultMessage: "Response reached the model's output-token limit and may be incomplete.",
+  },
+});
 
 interface GooseMessageProps {
   sessionId: string;
@@ -56,6 +68,7 @@ function GooseMessage({
   isStreaming,
   submitElicitationResponse,
 }: GooseMessageProps) {
+  const intl = useIntl();
   const contentRef = useRef<HTMLDivElement | null>(null);
 
   const outputTokenLimitReached = message.metadata.outputTokenLimitReached === true;
@@ -87,8 +100,8 @@ function GooseMessage({
   const hasMessageDetails =
     message.metadata.usage != null || (message.metadata.operationLogs?.length ?? 0) > 0;
   const outputTokenLimitNotice = isOutputTokenLimitFallback
-    ? "Response reached the model's output-token limit before returning content."
-    : "Response reached the model's output-token limit and may be incomplete.";
+    ? intl.formatMessage(i18n.outputTokenLimitBeforeContent)
+    : intl.formatMessage(i18n.outputTokenLimitIncomplete);
   const elicitationData =
     elicitationContent?.data.actionType === 'elicitation'
       ? (elicitationContent.data as typeof elicitationContent.data & {
