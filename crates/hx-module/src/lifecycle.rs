@@ -174,8 +174,10 @@ fn spawn(entry: &Entry) -> std::io::Result<Child> {
         .args(&entry.args)
         .envs(&entry.env)
         .stdin(Stdio::null())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
+        // The supervisor only tracks liveness; pipes nobody drains would fill up
+        // and block chatty modules after a few kilobytes of output.
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
         .spawn()
 }
 

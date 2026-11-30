@@ -173,6 +173,9 @@ impl<'a> Installer<'a> {
     }
 
     pub fn uninstall(&self, id: &str) -> Result<(), String> {
+        if !crate::manifest::valid_id(id) {
+            return Err(format!("模块 id '{id}' 不合法，拒绝卸载"));
+        }
         let dir = self.root.join(id);
         if dir.exists() {
             fs::remove_dir_all(&dir).map_err(|e| format!("删除 {}: {e}", dir.display()))?;
@@ -253,8 +256,15 @@ fn copy_dir(from: &Path, to: &Path) -> Result<(), String> {
 }
 
 fn extract_zip(bytes: &[u8], staging: &Path) -> Result<(), String> {
+    const MAX_ENTRIES: usize = 10_000;
+    const MAX_TOTAL_UNCOMPRESSED: u64 = 512 * 1024 * 1024;
+
     let mut archive =
         zip::ZipArchive::new(Cursor::new(bytes)).map_err(|e| format!("zip 解析失败: {e}"))?;
+    if archive.len() > MAX_ENTRIES {
+        return Err(format!("zip 条目过多（{} 个，上限 {MAX_ENTRIES}）", archive.len()));
+    }
+    let mut total_uncompressed: u64 = 0;
     for i in 0..archive.len() {
         let mut entry = archive.by_index(i).map_err(|e| e.to_string())?;
         let Some(relative) = entry.enclosed_name() else {
@@ -269,7 +279,14 @@ fn extract_zip(bytes: &[u8], staging: &Path) -> Result<(), String> {
             fs::create_dir_all(parent).map_err(|e| e.to_string())?;
         }
         let mut file = fs::File::create(&out).map_err(|e| format!("创建 {}: {e}", out.display()))?;
-        std::io::copy(&mut entry, &mut file).map_err(|e| e.to_string())?;
+        let written = std::io::copy(&mut entry, &mut file).map_err(|e| e.to_string())?;
+        total_uncompressed = total_uncompressed.saturating_add(written);
+        if total_uncompressed > MAX_TOTAL_UNCOMPRESSED {
+            return Err(format!(
+                "zip 解压后体积超过上限（{} MiB）",
+                MAX_TOTAL_UNCOMPRESSED / 1024 / 1024
+            ));
+        }
     }
     Ok(())
 }
@@ -446,6 +463,21 @@ mod tests {
         let error = installer.install_zip(&bytes).unwrap_err();
         assert!(error.contains("越界"), "{error}");
         assert!(!dest.path().parent().unwrap().join("evil.txt").exists());
+    }
+
+    #[test]
+    fn rejects_uninstall_id_traversal() {
+        let root = tempfile::tempdir().unwrap();
+        let victim = root.path().join("victim");
+        fs::create_dir_all(&victim).unwrap();
+        let modules = root.path().join("modules");
+        fs::create_dir_all(&modules).unwrap();
+        let dl = MemoryDownloader(Default::default());
+        let installer = Installer::new(&modules, &dl);
+
+        let error = installer.uninstall("../victim").unwrap_err();
+        assert!(error.contains("不合法"), "{error}");
+        assert!(victim.exists());
     }
 
     #[test]

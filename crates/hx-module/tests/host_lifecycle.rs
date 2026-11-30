@@ -74,7 +74,7 @@ fn refresh_lazy_connects_new_module_and_removal_drops_it() {
 fn disable_between_lists_hides_tools() {
     let tmp = tempfile::tempdir().unwrap();
     write_manifest(tmp.path(), "echo", "0.1.0");
-    let mut registry = ModuleRegistry::scan(tmp.path());
+    let registry = ModuleRegistry::scan(tmp.path());
     let mut host = Host::new(registry);
     host.connect_enabled();
     assert!(tools_list(&mut host, 1).contains(&"echo.echo".to_string()));
