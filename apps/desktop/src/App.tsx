@@ -50,6 +50,7 @@ import { TitleBar } from './components/Layout/TitleBar';
 import AppsView from './components/apps/AppsView';
 import StandaloneAppView from './components/apps/StandaloneAppView';
 import { View, ViewOptions } from './utils/navigationUtils';
+import { MODULES_ENABLED } from './featureFlags';
 
 import { useNavigation } from './hooks/useNavigation';
 import { errorMessage } from './utils/conversionUtils';
@@ -695,7 +696,7 @@ export function AppInner() {
               <Route path="schedules" element={<SchedulesRoute />} />
               <Route path="recipes" element={<RecipesRoute />} />
               <Route path="skills" element={<SkillsRoute />} />
-              <Route path="modules" element={<ModulesRoute />} />
+              {MODULES_ENABLED ? <Route path="modules" element={<ModulesRoute />} /> : null}
               <Route path="permission" element={<PermissionRoute />} />
             </Route>
           </Routes>

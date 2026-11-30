@@ -8,7 +8,8 @@ import {
   setConfigExtensionEnabled,
 } from '../acp/extensions';
 import { pruneDeprecatedBundledExtensions, syncBundledExtensions } from './settings/extensions';
-import { ensureModulesBridge } from './settings/extensions/modules-bridge';
+import { MODULES_ENABLED } from '../featureFlags';
+import { ensureModulesBridge, retireModulesBridge } from './settings/extensions/modules-bridge';
 import { nameToKey } from './settings/extensions/utils';
 import type { ExtensionConfig } from '../types/extensions';
 import type { ProviderDetails } from '../types/providers';
@@ -191,22 +192,14 @@ export const ConfigProvider: React.FC<ConfigProviderProps> = ({ children }) => {
           await removeConfigExtension(configKey);
         };
         extensions = await pruneDeprecatedBundledExtensions(extensions, removeExtensionForSync);
-        // 诊断：模块桥注册链路（主进程 stdout 可见）
-        try {
-          void window.electron.modules?.debugLog?.(
-            `extensions-sync: pruned, ${extensions.length} extensions, start bundled sync`
-          );
-        } catch {
-          /* 诊断通道不可用 */
-        }
         await syncBundledExtensions(extensions, addExtensionForSync);
-        try {
-          void window.electron.modules?.debugLog?.('extensions-sync: bundled done, ensure bridge');
-        } catch {
-          /* 诊断通道不可用 */
+        // 模块能力目前默认关闭（见 featureFlags.ts）：开启时注册 hx-modules 桥，
+        // 关闭时清掉历史版本留下的条目，避免引擎继续拉起不再使用的桥接进程。
+        if (MODULES_ENABLED) {
+          await ensureModulesBridge(extensions, addExtensionForSync, removeExtensionForSync);
+        } else {
+          await retireModulesBridge(extensions, removeExtensionForSync);
         }
-        // Crane 模块桥：把 hx-mcp-bridge 作为唯一的模块聚合 MCP server 注册进引擎
-        await ensureModulesBridge(extensions, addExtensionForSync, removeExtensionForSync);
         // Reload extensions after sync
         const refreshedResponse = await getConfiguredExtensions();
         extensions = refreshedResponse.extensions;

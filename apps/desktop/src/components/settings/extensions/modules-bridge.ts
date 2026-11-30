@@ -8,6 +8,25 @@ import { nameToKey } from './utils';
 
 export const MODULES_EXTENSION_NAME = 'hx-modules';
 
+/**
+ * 模块能力关闭时清理历史注册：早期版本把 hx-mcp-bridge 注册成了引擎扩展，
+ * 只关掉「注册逻辑」而不删条目，引擎仍会继续拉起这个进程。
+ */
+export async function retireModulesBridge(
+  existingExtensions: FixedExtensionEntry[],
+  removeExtensionFn: (configKey: string) => Promise<void>
+): Promise<void> {
+  const key = nameToKey(MODULES_EXTENSION_NAME);
+  if (!existingExtensions.some((ext) => nameToKey(ext.name) === key)) {
+    return;
+  }
+  try {
+    await removeExtensionFn(key);
+  } catch (error) {
+    console.error('[modules-bridge] 清理 hx-modules 扩展失败:', error);
+  }
+}
+
 export async function ensureModulesBridge(
   existingExtensions: FixedExtensionEntry[],
   addExtensionFn: (name: string, config: ExtensionConfig, enabled: boolean) => Promise<void>,

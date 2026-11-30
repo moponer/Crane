@@ -12,6 +12,7 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import type { IntlShape, MessageDescriptor } from 'react-intl';
 import { defineMessages } from '../i18n';
+import { MODULES_ENABLED } from '../featureFlags';
 
 export interface NavItem {
   id: string;
@@ -20,8 +21,7 @@ export interface NavItem {
   icon: LucideIcon;
 }
 
-/** Top-level nav items (excluding Settings which is pinned to the bottom). */
-export const NAV_ITEMS: NavItem[] = [
+const ALL_NAV_ITEMS: NavItem[] = [
   { id: 'home', path: '/', label: 'New Chat', icon: MessageSquarePlus },
   { id: 'recipes', path: '/recipes', label: 'Recipes', icon: FileText },
   { id: 'skills', path: '/skills', label: 'Skills', icon: Zap },
@@ -31,6 +31,11 @@ export const NAV_ITEMS: NavItem[] = [
   { id: 'extensions', path: '/extensions', label: 'Extensions', icon: Puzzle },
   { id: 'sessions', path: '/sessions', label: 'Session History', icon: History },
 ];
+
+/** Top-level nav items (excluding Settings which is pinned to the bottom). */
+export const NAV_ITEMS: NavItem[] = ALL_NAV_ITEMS.filter(
+  (item) => MODULES_ENABLED || item.id !== 'modules'
+);
 
 /** Settings is rendered separately, pinned to the bottom of the sidebar. */
 export const SETTINGS_NAV_ITEM: NavItem = {

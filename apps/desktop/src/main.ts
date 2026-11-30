@@ -31,6 +31,7 @@ import { installBackendCertificateVerifiers } from './backendCertificateVerifier
 import { configureProxy } from './proxy';
 import { startGooseServe } from './gooseServe';
 import { registerModulesIpc } from './modulesSystem';
+import { MODULES_ENABLED } from './featureFlags';
 import { getLoginShellPath } from './loginShellPath';
 import { GooseServeLeaseRegistry, type GooseServeLease } from './gooseServeLeaseRegistry';
 import { normalizeAcpHttpBaseUrl } from './acp/url';
@@ -66,7 +67,11 @@ import {
   readSelectedRecipe,
 } from './desktopFileAccess';
 import { getTrayIconFilename, getWindowIconFilename, resolveIconPath } from './utils/windowIcon';
-import { initScreenshotController, startScreenshotCapture, isScreenshotWindow } from './screenshot/main';
+import {
+  initScreenshotController,
+  startScreenshotCapture,
+  isScreenshotWindow,
+} from './screenshot/main';
 
 // 图标目录候选（按优先级）：打包后 extraResource 落在 resources/images；
 // 开发态是 src/images。`__dirname/../images` 仅作兜底。
@@ -234,8 +239,7 @@ function getSettings(): Settings {
       ...defaultSettings,
       ...stored,
       // 旧版本把语言存成 'system'；现在产品默认中文，读取时就归一为 zh-CN。
-      language:
-        stored.language && stored.language !== 'system' ? stored.language : 'zh-CN',
+      language: stored.language && stored.language !== 'system' ? stored.language : 'zh-CN',
       externalGoosed: {
         ...defaultSettings.externalGoosed,
         ...(stored.externalGoosed ?? {}),
@@ -1640,8 +1644,7 @@ const createTray = () => {
   const trayIconName = getTrayIconFilename(process.platform);
   // 先找各平台图标，再兜底找模板图标（保证老资源布局也能起托盘）。
   const iconPath =
-    resolveIconPath(trayIconName, iconDirs()) ??
-    resolveIconPath('iconTemplate.png', iconDirs());
+    resolveIconPath(trayIconName, iconDirs()) ?? resolveIconPath('iconTemplate.png', iconDirs());
 
   if (!iconPath) {
     console.warn('[Main] Tray icon not found. App will continue without system tray.');
@@ -1988,10 +1991,45 @@ const PREVIEW_IMAGE_MIME: Record<string, string> = {
 };
 
 const PREVIEW_TEXT_EXT = new Set([
-  '.md', '.markdown', '.txt', '.log', '.json', '.jsonc', '.yml', '.yaml', '.toml', '.ini',
-  '.env', '.css', '.scss', '.less', '.html', '.htm', '.xml', '.js', '.jsx', '.mjs', '.cjs',
-  '.ts', '.tsx', '.py', '.rs', '.go', '.java', '.c', '.h', '.cpp', '.hpp', '.cs', '.sh',
-  '.bash', '.ps1', '.sql', '.graphql', '.vue', '.svelte',
+  '.md',
+  '.markdown',
+  '.txt',
+  '.log',
+  '.json',
+  '.jsonc',
+  '.yml',
+  '.yaml',
+  '.toml',
+  '.ini',
+  '.env',
+  '.css',
+  '.scss',
+  '.less',
+  '.html',
+  '.htm',
+  '.xml',
+  '.js',
+  '.jsx',
+  '.mjs',
+  '.cjs',
+  '.ts',
+  '.tsx',
+  '.py',
+  '.rs',
+  '.go',
+  '.java',
+  '.c',
+  '.h',
+  '.cpp',
+  '.hpp',
+  '.cs',
+  '.sh',
+  '.bash',
+  '.ps1',
+  '.sql',
+  '.graphql',
+  '.vue',
+  '.svelte',
 ]);
 
 ipcMain.handle('preview:read', async (_event, filePath: string, baseDir?: string) => {
@@ -2135,7 +2173,11 @@ ipcMain.handle('get-acp-url', async (event) => {
 });
 
 // Crane 模块系统（hx-module）：模块页的数据面与 hx-mod 变更面。
-registerModulesIpc();
+// 模块能力默认关闭（见 featureFlags.ts）：关闭时不注册模块 IPC，
+// 渲染层的模块页与其路由也随之不出现。
+if (MODULES_ENABLED) {
+  registerModulesIpc();
+}
 
 // 自绘标题栏的窗口控制（frame:false 后原生按钮没了）。
 ipcMain.on('window-controls:minimize', (event) => {
