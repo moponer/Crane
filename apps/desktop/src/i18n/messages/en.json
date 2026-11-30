@@ -3144,10 +3144,16 @@
     "defaultMessage": "Connect to a Provider"
   },
   "providerSelector.connectProviderDescription": {
-    "defaultMessage": "Connect OpenAI, Anthropic, Google, etc"
+    "defaultMessage": "Connect OpenAI, Anthropic, Google, Ollama, or another provider"
   },
   "providerSelector.localModelDescription": {
     "defaultMessage": "Download a model and run it on this device. No API key or account needed."
+  },
+  "providerSelector.ollamaDetected": {
+    "defaultMessage": "Ollama detected on this machine"
+  },
+  "providerSelector.ollamaDetectedDescription": {
+    "defaultMessage": "Choose “Connect to a Provider” → Ollama. The default host http://localhost:11434 usually works."
   },
   "providerSelector.selectProvider": {
     "defaultMessage": "Select a provider"
@@ -4046,11 +4052,23 @@
   "sessionActionsHeader.cacheHit": {
     "defaultMessage": "Cache hit"
   },
+  "sessionActionsHeader.cacheRead": {
+    "defaultMessage": "Cache read"
+  },
+  "sessionActionsHeader.cacheWrite": {
+    "defaultMessage": "Cache write"
+  },
   "sessionActionsHeader.cancel": {
     "defaultMessage": "Cancel"
   },
   "sessionActionsHeader.close": {
     "defaultMessage": "Close"
+  },
+  "sessionActionsHeader.contextLabel": {
+    "defaultMessage": "Extensions & skills"
+  },
+  "sessionActionsHeader.contextLoading": {
+    "defaultMessage": "Loading…"
   },
   "sessionActionsHeader.copiedJson": {
     "defaultMessage": "Session JSON copied"
@@ -4076,8 +4094,14 @@
   "sessionActionsHeader.duplicated": {
     "defaultMessage": "Session duplicated"
   },
+  "sessionActionsHeader.extensionsLabel": {
+    "defaultMessage": "Extensions & MCP"
+  },
   "sessionActionsHeader.fullTextTitle": {
     "defaultMessage": "Text value"
+  },
+  "sessionActionsHeader.inputTokens": {
+    "defaultMessage": "Input"
   },
   "sessionActionsHeader.jsonFailed": {
     "defaultMessage": "Failed to load session JSON: {error}"
@@ -4093,6 +4117,15 @@
   },
   "sessionActionsHeader.modelInteractionsTitle": {
     "defaultMessage": "Recent model interactions"
+  },
+  "sessionActionsHeader.noExtensions": {
+    "defaultMessage": "No extensions enabled in this session"
+  },
+  "sessionActionsHeader.noSkills": {
+    "defaultMessage": "No skills available"
+  },
+  "sessionActionsHeader.outputTokens": {
+    "defaultMessage": "Output"
   },
   "sessionActionsHeader.renameFailed": {
     "defaultMessage": "Failed to rename session: {error}"
@@ -4114,6 +4147,21 @@
   },
   "sessionActionsHeader.saving": {
     "defaultMessage": "Saving..."
+  },
+  "sessionActionsHeader.sessionCost": {
+    "defaultMessage": "Cost"
+  },
+  "sessionActionsHeader.skillsLabel": {
+    "defaultMessage": "Skills"
+  },
+  "sessionActionsHeader.tokenUsageTitle": {
+    "defaultMessage": "Token usage"
+  },
+  "sessionActionsHeader.toolsCount": {
+    "defaultMessage": "{count,plural,one{# tool} other{# tools}}"
+  },
+  "sessionActionsHeader.totalTokens": {
+    "defaultMessage": "Total"
   },
   "sessionActionsHeader.viewJson": {
     "defaultMessage": "View session JSON"

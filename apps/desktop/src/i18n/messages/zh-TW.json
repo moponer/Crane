@@ -3167,10 +3167,16 @@
     "defaultMessage": "連線到提供者"
   },
   "providerSelector.connectProviderDescription": {
-    "defaultMessage": "連線到 OpenAI、Anthropic、Google 等"
+    "defaultMessage": "接入 OpenAI、Anthropic、Google、Ollama 或其他供應商"
   },
   "providerSelector.localModelDescription": {
     "defaultMessage": "下載模型並完全在您的電腦上執行。無需 API 金鑰，無需帳號。"
+  },
+  "providerSelector.ollamaDetected": {
+    "defaultMessage": "偵測到本機 Ollama"
+  },
+  "providerSelector.ollamaDetectedDescription": {
+    "defaultMessage": "選擇「Connect to a Provider」→ Ollama，Host 預設 http://localhost:11434 即可。"
   },
   "providerSelector.selectProvider": {
     "defaultMessage": "選取提供者"
@@ -4069,11 +4075,27 @@
   "sessionActionsHeader.cacheHit": {
     "defaultMessage": "快取命中"
   },
+  "sessionActionsHeader.cacheRead": {
+    "id": "sessionActionsHeader.cacheRead",
+    "defaultMessage": "快取讀取"
+  },
+  "sessionActionsHeader.cacheWrite": {
+    "id": "sessionActionsHeader.cacheWrite",
+    "defaultMessage": "快取寫入"
+  },
   "sessionActionsHeader.cancel": {
     "defaultMessage": "取消"
   },
   "sessionActionsHeader.close": {
     "defaultMessage": "關閉"
+  },
+  "sessionActionsHeader.contextLabel": {
+    "id": "sessionActionsHeader.contextLabel",
+    "defaultMessage": "擴充與技能"
+  },
+  "sessionActionsHeader.contextLoading": {
+    "id": "sessionActionsHeader.contextLoading",
+    "defaultMessage": "載入中…"
   },
   "sessionActionsHeader.copiedJson": {
     "defaultMessage": "工作階段 JSON 已複製"
@@ -4099,8 +4121,16 @@
   "sessionActionsHeader.duplicated": {
     "defaultMessage": "工作階段已複製"
   },
+  "sessionActionsHeader.extensionsLabel": {
+    "id": "sessionActionsHeader.extensionsLabel",
+    "defaultMessage": "擴充與 MCP"
+  },
   "sessionActionsHeader.fullTextTitle": {
     "defaultMessage": "文字值"
+  },
+  "sessionActionsHeader.inputTokens": {
+    "id": "sessionActionsHeader.inputTokens",
+    "defaultMessage": "輸入"
   },
   "sessionActionsHeader.jsonFailed": {
     "defaultMessage": "載入工作階段 JSON 失敗：{error}"
@@ -4116,6 +4146,18 @@
   },
   "sessionActionsHeader.modelInteractionsTitle": {
     "defaultMessage": "最近的模型互動"
+  },
+  "sessionActionsHeader.noExtensions": {
+    "id": "sessionActionsHeader.noExtensions",
+    "defaultMessage": "此工作階段未啟用任何擴充"
+  },
+  "sessionActionsHeader.noSkills": {
+    "id": "sessionActionsHeader.noSkills",
+    "defaultMessage": "沒有可用技能"
+  },
+  "sessionActionsHeader.outputTokens": {
+    "id": "sessionActionsHeader.outputTokens",
+    "defaultMessage": "輸出"
   },
   "sessionActionsHeader.renameFailed": {
     "defaultMessage": "重新命名工作階段失敗：{error}"
@@ -4137,6 +4179,26 @@
   },
   "sessionActionsHeader.saving": {
     "defaultMessage": "正在儲存…"
+  },
+  "sessionActionsHeader.sessionCost": {
+    "id": "sessionActionsHeader.sessionCost",
+    "defaultMessage": "費用"
+  },
+  "sessionActionsHeader.skillsLabel": {
+    "id": "sessionActionsHeader.skillsLabel",
+    "defaultMessage": "技能"
+  },
+  "sessionActionsHeader.tokenUsageTitle": {
+    "id": "sessionActionsHeader.tokenUsageTitle",
+    "defaultMessage": "Token 用量"
+  },
+  "sessionActionsHeader.toolsCount": {
+    "id": "sessionActionsHeader.toolsCount",
+    "defaultMessage": "{count, plural, other {# 個工具}}"
+  },
+  "sessionActionsHeader.totalTokens": {
+    "id": "sessionActionsHeader.totalTokens",
+    "defaultMessage": "總計"
   },
   "sessionActionsHeader.viewJson": {
     "defaultMessage": "檢視工作階段 JSON"

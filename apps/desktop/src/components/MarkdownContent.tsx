@@ -134,6 +134,90 @@ function rehypePerBlockDirection(): (tree: HastNode) => void {
   };
 }
 
+// Terminal-style plain-text rendering: diff patches and log-like output get
+// line-based coloring instead of the monochrome fallback, so untagged blocks
+// still read like a colored terminal.
+type TerminalLineKind = 'add' | 'del' | 'meta' | 'error' | 'warn' | 'info' | 'plain';
+
+function classifyDiffLine(line: string): TerminalLineKind {
+  if (/^(\+\+\+|---)/.test(line)) return 'meta';
+  if (/^@@/.test(line)) return 'meta';
+  if (/^\+/.test(line)) return 'add';
+  if (/^-/.test(line)) return 'del';
+  return 'plain';
+}
+
+function looksLikeDiff(text: string): boolean {
+  const lines = text.split('\n').filter((l) => l.trim() !== '');
+  if (lines.length === 0) return false;
+  const markers = lines.filter((l) => /^(\+|-|@@)/.test(l));
+  return markers.length >= Math.max(3, lines.length * 0.4);
+}
+
+const TERMINAL_LINE_CLASS: Record<TerminalLineKind, string> = {
+  add: 'text-text-success',
+  del: 'text-text-danger',
+  meta: 'text-text-info',
+  error: 'text-text-danger font-medium',
+  warn: 'text-text-warning',
+  info: 'text-text-secondary',
+  plain: 'text-text-primary',
+};
+
+function TerminalBlock({ text, isDiff }: { text: string; isDiff: boolean }) {
+  const lines = text.split('\n');
+  if (isDiff) {
+    return (
+      <div
+        dir="ltr"
+        className="w-full bg-background-secondary/50 px-3 py-2 font-mono text-[13px] leading-relaxed"
+      >
+        {lines.map((line, i) => (
+          <div
+            key={i}
+            className={`whitespace-pre-wrap break-all ${TERMINAL_LINE_CLASS[classifyDiffLine(line)]}`}
+          >
+            {line || ' '}
+          </div>
+        ))}
+      </div>
+    );
+  }
+  // Log-style output: keep lines in the default color and only tint the
+  // level keyword itself, so colored text stays unobtrusive.
+  const levelRe = /\b(ERROR|ERR|FATAL|PANIC|WARN|WARNING|INFO|DEBUG|TRACE)\b/i;
+  return (
+    <div
+      dir="ltr"
+      className="w-full bg-background-secondary/50 px-3 py-2 font-mono text-[13px] leading-relaxed"
+    >
+      {lines.map((line, i) => {
+        const match = levelRe.exec(line);
+        if (!match) {
+          return (
+            <div key={i} className="whitespace-pre-wrap break-all text-text-primary">
+              {line || ' '}
+            </div>
+          );
+        }
+        const level = match[1];
+        const kind: TerminalLineKind = /^(ERR|ERROR|FATAL|PANIC)$/i.test(level)
+          ? 'error'
+          : /^(WARN|WARNING)$/i.test(level)
+            ? 'warn'
+            : 'info';
+        return (
+          <div key={i} className="whitespace-pre-wrap break-all text-text-primary">
+            {line.slice(0, match.index)}
+            <span className={TERMINAL_LINE_CLASS[kind]}>{level}</span>
+            {line.slice(match.index + level.length)}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 // Memoized CodeBlock component to prevent re-rendering when props haven't changed
 const CodeBlock = memo(function CodeBlock({
   language,
@@ -177,6 +261,17 @@ const CodeBlock = memo(function CodeBlock({
 
     if (isLargeCodeBlock) {
       console.log(`Large code block detected (${children.length} chars), consider optimization`);
+    }
+
+    // Untagged blocks fall through Prism with language 'text' and render
+    // monochrome. Route diff patches to a colored diff view and other plain
+    // text to a terminal-style log view instead.
+    if (language === 'text' || language === 'plain' || language === 'plaintext') {
+      const isDiff = looksLikeDiff(children);
+      const hasLogLevels = /\b(ERROR|WARN|INFO|DEBUG)\b/i.test(children);
+      if (isDiff || hasLogLevels) {
+        return <TerminalBlock text={children} isDiff={isDiff} />;
+      }
     }
 
     return (

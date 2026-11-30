@@ -3149,6 +3149,12 @@
   "providerSelector.localModelDescription": {
     "defaultMessage": "एक मॉडल डाउनलोड करें और पूरी तरह से अपनी मशीन पर चलाएं। कोई API कुंजी नहीं, कोई खाता नहीं।"
   },
+  "providerSelector.ollamaDetected": {
+    "defaultMessage": "Ollama detected on this machine"
+  },
+  "providerSelector.ollamaDetectedDescription": {
+    "defaultMessage": "Choose “Connect to a Provider” → Ollama. The default host http://localhost:11434 usually works."
+  },
   "providerSelector.selectProvider": {
     "defaultMessage": "एक प्रदाता चुनें"
   },
@@ -4046,11 +4052,23 @@
   "sessionActionsHeader.cacheHit": {
     "defaultMessage": "Cache hit"
   },
+  "sessionActionsHeader.cacheRead": {
+    "defaultMessage": "Cache read"
+  },
+  "sessionActionsHeader.cacheWrite": {
+    "defaultMessage": "Cache write"
+  },
   "sessionActionsHeader.cancel": {
     "defaultMessage": "रद्द करें"
   },
   "sessionActionsHeader.close": {
     "defaultMessage": "बंद करें"
+  },
+  "sessionActionsHeader.contextLabel": {
+    "defaultMessage": "Extensions & skills"
+  },
+  "sessionActionsHeader.contextLoading": {
+    "defaultMessage": "Loading…"
   },
   "sessionActionsHeader.copiedJson": {
     "defaultMessage": "सत्र JSON कॉपी किया गया"
@@ -4076,8 +4094,14 @@
   "sessionActionsHeader.duplicated": {
     "defaultMessage": "सत्र डुप्लिकेट किया गया"
   },
+  "sessionActionsHeader.extensionsLabel": {
+    "defaultMessage": "Extensions & MCP"
+  },
   "sessionActionsHeader.fullTextTitle": {
     "defaultMessage": "टेक्स्ट मान"
+  },
+  "sessionActionsHeader.inputTokens": {
+    "defaultMessage": "Input"
   },
   "sessionActionsHeader.jsonFailed": {
     "defaultMessage": "सत्र JSON लोड करने में विफल: {error}"
@@ -4093,6 +4117,15 @@
   },
   "sessionActionsHeader.modelInteractionsTitle": {
     "defaultMessage": "हाल की मॉडल इंटरैक्शन"
+  },
+  "sessionActionsHeader.noExtensions": {
+    "defaultMessage": "No extensions enabled in this session"
+  },
+  "sessionActionsHeader.noSkills": {
+    "defaultMessage": "No skills available"
+  },
+  "sessionActionsHeader.outputTokens": {
+    "defaultMessage": "Output"
   },
   "sessionActionsHeader.renameFailed": {
     "defaultMessage": "सत्र का नाम बदलने में विफल: {error}"
@@ -4114,6 +4147,21 @@
   },
   "sessionActionsHeader.saving": {
     "defaultMessage": "सहेजा जा रहा है..."
+  },
+  "sessionActionsHeader.sessionCost": {
+    "defaultMessage": "Cost"
+  },
+  "sessionActionsHeader.skillsLabel": {
+    "defaultMessage": "Skills"
+  },
+  "sessionActionsHeader.tokenUsageTitle": {
+    "defaultMessage": "Token usage"
+  },
+  "sessionActionsHeader.toolsCount": {
+    "defaultMessage": "{count,plural,one{# tool} other{# tools}}"
+  },
+  "sessionActionsHeader.totalTokens": {
+    "defaultMessage": "Total"
   },
   "sessionActionsHeader.viewJson": {
     "defaultMessage": "सत्र JSON देखें"

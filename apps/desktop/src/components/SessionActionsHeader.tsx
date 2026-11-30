@@ -9,6 +9,7 @@ import {
   FileJson,
   LoaderCircle,
   MoreHorizontal,
+  Plug,
 } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { AppEvents } from '../constants/events';
@@ -16,6 +17,8 @@ import { defineMessages, useIntl } from '../i18n';
 import { getDiagnosticsReport } from '../acp/diagnostics';
 import { acpExportSession, acpForkSession, acpRenameSession } from '../acp/sessions';
 import { getSessionDisplayName } from '../sessions';
+import { getSessionExtensions, type SessionExtension } from '../acp/session-extensions';
+import { listSkillSources } from '../acp/sources';
 import SessionModeMenu from './sessions/SessionModeMenu';
 import type { Session } from '../types/session';
 import { errorMessage } from '../utils/conversionUtils';
@@ -26,6 +29,8 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from './ui/dropdown-menu';
 
@@ -133,6 +138,62 @@ const i18n = defineMessages({
   copyText: {
     id: 'sessionActionsHeader.copyText',
     defaultMessage: 'Copy text',
+  },
+  tokenUsageTitle: {
+    id: 'sessionActionsHeader.tokenUsageTitle',
+    defaultMessage: 'Token usage',
+  },
+  cacheRead: {
+    id: 'sessionActionsHeader.cacheRead',
+    defaultMessage: 'Cache read',
+  },
+  cacheWrite: {
+    id: 'sessionActionsHeader.cacheWrite',
+    defaultMessage: 'Cache write',
+  },
+  inputTokens: {
+    id: 'sessionActionsHeader.inputTokens',
+    defaultMessage: 'Input',
+  },
+  outputTokens: {
+    id: 'sessionActionsHeader.outputTokens',
+    defaultMessage: 'Output',
+  },
+  totalTokens: {
+    id: 'sessionActionsHeader.totalTokens',
+    defaultMessage: 'Total',
+  },
+  sessionCost: {
+    id: 'sessionActionsHeader.sessionCost',
+    defaultMessage: 'Cost',
+  },
+  contextLabel: {
+    id: 'sessionActionsHeader.contextLabel',
+    defaultMessage: 'Extensions & skills',
+  },
+  extensionsLabel: {
+    id: 'sessionActionsHeader.extensionsLabel',
+    defaultMessage: 'Extensions & MCP',
+  },
+  skillsLabel: {
+    id: 'sessionActionsHeader.skillsLabel',
+    defaultMessage: 'Skills',
+  },
+  noExtensions: {
+    id: 'sessionActionsHeader.noExtensions',
+    defaultMessage: 'No extensions enabled in this session',
+  },
+  noSkills: {
+    id: 'sessionActionsHeader.noSkills',
+    defaultMessage: 'No skills available',
+  },
+  toolsCount: {
+    id: 'sessionActionsHeader.toolsCount',
+    defaultMessage: '{count, plural, one {# tool} other {# tools}}',
+  },
+  contextLoading: {
+    id: 'sessionActionsHeader.contextLoading',
+    defaultMessage: 'Loading…',
   },
   copiedText: {
     id: 'sessionActionsHeader.copiedText',
@@ -368,6 +429,10 @@ export default function SessionActionsHeader({
   const [isModelInteractionsLoading, setIsModelInteractionsLoading] = useState(false);
   const [isDuplicating, setIsDuplicating] = useState(false);
   const [fullTextSelection, setFullTextSelection] = useState<FullTextSelection | null>(null);
+  const [contextOpen, setContextOpen] = useState(false);
+  const [contextLoading, setContextLoading] = useState(false);
+  const [sessionExtensions, setSessionExtensions] = useState<SessionExtension[] | null>(null);
+  const [skillNames, setSkillNames] = useState<string[] | null>(null);
   const jsonLoadRequestId = useRef(0);
 
   const title = useMemo(() => (session ? getSessionDisplayName(session) : ''), [session]);
@@ -527,6 +592,24 @@ export default function SessionActionsHeader({
     }
   }, []);
 
+  const handleContextOpen = useCallback(
+    async (open: boolean) => {
+      setContextOpen(open);
+      if (!open || !session || contextLoading) return;
+      setContextLoading(true);
+      const [extensionsResult, skillsResult] = await Promise.allSettled([
+        getSessionExtensions(session.id),
+        listSkillSources(session.working_dir),
+      ]);
+      setSessionExtensions(extensionsResult.status === 'fulfilled' ? extensionsResult.value : []);
+      setSkillNames(
+        skillsResult.status === 'fulfilled' ? skillsResult.value.map((entry) => entry.name) : []
+      );
+      setContextLoading(false);
+    },
+    [contextLoading, session]
+  );
+
   const handleRenameKeyDown = useCallback(
     (event: KeyboardEvent<HTMLInputElement>) => {
       if (event.key === 'Enter') {
@@ -567,7 +650,9 @@ export default function SessionActionsHeader({
             {projectInitial}
           </span>
           {projectName ? (
-            <span className="hidden truncate text-xs text-text-tertiary sm:inline">{projectName} /</span>
+            <span className="hidden truncate text-xs text-text-tertiary sm:inline">
+              {projectName} /
+            </span>
           ) : null}
           <span
             className="max-w-[min(28rem,40vw)] truncate text-xs font-semibold text-text-primary"
@@ -587,69 +672,158 @@ export default function SessionActionsHeader({
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-56">
-            <DropdownMenuItem onSelect={() => setTimeout(() => setIsRenameOpen(true), 0)}>
-              <Edit2 className="size-4" />
-              {intl.formatMessage(i18n.renameSession)}
-            </DropdownMenuItem>
-            <DropdownMenuItem disabled={isDuplicating} onSelect={() => void handleDuplicate()}>
-              {isDuplicating ? (
-                <LoaderCircle className="size-4 animate-spin" />
-              ) : (
-                <Copy className="size-4" />
-              )}
-              {intl.formatMessage(i18n.duplicateSession)}
-            </DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => void handleViewJson()}>
-              {isJsonLoading ? (
-                <LoaderCircle className="size-4 animate-spin" />
-              ) : (
-                <FileJson className="size-4" />
-              )}
-              {intl.formatMessage(i18n.viewJson)}
-            </DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => void handleViewModelInteractions()}>
-              {isModelInteractionsLoading ? (
-                <LoaderCircle className="size-4 animate-spin" />
-              ) : (
-                <Activity className="size-4" />
-              )}
-              {intl.formatMessage(i18n.viewModelInteractions)}
-            </DropdownMenuItem>
-          </DropdownMenuContent>
+              <DropdownMenuItem onSelect={() => setTimeout(() => setIsRenameOpen(true), 0)}>
+                <Edit2 className="size-4" />
+                {intl.formatMessage(i18n.renameSession)}
+              </DropdownMenuItem>
+              <DropdownMenuItem disabled={isDuplicating} onSelect={() => void handleDuplicate()}>
+                {isDuplicating ? (
+                  <LoaderCircle className="size-4 animate-spin" />
+                ) : (
+                  <Copy className="size-4" />
+                )}
+                {intl.formatMessage(i18n.duplicateSession)}
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => void handleViewJson()}>
+                {isJsonLoading ? (
+                  <LoaderCircle className="size-4 animate-spin" />
+                ) : (
+                  <FileJson className="size-4" />
+                )}
+                {intl.formatMessage(i18n.viewJson)}
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => void handleViewModelInteractions()}>
+                {isModelInteractionsLoading ? (
+                  <LoaderCircle className="size-4 animate-spin" />
+                ) : (
+                  <Activity className="size-4" />
+                )}
+                {intl.formatMessage(i18n.viewModelInteractions)}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
           </DropdownMenu>
         </div>
 
-        {cacheRate !== null ? (
-          <div
-            className="flex shrink-0 items-center gap-1.5"
-            title={`${cachedTokens.toLocaleString()} / ${cacheBase.toLocaleString()}`}
-          >
-            <svg viewBox="0 0 20 20" className="size-4 -rotate-90" aria-hidden="true">
-              <circle
-                cx="10"
-                cy="10"
-                r="8"
-                fill="none"
-                stroke="var(--color-border-primary)"
-                strokeWidth="2.5"
-              />
-              <circle
-                cx="10"
-                cy="10"
-                r="8"
-                fill="none"
-                stroke="var(--color-text-info)"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeDasharray={`${(cacheRate / 100) * 50.27} 50.27`}
-              />
-            </svg>
-            <span className="text-xs font-medium text-text-primary">{cacheRate}%</span>
-            <span className="hidden text-xs text-text-tertiary sm:inline">
-              {intl.formatMessage(i18n.cacheHit)}
-            </span>
-          </div>
-        ) : null}
+        <div className="flex shrink-0 items-center gap-1">
+          {cacheRate !== null ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  className="no-drag flex shrink-0 items-center gap-1.5 rounded-md px-1.5 py-1 transition-colors hover:bg-background-secondary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring-info"
+                  title={intl.formatMessage(i18n.tokenUsageTitle)}
+                >
+                  <svg viewBox="0 0 20 20" className="size-4 -rotate-90" aria-hidden="true">
+                    <circle
+                      cx="10"
+                      cy="10"
+                      r="8"
+                      fill="none"
+                      stroke="var(--color-border-primary)"
+                      strokeWidth="2.5"
+                    />
+                    <circle
+                      cx="10"
+                      cy="10"
+                      r="8"
+                      fill="none"
+                      stroke="var(--color-text-info)"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeDasharray={`${(cacheRate / 100) * 50.27} 50.27`}
+                    />
+                  </svg>
+                  <span className="text-xs font-medium text-text-primary">{cacheRate}%</span>
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-60 p-2">
+                <DropdownMenuLabel>{intl.formatMessage(i18n.tokenUsageTitle)}</DropdownMenuLabel>
+                {[
+                  [intl.formatMessage(i18n.cacheHit), cachedTokens],
+                  [intl.formatMessage(i18n.cacheWrite), usage?.cache_write_input_tokens ?? 0],
+                  [intl.formatMessage(i18n.inputTokens), inputTokens],
+                  [intl.formatMessage(i18n.outputTokens), usage?.output_tokens ?? 0],
+                  [intl.formatMessage(i18n.totalTokens), usage?.total_tokens ?? 0],
+                ].map(([label, value]) => (
+                  <div key={label} className="flex items-center justify-between px-2 py-1 text-xs">
+                    <span className="text-text-secondary">{label}</span>
+                    <span className="font-mono text-text-primary">
+                      {Number(value ?? 0).toLocaleString()}
+                    </span>
+                  </div>
+                ))}
+                {session?.accumulated_cost ? (
+                  <div className="flex items-center justify-between border-t border-border-primary px-2 py-1 text-xs">
+                    <span className="text-text-secondary">
+                      {intl.formatMessage(i18n.sessionCost)}
+                    </span>
+                    <span className="font-mono text-text-primary">
+                      {session.accumulated_cost.toFixed(4)}
+                    </span>
+                  </div>
+                ) : null}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : null}
+          <DropdownMenu open={contextOpen} onOpenChange={(open) => void handleContextOpen(open)}>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                className="no-drag grid size-7 shrink-0 place-items-center rounded-md text-text-secondary transition-colors hover:bg-background-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring-info"
+                title={intl.formatMessage(i18n.contextLabel)}
+                aria-label={intl.formatMessage(i18n.contextLabel)}
+              >
+                <Plug className="size-3.5" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="max-h-80 w-72 overflow-auto p-2">
+              {contextLoading ? (
+                <div className="flex items-center gap-2 px-2 py-3 text-xs text-text-secondary">
+                  <LoaderCircle className="size-3.5 animate-spin" />
+                  {intl.formatMessage(i18n.contextLoading)}
+                </div>
+              ) : (
+                <>
+                  <DropdownMenuLabel>{intl.formatMessage(i18n.extensionsLabel)}</DropdownMenuLabel>
+                  {(sessionExtensions ?? []).length === 0 ? (
+                    <div className="px-2 py-1 text-xs text-text-tertiary">
+                      {intl.formatMessage(i18n.noExtensions)}
+                    </div>
+                  ) : (
+                    (sessionExtensions ?? []).map((ext) => (
+                      <div
+                        key={ext.extensionKey}
+                        className="flex items-center justify-between gap-2 px-2 py-1"
+                      >
+                        <span className="truncate text-xs text-text-primary">{ext.name}</span>
+                        <span className="shrink-0 text-[10px] text-text-tertiary">
+                          {ext.available_tools?.length
+                            ? intl.formatMessage(i18n.toolsCount, {
+                                count: ext.available_tools.length,
+                              })
+                            : ext.type}
+                        </span>
+                      </div>
+                    ))
+                  )}
+                  <DropdownMenuSeparator />
+                  <DropdownMenuLabel>{intl.formatMessage(i18n.skillsLabel)}</DropdownMenuLabel>
+                  {(skillNames ?? []).length === 0 ? (
+                    <div className="px-2 py-1 text-xs text-text-tertiary">
+                      {intl.formatMessage(i18n.noSkills)}
+                    </div>
+                  ) : (
+                    (skillNames ?? []).map((name) => (
+                      <div key={name} className="truncate px-2 py-1 text-xs text-text-primary">
+                        {name}
+                      </div>
+                    ))
+                  )}
+                </>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </div>
 
       <Dialog open={isRenameOpen} onOpenChange={setIsRenameOpen}>

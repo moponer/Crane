@@ -3149,6 +3149,12 @@
   "providerSelector.localModelDescription": {
     "defaultMessage": "Baixe um modelo e execute-o inteiramente na sua máquina. Sem chaves de API, sem contas."
   },
+  "providerSelector.ollamaDetected": {
+    "defaultMessage": "Ollama detected on this machine"
+  },
+  "providerSelector.ollamaDetectedDescription": {
+    "defaultMessage": "Choose “Connect to a Provider” → Ollama. The default host http://localhost:11434 usually works."
+  },
   "providerSelector.selectProvider": {
     "defaultMessage": "Selecione um fornecedor"
   },
@@ -4046,11 +4052,23 @@
   "sessionActionsHeader.cacheHit": {
     "defaultMessage": "Cache hit"
   },
+  "sessionActionsHeader.cacheRead": {
+    "defaultMessage": "Cache read"
+  },
+  "sessionActionsHeader.cacheWrite": {
+    "defaultMessage": "Cache write"
+  },
   "sessionActionsHeader.cancel": {
     "defaultMessage": "Cancelar"
   },
   "sessionActionsHeader.close": {
     "defaultMessage": "Fechar"
+  },
+  "sessionActionsHeader.contextLabel": {
+    "defaultMessage": "Extensions & skills"
+  },
+  "sessionActionsHeader.contextLoading": {
+    "defaultMessage": "Loading…"
   },
   "sessionActionsHeader.copiedJson": {
     "defaultMessage": "JSON da sessão copiado"
@@ -4076,8 +4094,14 @@
   "sessionActionsHeader.duplicated": {
     "defaultMessage": "Sessão duplicada"
   },
+  "sessionActionsHeader.extensionsLabel": {
+    "defaultMessage": "Extensions & MCP"
+  },
   "sessionActionsHeader.fullTextTitle": {
     "defaultMessage": "Valor do texto"
+  },
+  "sessionActionsHeader.inputTokens": {
+    "defaultMessage": "Input"
   },
   "sessionActionsHeader.jsonFailed": {
     "defaultMessage": "Falha ao carregar o JSON da sessão: {error}"
@@ -4093,6 +4117,15 @@
   },
   "sessionActionsHeader.modelInteractionsTitle": {
     "defaultMessage": "Interações recentes do modelo"
+  },
+  "sessionActionsHeader.noExtensions": {
+    "defaultMessage": "No extensions enabled in this session"
+  },
+  "sessionActionsHeader.noSkills": {
+    "defaultMessage": "No skills available"
+  },
+  "sessionActionsHeader.outputTokens": {
+    "defaultMessage": "Output"
   },
   "sessionActionsHeader.renameFailed": {
     "defaultMessage": "Falha ao renomear a sessão: {error}"
@@ -4114,6 +4147,21 @@
   },
   "sessionActionsHeader.saving": {
     "defaultMessage": "A guardar..."
+  },
+  "sessionActionsHeader.sessionCost": {
+    "defaultMessage": "Cost"
+  },
+  "sessionActionsHeader.skillsLabel": {
+    "defaultMessage": "Skills"
+  },
+  "sessionActionsHeader.tokenUsageTitle": {
+    "defaultMessage": "Token usage"
+  },
+  "sessionActionsHeader.toolsCount": {
+    "defaultMessage": "{count,plural,one{# tool} other{# tools}}"
+  },
+  "sessionActionsHeader.totalTokens": {
+    "defaultMessage": "Total"
   },
   "sessionActionsHeader.viewJson": {
     "defaultMessage": "Ver JSON da sessão"

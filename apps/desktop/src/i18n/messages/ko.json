@@ -3149,6 +3149,12 @@
   "providerSelector.localModelDescription": {
     "defaultMessage": "모델을 다운로드하여 이 기기에서 실행하세요. API 키나 계정이 필요하지 않습니다."
   },
+  "providerSelector.ollamaDetected": {
+    "defaultMessage": "Ollama detected on this machine"
+  },
+  "providerSelector.ollamaDetectedDescription": {
+    "defaultMessage": "Choose “Connect to a Provider” → Ollama. The default host http://localhost:11434 usually works."
+  },
   "providerSelector.selectProvider": {
     "defaultMessage": "제공업체 선택"
   },
@@ -4046,11 +4052,23 @@
   "sessionActionsHeader.cacheHit": {
     "defaultMessage": "Cache hit"
   },
+  "sessionActionsHeader.cacheRead": {
+    "defaultMessage": "Cache read"
+  },
+  "sessionActionsHeader.cacheWrite": {
+    "defaultMessage": "Cache write"
+  },
   "sessionActionsHeader.cancel": {
     "defaultMessage": "취소"
   },
   "sessionActionsHeader.close": {
     "defaultMessage": "닫기"
+  },
+  "sessionActionsHeader.contextLabel": {
+    "defaultMessage": "Extensions & skills"
+  },
+  "sessionActionsHeader.contextLoading": {
+    "defaultMessage": "Loading…"
   },
   "sessionActionsHeader.copiedJson": {
     "defaultMessage": "세션 JSON 복사됨"
@@ -4076,8 +4094,14 @@
   "sessionActionsHeader.duplicated": {
     "defaultMessage": "세션이 복제되었습니다"
   },
+  "sessionActionsHeader.extensionsLabel": {
+    "defaultMessage": "Extensions & MCP"
+  },
   "sessionActionsHeader.fullTextTitle": {
     "defaultMessage": "텍스트 값"
+  },
+  "sessionActionsHeader.inputTokens": {
+    "defaultMessage": "Input"
   },
   "sessionActionsHeader.jsonFailed": {
     "defaultMessage": "세션 JSON을 불러오지 못했습니다: {error}"
@@ -4093,6 +4117,15 @@
   },
   "sessionActionsHeader.modelInteractionsTitle": {
     "defaultMessage": "최근 모델 상호작용"
+  },
+  "sessionActionsHeader.noExtensions": {
+    "defaultMessage": "No extensions enabled in this session"
+  },
+  "sessionActionsHeader.noSkills": {
+    "defaultMessage": "No skills available"
+  },
+  "sessionActionsHeader.outputTokens": {
+    "defaultMessage": "Output"
   },
   "sessionActionsHeader.renameFailed": {
     "defaultMessage": "세션 이름 변경 실패: {error}"
@@ -4114,6 +4147,21 @@
   },
   "sessionActionsHeader.saving": {
     "defaultMessage": "저장 중..."
+  },
+  "sessionActionsHeader.sessionCost": {
+    "defaultMessage": "Cost"
+  },
+  "sessionActionsHeader.skillsLabel": {
+    "defaultMessage": "Skills"
+  },
+  "sessionActionsHeader.tokenUsageTitle": {
+    "defaultMessage": "Token usage"
+  },
+  "sessionActionsHeader.toolsCount": {
+    "defaultMessage": "{count,plural,one{# tool} other{# tools}}"
+  },
+  "sessionActionsHeader.totalTokens": {
+    "defaultMessage": "Total"
   },
   "sessionActionsHeader.viewJson": {
     "defaultMessage": "세션 JSON 보기"

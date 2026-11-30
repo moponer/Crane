@@ -3167,10 +3167,16 @@
     "defaultMessage": "连接提供商"
   },
   "providerSelector.connectProviderDescription": {
-    "defaultMessage": "连接 OpenAI、Anthropic、Google 等"
+    "defaultMessage": "接入 OpenAI、Anthropic、Google、Ollama 或其他提供商"
   },
   "providerSelector.localModelDescription": {
     "defaultMessage": "下载模型并完全运行在你的机器上。无需 API 密钥，无需账号。"
+  },
+  "providerSelector.ollamaDetected": {
+    "defaultMessage": "检测到本机 Ollama"
+  },
+  "providerSelector.ollamaDetectedDescription": {
+    "defaultMessage": "选择「Connect to a Provider」→ Ollama，Host 默认 http://localhost:11434 即可。"
   },
   "providerSelector.selectProvider": {
     "defaultMessage": "选择提供商"
@@ -4069,11 +4075,27 @@
   "sessionActionsHeader.cacheHit": {
     "defaultMessage": "缓存命中"
   },
+  "sessionActionsHeader.cacheRead": {
+    "id": "sessionActionsHeader.cacheRead",
+    "defaultMessage": "缓存读取"
+  },
+  "sessionActionsHeader.cacheWrite": {
+    "id": "sessionActionsHeader.cacheWrite",
+    "defaultMessage": "缓存写入"
+  },
   "sessionActionsHeader.cancel": {
     "defaultMessage": "取消"
   },
   "sessionActionsHeader.close": {
     "defaultMessage": "关闭"
+  },
+  "sessionActionsHeader.contextLabel": {
+    "id": "sessionActionsHeader.contextLabel",
+    "defaultMessage": "扩展与技能"
+  },
+  "sessionActionsHeader.contextLoading": {
+    "id": "sessionActionsHeader.contextLoading",
+    "defaultMessage": "加载中…"
   },
   "sessionActionsHeader.copiedJson": {
     "defaultMessage": "已复制会话 JSON"
@@ -4099,8 +4121,16 @@
   "sessionActionsHeader.duplicated": {
     "defaultMessage": "会话已复制"
   },
+  "sessionActionsHeader.extensionsLabel": {
+    "id": "sessionActionsHeader.extensionsLabel",
+    "defaultMessage": "扩展与 MCP"
+  },
   "sessionActionsHeader.fullTextTitle": {
     "defaultMessage": "文本值"
+  },
+  "sessionActionsHeader.inputTokens": {
+    "id": "sessionActionsHeader.inputTokens",
+    "defaultMessage": "输入"
   },
   "sessionActionsHeader.jsonFailed": {
     "defaultMessage": "加载会话 JSON 失败：{error}"
@@ -4116,6 +4146,18 @@
   },
   "sessionActionsHeader.modelInteractionsTitle": {
     "defaultMessage": "最近的模型交互"
+  },
+  "sessionActionsHeader.noExtensions": {
+    "id": "sessionActionsHeader.noExtensions",
+    "defaultMessage": "本会话未启用任何扩展"
+  },
+  "sessionActionsHeader.noSkills": {
+    "id": "sessionActionsHeader.noSkills",
+    "defaultMessage": "没有可用技能"
+  },
+  "sessionActionsHeader.outputTokens": {
+    "id": "sessionActionsHeader.outputTokens",
+    "defaultMessage": "输出"
   },
   "sessionActionsHeader.renameFailed": {
     "defaultMessage": "重命名会话失败：{error}"
@@ -4137,6 +4179,26 @@
   },
   "sessionActionsHeader.saving": {
     "defaultMessage": "正在保存..."
+  },
+  "sessionActionsHeader.sessionCost": {
+    "id": "sessionActionsHeader.sessionCost",
+    "defaultMessage": "费用"
+  },
+  "sessionActionsHeader.skillsLabel": {
+    "id": "sessionActionsHeader.skillsLabel",
+    "defaultMessage": "技能"
+  },
+  "sessionActionsHeader.tokenUsageTitle": {
+    "id": "sessionActionsHeader.tokenUsageTitle",
+    "defaultMessage": "Token 用量"
+  },
+  "sessionActionsHeader.toolsCount": {
+    "id": "sessionActionsHeader.toolsCount",
+    "defaultMessage": "{count, plural, other {# 个工具}}"
+  },
+  "sessionActionsHeader.totalTokens": {
+    "id": "sessionActionsHeader.totalTokens",
+    "defaultMessage": "总计"
   },
   "sessionActionsHeader.viewJson": {
     "defaultMessage": "查看会话 JSON"
