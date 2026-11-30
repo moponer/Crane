@@ -244,11 +244,7 @@ export default function SettingsView({
                 <KeyRound className="h-5 w-5 text-text-secondary" />
                 {intl.formatMessage(i18n.tabAuth)}
               </TabsTrigger>
-              <TabsTrigger
-                value="app"
-                className={settingsTabClass}
-                data-testid="settings-app-tab"
-              >
+              <TabsTrigger value="app" className={settingsTabClass} data-testid="settings-app-tab">
                 <Monitor className="h-5 w-5 text-text-secondary" />
                 {intl.formatMessage(i18n.tabApp)}
               </TabsTrigger>
@@ -257,9 +253,11 @@ export default function SettingsView({
         </div>
 
         <main className="flex min-w-0 flex-1 flex-col overflow-hidden bg-background-primary">
-          <div className="px-12 pb-8 pt-16">
+          <div className="px-12 pb-6 pt-10">
             <div className="mx-auto max-w-5xl">
-              <h1 className="text-4xl font-light">{activeTabTitle}</h1>
+              <h1 className="text-2xl font-semibold tracking-tight text-text-primary">
+                {activeTabTitle}
+              </h1>
             </div>
           </div>
 

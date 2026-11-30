@@ -88,7 +88,10 @@ export default function ProviderSettings({ onClose, isOnboarding }: ProviderSett
             <div className="flex items-center pt-2 mb-1 no-drag">
               <BackButton onClick={onClose} />
             </div>
-            <h1 className="text-4xl font-light mb-4 pt-6" data-testid="provider-selection-heading">
+            <h1
+              className="text-2xl font-semibold tracking-tight text-text-primary mb-4 pt-4"
+              data-testid="provider-selection-heading"
+            >
               {isOnboarding
                 ? intl.formatMessage(i18n.otherProviders)
                 : intl.formatMessage(i18n.configurationSettings)}

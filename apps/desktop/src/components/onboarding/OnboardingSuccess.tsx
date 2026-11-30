@@ -24,7 +24,8 @@ const i18n = defineMessages({
   },
   privacyDescription: {
     id: 'onboardingSuccess.privacyDescription',
-    defaultMessage: 'Anonymous usage data helps improve Crane. We never collect your conversations, code, or personal data.',
+    defaultMessage:
+      'Anonymous usage data helps improve Crane. We never collect your conversations, code, or personal data.',
   },
   learnMore: {
     id: 'onboardingSuccess.learnMore',
@@ -71,7 +72,7 @@ export default function OnboardingSuccess({ providerName, onFinish }: Onboarding
                   />
                 </svg>
               </div>
-              <h2 className="text-xl font-light text-text-primary mb-1">
+              <h2 className="text-xl font-semibold text-text-primary mb-1">
                 {providerName === LOCAL_PROVIDER
                   ? intl.formatMessage(i18n.localModelReady)
                   : intl.formatMessage(i18n.connectedTo, { providerName })}
@@ -80,7 +81,9 @@ export default function OnboardingSuccess({ providerName, onFinish }: Onboarding
             </div>
 
             <div className="w-full p-4 bg-transparent border rounded-xl text-left mb-6">
-              <h3 className="font-medium text-text-primary text-sm mb-1">{intl.formatMessage(i18n.privacyTitle)}</h3>
+              <h3 className="font-medium text-text-primary text-sm mb-1">
+                {intl.formatMessage(i18n.privacyTitle)}
+              </h3>
               <p className="text-text-secondary text-sm">
                 {intl.formatMessage(i18n.privacyDescription)}{' '}
                 <button
@@ -97,7 +100,9 @@ export default function OnboardingSuccess({ providerName, onFinish }: Onboarding
                   onChange={(e) => setTelemetryOptIn(e.target.checked)}
                   className="rounded"
                 />
-                <span className="text-text-secondary text-sm">{intl.formatMessage(i18n.shareUsageData)}</span>
+                <span className="text-text-secondary text-sm">
+                  {intl.formatMessage(i18n.shareUsageData)}
+                </span>
               </label>
             </div>
 

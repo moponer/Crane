@@ -975,10 +975,12 @@ const SessionListView: React.FC<SessionListViewProps> = React.memo(({ onSelectSe
     <>
       <MainPanelLayout>
         <div className="flex-1 flex flex-col min-h-0">
-          <div className="bg-background-primary px-8 pb-8 pt-16">
+          <div className="bg-background-primary px-8 pb-6 pt-10">
             <div className="flex flex-col page-transition">
               <div className="flex justify-between items-center mb-1">
-                <h1 className="text-4xl font-light">{intl.formatMessage(i18n.chatHistory)}</h1>
+                <h1 className="text-2xl font-semibold tracking-tight text-text-primary">
+                  {intl.formatMessage(i18n.chatHistory)}
+                </h1>
                 <div className="flex items-center gap-2">
                   <Button
                     onClick={handleImportClick}
