@@ -223,6 +223,14 @@ export async function acpGetCustomProvider(
   return client.goose.providersCustomRead_unstable({ providerId });
 }
 
+async function applyCustomProviderVision(providerId: string): Promise<void> {
+  try {
+    await window.electron?.setCustomProviderVision?.(providerId, true);
+  } catch {
+    // 视觉标记是增强项，写不了也不影响提供商本身可用。
+  }
+}
+
 export async function acpCreateCustomProviderFromRequest(
   request: UpdateCustomProviderRequest
 ): Promise<{ provider_name: string }> {
@@ -230,6 +238,16 @@ export async function acpCreateCustomProviderFromRequest(
   const response = await client.goose.providersCustomCreate_unstable(
     updateRequestToCreate(request)
   );
+  await applyCustomProviderVision(response.providerId);
+  // 再走一次更新，让引擎重新读入刚写入的视觉标记。
+  try {
+    await client.goose.providersCustomUpdate_unstable({
+      providerId: response.providerId,
+      ...updateRequestToCreate(request),
+    });
+  } catch {
+    // 忽略刷新失败；下次启动应用仍会读到标记。
+  }
   return { provider_name: response.providerId };
 }
 
@@ -238,6 +256,8 @@ export async function acpUpdateCustomProviderFromRequest(
   request: UpdateCustomProviderRequest
 ): Promise<void> {
   const client = await getAcpClient();
+  // 先写文件，引擎更新时会保留已有的 supports_vision。
+  await applyCustomProviderVision(providerId);
   await client.goose.providersCustomUpdate_unstable({
     providerId,
     ...updateRequestToCreate(request),
