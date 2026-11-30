@@ -88,6 +88,9 @@
   "authSettings.cancel": {
     "defaultMessage": "取消"
   },
+  "authSettings.currentBadge": {
+    "defaultMessage": "使用中"
+  },
   "authSettings.delete": {
     "defaultMessage": "删除"
   },
@@ -109,6 +112,9 @@
   "authSettings.empty": {
     "defaultMessage": "未找到本地存储的提供商凭据。"
   },
+  "authSettings.emptyHint": {
+    "defaultMessage": "凭证会在你登录供应商时创建。"
+  },
   "authSettings.expiresAt": {
     "defaultMessage": "到期时间：{date}"
   },
@@ -120,6 +126,9 @@
   },
   "authSettings.failedToLoad": {
     "defaultMessage": "加载提供商凭据失败"
+  },
+  "authSettings.goAddProvider": {
+    "defaultMessage": "去添加供应商"
   },
   "authSettings.loading": {
     "defaultMessage": "正在加载凭据..."
@@ -2263,12 +2272,6 @@
   "modelAndProviderContext.unknownProviderTitle": {
     "defaultMessage": "提供商名称查找"
   },
-  "modelSettingsButtons.configureProviders": {
-    "defaultMessage": "配置提供商"
-  },
-  "modelSettingsButtons.switchModels": {
-    "defaultMessage": "切换模型"
-  },
   "modelSettingsPanel.batchSize": {
     "defaultMessage": "批处理大小"
   },
@@ -2446,11 +2449,41 @@
   "modelsBottomBar.selectModel": {
     "defaultMessage": "选择模型"
   },
+  "modelsSection.addCustomProvider": {
+    "defaultMessage": "Add custom provider"
+  },
+  "modelsSection.currentModel": {
+    "defaultMessage": "Current model"
+  },
+  "modelsSection.customProviderBadge": {
+    "defaultMessage": "Custom provider"
+  },
+  "modelsSection.editCustomProvider": {
+    "defaultMessage": "Edit custom provider"
+  },
+  "modelsSection.loadingProviders": {
+    "defaultMessage": "Loading providers…"
+  },
+  "modelsSection.noModelSelected": {
+    "defaultMessage": "No model selected yet"
+  },
+  "modelsSection.providerSettings": {
+    "defaultMessage": "Provider settings"
+  },
+  "modelsSection.providersSummary": {
+    "defaultMessage": "{configured} of {total} configured"
+  },
+  "modelsSection.providersTitle": {
+    "defaultMessage": "Providers"
+  },
   "modelsSection.resetDescription": {
     "defaultMessage": "清空已选的模型和提供商设置，重新开始"
   },
   "modelsSection.resetTitle": {
     "defaultMessage": "重置提供商和模型"
+  },
+  "modelsSection.switchModel": {
+    "defaultMessage": "Switch model"
   },
   "modulesView.crashedAutoDisabled": {
     "id": "modulesView.crashedAutoDisabled",
@@ -2821,9 +2854,6 @@
   "promptsSettings.allPromptsReset": {
     "defaultMessage": "所有提示词已重置为默认"
   },
-  "promptsSettings.backToList": {
-    "defaultMessage": "返回列表"
-  },
   "promptsSettings.confirmReplaceWithDefault": {
     "defaultMessage": "用默认内容替换当前内容？你的更改将会丢失。"
   },
@@ -2833,20 +2863,14 @@
   "promptsSettings.confirmResetOne": {
     "defaultMessage": "确定要将此提示词重置为默认吗？此操作无法撤销。"
   },
-  "promptsSettings.confirmUnsavedBack": {
-    "defaultMessage": "你有未保存的更改，确定要返回吗？"
+  "promptsSettings.confirmSwitchAway": {
+    "defaultMessage": "You have unsaved changes. Switch to another prompt anyway?"
+  },
+  "promptsSettings.contentLabel": {
+    "defaultMessage": "Content"
   },
   "promptsSettings.customized": {
     "defaultMessage": "已自定义"
-  },
-  "promptsSettings.edit": {
-    "defaultMessage": "编辑"
-  },
-  "promptsSettings.editPromptTitle": {
-    "defaultMessage": "编辑：{name}"
-  },
-  "promptsSettings.editingLabel": {
-    "defaultMessage": "正在编辑：{name}"
   },
   "promptsSettings.enterPromptContent": {
     "defaultMessage": "输入提示词内容…"
@@ -2865,6 +2889,9 @@
   },
   "promptsSettings.failedToSavePrompt": {
     "defaultMessage": "保存提示词失败"
+  },
+  "promptsSettings.noMatch": {
+    "defaultMessage": "No prompts match \"{query}\""
   },
   "promptsSettings.promptEditingDescription": {
     "defaultMessage": "自定义在不同上下文中定义 Crane 行为的提示词。这些提示词使用 Jinja2 模板语法。修改模板变量时请小心，错误的更改可能导致功能失效。欢迎把改进分享给社区。"
@@ -2887,11 +2914,23 @@
   "promptsSettings.restoreDefault": {
     "defaultMessage": "恢复默认"
   },
+  "promptsSettings.restoreDefaultContent": {
+    "defaultMessage": "Restore default content"
+  },
   "promptsSettings.save": {
     "defaultMessage": "保存"
   },
+  "promptsSettings.searchPlaceholder": {
+    "defaultMessage": "Search prompts…"
+  },
+  "promptsSettings.selectPromptHint": {
+    "defaultMessage": "Select a prompt on the left to view and edit it."
+  },
   "promptsSettings.templateTip": {
     "defaultMessage": "模板变量（如 {extensionsExample} 或 {forExample}）会在运行时被替换为实际值。注意不要删除必需的变量。"
+  },
+  "promptsSettings.templateVariables": {
+    "defaultMessage": "Template variables"
   },
   "promptsSettings.unsavedChanges": {
     "defaultMessage": "你有未保存的更改"
@@ -3069,6 +3108,51 @@
   },
   "providerGrid.searchPlaceholder": {
     "defaultMessage": "搜索提供商..."
+  },
+  "providerListView.builtinSection": {
+    "defaultMessage": "Built-in providers"
+  },
+  "providerListView.configure": {
+    "defaultMessage": "Configure"
+  },
+  "providerListView.configured": {
+    "defaultMessage": "Configured"
+  },
+  "providerListView.custom": {
+    "defaultMessage": "Custom"
+  },
+  "providerListView.customEmptyAction": {
+    "defaultMessage": "Add a custom provider"
+  },
+  "providerListView.customEmptyDescription": {
+    "defaultMessage": "Any OpenAI, Anthropic or Ollama compatible gateway works: give it a name, an API URL and the model list."
+  },
+  "providerListView.customEmptyTitle": {
+    "defaultMessage": "Bring your own provider"
+  },
+  "providerListView.customSection": {
+    "defaultMessage": "Custom providers"
+  },
+  "providerListView.defaultModel": {
+    "defaultMessage": "default {model}"
+  },
+  "providerListView.edit": {
+    "defaultMessage": "Edit"
+  },
+  "providerListView.inUse": {
+    "defaultMessage": "In use"
+  },
+  "providerListView.modelCount": {
+    "defaultMessage": "{count,plural,one{# model} other{# models}}"
+  },
+  "providerListView.noMatch": {
+    "defaultMessage": "No providers match \"{query}\""
+  },
+  "providerListView.searchPlaceholder": {
+    "defaultMessage": "Search providers…"
+  },
+  "providerListView.use": {
+    "defaultMessage": "Use"
   },
   "providerLogo.alt": {
     "defaultMessage": "{providerName} 徽标"
@@ -3863,7 +3947,7 @@
     "defaultMessage": "截图失败：{error}"
   },
   "screenshot.hint": {
-    "defaultMessage": "拖动鼠标选择截图区域 · 回车复制 · Esc 取消"
+    "defaultMessage": "拖动鼠标框选区域，单击窗口可整窗截图 · 回车复制 · Esc 取消"
   },
   "screenshot.hintSelected": {
     "defaultMessage": "拖动调整选区 · 选择工具标注 · 回车复制 · Esc 取消选区"
@@ -4699,6 +4783,9 @@
   "subagentSessionNotice.notice": {
     "defaultMessage": "子 agent 的进度不会在此实时显示。"
   },
+  "switchModelModal.addProvider": {
+    "defaultMessage": "Add provider"
+  },
   "switchModelModal.backToModelList": {
     "defaultMessage": "返回模型列表"
   },
@@ -4753,6 +4840,9 @@
   "switchModelModal.goToSettings": {
     "defaultMessage": "前往设置"
   },
+  "switchModelModal.inUse": {
+    "defaultMessage": "In use"
+  },
   "switchModelModal.loadingModels": {
     "defaultMessage": "正在加载模型…"
   },
@@ -4762,14 +4852,23 @@
   "switchModelModal.localModelsTitle": {
     "defaultMessage": "本地模型需要先下载"
   },
+  "switchModelModal.noModelsFound": {
+    "defaultMessage": "No models found"
+  },
   "switchModelModal.providerPlaceholder": {
     "defaultMessage": "提供商，输入以搜索"
+  },
+  "switchModelModal.providersLabel": {
+    "defaultMessage": "Providers"
   },
   "switchModelModal.quickStartGuide": {
     "defaultMessage": "快速入门指南"
   },
   "switchModelModal.recommended": {
     "defaultMessage": "推荐"
+  },
+  "switchModelModal.searchModels": {
+    "defaultMessage": "Search models…"
   },
   "switchModelModal.selectEffortLevel": {
     "defaultMessage": "选择思考强度"
@@ -4788,6 +4887,9 @@
   },
   "switchModelModal.selectProvider": {
     "defaultMessage": "请选择提供商"
+  },
+  "switchModelModal.selectProviderHint": {
+    "defaultMessage": "Pick a provider on the left to see its models."
   },
   "switchModelModal.selectThinkingLevel": {
     "defaultMessage": "选择思考级别"

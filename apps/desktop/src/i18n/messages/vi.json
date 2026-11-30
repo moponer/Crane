@@ -86,6 +86,9 @@
   "authSettings.cancel": {
     "defaultMessage": "Hủy"
   },
+  "authSettings.currentBadge": {
+    "defaultMessage": "In use"
+  },
   "authSettings.delete": {
     "defaultMessage": "Xóa"
   },
@@ -107,6 +110,9 @@
   "authSettings.empty": {
     "defaultMessage": "Không tìm thấy thông tin xác thực nhà cung cấp nào được lưu trữ cục bộ."
   },
+  "authSettings.emptyHint": {
+    "defaultMessage": "Credentials are created when you sign in to a provider."
+  },
   "authSettings.expiresAt": {
     "defaultMessage": "Hết hạn {date}"
   },
@@ -118,6 +124,9 @@
   },
   "authSettings.failedToLoad": {
     "defaultMessage": "Không thể tải thông tin xác thực nhà cung cấp"
+  },
+  "authSettings.goAddProvider": {
+    "defaultMessage": "Add a provider"
   },
   "authSettings.loading": {
     "defaultMessage": "Đang tải thông tin xác thực..."
@@ -2261,12 +2270,6 @@
   "modelAndProviderContext.unknownProviderTitle": {
     "defaultMessage": "Tra cứu tên nhà cung cấp"
   },
-  "modelSettingsButtons.configureProviders": {
-    "defaultMessage": "Cấu hình nhà cung cấp"
-  },
-  "modelSettingsButtons.switchModels": {
-    "defaultMessage": "Chuyển đổi mô hình"
-  },
   "modelSettingsPanel.batchSize": {
     "defaultMessage": "Kích thước lô"
   },
@@ -2444,11 +2447,41 @@
   "modelsBottomBar.selectModel": {
     "defaultMessage": "Chọn mô hình"
   },
+  "modelsSection.addCustomProvider": {
+    "defaultMessage": "Add custom provider"
+  },
+  "modelsSection.currentModel": {
+    "defaultMessage": "Current model"
+  },
+  "modelsSection.customProviderBadge": {
+    "defaultMessage": "Custom provider"
+  },
+  "modelsSection.editCustomProvider": {
+    "defaultMessage": "Edit custom provider"
+  },
+  "modelsSection.loadingProviders": {
+    "defaultMessage": "Loading providers…"
+  },
+  "modelsSection.noModelSelected": {
+    "defaultMessage": "No model selected yet"
+  },
+  "modelsSection.providerSettings": {
+    "defaultMessage": "Provider settings"
+  },
+  "modelsSection.providersSummary": {
+    "defaultMessage": "{configured} of {total} configured"
+  },
+  "modelsSection.providersTitle": {
+    "defaultMessage": "Providers"
+  },
   "modelsSection.resetDescription": {
     "defaultMessage": "Xóa các cài đặt mô hình và nhà cung cấp đã chọn để bắt đầu lại từ đầu"
   },
   "modelsSection.resetTitle": {
     "defaultMessage": "Đặt lại nhà cung cấp và mô hình"
+  },
+  "modelsSection.switchModel": {
+    "defaultMessage": "Switch model"
   },
   "modulesView.crashedAutoDisabled": {
     "defaultMessage": "Crashed · auto-disabled"
@@ -2798,9 +2831,6 @@
   "promptsSettings.allPromptsReset": {
     "defaultMessage": "Tất cả lời nhắc đã được đặt lại về mặc định"
   },
-  "promptsSettings.backToList": {
-    "defaultMessage": "Quay lại danh sách"
-  },
   "promptsSettings.confirmReplaceWithDefault": {
     "defaultMessage": "Thay thế nội dung hiện tại bằng mặc định? Các thay đổi của bạn sẽ bị mất."
   },
@@ -2810,20 +2840,14 @@
   "promptsSettings.confirmResetOne": {
     "defaultMessage": "Bạn có chắc chắn muốn đặt lại lời nhắc này về mặc định không? Thao tác này không thể hoàn tác."
   },
-  "promptsSettings.confirmUnsavedBack": {
-    "defaultMessage": "Bạn có các thay đổi chưa lưu. Bạn có chắc chắn muốn quay lại không?"
+  "promptsSettings.confirmSwitchAway": {
+    "defaultMessage": "You have unsaved changes. Switch to another prompt anyway?"
+  },
+  "promptsSettings.contentLabel": {
+    "defaultMessage": "Content"
   },
   "promptsSettings.customized": {
     "defaultMessage": "Đã tùy chỉnh"
-  },
-  "promptsSettings.edit": {
-    "defaultMessage": "Chỉnh sửa"
-  },
-  "promptsSettings.editPromptTitle": {
-    "defaultMessage": "Chỉnh sửa: {name}"
-  },
-  "promptsSettings.editingLabel": {
-    "defaultMessage": "Đang chỉnh sửa: {name}"
   },
   "promptsSettings.enterPromptContent": {
     "defaultMessage": "Nhập nội dung lời nhắc..."
@@ -2842,6 +2866,9 @@
   },
   "promptsSettings.failedToSavePrompt": {
     "defaultMessage": "Không lưu được lời nhắc"
+  },
+  "promptsSettings.noMatch": {
+    "defaultMessage": "No prompts match \"{query}\""
   },
   "promptsSettings.promptEditingDescription": {
     "defaultMessage": "Tùy chỉnh các lời nhắc xác định hành vi của Crane trong các ngữ cảnh khác nhau. Các lời nhắc này sử dụng cú pháp mẫu Jinja2. Hãy cẩn thận khi sửa đổi các biến mẫu, vì thay đổi không đúng có thể làm hỏng chức năng. Vui lòng chia sẻ mọi cải tiến với cộng đồng."
@@ -2864,11 +2891,23 @@
   "promptsSettings.restoreDefault": {
     "defaultMessage": "Khôi phục mặc định"
   },
+  "promptsSettings.restoreDefaultContent": {
+    "defaultMessage": "Restore default content"
+  },
   "promptsSettings.save": {
     "defaultMessage": "Lưu"
   },
+  "promptsSettings.searchPlaceholder": {
+    "defaultMessage": "Search prompts…"
+  },
+  "promptsSettings.selectPromptHint": {
+    "defaultMessage": "Select a prompt on the left to view and edit it."
+  },
   "promptsSettings.templateTip": {
     "defaultMessage": "Các biến mẫu như {extensionsExample} hoặc {forExample} được thay thế bằng giá trị thực tế khi chạy. Hãy cẩn thận không xóa các biến bắt buộc."
+  },
+  "promptsSettings.templateVariables": {
+    "defaultMessage": "Template variables"
   },
   "promptsSettings.unsavedChanges": {
     "defaultMessage": "Bạn có các thay đổi chưa lưu"
@@ -3046,6 +3085,51 @@
   },
   "providerGrid.searchPlaceholder": {
     "defaultMessage": "Tìm kiếm nhà cung cấp..."
+  },
+  "providerListView.builtinSection": {
+    "defaultMessage": "Built-in providers"
+  },
+  "providerListView.configure": {
+    "defaultMessage": "Configure"
+  },
+  "providerListView.configured": {
+    "defaultMessage": "Configured"
+  },
+  "providerListView.custom": {
+    "defaultMessage": "Custom"
+  },
+  "providerListView.customEmptyAction": {
+    "defaultMessage": "Add a custom provider"
+  },
+  "providerListView.customEmptyDescription": {
+    "defaultMessage": "Any OpenAI, Anthropic or Ollama compatible gateway works: give it a name, an API URL and the model list."
+  },
+  "providerListView.customEmptyTitle": {
+    "defaultMessage": "Bring your own provider"
+  },
+  "providerListView.customSection": {
+    "defaultMessage": "Custom providers"
+  },
+  "providerListView.defaultModel": {
+    "defaultMessage": "default {model}"
+  },
+  "providerListView.edit": {
+    "defaultMessage": "Edit"
+  },
+  "providerListView.inUse": {
+    "defaultMessage": "In use"
+  },
+  "providerListView.modelCount": {
+    "defaultMessage": "{count,plural,one{# model} other{# models}}"
+  },
+  "providerListView.noMatch": {
+    "defaultMessage": "No providers match \"{query}\""
+  },
+  "providerListView.searchPlaceholder": {
+    "defaultMessage": "Search providers…"
+  },
+  "providerListView.use": {
+    "defaultMessage": "Use"
   },
   "providerLogo.alt": {
     "defaultMessage": "Logo {providerName}"
@@ -4676,6 +4760,9 @@
   "subagentSessionNotice.notice": {
     "defaultMessage": "Tiến trình của tác tử con không được hiển thị trực tiếp tại đây."
   },
+  "switchModelModal.addProvider": {
+    "defaultMessage": "Add provider"
+  },
   "switchModelModal.backToModelList": {
     "defaultMessage": "Quay lại danh sách mô hình"
   },
@@ -4730,6 +4817,9 @@
   "switchModelModal.goToSettings": {
     "defaultMessage": "Đi tới Cài đặt"
   },
+  "switchModelModal.inUse": {
+    "defaultMessage": "In use"
+  },
   "switchModelModal.loadingModels": {
     "defaultMessage": "Đang tải mô hình…"
   },
@@ -4739,14 +4829,23 @@
   "switchModelModal.localModelsTitle": {
     "defaultMessage": "Các mô hình cục bộ cần được tải về trước"
   },
+  "switchModelModal.noModelsFound": {
+    "defaultMessage": "No models found"
+  },
   "switchModelModal.providerPlaceholder": {
     "defaultMessage": "Nhà cung cấp, nhập để tìm kiếm"
+  },
+  "switchModelModal.providersLabel": {
+    "defaultMessage": "Providers"
   },
   "switchModelModal.quickStartGuide": {
     "defaultMessage": "Hướng dẫn bắt đầu nhanh"
   },
   "switchModelModal.recommended": {
     "defaultMessage": "Được đề xuất"
+  },
+  "switchModelModal.searchModels": {
+    "defaultMessage": "Search models…"
   },
   "switchModelModal.selectEffortLevel": {
     "defaultMessage": "Chọn mức độ nỗ lực"
@@ -4765,6 +4864,9 @@
   },
   "switchModelModal.selectProvider": {
     "defaultMessage": "Vui lòng chọn một nhà cung cấp"
+  },
+  "switchModelModal.selectProviderHint": {
+    "defaultMessage": "Pick a provider on the left to see its models."
   },
   "switchModelModal.selectThinkingLevel": {
     "defaultMessage": "Chọn mức độ suy nghĩ"

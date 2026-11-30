@@ -86,6 +86,9 @@
   "authSettings.cancel": {
     "defaultMessage": "Batal"
   },
+  "authSettings.currentBadge": {
+    "defaultMessage": "In use"
+  },
   "authSettings.delete": {
     "defaultMessage": "Hapus"
   },
@@ -107,6 +110,9 @@
   "authSettings.empty": {
     "defaultMessage": "Tidak ditemukan kredensial penyedia yang tersimpan secara lokal."
   },
+  "authSettings.emptyHint": {
+    "defaultMessage": "Credentials are created when you sign in to a provider."
+  },
   "authSettings.expiresAt": {
     "defaultMessage": "Kedaluwarsa {date}"
   },
@@ -118,6 +124,9 @@
   },
   "authSettings.failedToLoad": {
     "defaultMessage": "Gagal memuat kredensial penyedia"
+  },
+  "authSettings.goAddProvider": {
+    "defaultMessage": "Add a provider"
   },
   "authSettings.loading": {
     "defaultMessage": "Memuat kredensial..."
@@ -2261,12 +2270,6 @@
   "modelAndProviderContext.unknownProviderTitle": {
     "defaultMessage": "Pencarian nama penyedia"
   },
-  "modelSettingsButtons.configureProviders": {
-    "defaultMessage": "Konfigurasikan penyedia"
-  },
-  "modelSettingsButtons.switchModels": {
-    "defaultMessage": "Ganti model"
-  },
   "modelSettingsPanel.batchSize": {
     "defaultMessage": "Ukuran batch"
   },
@@ -2444,11 +2447,41 @@
   "modelsBottomBar.selectModel": {
     "defaultMessage": "Pilih Model"
   },
+  "modelsSection.addCustomProvider": {
+    "defaultMessage": "Add custom provider"
+  },
+  "modelsSection.currentModel": {
+    "defaultMessage": "Current model"
+  },
+  "modelsSection.customProviderBadge": {
+    "defaultMessage": "Custom provider"
+  },
+  "modelsSection.editCustomProvider": {
+    "defaultMessage": "Edit custom provider"
+  },
+  "modelsSection.loadingProviders": {
+    "defaultMessage": "Loading providers…"
+  },
+  "modelsSection.noModelSelected": {
+    "defaultMessage": "No model selected yet"
+  },
+  "modelsSection.providerSettings": {
+    "defaultMessage": "Provider settings"
+  },
+  "modelsSection.providersSummary": {
+    "defaultMessage": "{configured} of {total} configured"
+  },
+  "modelsSection.providersTitle": {
+    "defaultMessage": "Providers"
+  },
   "modelsSection.resetDescription": {
     "defaultMessage": "Bersihkan pengaturan model dan penyedia yang dipilih untuk memulai dari awal"
   },
   "modelsSection.resetTitle": {
     "defaultMessage": "Atur Ulang Penyedia dan Model"
+  },
+  "modelsSection.switchModel": {
+    "defaultMessage": "Switch model"
   },
   "modulesView.crashedAutoDisabled": {
     "defaultMessage": "Crashed · auto-disabled"
@@ -2798,9 +2831,6 @@
   "promptsSettings.allPromptsReset": {
     "defaultMessage": "Semua prompt disetel ulang ke default"
   },
-  "promptsSettings.backToList": {
-    "defaultMessage": "Kembali ke Daftar"
-  },
   "promptsSettings.confirmReplaceWithDefault": {
     "defaultMessage": "Ganti konten saat ini dengan default? Perubahan Anda akan hilang."
   },
@@ -2810,20 +2840,14 @@
   "promptsSettings.confirmResetOne": {
     "defaultMessage": "Apakah Anda yakin ingin menyetel ulang prompt ini ke default? Tindakan ini tidak dapat dibatalkan."
   },
-  "promptsSettings.confirmUnsavedBack": {
-    "defaultMessage": "Anda memiliki perubahan yang belum disimpan. Apakah Anda yakin ingin kembali?"
+  "promptsSettings.confirmSwitchAway": {
+    "defaultMessage": "You have unsaved changes. Switch to another prompt anyway?"
+  },
+  "promptsSettings.contentLabel": {
+    "defaultMessage": "Content"
   },
   "promptsSettings.customized": {
     "defaultMessage": "Disesuaikan"
-  },
-  "promptsSettings.edit": {
-    "defaultMessage": "Edit"
-  },
-  "promptsSettings.editPromptTitle": {
-    "defaultMessage": "Edit: {name}"
-  },
-  "promptsSettings.editingLabel": {
-    "defaultMessage": "Mengedit: {name}"
   },
   "promptsSettings.enterPromptContent": {
     "defaultMessage": "Masukkan konten prompt..."
@@ -2842,6 +2866,9 @@
   },
   "promptsSettings.failedToSavePrompt": {
     "defaultMessage": "Gagal menyimpan prompt"
+  },
+  "promptsSettings.noMatch": {
+    "defaultMessage": "No prompts match \"{query}\""
   },
   "promptsSettings.promptEditingDescription": {
     "defaultMessage": "Sesuaikan prompt yang menentukan perilaku Crane dalam berbagai konteks. Prompt ini menggunakan sintaks templat Jinja2. Berhati-hatilah saat memodifikasi variabel templat, karena perubahan yang salah dapat merusak fungsionalitas. Mohon bagikan setiap peningkatan dengan komunitas."
@@ -2864,11 +2891,23 @@
   "promptsSettings.restoreDefault": {
     "defaultMessage": "Pulihkan Default"
   },
+  "promptsSettings.restoreDefaultContent": {
+    "defaultMessage": "Restore default content"
+  },
   "promptsSettings.save": {
     "defaultMessage": "Simpan"
   },
+  "promptsSettings.searchPlaceholder": {
+    "defaultMessage": "Search prompts…"
+  },
+  "promptsSettings.selectPromptHint": {
+    "defaultMessage": "Select a prompt on the left to view and edit it."
+  },
   "promptsSettings.templateTip": {
     "defaultMessage": "Variabel templat seperti {extensionsExample} atau {forExample} diganti dengan nilai sebenarnya saat runtime. Berhati-hatilah agar tidak menghapus variabel yang diperlukan."
+  },
+  "promptsSettings.templateVariables": {
+    "defaultMessage": "Template variables"
   },
   "promptsSettings.unsavedChanges": {
     "defaultMessage": "Anda memiliki perubahan yang belum disimpan"
@@ -3046,6 +3085,51 @@
   },
   "providerGrid.searchPlaceholder": {
     "defaultMessage": "Cari penyedia..."
+  },
+  "providerListView.builtinSection": {
+    "defaultMessage": "Built-in providers"
+  },
+  "providerListView.configure": {
+    "defaultMessage": "Configure"
+  },
+  "providerListView.configured": {
+    "defaultMessage": "Configured"
+  },
+  "providerListView.custom": {
+    "defaultMessage": "Custom"
+  },
+  "providerListView.customEmptyAction": {
+    "defaultMessage": "Add a custom provider"
+  },
+  "providerListView.customEmptyDescription": {
+    "defaultMessage": "Any OpenAI, Anthropic or Ollama compatible gateway works: give it a name, an API URL and the model list."
+  },
+  "providerListView.customEmptyTitle": {
+    "defaultMessage": "Bring your own provider"
+  },
+  "providerListView.customSection": {
+    "defaultMessage": "Custom providers"
+  },
+  "providerListView.defaultModel": {
+    "defaultMessage": "default {model}"
+  },
+  "providerListView.edit": {
+    "defaultMessage": "Edit"
+  },
+  "providerListView.inUse": {
+    "defaultMessage": "In use"
+  },
+  "providerListView.modelCount": {
+    "defaultMessage": "{count,plural,one{# model} other{# models}}"
+  },
+  "providerListView.noMatch": {
+    "defaultMessage": "No providers match \"{query}\""
+  },
+  "providerListView.searchPlaceholder": {
+    "defaultMessage": "Search providers…"
+  },
+  "providerListView.use": {
+    "defaultMessage": "Use"
   },
   "providerLogo.alt": {
     "defaultMessage": "Logo {providerName}"
@@ -4676,6 +4760,9 @@
   "subagentSessionNotice.notice": {
     "defaultMessage": "Progres subagen tidak ditampilkan secara langsung di sini."
   },
+  "switchModelModal.addProvider": {
+    "defaultMessage": "Add provider"
+  },
   "switchModelModal.backToModelList": {
     "defaultMessage": "Kembali ke daftar model"
   },
@@ -4730,6 +4817,9 @@
   "switchModelModal.goToSettings": {
     "defaultMessage": "Buka Pengaturan"
   },
+  "switchModelModal.inUse": {
+    "defaultMessage": "In use"
+  },
   "switchModelModal.loadingModels": {
     "defaultMessage": "Memuat model…"
   },
@@ -4739,14 +4829,23 @@
   "switchModelModal.localModelsTitle": {
     "defaultMessage": "Model lokal perlu diunduh terlebih dahulu"
   },
+  "switchModelModal.noModelsFound": {
+    "defaultMessage": "No models found"
+  },
   "switchModelModal.providerPlaceholder": {
     "defaultMessage": "Penyedia, ketik untuk mencari"
+  },
+  "switchModelModal.providersLabel": {
+    "defaultMessage": "Providers"
   },
   "switchModelModal.quickStartGuide": {
     "defaultMessage": "Panduan mulai cepat"
   },
   "switchModelModal.recommended": {
     "defaultMessage": "Direkomendasikan"
+  },
+  "switchModelModal.searchModels": {
+    "defaultMessage": "Search models…"
   },
   "switchModelModal.selectEffortLevel": {
     "defaultMessage": "Pilih tingkat upaya"
@@ -4765,6 +4864,9 @@
   },
   "switchModelModal.selectProvider": {
     "defaultMessage": "Silakan pilih penyedia"
+  },
+  "switchModelModal.selectProviderHint": {
+    "defaultMessage": "Pick a provider on the left to see its models."
   },
   "switchModelModal.selectThinkingLevel": {
     "defaultMessage": "Pilih tingkat pemikiran"

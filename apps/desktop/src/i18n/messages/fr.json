@@ -86,6 +86,9 @@
   "authSettings.cancel": {
     "defaultMessage": "Annuler"
   },
+  "authSettings.currentBadge": {
+    "defaultMessage": "In use"
+  },
   "authSettings.delete": {
     "defaultMessage": "Supprimer"
   },
@@ -107,6 +110,9 @@
   "authSettings.empty": {
     "defaultMessage": "Aucun identifiant de fournisseur stocké localement n'a été trouvé."
   },
+  "authSettings.emptyHint": {
+    "defaultMessage": "Credentials are created when you sign in to a provider."
+  },
   "authSettings.expiresAt": {
     "defaultMessage": "Expire le {date}"
   },
@@ -118,6 +124,9 @@
   },
   "authSettings.failedToLoad": {
     "defaultMessage": "Échec du chargement des identifiants de fournisseurs"
+  },
+  "authSettings.goAddProvider": {
+    "defaultMessage": "Add a provider"
   },
   "authSettings.loading": {
     "defaultMessage": "Chargement des identifiants..."
@@ -2261,12 +2270,6 @@
   "modelAndProviderContext.unknownProviderTitle": {
     "defaultMessage": "Recherche du nom du fournisseur"
   },
-  "modelSettingsButtons.configureProviders": {
-    "defaultMessage": "Configurer les fournisseurs"
-  },
-  "modelSettingsButtons.switchModels": {
-    "defaultMessage": "Changer de modèle"
-  },
   "modelSettingsPanel.batchSize": {
     "defaultMessage": "Taille du lot"
   },
@@ -2444,11 +2447,41 @@
   "modelsBottomBar.selectModel": {
     "defaultMessage": "Sélectionner un modèle"
   },
+  "modelsSection.addCustomProvider": {
+    "defaultMessage": "Add custom provider"
+  },
+  "modelsSection.currentModel": {
+    "defaultMessage": "Current model"
+  },
+  "modelsSection.customProviderBadge": {
+    "defaultMessage": "Custom provider"
+  },
+  "modelsSection.editCustomProvider": {
+    "defaultMessage": "Edit custom provider"
+  },
+  "modelsSection.loadingProviders": {
+    "defaultMessage": "Loading providers…"
+  },
+  "modelsSection.noModelSelected": {
+    "defaultMessage": "No model selected yet"
+  },
+  "modelsSection.providerSettings": {
+    "defaultMessage": "Provider settings"
+  },
+  "modelsSection.providersSummary": {
+    "defaultMessage": "{configured} of {total} configured"
+  },
+  "modelsSection.providersTitle": {
+    "defaultMessage": "Providers"
+  },
   "modelsSection.resetDescription": {
     "defaultMessage": "Effacez vos paramètres de modèle et de fournisseur sélectionnés pour repartir de zéro"
   },
   "modelsSection.resetTitle": {
     "defaultMessage": "Réinitialiser le fournisseur et le modèle"
+  },
+  "modelsSection.switchModel": {
+    "defaultMessage": "Switch model"
   },
   "modulesView.crashedAutoDisabled": {
     "defaultMessage": "Crashed · auto-disabled"
@@ -2798,9 +2831,6 @@
   "promptsSettings.allPromptsReset": {
     "defaultMessage": "Toutes les invites ont été réinitialisées aux valeurs par défaut"
   },
-  "promptsSettings.backToList": {
-    "defaultMessage": "Retour à la liste"
-  },
   "promptsSettings.confirmReplaceWithDefault": {
     "defaultMessage": "Remplacer le contenu actuel par celui par défaut ? Vos modifications seront perdues."
   },
@@ -2810,20 +2840,14 @@
   "promptsSettings.confirmResetOne": {
     "defaultMessage": "Voulez-vous vraiment réinitialiser cette invite à sa valeur par défaut ? Cette action est irréversible."
   },
-  "promptsSettings.confirmUnsavedBack": {
-    "defaultMessage": "Vous avez des modifications non enregistrées. Voulez-vous vraiment revenir en arrière ?"
+  "promptsSettings.confirmSwitchAway": {
+    "defaultMessage": "You have unsaved changes. Switch to another prompt anyway?"
+  },
+  "promptsSettings.contentLabel": {
+    "defaultMessage": "Content"
   },
   "promptsSettings.customized": {
     "defaultMessage": "Personnalisé"
-  },
-  "promptsSettings.edit": {
-    "defaultMessage": "Modifier"
-  },
-  "promptsSettings.editPromptTitle": {
-    "defaultMessage": "Modifier : {name}"
-  },
-  "promptsSettings.editingLabel": {
-    "defaultMessage": "Modification : {name}"
   },
   "promptsSettings.enterPromptContent": {
     "defaultMessage": "Saisir le contenu de l'invite..."
@@ -2842,6 +2866,9 @@
   },
   "promptsSettings.failedToSavePrompt": {
     "defaultMessage": "Échec de l'enregistrement de l'invite"
+  },
+  "promptsSettings.noMatch": {
+    "defaultMessage": "No prompts match \"{query}\""
   },
   "promptsSettings.promptEditingDescription": {
     "defaultMessage": "Personnalisez les invites qui définissent le comportement de Crane dans différents contextes. Ces invites utilisent la syntaxe de gabarit Jinja2. Soyez prudent lorsque vous modifiez les variables de gabarit, car des modifications incorrectes peuvent altérer les fonctionnalités. N'hésitez pas à partager vos améliorations avec la communauté."
@@ -2864,11 +2891,23 @@
   "promptsSettings.restoreDefault": {
     "defaultMessage": "Restaurer la valeur par défaut"
   },
+  "promptsSettings.restoreDefaultContent": {
+    "defaultMessage": "Restore default content"
+  },
   "promptsSettings.save": {
     "defaultMessage": "Enregistrer"
   },
+  "promptsSettings.searchPlaceholder": {
+    "defaultMessage": "Search prompts…"
+  },
+  "promptsSettings.selectPromptHint": {
+    "defaultMessage": "Select a prompt on the left to view and edit it."
+  },
   "promptsSettings.templateTip": {
     "defaultMessage": "Les variables de gabarit telles que {extensionsExample} ou {forExample} sont remplacées par les valeurs réelles lors de l'exécution. Veillez à ne pas supprimer les variables obligatoires."
+  },
+  "promptsSettings.templateVariables": {
+    "defaultMessage": "Template variables"
   },
   "promptsSettings.unsavedChanges": {
     "defaultMessage": "Vous avez des modifications non enregistrées"
@@ -3046,6 +3085,51 @@
   },
   "providerGrid.searchPlaceholder": {
     "defaultMessage": "Rechercher des fournisseurs..."
+  },
+  "providerListView.builtinSection": {
+    "defaultMessage": "Built-in providers"
+  },
+  "providerListView.configure": {
+    "defaultMessage": "Configure"
+  },
+  "providerListView.configured": {
+    "defaultMessage": "Configured"
+  },
+  "providerListView.custom": {
+    "defaultMessage": "Custom"
+  },
+  "providerListView.customEmptyAction": {
+    "defaultMessage": "Add a custom provider"
+  },
+  "providerListView.customEmptyDescription": {
+    "defaultMessage": "Any OpenAI, Anthropic or Ollama compatible gateway works: give it a name, an API URL and the model list."
+  },
+  "providerListView.customEmptyTitle": {
+    "defaultMessage": "Bring your own provider"
+  },
+  "providerListView.customSection": {
+    "defaultMessage": "Custom providers"
+  },
+  "providerListView.defaultModel": {
+    "defaultMessage": "default {model}"
+  },
+  "providerListView.edit": {
+    "defaultMessage": "Edit"
+  },
+  "providerListView.inUse": {
+    "defaultMessage": "In use"
+  },
+  "providerListView.modelCount": {
+    "defaultMessage": "{count,plural,one{# model} other{# models}}"
+  },
+  "providerListView.noMatch": {
+    "defaultMessage": "No providers match \"{query}\""
+  },
+  "providerListView.searchPlaceholder": {
+    "defaultMessage": "Search providers…"
+  },
+  "providerListView.use": {
+    "defaultMessage": "Use"
   },
   "providerLogo.alt": {
     "defaultMessage": "Logo {providerName}"
@@ -4676,6 +4760,9 @@
   "subagentSessionNotice.notice": {
     "defaultMessage": "La progression du sous-agent n'est pas affichée en direct ici."
   },
+  "switchModelModal.addProvider": {
+    "defaultMessage": "Add provider"
+  },
   "switchModelModal.backToModelList": {
     "defaultMessage": "Retour à la liste des modèles"
   },
@@ -4730,6 +4817,9 @@
   "switchModelModal.goToSettings": {
     "defaultMessage": "Aller aux Paramètres"
   },
+  "switchModelModal.inUse": {
+    "defaultMessage": "In use"
+  },
   "switchModelModal.loadingModels": {
     "defaultMessage": "Chargement des modèles…"
   },
@@ -4739,14 +4829,23 @@
   "switchModelModal.localModelsTitle": {
     "defaultMessage": "Les modèles locaux doivent d'abord être téléchargés"
   },
+  "switchModelModal.noModelsFound": {
+    "defaultMessage": "No models found"
+  },
   "switchModelModal.providerPlaceholder": {
     "defaultMessage": "Fournisseur, saisissez pour rechercher"
+  },
+  "switchModelModal.providersLabel": {
+    "defaultMessage": "Providers"
   },
   "switchModelModal.quickStartGuide": {
     "defaultMessage": "Guide de démarrage rapide"
   },
   "switchModelModal.recommended": {
     "defaultMessage": "Recommandé"
+  },
+  "switchModelModal.searchModels": {
+    "defaultMessage": "Search models…"
   },
   "switchModelModal.selectEffortLevel": {
     "defaultMessage": "Sélectionnez le niveau d'effort"
@@ -4765,6 +4864,9 @@
   },
   "switchModelModal.selectProvider": {
     "defaultMessage": "Veuillez sélectionner un fournisseur"
+  },
+  "switchModelModal.selectProviderHint": {
+    "defaultMessage": "Pick a provider on the left to see its models."
   },
   "switchModelModal.selectThinkingLevel": {
     "defaultMessage": "Sélectionnez le niveau de réflexion"

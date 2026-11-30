@@ -88,6 +88,9 @@
   "authSettings.cancel": {
     "defaultMessage": "取消"
   },
+  "authSettings.currentBadge": {
+    "defaultMessage": "使用中"
+  },
   "authSettings.delete": {
     "defaultMessage": "刪除"
   },
@@ -109,6 +112,9 @@
   "authSettings.empty": {
     "defaultMessage": "找不到本機儲存的供應商憑證。"
   },
+  "authSettings.emptyHint": {
+    "defaultMessage": "憑證會在您登入供應商時建立。"
+  },
   "authSettings.expiresAt": {
     "defaultMessage": "於 {date} 到期"
   },
@@ -120,6 +126,9 @@
   },
   "authSettings.failedToLoad": {
     "defaultMessage": "無法載入供應商憑證"
+  },
+  "authSettings.goAddProvider": {
+    "defaultMessage": "去新增供應商"
   },
   "authSettings.loading": {
     "defaultMessage": "正在載入憑證…"
@@ -2263,12 +2272,6 @@
   "modelAndProviderContext.unknownProviderTitle": {
     "defaultMessage": "供應商名稱查詢"
   },
-  "modelSettingsButtons.configureProviders": {
-    "defaultMessage": "設定供應商"
-  },
-  "modelSettingsButtons.switchModels": {
-    "defaultMessage": "切換模型"
-  },
   "modelSettingsPanel.batchSize": {
     "defaultMessage": "批次大小"
   },
@@ -2446,11 +2449,41 @@
   "modelsBottomBar.selectModel": {
     "defaultMessage": "選擇模型"
   },
+  "modelsSection.addCustomProvider": {
+    "defaultMessage": "Add custom provider"
+  },
+  "modelsSection.currentModel": {
+    "defaultMessage": "Current model"
+  },
+  "modelsSection.customProviderBadge": {
+    "defaultMessage": "Custom provider"
+  },
+  "modelsSection.editCustomProvider": {
+    "defaultMessage": "Edit custom provider"
+  },
+  "modelsSection.loadingProviders": {
+    "defaultMessage": "Loading providers…"
+  },
+  "modelsSection.noModelSelected": {
+    "defaultMessage": "No model selected yet"
+  },
+  "modelsSection.providerSettings": {
+    "defaultMessage": "Provider settings"
+  },
+  "modelsSection.providersSummary": {
+    "defaultMessage": "{configured} of {total} configured"
+  },
+  "modelsSection.providersTitle": {
+    "defaultMessage": "Providers"
+  },
   "modelsSection.resetDescription": {
     "defaultMessage": "清除您選定的模型與供應商設定以重新開始"
   },
   "modelsSection.resetTitle": {
     "defaultMessage": "重設供應商與模型"
+  },
+  "modelsSection.switchModel": {
+    "defaultMessage": "Switch model"
   },
   "modulesView.crashedAutoDisabled": {
     "id": "modulesView.crashedAutoDisabled",
@@ -2821,9 +2854,6 @@
   "promptsSettings.allPromptsReset": {
     "defaultMessage": "所有提示已重設為預設值"
   },
-  "promptsSettings.backToList": {
-    "defaultMessage": "返回清單"
-  },
   "promptsSettings.confirmReplaceWithDefault": {
     "defaultMessage": "要以預設內容取代目前的內容嗎？您的變更將會遺失。"
   },
@@ -2833,20 +2863,14 @@
   "promptsSettings.confirmResetOne": {
     "defaultMessage": "您確定要將此提示重設為預設值嗎？此操作無法復原。"
   },
-  "promptsSettings.confirmUnsavedBack": {
-    "defaultMessage": "您有未儲存的變更。您確定要返回嗎？"
+  "promptsSettings.confirmSwitchAway": {
+    "defaultMessage": "You have unsaved changes. Switch to another prompt anyway?"
+  },
+  "promptsSettings.contentLabel": {
+    "defaultMessage": "Content"
   },
   "promptsSettings.customized": {
     "defaultMessage": "已自訂"
-  },
-  "promptsSettings.edit": {
-    "defaultMessage": "編輯"
-  },
-  "promptsSettings.editPromptTitle": {
-    "defaultMessage": "編輯：{name}"
-  },
-  "promptsSettings.editingLabel": {
-    "defaultMessage": "正在編輯：{name}"
   },
   "promptsSettings.enterPromptContent": {
     "defaultMessage": "輸入提示內容..."
@@ -2865,6 +2889,9 @@
   },
   "promptsSettings.failedToSavePrompt": {
     "defaultMessage": "無法儲存提示"
+  },
+  "promptsSettings.noMatch": {
+    "defaultMessage": "No prompts match \"{query}\""
   },
   "promptsSettings.promptEditingDescription": {
     "defaultMessage": "自訂在不同情境中定義 Crane 行為的提示。這些提示使用 Jinja2 範本語法。修改範本變數時請務必小心，因為不正確的變更可能會破壞功能。請與社群分享任何改善內容。"
@@ -2887,11 +2914,23 @@
   "promptsSettings.restoreDefault": {
     "defaultMessage": "還原預設值"
   },
+  "promptsSettings.restoreDefaultContent": {
+    "defaultMessage": "Restore default content"
+  },
   "promptsSettings.save": {
     "defaultMessage": "儲存"
   },
+  "promptsSettings.searchPlaceholder": {
+    "defaultMessage": "Search prompts…"
+  },
+  "promptsSettings.selectPromptHint": {
+    "defaultMessage": "Select a prompt on the left to view and edit it."
+  },
   "promptsSettings.templateTip": {
     "defaultMessage": "範本變數（例如 {extensionsExample} 或 {forExample}）會在執行階段以實際值取代。請小心不要移除必要的變數。"
+  },
+  "promptsSettings.templateVariables": {
+    "defaultMessage": "Template variables"
   },
   "promptsSettings.unsavedChanges": {
     "defaultMessage": "您有未儲存的變更"
@@ -3069,6 +3108,51 @@
   },
   "providerGrid.searchPlaceholder": {
     "defaultMessage": "搜尋提供者..."
+  },
+  "providerListView.builtinSection": {
+    "defaultMessage": "Built-in providers"
+  },
+  "providerListView.configure": {
+    "defaultMessage": "Configure"
+  },
+  "providerListView.configured": {
+    "defaultMessage": "Configured"
+  },
+  "providerListView.custom": {
+    "defaultMessage": "Custom"
+  },
+  "providerListView.customEmptyAction": {
+    "defaultMessage": "Add a custom provider"
+  },
+  "providerListView.customEmptyDescription": {
+    "defaultMessage": "Any OpenAI, Anthropic or Ollama compatible gateway works: give it a name, an API URL and the model list."
+  },
+  "providerListView.customEmptyTitle": {
+    "defaultMessage": "Bring your own provider"
+  },
+  "providerListView.customSection": {
+    "defaultMessage": "Custom providers"
+  },
+  "providerListView.defaultModel": {
+    "defaultMessage": "default {model}"
+  },
+  "providerListView.edit": {
+    "defaultMessage": "Edit"
+  },
+  "providerListView.inUse": {
+    "defaultMessage": "In use"
+  },
+  "providerListView.modelCount": {
+    "defaultMessage": "{count,plural,one{# model} other{# models}}"
+  },
+  "providerListView.noMatch": {
+    "defaultMessage": "No providers match \"{query}\""
+  },
+  "providerListView.searchPlaceholder": {
+    "defaultMessage": "Search providers…"
+  },
+  "providerListView.use": {
+    "defaultMessage": "Use"
   },
   "providerLogo.alt": {
     "defaultMessage": "{providerName} 標誌"
@@ -3863,7 +3947,7 @@
     "defaultMessage": "截圖失敗：{error}"
   },
   "screenshot.hint": {
-    "defaultMessage": "拖曳滑鼠選擇截圖區域 · Enter 複製 · Esc 取消"
+    "defaultMessage": "拖曳滑鼠框選區域，點擊視窗可整窗截圖 · Enter 複製 · Esc 取消"
   },
   "screenshot.hintSelected": {
     "defaultMessage": "拖曳調整選取範圍 · 選擇工具標註 · Enter 複製 · Esc 取消選取"
@@ -4699,6 +4783,9 @@
   "subagentSessionNotice.notice": {
     "defaultMessage": "子代理的進度不會在此即時顯示。"
   },
+  "switchModelModal.addProvider": {
+    "defaultMessage": "Add provider"
+  },
   "switchModelModal.backToModelList": {
     "defaultMessage": "返回模型清單"
   },
@@ -4753,6 +4840,9 @@
   "switchModelModal.goToSettings": {
     "defaultMessage": "前往設定"
   },
+  "switchModelModal.inUse": {
+    "defaultMessage": "In use"
+  },
   "switchModelModal.loadingModels": {
     "defaultMessage": "正在載入模型…"
   },
@@ -4762,14 +4852,23 @@
   "switchModelModal.localModelsTitle": {
     "defaultMessage": "本機模型需要先行下載"
   },
+  "switchModelModal.noModelsFound": {
+    "defaultMessage": "No models found"
+  },
   "switchModelModal.providerPlaceholder": {
     "defaultMessage": "提供者，輸入以搜尋"
+  },
+  "switchModelModal.providersLabel": {
+    "defaultMessage": "Providers"
   },
   "switchModelModal.quickStartGuide": {
     "defaultMessage": "快速入門指南"
   },
   "switchModelModal.recommended": {
     "defaultMessage": "建議"
+  },
+  "switchModelModal.searchModels": {
+    "defaultMessage": "Search models…"
   },
   "switchModelModal.selectEffortLevel": {
     "defaultMessage": "選擇用力程度"
@@ -4788,6 +4887,9 @@
   },
   "switchModelModal.selectProvider": {
     "defaultMessage": "請選擇提供者"
+  },
+  "switchModelModal.selectProviderHint": {
+    "defaultMessage": "Pick a provider on the left to see its models."
   },
   "switchModelModal.selectThinkingLevel": {
     "defaultMessage": "選擇思考層級"

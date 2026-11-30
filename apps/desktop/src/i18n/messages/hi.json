@@ -86,6 +86,9 @@
   "authSettings.cancel": {
     "defaultMessage": "रद्द करें"
   },
+  "authSettings.currentBadge": {
+    "defaultMessage": "In use"
+  },
   "authSettings.delete": {
     "defaultMessage": "हटाएँ"
   },
@@ -107,6 +110,9 @@
   "authSettings.empty": {
     "defaultMessage": "कोई स्थानीय रूप से संग्रहीत प्रदाता क्रेडेंशियल नहीं मिला।"
   },
+  "authSettings.emptyHint": {
+    "defaultMessage": "Credentials are created when you sign in to a provider."
+  },
   "authSettings.expiresAt": {
     "defaultMessage": "समाप्त हो रहा है {date}"
   },
@@ -118,6 +124,9 @@
   },
   "authSettings.failedToLoad": {
     "defaultMessage": "प्रदाता क्रेडेंशियल लोड करने में विफल"
+  },
+  "authSettings.goAddProvider": {
+    "defaultMessage": "Add a provider"
   },
   "authSettings.loading": {
     "defaultMessage": "क्रेडेंशियल लोड हो रहा है..."
@@ -2261,12 +2270,6 @@
   "modelAndProviderContext.unknownProviderTitle": {
     "defaultMessage": "प्रदाता का नाम लुकअप"
   },
-  "modelSettingsButtons.configureProviders": {
-    "defaultMessage": "प्रदाताओं को कॉन्फ़िगर करें"
-  },
-  "modelSettingsButtons.switchModels": {
-    "defaultMessage": "मॉडल स्विच करें"
-  },
   "modelSettingsPanel.batchSize": {
     "defaultMessage": "बैच का आकार"
   },
@@ -2444,11 +2447,41 @@
   "modelsBottomBar.selectModel": {
     "defaultMessage": "मॉडल का चयन करें"
   },
+  "modelsSection.addCustomProvider": {
+    "defaultMessage": "Add custom provider"
+  },
+  "modelsSection.currentModel": {
+    "defaultMessage": "Current model"
+  },
+  "modelsSection.customProviderBadge": {
+    "defaultMessage": "Custom provider"
+  },
+  "modelsSection.editCustomProvider": {
+    "defaultMessage": "Edit custom provider"
+  },
+  "modelsSection.loadingProviders": {
+    "defaultMessage": "Loading providers…"
+  },
+  "modelsSection.noModelSelected": {
+    "defaultMessage": "No model selected yet"
+  },
+  "modelsSection.providerSettings": {
+    "defaultMessage": "Provider settings"
+  },
+  "modelsSection.providersSummary": {
+    "defaultMessage": "{configured} of {total} configured"
+  },
+  "modelsSection.providersTitle": {
+    "defaultMessage": "Providers"
+  },
   "modelsSection.resetDescription": {
     "defaultMessage": "नए सिरे से शुरुआत करने के लिए अपने चयनित मॉडल और प्रदाता सेटिंग्स को साफ़ करें"
   },
   "modelsSection.resetTitle": {
     "defaultMessage": "प्रदाता और मॉडल रीसेट करें"
+  },
+  "modelsSection.switchModel": {
+    "defaultMessage": "Switch model"
   },
   "modulesView.crashedAutoDisabled": {
     "defaultMessage": "Crashed · auto-disabled"
@@ -2798,9 +2831,6 @@
   "promptsSettings.allPromptsReset": {
     "defaultMessage": "सभी संकेत डिफ़ॉल्ट पर रीसेट हो गए"
   },
-  "promptsSettings.backToList": {
-    "defaultMessage": "सूची पर वापस जाएँ"
-  },
   "promptsSettings.confirmReplaceWithDefault": {
     "defaultMessage": "वर्तमान सामग्री को डिफ़ॉल्ट से बदलें? आपके परिवर्तन खो जायेंगे."
   },
@@ -2810,20 +2840,14 @@
   "promptsSettings.confirmResetOne": {
     "defaultMessage": "क्या आप वाकई इस प्रॉम्प्ट को उसके डिफ़ॉल्ट पर रीसेट करना चाहते हैं? इसे असंपादित नहीं किया जा सकता है।"
   },
-  "promptsSettings.confirmUnsavedBack": {
-    "defaultMessage": "आपके पास सहेजे नहीं गए परिवर्तन हैं. क्या आप वाकई वापस जाना चाहते हैं?"
+  "promptsSettings.confirmSwitchAway": {
+    "defaultMessage": "You have unsaved changes. Switch to another prompt anyway?"
+  },
+  "promptsSettings.contentLabel": {
+    "defaultMessage": "Content"
   },
   "promptsSettings.customized": {
     "defaultMessage": "अनुकूलित"
-  },
-  "promptsSettings.edit": {
-    "defaultMessage": "संपादित करें"
-  },
-  "promptsSettings.editPromptTitle": {
-    "defaultMessage": "संपादित करें: {name}"
-  },
-  "promptsSettings.editingLabel": {
-    "defaultMessage": "संपादन: {name}"
   },
   "promptsSettings.enterPromptContent": {
     "defaultMessage": "प्रॉम्प्ट सामग्री दर्ज करें..."
@@ -2842,6 +2866,9 @@
   },
   "promptsSettings.failedToSavePrompt": {
     "defaultMessage": "संकेत सहेजने में विफल"
+  },
+  "promptsSettings.noMatch": {
+    "defaultMessage": "No prompts match \"{query}\""
   },
   "promptsSettings.promptEditingDescription": {
     "defaultMessage": "विभिन्न संदर्भों में Crane के व्यवहार को परिभाषित करने वाले संकेतों को अनुकूलित करें। ये संकेत Jinja2 टेम्प्लेटिंग सिंटैक्स का उपयोग करते हैं। टेम्प्लेट वेरिएबल्स को संशोधित करते समय सावधान रहें, क्योंकि गलत परिवर्तन कार्यक्षमता को तोड़ सकते हैं। कृपया कोई भी सुधार समुदाय के साथ साझा करें।"
@@ -2864,11 +2891,23 @@
   "promptsSettings.restoreDefault": {
     "defaultMessage": "डिफ़ॉल्ट पुनर्स्थापित करें"
   },
+  "promptsSettings.restoreDefaultContent": {
+    "defaultMessage": "Restore default content"
+  },
   "promptsSettings.save": {
     "defaultMessage": "सहेजें"
   },
+  "promptsSettings.searchPlaceholder": {
+    "defaultMessage": "Search prompts…"
+  },
+  "promptsSettings.selectPromptHint": {
+    "defaultMessage": "Select a prompt on the left to view and edit it."
+  },
   "promptsSettings.templateTip": {
     "defaultMessage": "{extensionsExample} या {forExample} जैसे टेम्प्लेट वैरिएबल को रनटाइम पर वास्तविक मानों से बदल दिया जाता है। सावधान रहें कि आवश्यक चर न हटाएँ।"
+  },
+  "promptsSettings.templateVariables": {
+    "defaultMessage": "Template variables"
   },
   "promptsSettings.unsavedChanges": {
     "defaultMessage": "आपके पास सहेजे नहीं गए परिवर्तन हैं"
@@ -3046,6 +3085,51 @@
   },
   "providerGrid.searchPlaceholder": {
     "defaultMessage": "प्रदाता खोजें..."
+  },
+  "providerListView.builtinSection": {
+    "defaultMessage": "Built-in providers"
+  },
+  "providerListView.configure": {
+    "defaultMessage": "Configure"
+  },
+  "providerListView.configured": {
+    "defaultMessage": "Configured"
+  },
+  "providerListView.custom": {
+    "defaultMessage": "Custom"
+  },
+  "providerListView.customEmptyAction": {
+    "defaultMessage": "Add a custom provider"
+  },
+  "providerListView.customEmptyDescription": {
+    "defaultMessage": "Any OpenAI, Anthropic or Ollama compatible gateway works: give it a name, an API URL and the model list."
+  },
+  "providerListView.customEmptyTitle": {
+    "defaultMessage": "Bring your own provider"
+  },
+  "providerListView.customSection": {
+    "defaultMessage": "Custom providers"
+  },
+  "providerListView.defaultModel": {
+    "defaultMessage": "default {model}"
+  },
+  "providerListView.edit": {
+    "defaultMessage": "Edit"
+  },
+  "providerListView.inUse": {
+    "defaultMessage": "In use"
+  },
+  "providerListView.modelCount": {
+    "defaultMessage": "{count,plural,one{# model} other{# models}}"
+  },
+  "providerListView.noMatch": {
+    "defaultMessage": "No providers match \"{query}\""
+  },
+  "providerListView.searchPlaceholder": {
+    "defaultMessage": "Search providers…"
+  },
+  "providerListView.use": {
+    "defaultMessage": "Use"
   },
   "providerLogo.alt": {
     "defaultMessage": "{providerName} लोगो"
@@ -4676,6 +4760,9 @@
   "subagentSessionNotice.notice": {
     "defaultMessage": "सबएजेंट की प्रगति यहाँ लाइव नहीं दिखाई जाती।"
   },
+  "switchModelModal.addProvider": {
+    "defaultMessage": "Add provider"
+  },
   "switchModelModal.backToModelList": {
     "defaultMessage": "मॉडल सूची पर वापस जाएँ"
   },
@@ -4730,6 +4817,9 @@
   "switchModelModal.goToSettings": {
     "defaultMessage": "Settings पर जाएँ"
   },
+  "switchModelModal.inUse": {
+    "defaultMessage": "In use"
+  },
   "switchModelModal.loadingModels": {
     "defaultMessage": "मॉडल लोड हो रहे हैं…"
   },
@@ -4739,14 +4829,23 @@
   "switchModelModal.localModelsTitle": {
     "defaultMessage": "स्थानीय मॉडल को पहले डाउनलोड करना होगा"
   },
+  "switchModelModal.noModelsFound": {
+    "defaultMessage": "No models found"
+  },
   "switchModelModal.providerPlaceholder": {
     "defaultMessage": "प्रदाता, खोजने के लिए टाइप करें"
+  },
+  "switchModelModal.providersLabel": {
+    "defaultMessage": "Providers"
   },
   "switchModelModal.quickStartGuide": {
     "defaultMessage": "त्वरित आरंभ मार्गदर्शिका"
   },
   "switchModelModal.recommended": {
     "defaultMessage": "अनुशंसित"
+  },
+  "switchModelModal.searchModels": {
+    "defaultMessage": "Search models…"
   },
   "switchModelModal.selectEffortLevel": {
     "defaultMessage": "प्रयास स्तर का चयन करें"
@@ -4765,6 +4864,9 @@
   },
   "switchModelModal.selectProvider": {
     "defaultMessage": "कृपया एक प्रदाता चुनें"
+  },
+  "switchModelModal.selectProviderHint": {
+    "defaultMessage": "Pick a provider on the left to see its models."
   },
   "switchModelModal.selectThinkingLevel": {
     "defaultMessage": "सोच स्तर का चयन करें"

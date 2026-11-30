@@ -86,6 +86,9 @@
   "authSettings.cancel": {
     "defaultMessage": "Cancel"
   },
+  "authSettings.currentBadge": {
+    "defaultMessage": "In use"
+  },
   "authSettings.delete": {
     "defaultMessage": "Delete"
   },
@@ -107,6 +110,9 @@
   "authSettings.empty": {
     "defaultMessage": "No locally stored provider credentials were found."
   },
+  "authSettings.emptyHint": {
+    "defaultMessage": "Credentials are created when you sign in to a provider."
+  },
   "authSettings.expiresAt": {
     "defaultMessage": "Expires {date}"
   },
@@ -118,6 +124,9 @@
   },
   "authSettings.failedToLoad": {
     "defaultMessage": "Failed to load provider credentials"
+  },
+  "authSettings.goAddProvider": {
+    "defaultMessage": "Add a provider"
   },
   "authSettings.loading": {
     "defaultMessage": "Loading credentials..."
@@ -2261,12 +2270,6 @@
   "modelAndProviderContext.unknownProviderTitle": {
     "defaultMessage": "Provider name lookup"
   },
-  "modelSettingsButtons.configureProviders": {
-    "defaultMessage": "Configure providers"
-  },
-  "modelSettingsButtons.switchModels": {
-    "defaultMessage": "Switch models"
-  },
   "modelSettingsPanel.batchSize": {
     "defaultMessage": "Batch size"
   },
@@ -2444,11 +2447,41 @@
   "modelsBottomBar.selectModel": {
     "defaultMessage": "Select Model"
   },
+  "modelsSection.addCustomProvider": {
+    "defaultMessage": "Add custom provider"
+  },
+  "modelsSection.currentModel": {
+    "defaultMessage": "Current model"
+  },
+  "modelsSection.customProviderBadge": {
+    "defaultMessage": "Custom provider"
+  },
+  "modelsSection.editCustomProvider": {
+    "defaultMessage": "Edit custom provider"
+  },
+  "modelsSection.loadingProviders": {
+    "defaultMessage": "Loading providers…"
+  },
+  "modelsSection.noModelSelected": {
+    "defaultMessage": "No model selected yet"
+  },
+  "modelsSection.providerSettings": {
+    "defaultMessage": "Provider settings"
+  },
+  "modelsSection.providersSummary": {
+    "defaultMessage": "{configured} of {total} configured"
+  },
+  "modelsSection.providersTitle": {
+    "defaultMessage": "Providers"
+  },
   "modelsSection.resetDescription": {
     "defaultMessage": "Clear your selected model and provider settings to start fresh"
   },
   "modelsSection.resetTitle": {
     "defaultMessage": "Reset Provider and Model"
+  },
+  "modelsSection.switchModel": {
+    "defaultMessage": "Switch model"
   },
   "modulesView.crashedAutoDisabled": {
     "defaultMessage": "Crashed · auto-disabled"
@@ -2798,9 +2831,6 @@
   "promptsSettings.allPromptsReset": {
     "defaultMessage": "All prompts reset to defaults"
   },
-  "promptsSettings.backToList": {
-    "defaultMessage": "Back to List"
-  },
   "promptsSettings.confirmReplaceWithDefault": {
     "defaultMessage": "Replace current content with default? Your changes will be lost."
   },
@@ -2810,20 +2840,14 @@
   "promptsSettings.confirmResetOne": {
     "defaultMessage": "Are you sure you want to reset this prompt to its default? This cannot be undone."
   },
-  "promptsSettings.confirmUnsavedBack": {
-    "defaultMessage": "You have unsaved changes. Are you sure you want to go back?"
+  "promptsSettings.confirmSwitchAway": {
+    "defaultMessage": "You have unsaved changes. Switch to another prompt anyway?"
+  },
+  "promptsSettings.contentLabel": {
+    "defaultMessage": "Content"
   },
   "promptsSettings.customized": {
     "defaultMessage": "Customized"
-  },
-  "promptsSettings.edit": {
-    "defaultMessage": "Edit"
-  },
-  "promptsSettings.editPromptTitle": {
-    "defaultMessage": "Edit: {name}"
-  },
-  "promptsSettings.editingLabel": {
-    "defaultMessage": "Editing: {name}"
   },
   "promptsSettings.enterPromptContent": {
     "defaultMessage": "Enter prompt content..."
@@ -2843,8 +2867,11 @@
   "promptsSettings.failedToSavePrompt": {
     "defaultMessage": "Failed to save prompt"
   },
+  "promptsSettings.noMatch": {
+    "defaultMessage": "No prompts match \"{query}\""
+  },
   "promptsSettings.promptEditingDescription": {
-    "defaultMessage": "Customize the prompts that define Crane's behavior in different contexts. These prompts use Jinja2 templating syntax. Be careful when modifying template variables, as incorrect changes can break functionality. Please share any improvements with the community."
+    "defaultMessage": "Customize the prompts that define Crane's behavior in different contexts. These prompts use Jinja2 templating syntax, and incorrect changes can break functionality."
   },
   "promptsSettings.promptEditingTitle": {
     "defaultMessage": "Prompt Editing"
@@ -2864,11 +2891,23 @@
   "promptsSettings.restoreDefault": {
     "defaultMessage": "Restore Default"
   },
+  "promptsSettings.restoreDefaultContent": {
+    "defaultMessage": "Restore default content"
+  },
   "promptsSettings.save": {
     "defaultMessage": "Save"
   },
+  "promptsSettings.searchPlaceholder": {
+    "defaultMessage": "Search prompts…"
+  },
+  "promptsSettings.selectPromptHint": {
+    "defaultMessage": "Select a prompt on the left to view and edit it."
+  },
   "promptsSettings.templateTip": {
     "defaultMessage": "Template variables like {extensionsExample} or {forExample} are replaced with actual values at runtime. Be careful not to remove required variables."
+  },
+  "promptsSettings.templateVariables": {
+    "defaultMessage": "Template variables"
   },
   "promptsSettings.unsavedChanges": {
     "defaultMessage": "You have unsaved changes"
@@ -3046,6 +3085,51 @@
   },
   "providerGrid.searchPlaceholder": {
     "defaultMessage": "Search providers..."
+  },
+  "providerListView.builtinSection": {
+    "defaultMessage": "Built-in providers"
+  },
+  "providerListView.configure": {
+    "defaultMessage": "Configure"
+  },
+  "providerListView.configured": {
+    "defaultMessage": "Configured"
+  },
+  "providerListView.custom": {
+    "defaultMessage": "Custom"
+  },
+  "providerListView.customEmptyAction": {
+    "defaultMessage": "Add a custom provider"
+  },
+  "providerListView.customEmptyDescription": {
+    "defaultMessage": "Any OpenAI, Anthropic or Ollama compatible gateway works: give it a name, an API URL and the model list."
+  },
+  "providerListView.customEmptyTitle": {
+    "defaultMessage": "Bring your own provider"
+  },
+  "providerListView.customSection": {
+    "defaultMessage": "Custom providers"
+  },
+  "providerListView.defaultModel": {
+    "defaultMessage": "default {model}"
+  },
+  "providerListView.edit": {
+    "defaultMessage": "Edit"
+  },
+  "providerListView.inUse": {
+    "defaultMessage": "In use"
+  },
+  "providerListView.modelCount": {
+    "defaultMessage": "{count,plural,one{# model} other{# models}}"
+  },
+  "providerListView.noMatch": {
+    "defaultMessage": "No providers match \"{query}\""
+  },
+  "providerListView.searchPlaceholder": {
+    "defaultMessage": "Search providers…"
+  },
+  "providerListView.use": {
+    "defaultMessage": "Use"
   },
   "providerLogo.alt": {
     "defaultMessage": "{providerName} logo"
@@ -3840,7 +3924,7 @@
     "defaultMessage": "Screenshot failed: {error}"
   },
   "screenshot.hint": {
-    "defaultMessage": "Drag to select an area · Enter to copy · Esc to cancel"
+    "defaultMessage": "Drag to select an area, click a window to capture it · Enter to copy · Esc to cancel"
   },
   "screenshot.hintSelected": {
     "defaultMessage": "Drag to adjust · draw to annotate · Enter to copy · Esc to deselect"
@@ -4676,6 +4760,9 @@
   "subagentSessionNotice.notice": {
     "defaultMessage": "Subagent progress isn't shown live here."
   },
+  "switchModelModal.addProvider": {
+    "defaultMessage": "Add provider"
+  },
   "switchModelModal.backToModelList": {
     "defaultMessage": "Back to model list"
   },
@@ -4730,6 +4817,9 @@
   "switchModelModal.goToSettings": {
     "defaultMessage": "Go to Settings"
   },
+  "switchModelModal.inUse": {
+    "defaultMessage": "In use"
+  },
   "switchModelModal.loadingModels": {
     "defaultMessage": "Loading models…"
   },
@@ -4739,14 +4829,23 @@
   "switchModelModal.localModelsTitle": {
     "defaultMessage": "Local models need to be downloaded first"
   },
+  "switchModelModal.noModelsFound": {
+    "defaultMessage": "No models found"
+  },
   "switchModelModal.providerPlaceholder": {
     "defaultMessage": "Provider, type to search"
+  },
+  "switchModelModal.providersLabel": {
+    "defaultMessage": "Providers"
   },
   "switchModelModal.quickStartGuide": {
     "defaultMessage": "Quick start guide"
   },
   "switchModelModal.recommended": {
     "defaultMessage": "Recommended"
+  },
+  "switchModelModal.searchModels": {
+    "defaultMessage": "Search models…"
   },
   "switchModelModal.selectEffortLevel": {
     "defaultMessage": "Select effort level"
@@ -4765,6 +4864,9 @@
   },
   "switchModelModal.selectProvider": {
     "defaultMessage": "Please select a provider"
+  },
+  "switchModelModal.selectProviderHint": {
+    "defaultMessage": "Pick a provider on the left to see its models."
   },
   "switchModelModal.selectThinkingLevel": {
     "defaultMessage": "Select thinking level"

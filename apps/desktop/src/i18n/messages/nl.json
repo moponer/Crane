@@ -86,6 +86,9 @@
   "authSettings.cancel": {
     "defaultMessage": "Annuleren"
   },
+  "authSettings.currentBadge": {
+    "defaultMessage": "In use"
+  },
   "authSettings.delete": {
     "defaultMessage": "Verwijderen"
   },
@@ -107,6 +110,9 @@
   "authSettings.empty": {
     "defaultMessage": "Er zijn lokaal geen providergegevens gevonden."
   },
+  "authSettings.emptyHint": {
+    "defaultMessage": "Credentials are created when you sign in to a provider."
+  },
   "authSettings.expiresAt": {
     "defaultMessage": "Verloopt {date}"
   },
@@ -118,6 +124,9 @@
   },
   "authSettings.failedToLoad": {
     "defaultMessage": "Providergegevens laden mislukt"
+  },
+  "authSettings.goAddProvider": {
+    "defaultMessage": "Add a provider"
   },
   "authSettings.loading": {
     "defaultMessage": "Bezig met laden van inloggegevens..."
@@ -2261,12 +2270,6 @@
   "modelAndProviderContext.unknownProviderTitle": {
     "defaultMessage": "Provider opzoeken"
   },
-  "modelSettingsButtons.configureProviders": {
-    "defaultMessage": "Providers instellen"
-  },
-  "modelSettingsButtons.switchModels": {
-    "defaultMessage": "Van model wisselen"
-  },
   "modelSettingsPanel.batchSize": {
     "defaultMessage": "Batchgrootte"
   },
@@ -2444,11 +2447,41 @@
   "modelsBottomBar.selectModel": {
     "defaultMessage": "Kies een model"
   },
+  "modelsSection.addCustomProvider": {
+    "defaultMessage": "Add custom provider"
+  },
+  "modelsSection.currentModel": {
+    "defaultMessage": "Current model"
+  },
+  "modelsSection.customProviderBadge": {
+    "defaultMessage": "Custom provider"
+  },
+  "modelsSection.editCustomProvider": {
+    "defaultMessage": "Edit custom provider"
+  },
+  "modelsSection.loadingProviders": {
+    "defaultMessage": "Loading providers…"
+  },
+  "modelsSection.noModelSelected": {
+    "defaultMessage": "No model selected yet"
+  },
+  "modelsSection.providerSettings": {
+    "defaultMessage": "Provider settings"
+  },
+  "modelsSection.providersSummary": {
+    "defaultMessage": "{configured} of {total} configured"
+  },
+  "modelsSection.providersTitle": {
+    "defaultMessage": "Providers"
+  },
   "modelsSection.resetDescription": {
     "defaultMessage": "Wis je gekozen model en provider om opnieuw te beginnen"
   },
   "modelsSection.resetTitle": {
     "defaultMessage": "Provider en model terugzetten"
+  },
+  "modelsSection.switchModel": {
+    "defaultMessage": "Switch model"
   },
   "modulesView.crashedAutoDisabled": {
     "defaultMessage": "Crashed · auto-disabled"
@@ -2798,9 +2831,6 @@
   "promptsSettings.allPromptsReset": {
     "defaultMessage": "Alle prompts staan weer op de standaardwaarde"
   },
-  "promptsSettings.backToList": {
-    "defaultMessage": "Terug naar de lijst"
-  },
   "promptsSettings.confirmReplaceWithDefault": {
     "defaultMessage": "De huidige inhoud vervangen door de standaardversie? Je wijzigingen gaan verloren."
   },
@@ -2810,20 +2840,14 @@
   "promptsSettings.confirmResetOne": {
     "defaultMessage": "Weet je zeker dat je deze prompt terugzet naar de standaardversie? Dit kun je niet terugdraaien."
   },
-  "promptsSettings.confirmUnsavedBack": {
-    "defaultMessage": "Je hebt wijzigingen die niet zijn opgeslagen. Weet je zeker dat je terug wilt?"
+  "promptsSettings.confirmSwitchAway": {
+    "defaultMessage": "You have unsaved changes. Switch to another prompt anyway?"
+  },
+  "promptsSettings.contentLabel": {
+    "defaultMessage": "Content"
   },
   "promptsSettings.customized": {
     "defaultMessage": "Aangepast"
-  },
-  "promptsSettings.edit": {
-    "defaultMessage": "Bewerken"
-  },
-  "promptsSettings.editPromptTitle": {
-    "defaultMessage": "Bewerken: {name}"
-  },
-  "promptsSettings.editingLabel": {
-    "defaultMessage": "Bezig met: {name}"
   },
   "promptsSettings.enterPromptContent": {
     "defaultMessage": "Zet hier de tekst van de prompt..."
@@ -2842,6 +2866,9 @@
   },
   "promptsSettings.failedToSavePrompt": {
     "defaultMessage": "Prompt opslaan mislukt"
+  },
+  "promptsSettings.noMatch": {
+    "defaultMessage": "No prompts match \"{query}\""
   },
   "promptsSettings.promptEditingDescription": {
     "defaultMessage": "Pas de prompts aan die bepalen hoe Crane zich in verschillende situaties gedraagt. Deze prompts gebruiken Jinja2. Wees voorzichtig met de variabelen in het sjabloon: een verkeerde wijziging kan dingen stukmaken. Deel verbeteringen met de community."
@@ -2864,11 +2891,23 @@
   "promptsSettings.restoreDefault": {
     "defaultMessage": "Standaardversie terugzetten"
   },
+  "promptsSettings.restoreDefaultContent": {
+    "defaultMessage": "Restore default content"
+  },
   "promptsSettings.save": {
     "defaultMessage": "Opslaan"
   },
+  "promptsSettings.searchPlaceholder": {
+    "defaultMessage": "Search prompts…"
+  },
+  "promptsSettings.selectPromptHint": {
+    "defaultMessage": "Select a prompt on the left to view and edit it."
+  },
   "promptsSettings.templateTip": {
     "defaultMessage": "Variabelen als {extensionsExample} of {forExample} worden tijdens het uitvoeren vervangen door echte waarden. Haal geen variabelen weg die nodig zijn."
+  },
+  "promptsSettings.templateVariables": {
+    "defaultMessage": "Template variables"
   },
   "promptsSettings.unsavedChanges": {
     "defaultMessage": "Je hebt wijzigingen die niet zijn opgeslagen"
@@ -3046,6 +3085,51 @@
   },
   "providerGrid.searchPlaceholder": {
     "defaultMessage": "Zoek providers..."
+  },
+  "providerListView.builtinSection": {
+    "defaultMessage": "Built-in providers"
+  },
+  "providerListView.configure": {
+    "defaultMessage": "Configure"
+  },
+  "providerListView.configured": {
+    "defaultMessage": "Configured"
+  },
+  "providerListView.custom": {
+    "defaultMessage": "Custom"
+  },
+  "providerListView.customEmptyAction": {
+    "defaultMessage": "Add a custom provider"
+  },
+  "providerListView.customEmptyDescription": {
+    "defaultMessage": "Any OpenAI, Anthropic or Ollama compatible gateway works: give it a name, an API URL and the model list."
+  },
+  "providerListView.customEmptyTitle": {
+    "defaultMessage": "Bring your own provider"
+  },
+  "providerListView.customSection": {
+    "defaultMessage": "Custom providers"
+  },
+  "providerListView.defaultModel": {
+    "defaultMessage": "default {model}"
+  },
+  "providerListView.edit": {
+    "defaultMessage": "Edit"
+  },
+  "providerListView.inUse": {
+    "defaultMessage": "In use"
+  },
+  "providerListView.modelCount": {
+    "defaultMessage": "{count,plural,one{# model} other{# models}}"
+  },
+  "providerListView.noMatch": {
+    "defaultMessage": "No providers match \"{query}\""
+  },
+  "providerListView.searchPlaceholder": {
+    "defaultMessage": "Search providers…"
+  },
+  "providerListView.use": {
+    "defaultMessage": "Use"
   },
   "providerLogo.alt": {
     "defaultMessage": "logo van {providerName}"
@@ -4676,6 +4760,9 @@
   "subagentSessionNotice.notice": {
     "defaultMessage": "Je ziet hier niet live wat de subagent doet."
   },
+  "switchModelModal.addProvider": {
+    "defaultMessage": "Add provider"
+  },
   "switchModelModal.backToModelList": {
     "defaultMessage": "Terug naar de lijst met modellen"
   },
@@ -4730,6 +4817,9 @@
   "switchModelModal.goToSettings": {
     "defaultMessage": "Naar Instellingen"
   },
+  "switchModelModal.inUse": {
+    "defaultMessage": "In use"
+  },
   "switchModelModal.loadingModels": {
     "defaultMessage": "Bezig met laden van modellen…"
   },
@@ -4739,14 +4829,23 @@
   "switchModelModal.localModelsTitle": {
     "defaultMessage": "Lokale modellen moet je eerst downloaden"
   },
+  "switchModelModal.noModelsFound": {
+    "defaultMessage": "No models found"
+  },
   "switchModelModal.providerPlaceholder": {
     "defaultMessage": "Provider, typ om te zoeken"
+  },
+  "switchModelModal.providersLabel": {
+    "defaultMessage": "Providers"
   },
   "switchModelModal.quickStartGuide": {
     "defaultMessage": "Snel aan de slag"
   },
   "switchModelModal.recommended": {
     "defaultMessage": "Aanbevolen"
+  },
+  "switchModelModal.searchModels": {
+    "defaultMessage": "Search models…"
   },
   "switchModelModal.selectEffortLevel": {
     "defaultMessage": "Kies hoeveel denkwerk"
@@ -4765,6 +4864,9 @@
   },
   "switchModelModal.selectProvider": {
     "defaultMessage": "Kies een provider"
+  },
+  "switchModelModal.selectProviderHint": {
+    "defaultMessage": "Pick a provider on the left to see its models."
   },
   "switchModelModal.selectThinkingLevel": {
     "defaultMessage": "Kies hoe diep er nagedacht wordt"
