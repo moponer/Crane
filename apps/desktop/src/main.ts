@@ -17,7 +17,7 @@ import {
   shell,
   Tray,
 } from 'electron';
-import { pathToFileURL, format as formatUrl, URLSearchParams } from 'node:url';
+import { pathToFileURL, fileURLToPath, format as formatUrl, URLSearchParams } from 'node:url';
 import { fetchAllowlistContent, parseAllowlistCommands } from './allowlistFetcher';
 import { Buffer } from 'node:buffer';
 import fs from 'node:fs/promises';
@@ -67,6 +67,7 @@ import {
   readSelectedRecipe,
 } from './desktopFileAccess';
 import { getCraneConfigRoot, MemoryAccess, type MemoryScope } from './memoryAccess';
+import { HintsFileAccess } from './hintsFileAccess';
 import type { MemoryEpisode } from './utils/memoryEpisodes';
 import { getTrayIconFilename, getWindowIconFilename, resolveIconPath } from './utils/windowIcon';
 import { fetchLatestRelease, isNewerVersion } from './utils/releaseCheck';
@@ -824,6 +825,44 @@ function getAppUrl(): URL {
     : pathToFileURL(path.join(__dirname, `../renderer/${MAIN_WINDOW_VITE_NAME}/index.html`));
 }
 
+// The renderer holds the preload bridge (file access, module installs, …), so a
+// top-level navigation to a remote page would hand that bridge to third-party
+// content. Only the app's own document tree may navigate; everything else opens
+// in the system browser through the same allow-list used for links.
+function isAppDocumentUrl(targetUrl: string): boolean {
+  try {
+    const appUrl = getAppUrl();
+    const target = new URL(targetUrl);
+    if (appUrl.protocol === 'file:') {
+      if (target.protocol !== 'file:') return false;
+      const appDir = path.dirname(fileURLToPath(appUrl));
+      const relative = path.relative(appDir, fileURLToPath(target));
+      return (
+        relative !== '..' &&
+        !relative.startsWith(`..${path.sep}`) &&
+        !path.isAbsolute(relative)
+      );
+    }
+    return target.origin === appUrl.origin;
+  } catch {
+    return false;
+  }
+}
+
+function hardenWindowNavigation(win: BrowserWindow): void {
+  win.webContents.on('will-navigate', (event, targetUrl) => {
+    if (isAppDocumentUrl(targetUrl)) return;
+    event.preventDefault();
+    void openExternalUrl(targetUrl, win, getConfiguredGooseLocale()).catch((error) => {
+      log.error('Failed to open external URL:', error);
+    });
+  });
+  win.webContents.on('will-redirect', (event, targetUrl) => {
+    if (isAppDocumentUrl(targetUrl)) return;
+    event.preventDefault();
+  });
+}
+
 // Parse command line arguments
 const parseArgs = () => {
   let dirPath = null;
@@ -1411,6 +1450,7 @@ const createChat = async (
     });
     return { action: 'deny' };
   });
+  hardenWindowNavigation(mainWindow);
 
   // Handle new-window events (alternative approach for external links)
   // Use type assertion for non-standard Electron event
@@ -1602,6 +1642,7 @@ const createLauncher = () => {
 
   url.hash = '/launcher';
   launcherWindow.loadURL(formatUrl(url));
+  hardenWindowNavigation(launcherWindow);
   activeLauncherWindow = launcherWindow;
 
   launcherWindow.on('closed', () => {
@@ -2436,14 +2477,22 @@ ipcMain.handle('select-recipe-file', async (event) => {
   return readSelectedRecipe(result.filePaths[0]);
 });
 
+const hintsFileAccess = new HintsFileAccess();
+
 ipcMain.handle('read-goosehints', async (event) => {
   const senderWindow = requireRegularRendererWindow(event);
-  return desktopFileAccess.readGoosehints(senderWindow.id);
+  const directory = resolveMemoryWorkingDirectory(senderWindow.id);
+  if (!directory) {
+    return { file: '', filePath: '', error: 'No working directory is available', found: false };
+  }
+  return hintsFileAccess.read(directory);
 });
 
 ipcMain.handle('write-goosehints', async (event, content) => {
   const senderWindow = requireRegularRendererWindow(event);
-  return desktopFileAccess.writeGoosehints(senderWindow.id, content);
+  const directory = resolveMemoryWorkingDirectory(senderWindow.id);
+  if (!directory) return false;
+  return hintsFileAccess.write(directory, content);
 });
 
 // Memory Inspector: read/write the engine's goose-memory category files.
@@ -3409,6 +3458,7 @@ async function appMain() {
       });
 
       gooseServeLeases.attachWindow(appWindow.id, launchingGooseServeLease);
+      hardenWindowNavigation(appWindow);
 
       appWindows.set(gooseApp.name, appWindow);
 

@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '../../ui/button';
 import { FolderKey } from 'lucide-react';
 import { GoosehintsModal } from './GoosehintsModal';
 import { defineMessages, useIntl } from '../../../i18n';
+import { getEffectiveWorkingDir } from '../../../utils/workingDir';
 
 const i18n = defineMessages({
   title: {
@@ -20,15 +21,24 @@ const i18n = defineMessages({
   },
   scope: {
     id: 'goosehintsSection.scope',
-    defaultMessage:
-      'Applies to {directory} — the folder this window was opened with, not the folder of the current session.',
+    defaultMessage: 'Applies to {directory} — the working directory of the current session.',
   },
 });
 
 export const GoosehintsSection = () => {
   const intl = useIntl();
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const directory = window.appConfig?.get('GOOSE_WORKING_DIR') as string;
+  const [directory, setDirectory] = useState('');
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        setDirectory(await getEffectiveWorkingDir());
+      } catch (error) {
+        console.error(error);
+      }
+    })();
+  }, []);
 
   return (
     <>
