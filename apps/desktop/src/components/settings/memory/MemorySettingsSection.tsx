@@ -10,6 +10,7 @@ import { defineMessages, useIntl } from '../../../i18n';
 import { useConfig } from '../../ConfigContext';
 import { nameToKey } from '../extensions/utils';
 import { parseMemoryFile, type MemoryEntry } from '../../../utils/memoryFiles';
+import MemoryEpisodesSection from './MemoryEpisodesSection';
 
 type Scope = 'global' | 'local';
 
@@ -259,6 +260,8 @@ export default function MemorySettingsSection() {
           <TabsTrigger value="local">{intl.formatMessage(i18n.scopeLocal)}</TabsTrigger>
         </TabsList>
       </Tabs>
+
+      <MemoryEpisodesSection scope={scope} />
 
       <div className="flex items-center gap-2">
         <Input

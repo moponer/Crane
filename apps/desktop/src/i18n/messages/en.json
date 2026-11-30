@@ -2024,6 +2024,12 @@
   "markdownContent.copyCode": {
     "defaultMessage": "Copy code"
   },
+  "markdownContent.engineCompactError": {
+    "defaultMessage": "Ran into this error trying to compact: {detail}"
+  },
+  "markdownContent.engineError": {
+    "defaultMessage": "Ran into this error: {detail} Please retry if you think this is a transient or recoverable error."
+  },
   "markdownContent.failedToOpenLink": {
     "defaultMessage": "Failed to Open Link"
   },
@@ -2065,6 +2071,45 @@
   },
   "mcpAppRenderer.resizePipWindow": {
     "defaultMessage": "Resize Picture-in-Picture window"
+  },
+  "memoryEpisodes.add": {
+    "defaultMessage": "Add episode"
+  },
+  "memoryEpisodes.added": {
+    "defaultMessage": "Episode added"
+  },
+  "memoryEpisodes.confirmDelete": {
+    "defaultMessage": "Delete the episode \"{title}\"? This cannot be undone."
+  },
+  "memoryEpisodes.delete": {
+    "defaultMessage": "Delete episode"
+  },
+  "memoryEpisodes.deleted": {
+    "defaultMessage": "Episode deleted"
+  },
+  "memoryEpisodes.description": {
+    "defaultMessage": "Keep short notes about what was done so future sessions can recall it. Episodes stay in this scope."
+  },
+  "memoryEpisodes.empty": {
+    "defaultMessage": "No episodes recorded yet."
+  },
+  "memoryEpisodes.failed": {
+    "defaultMessage": "Failed to update episodes"
+  },
+  "memoryEpisodes.invalid": {
+    "defaultMessage": "Add a title and a summary first."
+  },
+  "memoryEpisodes.summaryPlaceholder": {
+    "defaultMessage": "One-line summary of the outcome"
+  },
+  "memoryEpisodes.tagsPlaceholder": {
+    "defaultMessage": "tags, comma separated"
+  },
+  "memoryEpisodes.title": {
+    "defaultMessage": "Recent work (episodes)"
+  },
+  "memoryEpisodes.titlePlaceholder": {
+    "defaultMessage": "What did you work on?"
   },
   "memorySettings.add": {
     "defaultMessage": "Add"
@@ -5057,6 +5102,9 @@
   "switchModelModal.useOtherProvider": {
     "defaultMessage": "Use other provider"
   },
+  "systemNotification.autoCompacting": {
+    "defaultMessage": "Exceeded auto-compact threshold of {threshold}k tokens. Performing auto-compaction…"
+  },
   "telemetryConsentPrompt.description": {
     "defaultMessage": "Would you like to share anonymous usage data to help improve Crane? We never collect your conversations, code, or personal data."
   },
@@ -5159,6 +5207,9 @@
   "toolCallWithResponse.activityCount": {
     "defaultMessage": "Activity ({count})"
   },
+  "toolCallWithResponse.approvalRequired": {
+    "defaultMessage": "Approval required"
+  },
   "toolCallWithResponse.code": {
     "defaultMessage": "Code"
   },
@@ -5182,6 +5233,9 @@
   },
   "toolConfirmation.allowToolCallWithName": {
     "defaultMessage": "Allow {toolName}?"
+  },
+  "toolConfirmation.approvalRequired": {
+    "defaultMessage": "Approval required"
   },
   "toolConfirmation.gooseWouldLikeToCallWithName": {
     "defaultMessage": "Crane would like to call {toolName}. Allow?"
@@ -5293,20 +5347,5 @@
   },
   "userMessage.removeImageFromEdit": {
     "defaultMessage": "Remove image from message"
-  },
-  "systemNotification.autoCompacting": {
-    "defaultMessage": "Exceeded auto-compact threshold of {threshold}k tokens. Performing auto-compaction…"
-  },
-  "toolCallWithResponse.approvalRequired": {
-    "defaultMessage": "Approval required"
-  },
-  "toolConfirmation.approvalRequired": {
-    "defaultMessage": "Approval required"
-  },
-  "markdownContent.engineError": {
-    "defaultMessage": "Ran into this error: {detail} Please retry if you think this is a transient or recoverable error."
-  },
-  "markdownContent.engineCompactError": {
-    "defaultMessage": "Ran into this error trying to compact: {detail}"
   }
 }

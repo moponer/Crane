@@ -5331,6 +5331,45 @@
   "userMessage.removeImageFromEdit": {
     "defaultMessage": "從訊息中移除圖片"
   },
+  "memoryEpisodes.add": {
+    "defaultMessage": "新增情景記憶"
+  },
+  "memoryEpisodes.added": {
+    "defaultMessage": "情景記憶已新增"
+  },
+  "memoryEpisodes.confirmDelete": {
+    "defaultMessage": "刪除情景記憶「{title}」？此操作無法復原。"
+  },
+  "memoryEpisodes.delete": {
+    "defaultMessage": "刪除情景記憶"
+  },
+  "memoryEpisodes.deleted": {
+    "defaultMessage": "情景記憶已刪除"
+  },
+  "memoryEpisodes.description": {
+    "defaultMessage": "記錄做過的事的簡短筆記，供後續工作階段回憶。情景記憶僅保存在目前作用域。"
+  },
+  "memoryEpisodes.empty": {
+    "defaultMessage": "還沒有情景記憶。"
+  },
+  "memoryEpisodes.failed": {
+    "defaultMessage": "更新情景記憶失敗"
+  },
+  "memoryEpisodes.invalid": {
+    "defaultMessage": "請先填寫標題與摘要。"
+  },
+  "memoryEpisodes.summaryPlaceholder": {
+    "defaultMessage": "用一句話概括結果"
+  },
+  "memoryEpisodes.tagsPlaceholder": {
+    "defaultMessage": "標籤，以逗號分隔"
+  },
+  "memoryEpisodes.title": {
+    "defaultMessage": "近期工作（情景記憶）"
+  },
+  "memoryEpisodes.titlePlaceholder": {
+    "defaultMessage": "你做了什麼？"
+  },
   "systemNotification.autoCompacting": {
     "defaultMessage": "上下文已超過自動壓縮閾值（{threshold}k tokens），正在自動壓縮對話…"
   },

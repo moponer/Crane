@@ -5331,6 +5331,45 @@
   "userMessage.removeImageFromEdit": {
     "defaultMessage": "从消息中移除图片"
   },
+  "memoryEpisodes.add": {
+    "defaultMessage": "添加情景记忆"
+  },
+  "memoryEpisodes.added": {
+    "defaultMessage": "情景记忆已添加"
+  },
+  "memoryEpisodes.confirmDelete": {
+    "defaultMessage": "删除情景记忆“{title}”？此操作无法撤销。"
+  },
+  "memoryEpisodes.delete": {
+    "defaultMessage": "删除情景记忆"
+  },
+  "memoryEpisodes.deleted": {
+    "defaultMessage": "情景记忆已删除"
+  },
+  "memoryEpisodes.description": {
+    "defaultMessage": "记录做过的事的简短笔记，供后续会话回忆。情景记忆仅保存在当前作用域。"
+  },
+  "memoryEpisodes.empty": {
+    "defaultMessage": "还没有情景记忆。"
+  },
+  "memoryEpisodes.failed": {
+    "defaultMessage": "更新情景记忆失败"
+  },
+  "memoryEpisodes.invalid": {
+    "defaultMessage": "请先填写标题和摘要。"
+  },
+  "memoryEpisodes.summaryPlaceholder": {
+    "defaultMessage": "用一句话概括结果"
+  },
+  "memoryEpisodes.tagsPlaceholder": {
+    "defaultMessage": "标签，用逗号分隔"
+  },
+  "memoryEpisodes.title": {
+    "defaultMessage": "近期工作（情景记忆）"
+  },
+  "memoryEpisodes.titlePlaceholder": {
+    "defaultMessage": "你做了什么？"
+  },
   "systemNotification.autoCompacting": {
     "defaultMessage": "上下文已超过自动压缩阈值（{threshold}k tokens），正在自动压缩对话…"
   },
