@@ -106,10 +106,7 @@ export default function TelemetrySettings() {
   const toggleDescription = intl.formatMessage(i18n.toggleDescription);
 
   const learnMoreLink = (
-    <button
-      onClick={() => setShowModal(true)}
-      className="text-blue-600 dark:text-blue-400 hover:underline"
-    >
+    <button onClick={() => setShowModal(true)} className="text-text-info hover:underline">
       {intl.formatMessage(i18n.learnMore)}
     </button>
   );
@@ -126,10 +123,10 @@ export default function TelemetrySettings() {
   const modal = <PrivacyInfoModal isOpen={showModal} onClose={handleModalClose} />;
 
   const toggleRow = (
-    <div className="flex items-center justify-between">
-      <div>
-        <h4 className="text-text-primary text-xs">{toggleLabel}</h4>
-        <p className="text-xs text-text-secondary max-w-md mt-[2px]">
+    <div className="flex items-center justify-between gap-4">
+      <div className="min-w-0">
+        <h4 className="text-sm font-medium text-text-primary">{toggleLabel}</h4>
+        <p className="text-xs text-text-secondary max-w-md mt-0.5">
           {toggleDescription} {learnMoreLink}
         </p>
       </div>
@@ -141,10 +138,10 @@ export default function TelemetrySettings() {
     <>
       <Card className="rounded-lg">
         <CardHeader className="pb-0">
-          <CardTitle className="mb-1">{title}</CardTitle>
+          <CardTitle className="text-base font-semibold text-text-primary">{title}</CardTitle>
           <CardDescription>{description}</CardDescription>
         </CardHeader>
-        <CardContent className="pt-4 space-y-4 px-4">{toggleRow}</CardContent>
+        <CardContent className="pt-4 px-4">{toggleRow}</CardContent>
       </Card>
       {modal}
     </>

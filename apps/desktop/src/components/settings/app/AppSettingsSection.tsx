@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, type ReactNode } from 'react';
 import { defineMessages, useIntl } from '../../../i18n';
 import { Switch } from '../../ui/switch';
 import { Button } from '../../ui/button';
@@ -173,6 +173,27 @@ const LANGUAGE_OPTIONS: Array<{ value: LanguageSetting; message: keyof typeof i1
   { value: 'zh-TW', message: 'languageChineseTraditional' },
 ];
 
+/** 设置行：左标题+描述，右控件，行间用分隔线。 */
+function SettingRow({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0">
+      <div className="min-w-0">
+        <h3 className="text-sm font-medium text-text-primary">{title}</h3>
+        <p className="mt-0.5 max-w-md text-xs text-text-secondary">{description}</p>
+      </div>
+      <div className="flex shrink-0 items-center">{children}</div>
+    </div>
+  );
+}
+
 interface AppSettingsSectionProps {
   scrollToSection?: string;
 }
@@ -303,34 +324,31 @@ export default function AppSettingsSection({ scrollToSection }: AppSettingsSecti
     LANGUAGE_OPTIONS.find((option) => option.value === language) ?? LANGUAGE_OPTIONS[0];
 
   return (
-    <div className="space-y-4 pr-4 pb-8 mt-1">
+    <div className="space-y-4 pr-4 pb-8">
+      {/* 外观：通知、托盘/菜单栏、休眠、主题、语言合并成一张卡，行间用分隔线 */}
       <Card className="rounded-lg">
         <CardHeader className="pb-0">
-          <CardTitle className="">{intl.formatMessage(i18n.appearanceTitle)}</CardTitle>
+          <CardTitle className="text-base font-semibold text-text-primary">
+            {intl.formatMessage(i18n.appearanceTitle)}
+          </CardTitle>
           <CardDescription>{intl.formatMessage(i18n.appearanceDesc)}</CardDescription>
         </CardHeader>
-        <CardContent className="pt-4 space-y-4 px-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="text-text-primary text-xs">
-                {intl.formatMessage(i18n.notifications)}
-              </h3>
-              <p className="text-xs text-text-secondary max-w-md mt-[2px]">
-                {intl.formatMessage(i18n.notificationsDesc, {
-                  link: (
-                    <span
-                      className="underline hover:cursor-pointer"
-                      onClick={() => setShowNotificationModal(true)}
-                    >
-                      {intl.formatMessage(i18n.configGuide)}
-                    </span>
-                  ),
-                })}
-              </p>
-            </div>
-            <div className="flex items-center">
+        <CardContent className="px-4 pt-2">
+          <div className="divide-y divide-border-primary">
+            <SettingRow
+              title={intl.formatMessage(i18n.notifications)}
+              description={intl.formatMessage(i18n.notificationsDesc, {
+                link: (
+                  <span
+                    className="underline hover:cursor-pointer"
+                    onClick={() => setShowNotificationModal(true)}
+                  >
+                    {intl.formatMessage(i18n.configGuide)}
+                  </span>
+                ),
+              })}
+            >
               <Button
-                className="flex items-center gap-2 justify-center"
                 variant="secondary"
                 size="sm"
                 onClick={async () => {
@@ -344,123 +362,108 @@ export default function AppSettingsSection({ scrollToSection }: AppSettingsSecti
                 <Settings />
                 {intl.formatMessage(i18n.openSettings)}
               </Button>
-            </div>
-          </div>
+            </SettingRow>
 
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="text-text-primary text-xs">
-                {intl.formatMessage(i18n.taskNotifications)}
-              </h3>
-              <p className="text-xs text-text-secondary max-w-md mt-[2px]">
-                {intl.formatMessage(i18n.taskNotificationsDesc)}
-              </p>
-            </div>
-            <div className="flex items-center">
+            <SettingRow
+              title={intl.formatMessage(i18n.taskNotifications)}
+              description={intl.formatMessage(i18n.taskNotificationsDesc)}
+            >
               <Switch
                 checked={notificationsEnabled}
                 onCheckedChange={handleNotificationsToggle}
                 variant="mono"
               />
-            </div>
-          </div>
+            </SettingRow>
 
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="text-text-primary text-xs">{intl.formatMessage(i18n.menuBarIcon)}</h3>
-              <p className="text-xs text-text-secondary max-w-md mt-[2px]">
-                {intl.formatMessage(i18n.menuBarIconDesc)}
-              </p>
-            </div>
-            <div className="flex items-center">
+            <SettingRow
+              title={intl.formatMessage(i18n.menuBarIcon)}
+              description={intl.formatMessage(i18n.menuBarIconDesc)}
+            >
               <Switch
                 checked={menuBarIconEnabled}
                 onCheckedChange={handleMenuBarIconToggle}
                 variant="mono"
               />
-            </div>
-          </div>
+            </SettingRow>
 
-          {isMacOS && (
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-text-primary text-xs">{intl.formatMessage(i18n.dockIcon)}</h3>
-                <p className="text-xs text-text-secondary max-w-md mt-[2px]">
-                  {intl.formatMessage(i18n.dockIconDesc)}
-                </p>
-              </div>
-              <div className="flex items-center">
+            {isMacOS && (
+              <SettingRow
+                title={intl.formatMessage(i18n.dockIcon)}
+                description={intl.formatMessage(i18n.dockIconDesc)}
+              >
                 <Switch
                   disabled={isDockSwitchDisabled}
                   checked={dockIconEnabled}
                   onCheckedChange={handleDockIconToggle}
                   variant="mono"
                 />
-              </div>
-            </div>
-          )}
+              </SettingRow>
+            )}
 
-          {/* Prevent Sleep */}
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="text-text-primary text-xs">{intl.formatMessage(i18n.preventSleep)}</h3>
-              <p className="text-xs text-text-secondary max-w-md mt-[2px]">
-                {intl.formatMessage(i18n.preventSleepDesc)}
-              </p>
-            </div>
-            <div className="flex items-center">
+            <SettingRow
+              title={intl.formatMessage(i18n.preventSleep)}
+              description={intl.formatMessage(i18n.preventSleepDesc)}
+            >
               <Switch
                 checked={wakelockEnabled}
                 onCheckedChange={handleWakelockToggle}
                 variant="mono"
               />
+            </SettingRow>
+
+            <div className="py-3 last:pb-0">
+              <h3 className="text-sm font-medium text-text-primary">
+                {intl.formatMessage(i18n.themeTitle)}
+              </h3>
+              <p className="mt-0.5 text-xs text-text-secondary">
+                {intl.formatMessage(i18n.themeDesc)}
+              </p>
+              <div className="mt-3">
+                <ThemeSelector className="w-auto" hideTitle horizontal />
+              </div>
+            </div>
+
+            <div className="py-3 last:pb-0">
+              <h3 className="text-sm font-medium text-text-primary">
+                {intl.formatMessage(i18n.languageTitle)}
+              </h3>
+              <p className="mt-0.5 text-xs text-text-secondary">
+                {intl.formatMessage(i18n.languageDesc)}
+              </p>
+              <div className="mt-3">
+                <DropdownMenu>
+                  <DropdownMenuTrigger className="flex w-full max-w-[260px] items-center justify-between gap-2 rounded-md border border-border-primary bg-background-primary px-3 py-2 text-sm text-text-primary transition-colors hover:border-border-primary">
+                    <span className="truncate">
+                      {intl.formatMessage(i18n[selectedLanguage.message])}
+                    </span>
+                    <ChevronDown className="h-4 w-4 shrink-0" />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="start" className="w-[260px]">
+                    <DropdownMenuRadioGroup value={language} onValueChange={handleLanguageChange}>
+                      {LANGUAGE_OPTIONS.map((option) => (
+                        <DropdownMenuRadioItem key={option.value} value={option.value}>
+                          {intl.formatMessage(i18n[option.message])}
+                        </DropdownMenuRadioItem>
+                      ))}
+                    </DropdownMenuRadioGroup>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
             </div>
           </div>
-
         </CardContent>
       </Card>
 
-      <Card className="rounded-lg">
-        <CardHeader className="pb-0">
-          <CardTitle className="mb-1">{intl.formatMessage(i18n.themeTitle)}</CardTitle>
-          <CardDescription>{intl.formatMessage(i18n.themeDesc)}</CardDescription>
-        </CardHeader>
-        <CardContent className="pt-4 px-4">
-          <ThemeSelector className="w-auto" hideTitle horizontal />
-        </CardContent>
-      </Card>
-
-      <Card className="rounded-lg">
-        <CardHeader className="pb-0">
-          <CardTitle className="mb-1">{intl.formatMessage(i18n.languageTitle)}</CardTitle>
-          <CardDescription>{intl.formatMessage(i18n.languageDesc)}</CardDescription>
-        </CardHeader>
-        <CardContent className="pt-4 px-4">
-          <DropdownMenu>
-            <DropdownMenuTrigger className="flex w-full max-w-[260px] items-center justify-between gap-2 rounded-md border border-border-primary bg-background-primary px-3 py-2 text-sm text-text-primary transition-colors hover:border-border-primary">
-              <span className="truncate">{intl.formatMessage(i18n[selectedLanguage.message])}</span>
-              <ChevronDown className="h-4 w-4 shrink-0" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-[260px]">
-              <DropdownMenuRadioGroup value={language} onValueChange={handleLanguageChange}>
-                {LANGUAGE_OPTIONS.map((option) => (
-                  <DropdownMenuRadioItem key={option.value} value={option.value}>
-                    {intl.formatMessage(i18n[option.message])}
-                  </DropdownMenuRadioItem>
-                ))}
-              </DropdownMenuRadioGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </CardContent>
-      </Card>
       <TelemetrySettings />
 
       <Card className="rounded-lg">
         <CardHeader className="pb-0">
-          <CardTitle className="mb-1">{intl.formatMessage(i18n.helpTitle)}</CardTitle>
+          <CardTitle className="text-base font-semibold text-text-primary">
+            {intl.formatMessage(i18n.helpTitle)}
+          </CardTitle>
           <CardDescription>{intl.formatMessage(i18n.helpDesc)}</CardDescription>
         </CardHeader>
-        <CardContent className="pt-4 px-4">
+        <CardContent className="px-4">
           <div className="flex space-x-4">
             <Button
               onClick={() => {
@@ -494,12 +497,14 @@ export default function AppSettingsSection({ scrollToSection }: AppSettingsSecti
       {!shouldShowUpdates && (
         <Card className="rounded-lg">
           <CardHeader className="pb-0">
-            <CardTitle className="mb-1">{intl.formatMessage(i18n.versionTitle)}</CardTitle>
+            <CardTitle className="text-base font-semibold text-text-primary">
+              {intl.formatMessage(i18n.versionTitle)}
+            </CardTitle>
           </CardHeader>
-          <CardContent className="pt-4 px-4">
+          <CardContent className="px-4">
             <div className="flex items-center gap-3">
               <img src={CraneLogo} alt="Crane" className="h-8 w-auto rounded-md" />
-              <span className="text-2xl font-mono text-black dark:text-white">
+              <span className="font-mono text-xl text-text-primary">
                 {String(window.appConfig.get('GOOSE_VERSION') || 'Development')}
               </span>
             </div>
@@ -512,7 +517,9 @@ export default function AppSettingsSection({ scrollToSection }: AppSettingsSecti
         <div ref={updateSectionRef}>
           <Card className="rounded-lg">
             <CardHeader className="pb-0">
-              <CardTitle className="mb-1">{intl.formatMessage(i18n.updatesTitle)}</CardTitle>
+              <CardTitle className="text-base font-semibold text-text-primary">
+                {intl.formatMessage(i18n.updatesTitle)}
+              </CardTitle>
               <CardDescription>{intl.formatMessage(i18n.updatesDesc)}</CardDescription>
             </CardHeader>
             <CardContent className="px-4">
@@ -530,7 +537,7 @@ export default function AppSettingsSection({ scrollToSection }: AppSettingsSecti
         <DialogContent className="sm:max-w-[500px]">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Settings className="text-iconStandard" size={24} />
+              <Settings className="text-text-secondary" size={24} />
               {intl.formatMessage(i18n.notificationsModalTitle)}
             </DialogTitle>
           </DialogHeader>
