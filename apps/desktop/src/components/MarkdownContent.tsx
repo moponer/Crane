@@ -46,7 +46,37 @@ const i18n = defineMessages({
     id: 'markdownContent.noApplicationFound',
     defaultMessage: 'No application found to open this link.',
   },
+  engineError: {
+    id: 'markdownContent.engineError',
+    defaultMessage:
+      'Ran into this error: {detail}\n\nPlease retry if you think this is a transient or recoverable error.',
+  },
+  engineCompactError: {
+    id: 'markdownContent.engineCompactError',
+    defaultMessage: 'Ran into this error trying to compact: {detail}',
+  },
 });
+
+// 引擎在 provider 报错时会把英文包装文案直接写进消息正文。
+// 这里做渲染层本地化：只匹配固定包装，匹配不上就原样显示。
+const ENGINE_ERROR_RE =
+  /^Ran into this error:\s*([\s\S]+?)\s*\n\s*\n\s*Please retry if you think this is a transient or recoverable error\.?\s*$/;
+const ENGINE_COMPACT_ERROR_RE = /^Ran into this error trying to compact:\s*([\s\S]+?)\.?\s*$/;
+
+function localizeEngineErrorDetail(detail: string): string {
+  let text = detail.trim();
+  text = text.replace(/^Server error:\s*/i, '服务器错误：');
+  text = text.replace(
+    /connection lost mid-reply\s*\(ECONNRESET:\s*The socket connection was closed unexpectedly\.?/i,
+    '响应中途连接中断（ECONNRESET：连接被意外关闭）'
+  );
+  text = text.replace(
+    /\s*For more information, pass `verbose: true` in the second argument to fetch\(\)/gi,
+    ''
+  );
+  text = text.replace(/\s*\(provider request id:\s*([^)]+)\)/i, '（请求 ID：$1）');
+  return text;
+}
 
 interface CodeProps extends React.ClassAttributes<HTMLElement>, React.HTMLAttributes<HTMLElement> {
   inline?: boolean;
@@ -404,15 +434,32 @@ const MarkdownContent = memo(function MarkdownContent({
   const intl = useIntl();
   const processedContent = useMemo(() => {
     try {
+      const isZh = intl.locale.toLowerCase().startsWith('zh');
+      let text = content;
+      if (isZh) {
+        const wrapped = ENGINE_ERROR_RE.exec(content.trim());
+        if (wrapped) {
+          text = intl.formatMessage(i18n.engineError, {
+            detail: localizeEngineErrorDetail(wrapped[1]),
+          });
+        } else {
+          const compact = ENGINE_COMPACT_ERROR_RE.exec(content.trim());
+          if (compact) {
+            text = intl.formatMessage(i18n.engineCompactError, {
+              detail: localizeEngineErrorDetail(compact[1]),
+            });
+          }
+        }
+      }
       // remark-breaks turns every newline into <br>; trailing newlines then
       // render as empty lines at the end of a message. Trim them so message
       // spacing stays even, regardless of how the model ends its output.
-      return wrapHTMLInCodeBlock(content.replace(/\s+$/, ''));
+      return wrapHTMLInCodeBlock(text.replace(/\s+$/, ''));
     } catch (error) {
       console.error('Error processing content:', error);
       return content;
     }
-  }, [content]);
+  }, [content, intl]);
 
   const handleOpenExternal = useCallback(
     async (href: string) => {

@@ -5339,5 +5339,11 @@
   },
   "toolConfirmation.approvalRequired": {
     "defaultMessage": "需要你的批准"
+  },
+  "markdownContent.engineError": {
+    "defaultMessage": "遇到錯誤：{detail}\n\n如果是暫時或可復原的錯誤，請重試。"
+  },
+  "markdownContent.engineCompactError": {
+    "defaultMessage": "嘗試壓縮上下文時出錯：{detail}"
   }
 }

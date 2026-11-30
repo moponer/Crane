@@ -5302,5 +5302,11 @@
   },
   "toolConfirmation.approvalRequired": {
     "defaultMessage": "Approval required"
+  },
+  "markdownContent.engineError": {
+    "defaultMessage": "Ran into this error: {detail} Please retry if you think this is a transient or recoverable error."
+  },
+  "markdownContent.engineCompactError": {
+    "defaultMessage": "Ran into this error trying to compact: {detail}"
   }
 }
