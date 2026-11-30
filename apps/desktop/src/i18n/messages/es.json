@@ -2066,6 +2066,96 @@
   "mcpAppRenderer.resizePipWindow": {
     "defaultMessage": "Cambiar el tamaño de la ventana de imagen en imagen"
   },
+  "memorySettings.add": {
+    "defaultMessage": "Add"
+  },
+  "memorySettings.capabilities": {
+    "defaultMessage": "Memory capabilities"
+  },
+  "memorySettings.categoryPlaceholder": {
+    "defaultMessage": "category name"
+  },
+  "memorySettings.confirmDelete": {
+    "defaultMessage": "Delete the \"{name}\" memory category? This cannot be undone."
+  },
+  "memorySettings.delete": {
+    "defaultMessage": "Delete"
+  },
+  "memorySettings.deleted": {
+    "defaultMessage": "Memory category deleted"
+  },
+  "memorySettings.description": {
+    "defaultMessage": "View and edit what Crane remembers. Global memories apply everywhere; local memories apply only to this project."
+  },
+  "memorySettings.entries": {
+    "defaultMessage": "{count} entries"
+  },
+  "memorySettings.export": {
+    "defaultMessage": "Export"
+  },
+  "memorySettings.exportFailed": {
+    "defaultMessage": "Export failed"
+  },
+  "memorySettings.extensionToggleFailed": {
+    "defaultMessage": "Failed to update the setting"
+  },
+  "memorySettings.extensionToggled": {
+    "defaultMessage": "Setting updated. It will apply to new sessions."
+  },
+  "memorySettings.invalidCategory": {
+    "defaultMessage": "Category must be a simple name (letters, numbers, dots, dashes)."
+  },
+  "memorySettings.loadFailed": {
+    "defaultMessage": "Failed to load memories"
+  },
+  "memorySettings.memoryExtension": {
+    "defaultMessage": "Remember preferences"
+  },
+  "memorySettings.memoryExtensionDesc": {
+    "defaultMessage": "Lets Crane save your preferences and project facts so it can recall them later."
+  },
+  "memorySettings.newCategory": {
+    "defaultMessage": "New category"
+  },
+  "memorySettings.noMemories": {
+    "defaultMessage": "No memories yet. Crane will create them as you teach it your preferences."
+  },
+  "memorySettings.raw": {
+    "defaultMessage": "Raw file"
+  },
+  "memorySettings.rawHint": {
+    "defaultMessage": "Each entry is an optional \"# tag\" line, its content, then a blank line."
+  },
+  "memorySettings.recallExtension": {
+    "defaultMessage": "Cross-session recall"
+  },
+  "memorySettings.recallExtensionDesc": {
+    "defaultMessage": "Lets Crane search earlier conversations to recall past work."
+  },
+  "memorySettings.refresh": {
+    "defaultMessage": "Refresh"
+  },
+  "memorySettings.save": {
+    "defaultMessage": "Save"
+  },
+  "memorySettings.saved": {
+    "defaultMessage": "Memory saved"
+  },
+  "memorySettings.scopeGlobal": {
+    "defaultMessage": "Global"
+  },
+  "memorySettings.scopeLocal": {
+    "defaultMessage": "This project"
+  },
+  "memorySettings.selectCategory": {
+    "defaultMessage": "Select a category to view its entries."
+  },
+  "memorySettings.title": {
+    "defaultMessage": "Memory"
+  },
+  "memorySettings.untagged": {
+    "defaultMessage": "Untagged"
+  },
   "mentionPopover.itemsFound": {
     "defaultMessage": "{count,plural,one{# elemento encontrado} other{# elementos encontrados}}"
   },
@@ -4597,6 +4687,9 @@
   },
   "settingsView.tabLocalInference": {
     "defaultMessage": "Inferencia local"
+  },
+  "settingsView.tabMemory": {
+    "defaultMessage": "Memory"
   },
   "settingsView.tabModels": {
     "defaultMessage": "Modelos"

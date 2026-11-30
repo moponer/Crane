@@ -2068,6 +2068,96 @@
   "mcpAppRenderer.resizePipWindow": {
     "defaultMessage": "調整子母畫面視窗大小"
   },
+  "memorySettings.add": {
+    "defaultMessage": "新增"
+  },
+  "memorySettings.capabilities": {
+    "defaultMessage": "記憶能力"
+  },
+  "memorySettings.categoryPlaceholder": {
+    "defaultMessage": "分類名稱"
+  },
+  "memorySettings.confirmDelete": {
+    "defaultMessage": "刪除「{name}」記憶分類？此操作無法復原。"
+  },
+  "memorySettings.delete": {
+    "defaultMessage": "刪除"
+  },
+  "memorySettings.deleted": {
+    "defaultMessage": "記憶分類已刪除"
+  },
+  "memorySettings.description": {
+    "defaultMessage": "檢視和編輯 Crane 記住的內容。全域記憶在所有地方生效；本機記憶僅對目前的專案生效。"
+  },
+  "memorySettings.entries": {
+    "defaultMessage": "{count} 筆"
+  },
+  "memorySettings.export": {
+    "defaultMessage": "匯出"
+  },
+  "memorySettings.exportFailed": {
+    "defaultMessage": "匯出失敗"
+  },
+  "memorySettings.extensionToggleFailed": {
+    "defaultMessage": "更新設定失敗"
+  },
+  "memorySettings.extensionToggled": {
+    "defaultMessage": "設定已更新，將在新的工作階段中生效。"
+  },
+  "memorySettings.invalidCategory": {
+    "defaultMessage": "分類只能是簡單名稱（字母、數字、點、連字號）。"
+  },
+  "memorySettings.loadFailed": {
+    "defaultMessage": "載入記憶失敗"
+  },
+  "memorySettings.memoryExtension": {
+    "defaultMessage": "記住偏好"
+  },
+  "memorySettings.memoryExtensionDesc": {
+    "defaultMessage": "讓 Crane 儲存你的偏好和專案事實，以便日後回憶。"
+  },
+  "memorySettings.newCategory": {
+    "defaultMessage": "新增分類"
+  },
+  "memorySettings.noMemories": {
+    "defaultMessage": "暫時沒有記憶。Crane 會在你教它你的偏好時逐步建立。"
+  },
+  "memorySettings.raw": {
+    "defaultMessage": "原始檔"
+  },
+  "memorySettings.rawHint": {
+    "defaultMessage": "每筆記憶是可选的「# 標籤」行、內容，然後一個空行。"
+  },
+  "memorySettings.recallExtension": {
+    "defaultMessage": "跨工作階段回憶"
+  },
+  "memorySettings.recallExtensionDesc": {
+    "defaultMessage": "讓 Crane 搜尋之前的對話，回憶過往工作。"
+  },
+  "memorySettings.refresh": {
+    "defaultMessage": "重新整理"
+  },
+  "memorySettings.save": {
+    "defaultMessage": "儲存"
+  },
+  "memorySettings.saved": {
+    "defaultMessage": "記憶已儲存"
+  },
+  "memorySettings.scopeGlobal": {
+    "defaultMessage": "全域"
+  },
+  "memorySettings.scopeLocal": {
+    "defaultMessage": "目前專案"
+  },
+  "memorySettings.selectCategory": {
+    "defaultMessage": "選擇一個分類以查看其中的條目。"
+  },
+  "memorySettings.title": {
+    "defaultMessage": "記憶"
+  },
+  "memorySettings.untagged": {
+    "defaultMessage": "無標籤"
+  },
   "mentionPopover.itemsFound": {
     "defaultMessage": "{count,plural,one{找到 # 個項目} other{找到 # 個項目}}"
   },
@@ -4141,6 +4231,9 @@
   "sessionActionsHeader.loadingJson": {
     "defaultMessage": "正在載入 JSON…"
   },
+  "sessionActionsHeader.mcpLabel": {
+    "defaultMessage": "MCP"
+  },
   "sessionActionsHeader.modelInteractionsFailed": {
     "defaultMessage": "載入模型互動失敗：{error}"
   },
@@ -4151,6 +4244,12 @@
     "id": "sessionActionsHeader.noExtensions",
     "defaultMessage": "此工作階段未啟用任何擴充"
   },
+  "sessionActionsHeader.noMcp": {
+    "defaultMessage": "未啟用 MCP 服務"
+  },
+  "sessionActionsHeader.noPlugins": {
+    "defaultMessage": "未啟用外掛"
+  },
   "sessionActionsHeader.noSkills": {
     "id": "sessionActionsHeader.noSkills",
     "defaultMessage": "沒有可用技能"
@@ -4158,6 +4257,9 @@
   "sessionActionsHeader.outputTokens": {
     "id": "sessionActionsHeader.outputTokens",
     "defaultMessage": "輸出"
+  },
+  "sessionActionsHeader.pluginsLabel": {
+    "defaultMessage": "外掛"
   },
   "sessionActionsHeader.renameFailed": {
     "defaultMessage": "重新命名工作階段失敗：{error}"
@@ -4187,6 +4289,9 @@
   "sessionActionsHeader.skillsLabel": {
     "id": "sessionActionsHeader.skillsLabel",
     "defaultMessage": "技能"
+  },
+  "sessionActionsHeader.toggleSidebar": {
+    "defaultMessage": "切換側邊欄"
   },
   "sessionActionsHeader.tokenUsageTitle": {
     "id": "sessionActionsHeader.tokenUsageTitle",
@@ -4634,6 +4739,9 @@
   },
   "settingsView.tabLocalInference": {
     "defaultMessage": "本機推論"
+  },
+  "settingsView.tabMemory": {
+    "defaultMessage": "記憶"
   },
   "settingsView.tabModels": {
     "defaultMessage": "模型"
@@ -5222,20 +5330,5 @@
   },
   "userMessage.removeImageFromEdit": {
     "defaultMessage": "從訊息中移除圖片"
-  },
-  "sessionActionsHeader.mcpLabel": {
-    "defaultMessage": "MCP"
-  },
-  "sessionActionsHeader.pluginsLabel": {
-    "defaultMessage": "外掛"
-  },
-  "sessionActionsHeader.noMcp": {
-    "defaultMessage": "未啟用 MCP 服務"
-  },
-  "sessionActionsHeader.noPlugins": {
-    "defaultMessage": "未啟用外掛"
-  },
-  "sessionActionsHeader.toggleSidebar": {
-    "defaultMessage": "切換側邊欄"
   }
 }

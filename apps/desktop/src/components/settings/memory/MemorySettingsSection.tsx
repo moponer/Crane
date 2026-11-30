@@ -1,0 +1,379 @@
+import { useCallback, useEffect, useState, type ChangeEvent } from 'react';
+import { Trash2, RefreshCw, Download, Plus, Save } from 'lucide-react';
+import { toast } from 'react-toastify';
+import { Button } from '../../ui/button';
+import { Input } from '../../ui/input';
+import { Badge } from '../../ui/badge';
+import { Switch } from '../../ui/switch';
+import { Tabs, TabsList, TabsTrigger } from '../../ui/tabs';
+import { defineMessages, useIntl } from '../../../i18n';
+import { useConfig } from '../../ConfigContext';
+import { nameToKey } from '../extensions/utils';
+import { parseMemoryFile, type MemoryEntry } from '../../../utils/memoryFiles';
+
+type Scope = 'global' | 'local';
+
+interface CategoryInfo {
+  name: string;
+  scope: Scope;
+  entryCount: number;
+  filePath: string;
+}
+
+const i18n = defineMessages({
+  title: { id: 'memorySettings.title', defaultMessage: 'Memory' },
+  description: {
+    id: 'memorySettings.description',
+    defaultMessage:
+      'View and edit what Crane remembers. Global memories apply everywhere; local memories apply only to this project.',
+  },
+  scopeGlobal: { id: 'memorySettings.scopeGlobal', defaultMessage: 'Global' },
+  scopeLocal: { id: 'memorySettings.scopeLocal', defaultMessage: 'This project' },
+  noMemories: {
+    id: 'memorySettings.noMemories',
+    defaultMessage: 'No memories yet. Crane will create them as you teach it your preferences.',
+  },
+  selectCategory: {
+    id: 'memorySettings.selectCategory',
+    defaultMessage: 'Select a category to view its entries.',
+  },
+  entries: { id: 'memorySettings.entries', defaultMessage: '{count} entries' },
+  untagged: { id: 'memorySettings.untagged', defaultMessage: 'Untagged' },
+  newCategory: { id: 'memorySettings.newCategory', defaultMessage: 'New category' },
+  categoryPlaceholder: {
+    id: 'memorySettings.categoryPlaceholder',
+    defaultMessage: 'category name',
+  },
+  add: { id: 'memorySettings.add', defaultMessage: 'Add' },
+  save: { id: 'memorySettings.save', defaultMessage: 'Save' },
+  delete: { id: 'memorySettings.delete', defaultMessage: 'Delete' },
+  export: { id: 'memorySettings.export', defaultMessage: 'Export' },
+  refresh: { id: 'memorySettings.refresh', defaultMessage: 'Refresh' },
+  raw: { id: 'memorySettings.raw', defaultMessage: 'Raw file' },
+  confirmDelete: {
+    id: 'memorySettings.confirmDelete',
+    defaultMessage: 'Delete the "{name}" memory category? This cannot be undone.',
+  },
+  invalidCategory: {
+    id: 'memorySettings.invalidCategory',
+    defaultMessage: 'Category must be a simple name (letters, numbers, dots, dashes).',
+  },
+  saved: { id: 'memorySettings.saved', defaultMessage: 'Memory saved' },
+  deleted: { id: 'memorySettings.deleted', defaultMessage: 'Memory category deleted' },
+  exportFailed: { id: 'memorySettings.exportFailed', defaultMessage: 'Export failed' },
+  loadFailed: { id: 'memorySettings.loadFailed', defaultMessage: 'Failed to load memories' },
+  rawHint: {
+    id: 'memorySettings.rawHint',
+    defaultMessage: 'Each entry is an optional "# tag" line, its content, then a blank line.',
+  },
+  capabilities: { id: 'memorySettings.capabilities', defaultMessage: 'Memory capabilities' },
+  memoryExtension: { id: 'memorySettings.memoryExtension', defaultMessage: 'Remember preferences' },
+  memoryExtensionDesc: {
+    id: 'memorySettings.memoryExtensionDesc',
+    defaultMessage:
+      'Lets Crane save your preferences and project facts so it can recall them later.',
+  },
+  recallExtension: { id: 'memorySettings.recallExtension', defaultMessage: 'Cross-session recall' },
+  recallExtensionDesc: {
+    id: 'memorySettings.recallExtensionDesc',
+    defaultMessage: 'Lets Crane search earlier conversations to recall past work.',
+  },
+  extensionToggled: {
+    id: 'memorySettings.extensionToggled',
+    defaultMessage: 'Setting updated. It will apply to new sessions.',
+  },
+  extensionToggleFailed: {
+    id: 'memorySettings.extensionToggleFailed',
+    defaultMessage: 'Failed to update the setting',
+  },
+});
+
+export default function MemorySettingsSection() {
+  const intl = useIntl();
+  const { extensionsList, setExtensionEnabled } = useConfig();
+  const [scope, setScope] = useState<Scope>('global');
+  const [categories, setCategories] = useState<CategoryInfo[]>([]);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [raw, setRaw] = useState('');
+  const [entries, setEntries] = useState<MemoryEntry[]>([]);
+  const [newCategory, setNewCategory] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const loadCategories = useCallback(async () => {
+    setLoading(true);
+    try {
+      const list = await window.electron.memory.list(scope);
+      setCategories(list);
+    } catch (error) {
+      console.error(error);
+      toast.error(intl.formatMessage(i18n.loadFailed));
+    } finally {
+      setLoading(false);
+    }
+  }, [scope, intl]);
+
+  useEffect(() => {
+    setSelected(null);
+    setRaw('');
+    setEntries([]);
+    void loadCategories();
+  }, [loadCategories]);
+
+  const selectCategory = useCallback(
+    async (name: string) => {
+      const content = await window.electron.memory.read(name, scope);
+      setSelected(name);
+      setRaw(content ?? '');
+      setEntries(parseMemoryFile(content ?? ''));
+    },
+    [scope]
+  );
+
+  const handleSave = useCallback(async () => {
+    if (!selected) return;
+    const ok = await window.electron.memory.write(selected, scope, raw);
+    if (ok) {
+      setEntries(parseMemoryFile(raw));
+      toast.success(intl.formatMessage(i18n.saved));
+      void loadCategories();
+    }
+  }, [selected, scope, raw, intl, loadCategories]);
+
+  const handleDelete = useCallback(
+    async (name: string) => {
+      if (!window.confirm(intl.formatMessage(i18n.confirmDelete, { name }))) return;
+      const ok = await window.electron.memory.delete(name, scope);
+      if (ok) {
+        toast.success(intl.formatMessage(i18n.deleted));
+        if (selected === name) {
+          setSelected(null);
+          setRaw('');
+          setEntries([]);
+        }
+        void loadCategories();
+      }
+    },
+    [scope, selected, intl, loadCategories]
+  );
+
+  const handleAdd = useCallback(async () => {
+    const name = newCategory.trim();
+    if (!/^[A-Za-z0-9._-]+$/.test(name)) {
+      toast.error(intl.formatMessage(i18n.invalidCategory));
+      return;
+    }
+    const ok = await window.electron.memory.write(name, scope, '');
+    if (ok) {
+      setNewCategory('');
+      void loadCategories();
+      await selectCategory(name);
+    }
+  }, [newCategory, scope, intl, loadCategories, selectCategory]);
+
+  const handleExport = useCallback(() => {
+    if (!selected) return;
+    try {
+      const blob = new Blob([raw], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${selected}.txt`;
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error(error);
+      toast.error(intl.formatMessage(i18n.exportFailed));
+    }
+  }, [selected, raw, intl]);
+
+  const handleToggleExtension = useCallback(
+    async (name: string, enabled: boolean) => {
+      const extension = extensionsList.find((ext) => ext.name === name);
+      const configKey = extension?.configKey ?? nameToKey(name);
+      try {
+        await setExtensionEnabled(configKey, enabled);
+        toast.success(intl.formatMessage(i18n.extensionToggled));
+      } catch (error) {
+        console.error(error);
+        toast.error(intl.formatMessage(i18n.extensionToggleFailed));
+      }
+    },
+    [extensionsList, setExtensionEnabled, intl]
+  );
+
+  const isExtensionEnabled = useCallback(
+    (name: string) => Boolean(extensionsList.find((ext) => ext.name === name)?.enabled),
+    [extensionsList]
+  );
+
+  return (
+    <section className="space-y-4">
+      <div>
+        <h2 className="text-lg font-semibold text-text-primary">
+          {intl.formatMessage(i18n.title)}
+        </h2>
+        <p className="mt-1 text-sm text-text-secondary">
+          {intl.formatMessage(i18n.description)}
+        </p>
+      </div>
+
+      <div className="space-y-1 rounded-lg border border-border-primary p-4">
+        <h3 className="text-sm font-medium text-text-primary">
+          {intl.formatMessage(i18n.capabilities)}
+        </h3>
+        <div className="flex items-center justify-between gap-4 py-2">
+          <div className="min-w-0">
+            <h4 className="text-sm text-text-primary">
+              {intl.formatMessage(i18n.memoryExtension)}
+            </h4>
+            <p className="mt-0.5 text-xs text-text-secondary">
+              {intl.formatMessage(i18n.memoryExtensionDesc)}
+            </p>
+          </div>
+          <Switch
+            checked={isExtensionEnabled('memory')}
+            onCheckedChange={(checked) => void handleToggleExtension('memory', checked)}
+            variant="mono"
+          />
+        </div>
+        <div className="flex items-center justify-between gap-4 border-t border-border-primary py-2">
+          <div className="min-w-0">
+            <h4 className="text-sm text-text-primary">
+              {intl.formatMessage(i18n.recallExtension)}
+            </h4>
+            <p className="mt-0.5 text-xs text-text-secondary">
+              {intl.formatMessage(i18n.recallExtensionDesc)}
+            </p>
+          </div>
+          <Switch
+            checked={isExtensionEnabled('chatrecall')}
+            onCheckedChange={(checked) => void handleToggleExtension('chatrecall', checked)}
+            variant="mono"
+          />
+        </div>
+      </div>
+
+      <Tabs value={scope} onValueChange={(value) => setScope(value as Scope)}>
+        <TabsList>
+          <TabsTrigger value="global">{intl.formatMessage(i18n.scopeGlobal)}</TabsTrigger>
+          <TabsTrigger value="local">{intl.formatMessage(i18n.scopeLocal)}</TabsTrigger>
+        </TabsList>
+      </Tabs>
+
+      <div className="flex items-center gap-2">
+        <Input
+          value={newCategory}
+          onChange={(event: ChangeEvent<HTMLInputElement>) =>
+            setNewCategory(event.target.value)
+          }
+          placeholder={intl.formatMessage(i18n.categoryPlaceholder)}
+          className="max-w-xs"
+        />
+        <Button size="sm" onClick={handleAdd}>
+          <Plus className="h-4 w-4" />
+          {intl.formatMessage(i18n.add)}
+        </Button>
+        <Button size="sm" variant="ghost" onClick={loadCategories} disabled={loading}>
+          <RefreshCw className="h-4 w-4" />
+          {intl.formatMessage(i18n.refresh)}
+        </Button>
+      </div>
+
+      <div className="grid grid-cols-[220px_1fr] gap-4">
+        <div className="space-y-1 rounded-lg border border-border-primary p-2">
+          {categories.length === 0 ? (
+            <p className="px-2 py-3 text-sm text-text-secondary">
+              {intl.formatMessage(i18n.noMemories)}
+            </p>
+          ) : (
+            categories.map((category) => (
+              <button
+                key={category.name}
+                type="button"
+                onClick={() => void selectCategory(category.name)}
+                className={`flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-sm hover:bg-background-tertiary ${
+                  selected === category.name ? 'bg-background-tertiary' : ''
+                }`}
+              >
+                <span className="truncate text-text-primary">{category.name}</span>
+                <Badge>{category.entryCount}</Badge>
+              </button>
+            ))
+          )}
+        </div>
+
+        <div className="space-y-3 rounded-lg border border-border-primary p-4">
+          {!selected ? (
+            <p className="text-sm text-text-secondary">
+              {intl.formatMessage(i18n.selectCategory)}
+            </p>
+          ) : (
+            <>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="font-medium text-text-primary">{selected}</span>
+                  <Badge>
+                    {intl.formatMessage(i18n.entries, { count: entries.length })}
+                  </Badge>
+                </div>
+                <div className="flex gap-2">
+                  <Button size="sm" variant="ghost" onClick={handleExport}>
+                    <Download className="h-4 w-4" />
+                    {intl.formatMessage(i18n.export)}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => void handleDelete(selected)}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                    {intl.formatMessage(i18n.delete)}
+                  </Button>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                {entries.map((entry) => (
+                  <div
+                    key={entry.id}
+                    className="rounded-md bg-background-tertiary p-3 text-sm text-text-primary"
+                  >
+                    {entry.tags.length > 0 && (
+                      <div className="mb-1 flex flex-wrap gap-1">
+                        {entry.tags.map((tag) => (
+                          <Badge key={tag}>{tag}</Badge>
+                        ))}
+                      </div>
+                    )}
+                    <pre className="whitespace-pre-wrap font-sans">{entry.content}</pre>
+                  </div>
+                ))}
+              </div>
+
+              <div className="space-y-1 border-t border-border-primary pt-3">
+                <label className="text-xs text-text-secondary">
+                  {intl.formatMessage(i18n.raw)}
+                </label>
+                <textarea
+                  value={raw}
+                  onChange={(event: ChangeEvent<HTMLTextAreaElement>) =>
+                    setRaw(event.target.value)
+                  }
+                  rows={6}
+                  className="w-full rounded-md border border-border-primary bg-background-primary p-2 font-mono text-xs text-text-primary"
+                />
+                <p className="text-xs text-text-secondary">
+                  {intl.formatMessage(i18n.rawHint)}
+                </p>
+                <Button size="sm" onClick={handleSave}>
+                  <Save className="h-4 w-4" />
+                  {intl.formatMessage(i18n.save)}
+                </Button>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}

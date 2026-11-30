@@ -2068,6 +2068,96 @@
   "mcpAppRenderer.resizePipWindow": {
     "defaultMessage": "调整画中画窗口大小"
   },
+  "memorySettings.add": {
+    "defaultMessage": "添加"
+  },
+  "memorySettings.capabilities": {
+    "defaultMessage": "记忆能力"
+  },
+  "memorySettings.categoryPlaceholder": {
+    "defaultMessage": "分类名称"
+  },
+  "memorySettings.confirmDelete": {
+    "defaultMessage": "删除「{name}」记忆分类？此操作无法撤销。"
+  },
+  "memorySettings.delete": {
+    "defaultMessage": "删除"
+  },
+  "memorySettings.deleted": {
+    "defaultMessage": "记忆分类已删除"
+  },
+  "memorySettings.description": {
+    "defaultMessage": "查看和编辑 Crane 记住的内容。全局记忆在所有地方生效；本地记忆仅对当前项目生效。"
+  },
+  "memorySettings.entries": {
+    "defaultMessage": "{count} 条"
+  },
+  "memorySettings.export": {
+    "defaultMessage": "导出"
+  },
+  "memorySettings.exportFailed": {
+    "defaultMessage": "导出失败"
+  },
+  "memorySettings.extensionToggleFailed": {
+    "defaultMessage": "更新设置失败"
+  },
+  "memorySettings.extensionToggled": {
+    "defaultMessage": "设置已更新，将在新会话中生效。"
+  },
+  "memorySettings.invalidCategory": {
+    "defaultMessage": "分类只能是简单名称（字母、数字、点、连字符）。"
+  },
+  "memorySettings.loadFailed": {
+    "defaultMessage": "加载记忆失败"
+  },
+  "memorySettings.memoryExtension": {
+    "defaultMessage": "记住偏好"
+  },
+  "memorySettings.memoryExtensionDesc": {
+    "defaultMessage": "让 Crane 保存你的偏好和项目事实，以便日后回忆。"
+  },
+  "memorySettings.newCategory": {
+    "defaultMessage": "新建分类"
+  },
+  "memorySettings.noMemories": {
+    "defaultMessage": "暂时没有记忆。Crane 会在你教它你的偏好时逐步创建。"
+  },
+  "memorySettings.raw": {
+    "defaultMessage": "原始文件"
+  },
+  "memorySettings.rawHint": {
+    "defaultMessage": "每条记忆是可选的「# 标签」行、内容，然后一个空行。"
+  },
+  "memorySettings.recallExtension": {
+    "defaultMessage": "跨会话回忆"
+  },
+  "memorySettings.recallExtensionDesc": {
+    "defaultMessage": "让 Crane 搜索之前的对话，回忆过往工作。"
+  },
+  "memorySettings.refresh": {
+    "defaultMessage": "刷新"
+  },
+  "memorySettings.save": {
+    "defaultMessage": "保存"
+  },
+  "memorySettings.saved": {
+    "defaultMessage": "记忆已保存"
+  },
+  "memorySettings.scopeGlobal": {
+    "defaultMessage": "全局"
+  },
+  "memorySettings.scopeLocal": {
+    "defaultMessage": "当前项目"
+  },
+  "memorySettings.selectCategory": {
+    "defaultMessage": "选择一个分类查看其中的条目。"
+  },
+  "memorySettings.title": {
+    "defaultMessage": "记忆"
+  },
+  "memorySettings.untagged": {
+    "defaultMessage": "无标签"
+  },
   "mentionPopover.itemsFound": {
     "defaultMessage": "{count,plural,one{找到 # 项} other{找到 # 项}}"
   },
@@ -4141,6 +4231,9 @@
   "sessionActionsHeader.loadingJson": {
     "defaultMessage": "正在加载 JSON..."
   },
+  "sessionActionsHeader.mcpLabel": {
+    "defaultMessage": "MCP"
+  },
   "sessionActionsHeader.modelInteractionsFailed": {
     "defaultMessage": "加载模型交互失败：{error}"
   },
@@ -4151,6 +4244,12 @@
     "id": "sessionActionsHeader.noExtensions",
     "defaultMessage": "本会话未启用任何扩展"
   },
+  "sessionActionsHeader.noMcp": {
+    "defaultMessage": "未启用 MCP 服务"
+  },
+  "sessionActionsHeader.noPlugins": {
+    "defaultMessage": "未启用插件"
+  },
   "sessionActionsHeader.noSkills": {
     "id": "sessionActionsHeader.noSkills",
     "defaultMessage": "没有可用技能"
@@ -4158,6 +4257,9 @@
   "sessionActionsHeader.outputTokens": {
     "id": "sessionActionsHeader.outputTokens",
     "defaultMessage": "输出"
+  },
+  "sessionActionsHeader.pluginsLabel": {
+    "defaultMessage": "插件"
   },
   "sessionActionsHeader.renameFailed": {
     "defaultMessage": "重命名会话失败：{error}"
@@ -4187,6 +4289,9 @@
   "sessionActionsHeader.skillsLabel": {
     "id": "sessionActionsHeader.skillsLabel",
     "defaultMessage": "技能"
+  },
+  "sessionActionsHeader.toggleSidebar": {
+    "defaultMessage": "切换侧边栏"
   },
   "sessionActionsHeader.tokenUsageTitle": {
     "id": "sessionActionsHeader.tokenUsageTitle",
@@ -4634,6 +4739,9 @@
   },
   "settingsView.tabLocalInference": {
     "defaultMessage": "本地推理"
+  },
+  "settingsView.tabMemory": {
+    "defaultMessage": "记忆"
   },
   "settingsView.tabModels": {
     "defaultMessage": "模型"
@@ -5222,20 +5330,5 @@
   },
   "userMessage.removeImageFromEdit": {
     "defaultMessage": "从消息中移除图片"
-  },
-  "sessionActionsHeader.mcpLabel": {
-    "defaultMessage": "MCP"
-  },
-  "sessionActionsHeader.pluginsLabel": {
-    "defaultMessage": "插件"
-  },
-  "sessionActionsHeader.noMcp": {
-    "defaultMessage": "未启用 MCP 服务"
-  },
-  "sessionActionsHeader.noPlugins": {
-    "defaultMessage": "未启用插件"
-  },
-  "sessionActionsHeader.toggleSidebar": {
-    "defaultMessage": "切换侧边栏"
   }
 }
