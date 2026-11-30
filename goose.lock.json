@@ -9,7 +9,7 @@
     "build_command": "cargo build --release -p goose-cli --bin goose --no-default-features --features \"rustls-tls,acp-http,scheduler,platform-apps,bundled-mcp,code-mode,tree-sitter,system-keyring,chat-recall,telemetry,otel,online-model-meta\"",
     "build_excludes": "local-inference（需 cmake）、aws-providers、live-voice、update（goose 自更新）、cuda/vulkan",
     "size_bytes": 144260096,
-    "sha256": "d785f15cbfeef8353f61e520cf30bfb00aaad62ab82c2c596bdde3cde9de6f51",
+    "sha256": "46a2b05bce02f896e2831d78223ce3a40f9c8a65ee9a117a29e3c92af1f1cc6f",
     "verify": {
       "--version": "crane 1.61.1",
       "serve --help": "Start ACP server over HTTP and WebSocket",
@@ -60,6 +60,12 @@
       "target": "crates/goose/src/permission/permission_inspector.rs",
       "applied_at": "2026-11-30",
       "note": "Auto（放手）模式仍尊重 NeverAllow，使「永不允许」在任何模式下都是硬阻断。详见 next/patches/goose/0006-auto-mode-never-allow.md"
+    },
+    {
+      "id": "process-narration",
+      "target": "crates/goose/src/prompts/system.md",
+      "applied_at": "2026-11-30",
+      "note": "系统提示要求调用工具前用一句话说明意图、一批结束后用一句话总结结果，避免长任务只有命令没有叙述。详见 next/patches/goose/0007-process-narration.md"
     }
   ]
 }
