@@ -17,6 +17,7 @@ Crane 是一个**本地优先的 Windows 桌面 AI 助手**：Electron 界面 + 
 - **记忆**：项目提示（`.cranehints`）、技能（`.agents/skills`、`.crane/skills`）、长期记忆与历史会话
 - **模块系统**：`hx-module` 模块清单/生命周期，`hx-mcp-bridge` 把模块工具聚合为一个 MCP 端点
 - **日常使用**：多窗口、消息队列、定时计划、技能、主题（light / dark / aura）、17 种界面语言
+- **Live Voice**：实时语音对话（需所选提供商支持）
 
 ## 快速开始（使用安装包）
 
