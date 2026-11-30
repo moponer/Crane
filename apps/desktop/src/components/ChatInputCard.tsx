@@ -15,7 +15,7 @@ export const ChatInputCard: React.FC<{
 }> = ({ className, children }) => (
   <div
     className={cn(
-      'rounded-xl border border-border-primary/60 shadow-sm overflow-hidden bg-background-primary',
+      'rounded-xl border border-border-secondary shadow-sm overflow-hidden bg-background-primary',
       className
     )}
   >
