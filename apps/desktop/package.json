@@ -18,9 +18,9 @@
     "start-gui-debug": "pnpm run build-goose-acp-client && pnpm run i18n:compile && electron-forge start -- --inspect=9229",
     "start": "cd ../.. && just run-ui",
     "start:test-error": "GOOSE_TEST_ERROR=true electron-forge start",
-    "package": "pnpm run build-goose-acp-client && pnpm run i18n:compile && electron-forge package",
-    "make": "pnpm run build-goose-acp-client && pnpm run i18n:compile && electron-forge make",
-    "make:win32-installer": "electron-builder --win --config electron-builder.nsis.yml --publish never --prepackaged out/Crane-win32-x64",
+    "package": "pnpm run build-goose-acp-client && node scripts/prepare-platform-binaries.js && pnpm run i18n:compile && electron-forge package",
+    "make": "pnpm run build-goose-acp-client && node scripts/prepare-platform-binaries.js && pnpm run i18n:compile && electron-forge make",
+    "make:win32-installer": "node scripts/patch-electron-builder-nsis.js && electron-builder --win --config electron-builder.nsis.yml --publish never --prepackaged out/Crane-win32-x64",
     "bundle:default": "node scripts/prepare-platform-binaries.js && pnpm run make && BUNDLE_NAME=\"${GOOSE_BUNDLE_NAME:-Crane}\" && APP_DIR=\"out/${BUNDLE_NAME}-darwin-arm64\" && APP_BUNDLE=\"${APP_DIR}/${BUNDLE_NAME}.app\" && (cd \"$APP_DIR\" && ditto -c -k --sequesterRsrc --keepParent \"${BUNDLE_NAME}.app\" \"${BUNDLE_NAME}.zip\")",
     "bundle:intel": "node scripts/prepare-platform-binaries.js && pnpm run make --arch=x64 && BUNDLE_NAME=\"${GOOSE_BUNDLE_NAME:-Crane}\" && APP_DIR=\"out/${BUNDLE_NAME}-darwin-x64\" && APP_BUNDLE=\"${APP_DIR}/${BUNDLE_NAME}.app\" && (cd \"$APP_DIR\" && ditto -c -k --sequesterRsrc --keepParent \"${BUNDLE_NAME}.app\" \"${BUNDLE_NAME}_intel_mac.zip\")",
     "debug": "echo 'run --remote-debugging-port=8315' && BUNDLE_NAME=\"${GOOSE_BUNDLE_NAME:-Crane}\" && lldb \"out/${BUNDLE_NAME}-darwin-arm64/${BUNDLE_NAME}.app\"",
@@ -48,7 +48,8 @@
     "i18n:compile": "node scripts/i18n-compile.js",
     "i18n:validate-es": "node scripts/i18n-validate-locale.js es",
     "i18n:validate-ja": "node scripts/i18n-validate-locale.js ja",
-    "i18n:validate-locale": "node scripts/i18n-validate-locale.js"
+    "i18n:validate-locale": "node scripts/i18n-validate-locale.js",
+    "smoke:installer": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/smoke-windows-installer.ps1"
   },
   "dependencies": {
     "@aaif/goose-acp-client": "workspace:*",
