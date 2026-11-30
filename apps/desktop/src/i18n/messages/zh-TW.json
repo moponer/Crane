@@ -5222,5 +5222,20 @@
   },
   "userMessage.removeImageFromEdit": {
     "defaultMessage": "從訊息中移除圖片"
+  },
+  "sessionActionsHeader.mcpLabel": {
+    "defaultMessage": "MCP"
+  },
+  "sessionActionsHeader.pluginsLabel": {
+    "defaultMessage": "外掛"
+  },
+  "sessionActionsHeader.noMcp": {
+    "defaultMessage": "未啟用 MCP 服務"
+  },
+  "sessionActionsHeader.noPlugins": {
+    "defaultMessage": "未啟用外掛"
+  },
+  "sessionActionsHeader.toggleSidebar": {
+    "defaultMessage": "切換側邊欄"
   }
 }

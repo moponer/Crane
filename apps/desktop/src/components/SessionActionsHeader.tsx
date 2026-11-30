@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import {
   Activity,
@@ -9,7 +9,10 @@ import {
   FileJson,
   LoaderCircle,
   MoreHorizontal,
-  Plug,
+  PanelLeft,
+  Puzzle,
+  Server,
+  Sparkles,
 } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { AppEvents } from '../constants/events';
@@ -20,6 +23,7 @@ import { getSessionDisplayName } from '../sessions';
 import { getSessionExtensions, type SessionExtension } from '../acp/session-extensions';
 import { listSkillSources } from '../acp/sources';
 import SessionModeMenu from './sessions/SessionModeMenu';
+import { useNavigationContextSafe } from './Layout/NavigationContext';
 import type { Session } from '../types/session';
 import { errorMessage } from '../utils/conversionUtils';
 import { cn } from '../utils';
@@ -30,7 +34,6 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from './ui/dropdown-menu';
 
@@ -175,6 +178,22 @@ const i18n = defineMessages({
     id: 'sessionActionsHeader.extensionsLabel',
     defaultMessage: 'Extensions & MCP',
   },
+  mcpLabel: {
+    id: 'sessionActionsHeader.mcpLabel',
+    defaultMessage: 'MCP',
+  },
+  pluginsLabel: {
+    id: 'sessionActionsHeader.pluginsLabel',
+    defaultMessage: 'Plugins',
+  },
+  noMcp: {
+    id: 'sessionActionsHeader.noMcp',
+    defaultMessage: 'No MCP servers enabled',
+  },
+  noPlugins: {
+    id: 'sessionActionsHeader.noPlugins',
+    defaultMessage: 'No plugins enabled',
+  },
   skillsLabel: {
     id: 'sessionActionsHeader.skillsLabel',
     defaultMessage: 'Skills',
@@ -195,6 +214,10 @@ const i18n = defineMessages({
     id: 'sessionActionsHeader.contextLoading',
     defaultMessage: 'Loading…',
   },
+  toggleSidebar: {
+    id: 'sessionActionsHeader.toggleSidebar',
+    defaultMessage: 'Toggle sidebar',
+  },
   copiedText: {
     id: 'sessionActionsHeader.copiedText',
     defaultMessage: 'Text copied',
@@ -204,6 +227,58 @@ const i18n = defineMessages({
 const LONG_STRING_THRESHOLD = 180;
 const STRING_PREVIEW_START = 96;
 const STRING_PREVIEW_END = 56;
+
+function ContextGroup({
+  icon,
+  label,
+  count,
+  open,
+  onToggle,
+  emptyLabel,
+  children,
+}: {
+  icon: ReactNode;
+  label: string;
+  count: number;
+  open: boolean;
+  onToggle: () => void;
+  emptyLabel: string;
+  children: ReactNode;
+}) {
+  return (
+    <div>
+      <button
+        type="button"
+        onClick={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          onToggle();
+        }}
+        aria-expanded={open}
+        className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors hover:bg-background-secondary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring-info"
+      >
+        <span className="text-text-secondary">{icon}</span>
+        <span className="flex-1 text-text-primary">{label}</span>
+        <span className="font-mono text-[11px] text-text-tertiary">{count}</span>
+        <ChevronRight
+          className={cn(
+            'size-3.5 text-text-tertiary transition-transform',
+            open && 'rotate-90'
+          )}
+        />
+      </button>
+      {open ? (
+        <div className="mb-1 ml-7 space-y-0.5">
+          {count === 0 ? (
+            <div className="px-1 py-0.5 text-[11px] text-text-tertiary">{emptyLabel}</div>
+          ) : (
+            children
+          )}
+        </div>
+      ) : null}
+    </div>
+  );
+}
 
 interface SessionActionsHeaderProps {
   session?: Session;
@@ -418,6 +493,7 @@ export default function SessionActionsHeader({
   className,
 }: SessionActionsHeaderProps) {
   const intl = useIntl();
+  const navigation = useNavigationContextSafe();
   const [isRenameOpen, setIsRenameOpen] = useState(false);
   const [renameValue, setRenameValue] = useState('');
   const [isRenaming, setIsRenaming] = useState(false);
@@ -431,6 +507,7 @@ export default function SessionActionsHeader({
   const [fullTextSelection, setFullTextSelection] = useState<FullTextSelection | null>(null);
   const [contextOpen, setContextOpen] = useState(false);
   const [contextLoading, setContextLoading] = useState(false);
+  const [openContextGroup, setOpenContextGroup] = useState<'mcp' | 'plugin' | 'skill' | null>(null);
   const [sessionExtensions, setSessionExtensions] = useState<SessionExtension[] | null>(null);
   const [skillNames, setSkillNames] = useState<string[] | null>(null);
   const jsonLoadRequestId = useRef(0);
@@ -635,6 +712,24 @@ export default function SessionActionsHeader({
   const inputTokens = usage?.input_tokens ?? 0;
   const cacheBase = cachedTokens + inputTokens;
   const cacheRate = cacheBase > 0 ? Math.round((cachedTokens / cacheBase) * 100) : null;
+  const totalTokens = usage?.total_tokens ?? 0;
+  const contextLimit = session.model_config?.context_limit ?? null;
+  const ringPercent =
+    contextLimit && contextLimit > 0
+      ? Math.min(100, (totalTokens / contextLimit) * 100)
+      : (cacheRate ?? 0);
+  const tokenLabel = new Intl.NumberFormat(intl.locale, {
+    notation: 'compact',
+    maximumFractionDigits: 1,
+  }).format(totalTokens);
+  const showUsage = totalTokens > 0 || cacheRate !== null;
+  const mcpExtensions = (sessionExtensions ?? []).filter(
+    (ext) => ext.type === 'stdio' || ext.type === 'streamable_http'
+  );
+  const pluginExtensions = (sessionExtensions ?? []).filter(
+    (ext) => ext.type === 'builtin' || ext.type === 'platform'
+  );
+  const skillList = skillNames ?? [];
 
   return (
     <>
@@ -705,7 +800,7 @@ export default function SessionActionsHeader({
         </div>
 
         <div className="flex shrink-0 items-center gap-1">
-          {cacheRate !== null ? (
+          {showUsage ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button
@@ -730,10 +825,10 @@ export default function SessionActionsHeader({
                       stroke="var(--color-text-info)"
                       strokeWidth="2.5"
                       strokeLinecap="round"
-                      strokeDasharray={`${(cacheRate / 100) * 50.27} 50.27`}
+                      strokeDasharray={`${(ringPercent / 100) * 50.27} 50.27`}
                     />
                   </svg>
-                  <span className="text-xs font-medium text-text-primary">{cacheRate}%</span>
+                  <span className="text-xs font-medium text-text-primary">{tokenLabel}</span>
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-60 p-2">
@@ -773,7 +868,7 @@ export default function SessionActionsHeader({
                 title={intl.formatMessage(i18n.contextLabel)}
                 aria-label={intl.formatMessage(i18n.contextLabel)}
               >
-                <Plug className="size-3.5" />
+                <Puzzle className="size-3.5" />
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="max-h-80 w-72 overflow-auto p-2">
@@ -784,45 +879,80 @@ export default function SessionActionsHeader({
                 </div>
               ) : (
                 <>
-                  <DropdownMenuLabel>{intl.formatMessage(i18n.extensionsLabel)}</DropdownMenuLabel>
-                  {(sessionExtensions ?? []).length === 0 ? (
-                    <div className="px-2 py-1 text-xs text-text-tertiary">
-                      {intl.formatMessage(i18n.noExtensions)}
-                    </div>
-                  ) : (
-                    (sessionExtensions ?? []).map((ext) => (
+                  <DropdownMenuLabel>{intl.formatMessage(i18n.contextLabel)}</DropdownMenuLabel>
+                  <ContextGroup
+                    icon={<Server className="size-3.5" />}
+                    label={intl.formatMessage(i18n.mcpLabel)}
+                    count={mcpExtensions.length}
+                    open={openContextGroup === 'mcp'}
+                    onToggle={() =>
+                      setOpenContextGroup(openContextGroup === 'mcp' ? null : 'mcp')
+                    }
+                    emptyLabel={intl.formatMessage(i18n.noMcp)}
+                  >
+                    {mcpExtensions.map((ext) => (
                       <div
                         key={ext.extensionKey}
-                        className="flex items-center justify-between gap-2 px-2 py-1"
+                        className="truncate px-1 py-0.5 text-[11px] text-text-primary"
                       >
-                        <span className="truncate text-xs text-text-primary">{ext.name}</span>
-                        <span className="shrink-0 text-[10px] text-text-tertiary">
-                          {ext.available_tools?.length
-                            ? intl.formatMessage(i18n.toolsCount, {
-                                count: ext.available_tools.length,
-                              })
-                            : ext.type}
-                        </span>
+                        {ext.name}
                       </div>
-                    ))
-                  )}
-                  <DropdownMenuSeparator />
-                  <DropdownMenuLabel>{intl.formatMessage(i18n.skillsLabel)}</DropdownMenuLabel>
-                  {(skillNames ?? []).length === 0 ? (
-                    <div className="px-2 py-1 text-xs text-text-tertiary">
-                      {intl.formatMessage(i18n.noSkills)}
-                    </div>
-                  ) : (
-                    (skillNames ?? []).map((name) => (
-                      <div key={name} className="truncate px-2 py-1 text-xs text-text-primary">
+                    ))}
+                  </ContextGroup>
+                  <ContextGroup
+                    icon={<Puzzle className="size-3.5" />}
+                    label={intl.formatMessage(i18n.pluginsLabel)}
+                    count={pluginExtensions.length}
+                    open={openContextGroup === 'plugin'}
+                    onToggle={() =>
+                      setOpenContextGroup(openContextGroup === 'plugin' ? null : 'plugin')
+                    }
+                    emptyLabel={intl.formatMessage(i18n.noPlugins)}
+                  >
+                    {pluginExtensions.map((ext) => (
+                      <div
+                        key={ext.extensionKey}
+                        className="truncate px-1 py-0.5 text-[11px] text-text-primary"
+                      >
+                        {ext.name}
+                      </div>
+                    ))}
+                  </ContextGroup>
+                  <ContextGroup
+                    icon={<Sparkles className="size-3.5" />}
+                    label={intl.formatMessage(i18n.skillsLabel)}
+                    count={skillList.length}
+                    open={openContextGroup === 'skill'}
+                    onToggle={() =>
+                      setOpenContextGroup(openContextGroup === 'skill' ? null : 'skill')
+                    }
+                    emptyLabel={intl.formatMessage(i18n.noSkills)}
+                  >
+                    {skillList.map((name) => (
+                      <div
+                        key={name}
+                        className="truncate px-1 py-0.5 text-[11px] text-text-primary"
+                      >
                         {name}
                       </div>
-                    ))
-                  )}
+                    ))}
+                  </ContextGroup>
                 </>
               )}
             </DropdownMenuContent>
           </DropdownMenu>
+          {navigation ? (
+            <button
+              type="button"
+              className="no-drag grid size-7 shrink-0 place-items-center rounded-md text-text-secondary transition-colors hover:bg-background-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring-info"
+              title={intl.formatMessage(i18n.toggleSidebar)}
+              aria-label={intl.formatMessage(i18n.toggleSidebar)}
+              aria-pressed={navigation.isNavExpanded}
+              onClick={() => navigation.setIsNavExpanded(!navigation.isNavExpanded)}
+            >
+              <PanelLeft className="size-3.5" />
+            </button>
+          ) : null}
         </div>
       </div>
 

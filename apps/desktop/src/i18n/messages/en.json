@@ -4112,6 +4112,9 @@
   "sessionActionsHeader.loadingJson": {
     "defaultMessage": "Loading JSON..."
   },
+  "sessionActionsHeader.mcpLabel": {
+    "defaultMessage": "MCP"
+  },
   "sessionActionsHeader.modelInteractionsFailed": {
     "defaultMessage": "Failed to load model interactions: {error}"
   },
@@ -4121,11 +4124,20 @@
   "sessionActionsHeader.noExtensions": {
     "defaultMessage": "No extensions enabled in this session"
   },
+  "sessionActionsHeader.noMcp": {
+    "defaultMessage": "No MCP servers enabled"
+  },
+  "sessionActionsHeader.noPlugins": {
+    "defaultMessage": "No plugins enabled"
+  },
   "sessionActionsHeader.noSkills": {
     "defaultMessage": "No skills available"
   },
   "sessionActionsHeader.outputTokens": {
     "defaultMessage": "Output"
+  },
+  "sessionActionsHeader.pluginsLabel": {
+    "defaultMessage": "Plugins"
   },
   "sessionActionsHeader.renameFailed": {
     "defaultMessage": "Failed to rename session: {error}"
@@ -4153,6 +4165,9 @@
   },
   "sessionActionsHeader.skillsLabel": {
     "defaultMessage": "Skills"
+  },
+  "sessionActionsHeader.toggleSidebar": {
+    "defaultMessage": "Toggle sidebar"
   },
   "sessionActionsHeader.tokenUsageTitle": {
     "defaultMessage": "Token usage"

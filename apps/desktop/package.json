@@ -2,7 +2,7 @@
   "name": "crane-app",
   "productName": "Crane",
   "desktopName": "Crane.desktop",
-  "version": "1.61.4",
+  "version": "1.61.5",
   "description": "Crane - AI assistant, forked from goose v1.61.1 (Apache-2.0)",
   "engines": {
     "node": "^24.22.3",
