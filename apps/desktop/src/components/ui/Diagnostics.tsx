@@ -144,11 +144,11 @@ export const DiagnosticsModal: React.FC<DiagnosticsModalProps> = ({
 
       const body = `**Describe the bug**
 
-💡 Before filing, please check common issues:  
-https://crane.dev/docs/troubleshooting  
+💡 Before filing, please check existing issues:
+https://github.com/moponer/Crane/issues
 
-📦 To help us debug faster, attach your **diagnostics JSON report** if possible.  
-👉 How to capture it: https://crane.dev/docs/troubleshooting/diagnostics-and-reporting/
+📦 To help us debug faster, attach your **diagnostics JSON report** if possible.
+Use “Download” in the report dialog to save it locally, then drag the JSON into this issue.
 
 A clear and concise description of what the bug is.
 
@@ -192,7 +192,7 @@ Add any other context about the problem here.
         labels: 'bug',
       });
 
-      window.open(`https://github.com/crane/crane/issues/new?${params.toString()}`, '_blank');
+      window.open(`https://github.com/moponer/Crane/issues/new?${params.toString()}`, '_blank');
       onClose();
     } catch {
       toastError({
