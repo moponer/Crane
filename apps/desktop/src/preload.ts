@@ -184,6 +184,11 @@ type ElectronAPI = {
     ) => Promise<{ ok: boolean; error?: string; filePath?: string }>;
     /** Close every overlay without saving. */
     cancel: () => void;
+    /** Ask the main process which OS window is under a point in the overlay. */
+    windowAt: (
+      x: number,
+      y: number
+    ) => Promise<{ x: number; y: number; width: number; height: number; title: string } | null>;
     /** Ask the main process to start a capture (used by the app menu / buttons). */
     start: () => void;
   };
@@ -347,6 +352,7 @@ const electronAPI: ElectronAPI = {
     complete: (request) => ipcRenderer.invoke('screenshot:complete', request),
     cancel: () => ipcRenderer.send('screenshot:cancel'),
     start: () => ipcRenderer.send('screenshot:start'),
+    windowAt: (x: number, y: number) => ipcRenderer.invoke('screenshot:window-at', { x, y }),
   },
   setWakelock: (enable: boolean) => ipcRenderer.invoke('set-wakelock', enable),
   getWakelockState: () => ipcRenderer.invoke('get-wakelock-state'),

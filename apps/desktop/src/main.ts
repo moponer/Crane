@@ -67,6 +67,7 @@ import {
   readSelectedRecipe,
 } from './desktopFileAccess';
 import { getTrayIconFilename, getWindowIconFilename, resolveIconPath } from './utils/windowIcon';
+import { fetchLatestRelease, isNewerVersion } from './utils/releaseCheck';
 import {
   initScreenshotController,
   startScreenshotCapture,
@@ -2649,6 +2650,48 @@ async function appMain() {
   await ensureWinShims();
 
   registerUpdateIpcHandlers();
+
+  const checkGitHubUpdateInteractive = async () => {
+    const zh = detectMenuLocale().toLowerCase().startsWith('zh');
+    const latest = await fetchLatestRelease();
+    if (!latest) {
+      await dialog.showMessageBox({
+        type: 'warning',
+        title: zh ? '检查更新' : 'Check for Updates',
+        message: zh ? '无法检查更新' : 'Unable to check for updates',
+        detail: zh ? '请检查网络连接后重试。' : 'Check your network connection and try again.',
+      });
+      return;
+    }
+    const current = app.getVersion();
+    if (!isNewerVersion(current, latest.version)) {
+      await dialog.showMessageBox({
+        type: 'info',
+        title: zh ? '检查更新' : 'Check for Updates',
+        message: zh ? `已是最新版本（${current}）` : `You're up to date (${current})`,
+      });
+      return;
+    }
+    const result = await dialog.showMessageBox({
+      type: 'info',
+      title: zh ? '检查更新' : 'Check for Updates',
+      message: zh ? `发现新版本 ${latest.version}` : `New version ${latest.version} is available`,
+      detail: zh
+        ? `当前版本：${current}\n安装包可在 Releases 页面下载。`
+        : `Current version: ${current}\nDownload the installer from the Releases page.`,
+      buttons: zh ? ['打开下载页', '取消'] : ['Open release page', 'Cancel'],
+      defaultId: 0,
+      cancelId: 1,
+    });
+    if (result.response === 0) {
+      await shell.openExternal(latest.url);
+    }
+  };
+
+  ipcMain.handle('check-github-update', () => checkGitHubUpdateInteractive());
+  ipcMain.on('check-github-update-ui', () => {
+    void checkGitHubUpdateInteractive();
+  });
 
   // Handle microphone permission requests
   session.defaultSession.setPermissionRequestHandler((_webContents, permission, callback) => {

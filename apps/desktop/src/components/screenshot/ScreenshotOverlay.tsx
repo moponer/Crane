@@ -50,7 +50,7 @@ import { cn } from '../../utils';
 const i18n = defineMessages({
   hint: {
     id: 'screenshot.hint',
-    defaultMessage: 'Drag to select an area · Enter to copy · Esc to cancel',
+    defaultMessage: 'Drag to select an area, click a window to capture it · Enter to copy · Esc to cancel',
   },
   hintSelected: {
     id: 'screenshot.hintSelected',
@@ -149,6 +149,15 @@ export default function ScreenshotOverlay() {
   const [textDraft, setTextDraft] = useState<{ position: Point; value: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [cursor, setCursor] = useState('crosshair');
+  const [hoverWindow, setHoverWindow] = useState<{
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    title: string;
+  } | null>(null);
+  const hoverQueryRef = useRef(0);
+  const hoverSeqRef = useRef(0);
   const themeColors = useMemo(() => readThemeColors(), []);
 
   // Load the frozen frame from the main process.
@@ -268,7 +277,16 @@ export default function ScreenshotOverlay() {
         handleStroke: themeColors.handleStroke,
       }
     );
-  }, [annotations, draftAnnotation, imageReady, liveSelection, payload, themeColors]);
+
+    if (!activeSelection && hoverWindow) {
+      ctx.save();
+      ctx.strokeStyle = themeColors.border;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 4]);
+      ctx.strokeRect(hoverWindow.x, hoverWindow.y, hoverWindow.width, hoverWindow.height);
+      ctx.restore();
+    }
+  }, [annotations, draftAnnotation, hoverWindow, imageReady, liveSelection, payload, themeColors]);
 
   const pointFromEvent = useCallback((event: React.PointerEvent<HTMLCanvasElement>): Point => {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -433,6 +451,7 @@ export default function ScreenshotOverlay() {
     setTextDraft(null);
 
     if (!selection) {
+      setHoverWindow(null);
       setInteraction({ kind: 'create', start: point, current: point });
       return;
     }
@@ -474,6 +493,21 @@ export default function ScreenshotOverlay() {
     const point = pointFromEvent(event);
 
     if (interaction.kind === 'idle') {
+      if (!selection && tool === 'select' && payload) {
+        const now = Date.now();
+        if (now - hoverQueryRef.current > 120) {
+          hoverQueryRef.current = now;
+          const sequence = ++hoverSeqRef.current;
+          void window.electron.screenshot
+            .windowAt(point.x, point.y)
+            .then((hit) => {
+              if (hoverSeqRef.current === sequence) setHoverWindow(hit);
+            })
+            .catch(() => {
+              if (hoverSeqRef.current === sequence) setHoverWindow(null);
+            });
+        }
+      }
       if (selection && tool === 'select') {
         const handle = hitTestHandle(selection, point);
         if (handle) {
@@ -531,7 +565,14 @@ export default function ScreenshotOverlay() {
         setSelection(rect);
         setAnnotations([]);
         setRedoStack([]);
+      } else if (hoverWindow) {
+        // A plain click picks the window under the cursor; dragging still
+        // selects an arbitrary region.
+        setSelection(hoverWindow);
+        setAnnotations([]);
+        setRedoStack([]);
       }
+      setHoverWindow(null);
       setInteraction({ kind: 'idle' });
       return;
     }
@@ -627,12 +668,29 @@ export default function ScreenshotOverlay() {
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={() => setInteraction({ kind: 'idle' })}
+        onPointerLeave={() => {
+          hoverSeqRef.current += 1;
+          setHoverWindow(null);
+        }}
       />
 
       {/* Hint bar */}
       <div className="pointer-events-none absolute left-1/2 top-3 -translate-x-1/2 rounded-full bg-black/60 px-3 py-1 text-xs text-white/90 shadow-sm">
         {intl.formatMessage(selection ? i18n.hintSelected : i18n.hint)}
       </div>
+
+      {/* Hovered window title */}
+      {!selection && hoverWindow && (
+        <div
+          className="pointer-events-none absolute max-w-[360px] truncate rounded bg-black/70 px-1.5 py-0.5 text-[11px] text-white"
+          style={{
+            left: Math.min(Math.max(hoverWindow.x, 4), Math.max(4, viewport.width - 120)),
+            top: Math.max(4, hoverWindow.y - 22),
+          }}
+        >
+          {hoverWindow.title || formatSelectionSize(hoverWindow)}
+        </div>
+      )}
 
       {/* Selection size badge */}
       {liveSelection && (

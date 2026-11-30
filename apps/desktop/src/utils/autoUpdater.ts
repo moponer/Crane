@@ -844,6 +844,12 @@ export function updateTrayMenu(hasUpdate: boolean) {
         });
       },
     },
+    {
+      label: 'Check for Updates…',
+      click: () => {
+        ipcMain.emit('check-github-update-ui');
+      },
+    },
     { type: 'separator' },
     { label: 'Quit', click: () => app.quit() }
   );

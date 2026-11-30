@@ -33,3 +33,12 @@ export interface ScreenshotCompleteRequest {
   imageDataUrl: string;
   action: ScreenshotCompleteAction;
 }
+
+/** A top-level OS window under the cursor, in overlay-local CSS pixels. */
+export interface ScreenshotWindowHit {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  title: string;
+}

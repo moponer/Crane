@@ -24,8 +24,13 @@ import {
 } from 'electron';
 import path from 'node:path';
 import fs from 'node:fs/promises';
+import { execFile } from 'node:child_process';
 import type { Display, SaveDialogOptions } from 'electron';
-import type { ScreenshotCompleteRequest, ScreenshotDisplayPayload } from './types';
+import type {
+  ScreenshotCompleteRequest,
+  ScreenshotDisplayPayload,
+  ScreenshotWindowHit,
+} from './types';
 
 interface ScreenshotControllerOptions {
   /** Absolute path to the app's preload script. */
@@ -61,6 +66,41 @@ function registerIpc(): void {
     const windowId = BrowserWindow.fromWebContents(event.sender)?.id;
     if (windowId === undefined) return null;
     return payloadByWindowId.get(windowId) ?? null;
+  });
+
+  ipcMain.handle('screenshot:window-at', async (event, point: { x: number; y: number } | null) => {
+    const sender = BrowserWindow.fromWebContents(event.sender);
+    if (!sender) return null;
+    const payload = payloadByWindowId.get(sender.id);
+    if (!payload || !point || !Number.isFinite(point.x) || !Number.isFinite(point.y)) {
+      return null;
+    }
+    const display = screen.getAllDisplays().find((candidate) => candidate.id === payload.displayId);
+    if (!display) return null;
+
+    const scale = display.scaleFactor || 1;
+    const physicalX = Math.round(display.bounds.x * scale + point.x * scale);
+    const physicalY = Math.round(display.bounds.y * scale + point.y * scale);
+    const hit = await runWindowAt(physicalX, physicalY);
+    if (!hit) return null;
+
+    const localX = hit.left / scale - display.bounds.x;
+    const localY = hit.top / scale - display.bounds.y;
+    const localRight = hit.right / scale - display.bounds.x;
+    const localBottom = hit.bottom / scale - display.bounds.y;
+    const x = Math.max(0, localX);
+    const y = Math.max(0, localY);
+    const right = Math.min(display.bounds.width, localRight);
+    const bottom = Math.min(display.bounds.height, localBottom);
+    if (right - x < 8 || bottom - y < 8) return null;
+    const result: ScreenshotWindowHit = {
+      x,
+      y,
+      width: right - x,
+      height: bottom - y,
+      title: hit.title,
+    };
+    return result;
   });
 
   ipcMain.handle('screenshot:complete', async (event, request: ScreenshotCompleteRequest) => {
@@ -306,4 +346,89 @@ function closeOverlays(): void {
   for (const window of current) {
     if (!window.isDestroyed()) window.destroy();
   }
+}
+
+interface WindowAtResult {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+  title: string;
+}
+
+let windowAtScript: string | null | undefined;
+
+async function resolveWindowAtScript(): Promise<string | null> {
+  if (windowAtScript !== undefined) return windowAtScript;
+  const candidates = [
+    process.resourcesPath ? path.join(process.resourcesPath, 'bin', 'screenshot-window-at.ps1') : '',
+    path.join(app.getAppPath(), 'src', 'bin', 'screenshot-window-at.ps1'),
+    path.join(process.cwd(), 'src', 'bin', 'screenshot-window-at.ps1'),
+    path.join(__dirname, '..', 'bin', 'screenshot-window-at.ps1'),
+  ].filter(Boolean);
+  for (const candidate of candidates) {
+    try {
+      await fs.access(candidate);
+      windowAtScript = candidate;
+      return candidate;
+    } catch {
+      // try the next location
+    }
+  }
+  windowAtScript = null;
+  return null;
+}
+
+/** Ask the Windows helper which top-level window sits under a physical point. */
+async function runWindowAt(x: number, y: number): Promise<WindowAtResult | null> {
+  if (process.platform !== 'win32') return null;
+  const script = await resolveWindowAtScript();
+  if (!script) return null;
+  return new Promise((resolve) => {
+    execFile(
+      'powershell.exe',
+      [
+        '-NoProfile',
+        '-NonInteractive',
+        '-ExecutionPolicy',
+        'Bypass',
+        '-File',
+        script,
+        '-X',
+        String(x),
+        '-Y',
+        String(y),
+        '-OwnerPid',
+        String(process.pid),
+      ],
+      { windowsHide: true, timeout: 3000, maxBuffer: 1024 * 1024 },
+      (error, stdout) => {
+        if (error || !stdout.trim()) {
+          resolve(null);
+          return;
+        }
+        try {
+          const parsed = JSON.parse(stdout.trim()) as Partial<WindowAtResult>;
+          if (
+            typeof parsed.left !== 'number' ||
+            typeof parsed.top !== 'number' ||
+            typeof parsed.right !== 'number' ||
+            typeof parsed.bottom !== 'number'
+          ) {
+            resolve(null);
+            return;
+          }
+          resolve({
+            left: parsed.left,
+            top: parsed.top,
+            right: parsed.right,
+            bottom: parsed.bottom,
+            title: typeof parsed.title === 'string' ? parsed.title : '',
+          });
+        } catch {
+          resolve(null);
+        }
+      }
+    );
+  });
 }

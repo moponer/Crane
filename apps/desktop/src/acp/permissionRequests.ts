@@ -10,9 +10,14 @@ interface PendingPermissionRequest {
   request: RequestPermissionRequest;
   generation: string;
   resolve: (response: RequestPermissionResponse) => void;
+  timer: ReturnType<typeof setTimeout>;
 }
 
 const pendingRequests = new Map<string, PendingPermissionRequest>();
+
+/** A permission request left unanswered for this long is cancelled so the run
+ *  cannot hang forever when the user walks away. */
+export const PERMISSION_REQUEST_TIMEOUT_MS = 10 * 60 * 1000;
 
 export async function requestAcpPermission(
   request: RequestPermissionRequest
@@ -20,15 +25,28 @@ export async function requestAcpPermission(
   const key = permissionRequestKey(request.sessionId, request.toolCall.toolCallId);
   const previous = pendingRequests.get(key);
   if (previous) {
+    clearTimeout(previous.timer);
     previous.resolve(cancelledPermissionResponse());
   }
 
   return new Promise<RequestPermissionResponse>((resolve) => {
+    const generation = globalThis.crypto.randomUUID();
     const permissionRequest: AcpPermissionRequest = {
-      generation: globalThis.crypto.randomUUID(),
+      generation,
       request,
     };
-    pendingRequests.set(key, { ...permissionRequest, resolve });
+    const timer = setTimeout(() => {
+      const pending = pendingRequests.get(key);
+      if (!pending || pending.generation !== generation) return;
+      pendingRequests.delete(key);
+      acpChatSessionActions.cancelPermissionRequest(
+        request.sessionId,
+        request.toolCall.toolCallId,
+        generation
+      );
+      pending.resolve(cancelledPermissionResponse());
+    }, PERMISSION_REQUEST_TIMEOUT_MS);
+    pendingRequests.set(key, { ...permissionRequest, resolve, timer });
     acpChatSessionActions.applyPermissionRequest(permissionRequest);
   });
 }
@@ -46,6 +64,7 @@ export function resolveAcpPermissionRequest(
   }
 
   pendingRequests.delete(key);
+  clearTimeout(pending.timer);
   acpChatSessionActions.resolveUserInputRequest(
     sessionId,
     acpPermissionUserInputRequestId(toolCallId)
@@ -58,6 +77,7 @@ export function cancelAcpPermissionRequestsForSession(sessionId: string): void {
   for (const [key, pending] of pendingRequests) {
     if (pending.request.sessionId === sessionId) {
       pendingRequests.delete(key);
+      clearTimeout(pending.timer);
       acpChatSessionActions.cancelPermissionRequest(
         sessionId,
         pending.request.toolCall.toolCallId,
