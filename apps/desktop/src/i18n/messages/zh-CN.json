@@ -986,7 +986,7 @@
     "defaultMessage": "工作目录必须是绝对路径"
   },
   "dirSwitcher.enterPathPlaceholder": {
-    "defaultMessage": "输入绝对路径（例如 /home/goose/workspace）"
+    "defaultMessage": "输入绝对路径（例如 /home/crane/workspace）"
   },
   "dirSwitcher.failedToUpdateWorkingDir": {
     "defaultMessage": "更新工作目录失败"
@@ -1307,7 +1307,7 @@
     "defaultMessage": "外部后端上的绝对路径。留空时将发送本地工作目录。"
   },
   "externalBackendSection.workingDirPlaceholder": {
-    "defaultMessage": "/home/goose/workspace"
+    "defaultMessage": "/home/crane/workspace"
   },
   "fileDrop.remoteAttachmentUnsupported": {
     "defaultMessage": "连接到外部后端时只能附加图片"
@@ -1346,34 +1346,34 @@
     "defaultMessage": "为你的项目提供额外上下文，改善与 Crane 的沟通"
   },
   "goosehintsModal.dialogTitle": {
-    "defaultMessage": "配置项目提示（.goosehints）"
+    "defaultMessage": "配置项目提示（.cranehints）"
   },
   "goosehintsModal.errorReading": {
-    "defaultMessage": "读取 .goosehints 文件出错：{error}"
+    "defaultMessage": "读取 .cranehints 文件出错：{error}"
   },
   "goosehintsModal.failedToAccess": {
-    "defaultMessage": "访问 .goosehints 文件失败"
+    "defaultMessage": "访问 .cranehints 文件失败"
   },
   "goosehintsModal.failedToSave": {
-    "defaultMessage": "保存 .goosehints 文件失败"
+    "defaultMessage": "保存 .cranehints 文件失败"
   },
   "goosehintsModal.fileCreating": {
-    "defaultMessage": "正在创建新的 .goosehints 文件：{filePath}"
+    "defaultMessage": "正在创建新的 .cranehints 文件：{filePath}"
   },
   "goosehintsModal.fileFound": {
-    "defaultMessage": "已找到 .goosehints 文件：{filePath}"
+    "defaultMessage": "已找到 .cranehints 文件：{filePath}"
   },
   "goosehintsModal.helpText1": {
-    "defaultMessage": ".goosehints 是一个文本文件，用于为你的项目提供额外上下文，改善与 Crane 的沟通。"
+    "defaultMessage": ".cranehints 是一个文本文件，用于为你的项目提供额外上下文，改善与 Crane 的沟通。"
   },
   "goosehintsModal.helpText2": {
-    "defaultMessage": "请确认已在扩展页面启用 {bold} 扩展。此扩展是使用 .goosehints 所必需的。你需要重启会话，.goosehints 的更新才会生效。"
+    "defaultMessage": "请确认已在扩展页面启用 {bold} 扩展。此扩展是使用 .cranehints 所必需的。你需要重启会话，.cranehints 的更新才会生效。"
   },
   "goosehintsModal.helpText3": {
     "defaultMessage": "更多信息请参见 {link}。"
   },
   "goosehintsModal.helpTextLink": {
-    "defaultMessage": "使用 .goosehints"
+    "defaultMessage": "使用 .cranehints"
   },
   "goosehintsModal.placeholder": {
     "defaultMessage": "在此输入项目提示…"
@@ -1391,10 +1391,10 @@
     "defaultMessage": "配置"
   },
   "goosehintsSection.description": {
-    "defaultMessage": "配置项目的 .goosehints 文件，为 Crane 提供额外上下文"
+    "defaultMessage": "配置项目的 .cranehints 文件，为 Crane 提供额外上下文"
   },
   "goosehintsSection.title": {
-    "defaultMessage": "项目提示（.goosehints）"
+    "defaultMessage": "项目提示（.cranehints）"
   },
   "groupedExtensionLoadingToast.askGoose": {
     "defaultMessage": "问问 Crane"
@@ -4547,7 +4547,7 @@
     "defaultMessage": "未找到匹配的技能"
   },
   "skillsView.noSkillsDescription": {
-    "defaultMessage": "技能从 ~/.config/agents/skills/、.goose/skills/ 或其他受支持目录中的 SKILL.md 文件加载。"
+    "defaultMessage": "技能从 ~/.config/agents/skills/、.crane/skills/ 或其他受支持目录中的 SKILL.md 文件加载（仍兼容 .goose/skills/）。"
   },
   "skillsView.noSkillsInstalled": {
     "defaultMessage": "未安装任何技能"
@@ -4946,7 +4946,7 @@
     "defaultMessage": "Crane 会在后台下载更新，并在你下次退出或重启时安装。"
   },
   "updateSection.autoDownloadDisabledByEnv": {
-    "defaultMessage": "自动下载已通过 GOOSE_DISABLE_AUTO_DOWNLOAD 环境变量禁用。"
+    "defaultMessage": "自动下载已通过 CRANE_DISABLE_AUTO_DOWNLOAD 环境变量禁用（仍兼容 GOOSE_DISABLE_AUTO_DOWNLOAD）。"
   },
   "updateSection.autoDownloadDisabledNote": {
     "defaultMessage": "自动下载已禁用。点击\"立即下载\"以手动下载。"

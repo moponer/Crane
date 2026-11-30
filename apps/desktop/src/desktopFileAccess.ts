@@ -71,7 +71,7 @@ export class DesktopFileAccess {
   private bindingForWindow(windowId: number): WorkingDirectoryBinding {
     const binding = this.workingDirectories.get(windowId);
     if (!binding) {
-      throw new Error('This window is not authorized to access .goosehints');
+      throw new Error('This window is not authorized to access .cranehints');
     }
     return binding;
   }
@@ -121,7 +121,25 @@ export class DesktopFileAccess {
 
   async readGoosehints(windowId: number): Promise<FileReadResult> {
     const binding = this.bindingForWindow(windowId);
-    const filePath = path.join(binding.path, '.goosehints');
+    const cranePath = path.join(binding.path, '.cranehints');
+    const goosePath = path.join(binding.path, '.goosehints');
+    // Read the Crane file when present; fall back to a legacy .goosehints so
+    // existing projects keep working.
+    let filePath = cranePath;
+    try {
+      await fs.lstat(cranePath);
+    } catch (error) {
+      if (isMissingFile(error)) {
+        try {
+          await fs.lstat(goosePath);
+          filePath = goosePath;
+        } catch {
+          filePath = cranePath;
+        }
+      } else {
+        return failedRead(cranePath, 'Unable to inspect .cranehints');
+      }
+    }
     if (binding.status === 'missing') {
       return missingFile(filePath);
     }
@@ -135,15 +153,15 @@ export class DesktopFileAccess {
     try {
       const metadata = await fs.lstat(filePath);
       if (metadata.isSymbolicLink()) {
-        return failedRead(filePath, 'Refusing to read a symbolic link as .goosehints');
+        return failedRead(filePath, 'Refusing to read a symbolic link as .cranehints');
       }
       if (!metadata.isFile()) {
-        return failedRead(filePath, '.goosehints is not a regular file');
+        return failedRead(filePath, '.cranehints is not a regular file');
       }
 
       const canonicalFilePath = await fs.realpath(filePath);
       if (path.dirname(canonicalFilePath) !== binding.path) {
-        return failedRead(filePath, '.goosehints resolves outside the working directory');
+        return failedRead(filePath, '.cranehints resolves outside the working directory');
       }
 
       const noFollow = process.platform === 'win32' ? 0 : fsConstants.O_NOFOLLOW;
@@ -151,10 +169,10 @@ export class DesktopFileAccess {
       try {
         const openedMetadata = await handle.stat();
         if (!openedMetadata.isFile()) {
-          return failedRead(filePath, '.goosehints is not a regular file');
+          return failedRead(filePath, '.cranehints is not a regular file');
         }
         if (openedMetadata.dev !== metadata.dev || openedMetadata.ino !== metadata.ino) {
-          return failedRead(filePath, '.goosehints changed while it was being opened');
+          return failedRead(filePath, '.cranehints changed while it was being opened');
         }
         if (!(await this.bindingMatchesDirectory(binding))) {
           return failedRead(filePath, 'The working directory changed after it was authorized');
@@ -172,7 +190,7 @@ export class DesktopFileAccess {
       if (isMissingFile(error)) {
         return missingFile(filePath);
       }
-      return failedRead(filePath, 'Unable to read .goosehints');
+      return failedRead(filePath, 'Unable to read .cranehints');
     }
   }
 
@@ -185,7 +203,7 @@ export class DesktopFileAccess {
       return false;
     }
 
-    const filePath = path.join(binding.path, '.goosehints');
+    const filePath = path.join(binding.path, '.cranehints');
     const noFollow = process.platform === 'win32' ? 0 : fsConstants.O_NOFOLLOW;
     try {
       let metadata: Stats;

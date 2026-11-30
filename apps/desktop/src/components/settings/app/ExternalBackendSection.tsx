@@ -44,7 +44,7 @@ const i18n = defineMessages({
   },
   workingDirPlaceholder: {
     id: 'externalBackendSection.workingDirPlaceholder',
-    defaultMessage: '/home/goose/workspace',
+    defaultMessage: '/home/crane/workspace',
   },
   workingDirHelp: {
     id: 'externalBackendSection.workingDirHelp',

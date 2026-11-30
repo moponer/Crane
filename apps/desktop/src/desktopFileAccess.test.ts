@@ -27,16 +27,16 @@ afterEach(() => {
 });
 
 describe('DesktopFileAccess', () => {
-  it('reads .goosehints from the bound working directory', async () => {
+  it('reads .cranehints from the bound working directory', async () => {
     const workingDirectory = makeTempDirectory();
-    fs.writeFileSync(path.join(workingDirectory, '.goosehints'), 'project guidance');
+    fs.writeFileSync(path.join(workingDirectory, '.cranehints'), 'project guidance');
     const access = new DesktopFileAccess();
     await access.bindWindow(7, workingDirectory);
     const canonicalWorkingDirectory = fs.realpathSync(workingDirectory);
 
     await expect(access.readGoosehints(7)).resolves.toEqual({
       file: 'project guidance',
-      filePath: path.join(canonicalWorkingDirectory, '.goosehints'),
+      filePath: path.join(canonicalWorkingDirectory, '.cranehints'),
       error: null,
       found: true,
     });
@@ -50,17 +50,17 @@ describe('DesktopFileAccess', () => {
 
     await expect(access.readGoosehints(7)).resolves.toEqual({
       file: '',
-      filePath: path.join(canonicalWorkingDirectory, '.goosehints'),
+      filePath: path.join(canonicalWorkingDirectory, '.cranehints'),
       error: null,
       found: false,
     });
   });
 
-  it('creates and updates .goosehints in the bound working directory', async () => {
+  it('creates and updates .cranehints in the bound working directory', async () => {
     const workingDirectory = makeTempDirectory();
     const access = new DesktopFileAccess();
     await access.bindWindow(7, workingDirectory);
-    const filePath = path.join(fs.realpathSync(workingDirectory), '.goosehints');
+    const filePath = path.join(fs.realpathSync(workingDirectory), '.cranehints');
 
     await expect(access.writeGoosehints(7, 'first guidance')).resolves.toBe(true);
     expect(fs.readFileSync(filePath, 'utf8')).toBe('first guidance');
@@ -78,8 +78,8 @@ describe('DesktopFileAccess', () => {
       const replacementDirectory = path.join(root, 'replacement-project');
       fs.mkdirSync(workingDirectory);
       fs.mkdirSync(replacementDirectory);
-      fs.writeFileSync(path.join(workingDirectory, '.goosehints'), 'original guidance');
-      fs.writeFileSync(path.join(replacementDirectory, '.goosehints'), 'replacement guidance');
+      fs.writeFileSync(path.join(workingDirectory, '.cranehints'), 'original guidance');
+      fs.writeFileSync(path.join(replacementDirectory, '.cranehints'), 'replacement guidance');
       const access = new DesktopFileAccess();
       await access.bindWindow(7, workingDirectory);
 
@@ -90,10 +90,10 @@ describe('DesktopFileAccess', () => {
       await expect(access.writeGoosehints(7, 'new guidance')).resolves.toBe(false);
       expect(result.found).toBe(false);
       expect(result.error).toContain('working directory changed');
-      expect(fs.readFileSync(path.join(originalDirectory, '.goosehints'), 'utf8')).toBe(
+      expect(fs.readFileSync(path.join(originalDirectory, '.cranehints'), 'utf8')).toBe(
         'original guidance'
       );
-      expect(fs.readFileSync(path.join(replacementDirectory, '.goosehints'), 'utf8')).toBe(
+      expect(fs.readFileSync(path.join(replacementDirectory, '.cranehints'), 'utf8')).toBe(
         'replacement guidance'
       );
     }
@@ -104,22 +104,22 @@ describe('DesktopFileAccess', () => {
     const workingDirectory = path.join(root, 'project');
     const originalDirectory = path.join(root, 'original-project');
     fs.mkdirSync(workingDirectory);
-    fs.writeFileSync(path.join(workingDirectory, '.goosehints'), 'original guidance');
+    fs.writeFileSync(path.join(workingDirectory, '.cranehints'), 'original guidance');
     const access = new DesktopFileAccess();
     await access.bindWindow(7, workingDirectory);
 
     fs.renameSync(workingDirectory, originalDirectory);
     fs.mkdirSync(workingDirectory);
-    fs.writeFileSync(path.join(workingDirectory, '.goosehints'), 'replacement guidance');
+    fs.writeFileSync(path.join(workingDirectory, '.cranehints'), 'replacement guidance');
 
     const result = await access.readGoosehints(7);
     await expect(access.writeGoosehints(7, 'new guidance')).resolves.toBe(false);
     expect(result.found).toBe(false);
     expect(result.error).toContain('working directory changed');
-    expect(fs.readFileSync(path.join(originalDirectory, '.goosehints'), 'utf8')).toBe(
+    expect(fs.readFileSync(path.join(originalDirectory, '.cranehints'), 'utf8')).toBe(
       'original guidance'
     );
-    expect(fs.readFileSync(path.join(workingDirectory, '.goosehints'), 'utf8')).toBe(
+    expect(fs.readFileSync(path.join(workingDirectory, '.cranehints'), 'utf8')).toBe(
       'replacement guidance'
     );
   });
@@ -129,7 +129,7 @@ describe('DesktopFileAccess', () => {
     const workingDirectory = path.join(root, 'project');
     const renamedDirectory = path.join(root, 'renamed-project');
     fs.mkdirSync(workingDirectory);
-    fs.writeFileSync(path.join(workingDirectory, '.goosehints'), 'original guidance');
+    fs.writeFileSync(path.join(workingDirectory, '.cranehints'), 'original guidance');
     const access = new DesktopFileAccess();
     await access.bindWindow(7, workingDirectory);
 
@@ -139,18 +139,18 @@ describe('DesktopFileAccess', () => {
     await expect(access.writeGoosehints(7, 'new guidance')).resolves.toBe(false);
     expect(result.found).toBe(false);
     expect(result.error).toContain('working directory changed');
-    expect(fs.readFileSync(path.join(renamedDirectory, '.goosehints'), 'utf8')).toBe(
+    expect(fs.readFileSync(path.join(renamedDirectory, '.cranehints'), 'utf8')).toBe(
       'original guidance'
     );
   });
 
   it.skipIf(process.platform === 'win32')(
-    'rechecks the working directory before truncating an opened .goosehints',
+    'rechecks the working directory before truncating an opened .cranehints',
     async () => {
       const root = makeTempDirectory();
       const workingDirectory = path.join(root, 'project');
       const renamedDirectory = path.join(root, 'renamed-project');
-      const filePath = path.join(workingDirectory, '.goosehints');
+      const filePath = path.join(workingDirectory, '.cranehints');
       fs.mkdirSync(workingDirectory);
       fs.writeFileSync(filePath, 'original guidance');
       const access = new DesktopFileAccess();
@@ -160,26 +160,26 @@ describe('DesktopFileAccess', () => {
         fs.renameSync(workingDirectory, renamedDirectory);
         fs.mkdirSync(workingDirectory);
         fs.linkSync(
-          path.join(renamedDirectory, '.goosehints'),
-          path.join(workingDirectory, '.goosehints')
+          path.join(renamedDirectory, '.cranehints'),
+          path.join(workingDirectory, '.cranehints')
         );
         return open(...args);
       });
 
       await expect(access.writeGoosehints(7, 'new guidance')).resolves.toBe(false);
-      expect(fs.readFileSync(path.join(renamedDirectory, '.goosehints'), 'utf8')).toBe(
+      expect(fs.readFileSync(path.join(renamedDirectory, '.cranehints'), 'utf8')).toBe(
         'original guidance'
       );
     }
   );
 
   it.skipIf(process.platform === 'win32')(
-    'rechecks the working directory before reading an opened .goosehints',
+    'rechecks the working directory before reading an opened .cranehints',
     async () => {
       const root = makeTempDirectory();
       const workingDirectory = path.join(root, 'project');
       const renamedDirectory = path.join(root, 'renamed-project');
-      const filePath = path.join(workingDirectory, '.goosehints');
+      const filePath = path.join(workingDirectory, '.cranehints');
       fs.mkdirSync(workingDirectory);
       fs.writeFileSync(filePath, 'original guidance');
       const access = new DesktopFileAccess();
@@ -189,8 +189,8 @@ describe('DesktopFileAccess', () => {
         fs.renameSync(workingDirectory, renamedDirectory);
         fs.mkdirSync(workingDirectory);
         fs.linkSync(
-          path.join(renamedDirectory, '.goosehints'),
-          path.join(workingDirectory, '.goosehints')
+          path.join(renamedDirectory, '.cranehints'),
+          path.join(workingDirectory, '.cranehints')
         );
         return open(...args);
       });
@@ -203,7 +203,7 @@ describe('DesktopFileAccess', () => {
     }
   );
 
-  it('rechecks the working directory before creating a missing .goosehints', async () => {
+  it('rechecks the working directory before creating a missing .cranehints', async () => {
     const root = makeTempDirectory();
     const workingDirectory = path.join(root, 'project');
     const renamedDirectory = path.join(root, 'renamed-project');
@@ -215,7 +215,7 @@ describe('DesktopFileAccess', () => {
       try {
         return await lstat(...args);
       } catch (error) {
-        if (path.basename(args[0].toString()) === '.goosehints') {
+        if (path.basename(args[0].toString()) === '.cranehints') {
           fs.renameSync(workingDirectory, renamedDirectory);
           fs.mkdirSync(workingDirectory);
         }
@@ -226,7 +226,7 @@ describe('DesktopFileAccess', () => {
 
     await expect(access.writeGoosehints(7, 'new guidance')).resolves.toBe(false);
     expect(open).not.toHaveBeenCalled();
-    expect(fs.existsSync(path.join(workingDirectory, '.goosehints'))).toBe(false);
+    expect(fs.existsSync(path.join(workingDirectory, '.cranehints'))).toBe(false);
   });
 
   it('rejects a renderer without a bound working directory', async () => {
@@ -237,14 +237,14 @@ describe('DesktopFileAccess', () => {
   });
 
   it.skipIf(process.platform === 'win32')(
-    'blocks a .goosehints symlink that escapes the working directory',
+    'blocks a .cranehints symlink that escapes the working directory',
     async () => {
       const root = makeTempDirectory();
       const workingDirectory = path.join(root, 'project');
       const secretPath = path.join(root, 'secret');
       fs.mkdirSync(workingDirectory);
       fs.writeFileSync(secretPath, 'host secret');
-      fs.symlinkSync('../secret', path.join(workingDirectory, '.goosehints'));
+      fs.symlinkSync('../secret', path.join(workingDirectory, '.cranehints'));
       const access = new DesktopFileAccess();
       await access.bindWindow(7, workingDirectory);
 
@@ -261,8 +261,8 @@ describe('DesktopFileAccess', () => {
 
   it('does not truncate a replacement file opened after validation', async () => {
     const workingDirectory = makeTempDirectory();
-    const filePath = path.join(workingDirectory, '.goosehints');
-    const originalPath = path.join(workingDirectory, 'original.goosehints');
+    const filePath = path.join(workingDirectory, '.cranehints');
+    const originalPath = path.join(workingDirectory, 'original.cranehints');
     fs.writeFileSync(filePath, 'original guidance');
     const access = new DesktopFileAccess();
     await access.bindWindow(7, workingDirectory);
@@ -287,8 +287,8 @@ describe('DesktopFileAccess', () => {
       const workingDirectory = path.join(root, 'current-project');
       fs.mkdirSync(firstProject);
       fs.mkdirSync(secondProject);
-      fs.writeFileSync(path.join(firstProject, '.goosehints'), 'first guidance');
-      fs.writeFileSync(path.join(secondProject, '.goosehints'), 'second guidance');
+      fs.writeFileSync(path.join(firstProject, '.cranehints'), 'first guidance');
+      fs.writeFileSync(path.join(secondProject, '.cranehints'), 'second guidance');
       fs.symlinkSync(firstProject, workingDirectory);
       const access = new DesktopFileAccess();
       await access.bindWindow(7, workingDirectory);
@@ -299,25 +299,25 @@ describe('DesktopFileAccess', () => {
 
       await expect(access.readGoosehints(7)).resolves.toEqual({
         file: 'first guidance',
-        filePath: path.join(canonicalFirstProject, '.goosehints'),
+        filePath: path.join(canonicalFirstProject, '.cranehints'),
         error: null,
         found: true,
       });
       await expect(access.writeGoosehints(7, 'updated first guidance')).resolves.toBe(true);
-      expect(fs.readFileSync(path.join(firstProject, '.goosehints'), 'utf8')).toBe(
+      expect(fs.readFileSync(path.join(firstProject, '.cranehints'), 'utf8')).toBe(
         'updated first guidance'
       );
-      expect(fs.readFileSync(path.join(secondProject, '.goosehints'), 'utf8')).toBe(
+      expect(fs.readFileSync(path.join(secondProject, '.cranehints'), 'utf8')).toBe(
         'second guidance'
       );
     }
   );
 
   it.skipIf(process.platform === 'win32')(
-    'rejects a non-regular .goosehints target without blocking',
+    'rejects a non-regular .cranehints target without blocking',
     async () => {
       const workingDirectory = makeTempDirectory();
-      execFileSync('mkfifo', [path.join(workingDirectory, '.goosehints')]);
+      execFileSync('mkfifo', [path.join(workingDirectory, '.cranehints')]);
       const access = new DesktopFileAccess();
       await access.bindWindow(7, workingDirectory);
 

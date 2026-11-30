@@ -373,13 +373,16 @@ export function setupAutoUpdater() {
     log.error('Error getting feed URL:', e);
   }
 
-  // Respect GOOSE_DISABLE_AUTO_DOWNLOAD env var (takes precedence over user setting)
+  // Respect CRANE_DISABLE_AUTO_DOWNLOAD (legacy GOOSE_DISABLE_AUTO_DOWNLOAD) env var
+  // (takes precedence over user setting)
   const envDisabled =
+    process.env.CRANE_DISABLE_AUTO_DOWNLOAD === '1' ||
+    process.env.CRANE_DISABLE_AUTO_DOWNLOAD === 'true' ||
     process.env.GOOSE_DISABLE_AUTO_DOWNLOAD === '1' ||
     process.env.GOOSE_DISABLE_AUTO_DOWNLOAD === 'true';
   if (envDisabled) {
     autoDownloadDisabled = true;
-    log.info('Auto-download disabled via GOOSE_DISABLE_AUTO_DOWNLOAD environment variable');
+    log.info('Auto-download disabled via CRANE_DISABLE_AUTO_DOWNLOAD environment variable');
   }
 
   // Configure auto-updater settings

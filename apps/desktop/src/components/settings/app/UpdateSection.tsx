@@ -17,7 +17,7 @@ const i18n = defineMessages({
   autoDownloadDisabledByEnv: {
     id: 'updateSection.autoDownloadDisabledByEnv',
     defaultMessage:
-      'Automatic downloads are disabled via the GOOSE_DISABLE_AUTO_DOWNLOAD environment variable.',
+      'Automatic downloads are disabled via the CRANE_DISABLE_AUTO_DOWNLOAD environment variable (legacy GOOSE_DISABLE_AUTO_DOWNLOAD is also honored).',
   },
   downloadNow: {
     id: 'updateSection.downloadNow',

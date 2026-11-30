@@ -986,7 +986,7 @@
     "defaultMessage": "Working directory must be an absolute path"
   },
   "dirSwitcher.enterPathPlaceholder": {
-    "defaultMessage": "Enter an absolute path (e.g. /home/goose/workspace)"
+    "defaultMessage": "輸入絕對路徑（例如 /home/crane/workspace）"
   },
   "dirSwitcher.failedToUpdateWorkingDir": {
     "defaultMessage": "無法更新工作目錄"
@@ -1307,7 +1307,7 @@
     "defaultMessage": "外部後端上的絕對路徑。留空時將傳送本機工作目錄。"
   },
   "externalBackendSection.workingDirPlaceholder": {
-    "defaultMessage": "/home/goose/workspace"
+    "defaultMessage": "/home/crane/workspace"
   },
   "fileDrop.remoteAttachmentUnsupported": {
     "defaultMessage": "連線到外部後端時只能附加圖片"
@@ -1346,34 +1346,34 @@
     "defaultMessage": "提供有關您專案的額外內容，以改善與 Crane 的溝通"
   },
   "goosehintsModal.dialogTitle": {
-    "defaultMessage": "設定專案提示 (.goosehints)"
+    "defaultMessage": "設定專案提示 (.cranehints)"
   },
   "goosehintsModal.errorReading": {
-    "defaultMessage": "讀取 .goosehints 檔案時發生錯誤：{error}"
+    "defaultMessage": "讀取 .cranehints 檔案時發生錯誤：{error}"
   },
   "goosehintsModal.failedToAccess": {
-    "defaultMessage": "無法存取 .goosehints 檔案"
+    "defaultMessage": "無法存取 .cranehints 檔案"
   },
   "goosehintsModal.failedToSave": {
-    "defaultMessage": "無法儲存 .goosehints 檔案"
+    "defaultMessage": "無法儲存 .cranehints 檔案"
   },
   "goosehintsModal.fileCreating": {
-    "defaultMessage": "正在於此處建立新的 .goosehints 檔案：{filePath}"
+    "defaultMessage": "正在於此處建立新的 .cranehints 檔案：{filePath}"
   },
   "goosehintsModal.fileFound": {
-    "defaultMessage": "在此處找到 .goosehints 檔案：{filePath}"
+    "defaultMessage": "在此處找到 .cranehints 檔案：{filePath}"
   },
   "goosehintsModal.helpText1": {
-    "defaultMessage": ".goosehints 是一個文字檔，用於提供有關您專案的額外內容，並改善與 Crane 的溝通。"
+    "defaultMessage": ".cranehints 是一個文字檔，用於提供有關您專案的額外內容，並改善與 Crane 的溝通。"
   },
   "goosehintsModal.helpText2": {
-    "defaultMessage": "請確認擴充功能頁面中已啟用 {bold} 擴充功能。使用 .goosehints 需要此擴充功能。您需要重新啟動工作階段，.goosehints 的更新才會生效。"
+    "defaultMessage": "請確認擴充功能頁面中已啟用 {bold} 擴充功能。使用 .cranehints 需要此擴充功能。您需要重新啟動工作階段，.cranehints 的更新才會生效。"
   },
   "goosehintsModal.helpText3": {
     "defaultMessage": "如需更多資訊，請參閱 {link}。"
   },
   "goosehintsModal.helpTextLink": {
-    "defaultMessage": "使用 .goosehints"
+    "defaultMessage": "使用 .cranehints"
   },
   "goosehintsModal.placeholder": {
     "defaultMessage": "在此輸入專案提示…"
@@ -1391,10 +1391,10 @@
     "defaultMessage": "設定"
   },
   "goosehintsSection.description": {
-    "defaultMessage": "設定您專案的 .goosehints 檔案，為 Crane 提供額外內容"
+    "defaultMessage": "設定專案的 .cranehints 檔案，為 Crane 提供額外上下文"
   },
   "goosehintsSection.title": {
-    "defaultMessage": "專案提示 (.goosehints)"
+    "defaultMessage": "專案提示（.cranehints）"
   },
   "groupedExtensionLoadingToast.askGoose": {
     "defaultMessage": "詢問 Crane"
@@ -4547,7 +4547,7 @@
     "defaultMessage": "找不到符合的技能"
   },
   "skillsView.noSkillsDescription": {
-    "defaultMessage": "技能會從 ~/.config/agents/skills/、.goose/skills/ 或其他支援目錄中的 SKILL.md 檔案載入。"
+    "defaultMessage": "技能從 ~/.config/agents/skills/、.crane/skills/ 或其他支援目錄中的 SKILL.md 檔案載入（仍相容 .goose/skills/）。"
   },
   "skillsView.noSkillsInstalled": {
     "defaultMessage": "未安裝任何技能"
@@ -4946,7 +4946,7 @@
     "defaultMessage": "Crane 會在背景下載更新，並於您下次結束或重新啟動時安裝。"
   },
   "updateSection.autoDownloadDisabledByEnv": {
-    "defaultMessage": "已透過 GOOSE_DISABLE_AUTO_DOWNLOAD 環境變數停用自動下載。"
+    "defaultMessage": "自動下載已透過 CRANE_DISABLE_AUTO_DOWNLOAD 環境變數停用（仍相容 GOOSE_DISABLE_AUTO_DOWNLOAD）。"
   },
   "updateSection.autoDownloadDisabledNote": {
     "defaultMessage": "已停用自動下載。請點選「立即下載」以手動下載。"

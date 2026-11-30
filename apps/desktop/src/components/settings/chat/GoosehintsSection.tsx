@@ -7,12 +7,12 @@ import { defineMessages, useIntl } from '../../../i18n';
 const i18n = defineMessages({
   title: {
     id: 'goosehintsSection.title',
-    defaultMessage: 'Project Hints (.goosehints)',
+    defaultMessage: 'Project Hints (.cranehints)',
   },
   description: {
     id: 'goosehintsSection.description',
     defaultMessage:
-      "Configure your project's .goosehints file to provide additional context to Crane",
+      "Configure your project's .cranehints file to provide additional context to Crane",
   },
   configure: {
     id: 'goosehintsSection.configure',

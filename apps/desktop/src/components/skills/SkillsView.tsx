@@ -20,7 +20,7 @@ const i18n = defineMessages({
   noSkillsDescription: {
     id: 'skillsView.noSkillsDescription',
     defaultMessage:
-      'Skills are loaded from SKILL.md files in ~/.config/agents/skills/, .goose/skills/, or other supported directories.',
+      'Skills are loaded from SKILL.md files in ~/.config/agents/skills/, .crane/skills/, or other supported directories (legacy .goose/skills/ is still read).',
   },
   noMatchingSkills: { id: 'skillsView.noMatchingSkills', defaultMessage: 'No matching skills found' },
   adjustSearchTerms: { id: 'skillsView.adjustSearchTerms', defaultMessage: 'Try adjusting your search terms' },

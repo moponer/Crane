@@ -99,7 +99,7 @@ const i18n = defineMessages({
   },
   externalSetupIntro: {
     id: 'providerConfigurationModal.externalSetupIntro',
-    defaultMessage: 'This provider is configured outside of goose. Follow these steps:',
+    defaultMessage: 'This provider is configured outside of Crane. Follow these steps:',
   },
   chooseModel: {
     id: 'providerConfigurationModal.chooseModel',

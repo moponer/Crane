@@ -102,7 +102,7 @@
     "defaultMessage": "Credential deleted"
   },
   "authSettings.description": {
-    "defaultMessage": "Manage provider credentials stored locally by goose."
+    "defaultMessage": "Manage provider credentials stored locally by Crane."
   },
   "authSettings.empty": {
     "defaultMessage": "No locally stored provider credentials were found."
@@ -984,7 +984,7 @@
     "defaultMessage": "Working directory must be an absolute path"
   },
   "dirSwitcher.enterPathPlaceholder": {
-    "defaultMessage": "Enter an absolute path (e.g. /home/goose/workspace)"
+    "defaultMessage": "Enter an absolute path (e.g. /home/crane/workspace)"
   },
   "dirSwitcher.failedToUpdateWorkingDir": {
     "defaultMessage": "Failed to update working directory"
@@ -1305,7 +1305,7 @@
     "defaultMessage": "Absolute path on the external backend. Leave blank to send the local working directory."
   },
   "externalBackendSection.workingDirPlaceholder": {
-    "defaultMessage": "/home/goose/workspace"
+    "defaultMessage": "/home/crane/workspace"
   },
   "fileDrop.remoteAttachmentUnsupported": {
     "defaultMessage": "Only images can be attached when connected to an external backend"
@@ -1344,34 +1344,34 @@
     "defaultMessage": "Provide additional context about your project to improve communication with Crane"
   },
   "goosehintsModal.dialogTitle": {
-    "defaultMessage": "Configure Project Hints (.goosehints)"
+    "defaultMessage": "Configure Project Hints (.cranehints)"
   },
   "goosehintsModal.errorReading": {
-    "defaultMessage": "Error reading .goosehints file: {error}"
+    "defaultMessage": "Error reading .cranehints file: {error}"
   },
   "goosehintsModal.failedToAccess": {
-    "defaultMessage": "Failed to access .goosehints file"
+    "defaultMessage": "Failed to access .cranehints file"
   },
   "goosehintsModal.failedToSave": {
-    "defaultMessage": "Failed to save .goosehints file"
+    "defaultMessage": "Failed to save .cranehints file"
   },
   "goosehintsModal.fileCreating": {
-    "defaultMessage": "Creating new .goosehints file at: {filePath}"
+    "defaultMessage": "Creating new .cranehints file at: {filePath}"
   },
   "goosehintsModal.fileFound": {
-    "defaultMessage": ".goosehints file found at: {filePath}"
+    "defaultMessage": ".cranehints file found at: {filePath}"
   },
   "goosehintsModal.helpText1": {
-    "defaultMessage": ".goosehints is a text file used to provide additional context about your project and improve the communication with Goose."
+    "defaultMessage": ".cranehints is a text file used to provide additional context about your project and improve the communication with Crane."
   },
   "goosehintsModal.helpText2": {
-    "defaultMessage": "Please make sure {bold} extension is enabled in the extensions page. This extension is required to use .goosehints. You'll need to restart your session for .goosehints updates to take effect."
+    "defaultMessage": "Please make sure {bold} extension is enabled in the extensions page. This extension is required to use .cranehints. You'll need to restart your session for .cranehints updates to take effect."
   },
   "goosehintsModal.helpText3": {
     "defaultMessage": "See {link} for more information."
   },
   "goosehintsModal.helpTextLink": {
-    "defaultMessage": "using .goosehints"
+    "defaultMessage": "using .cranehints"
   },
   "goosehintsModal.placeholder": {
     "defaultMessage": "Enter project hints here..."
@@ -1389,10 +1389,10 @@
     "defaultMessage": "Configure"
   },
   "goosehintsSection.description": {
-    "defaultMessage": "Configure your project's .goosehints file to provide additional context to Crane"
+    "defaultMessage": "Configure your project's .cranehints file to provide additional context to Crane"
   },
   "goosehintsSection.title": {
-    "defaultMessage": "Project Hints (.goosehints)"
+    "defaultMessage": "Project Hints (.cranehints)"
   },
   "groupedExtensionLoadingToast.askGoose": {
     "defaultMessage": "Ask Crane"
@@ -2598,7 +2598,7 @@
     "defaultMessage": "Welcome to Crane"
   },
   "onboardingSuccess.allSet": {
-    "defaultMessage": "You're all set to start using goose."
+    "defaultMessage": "You're all set to start using Crane."
   },
   "onboardingSuccess.connectedTo": {
     "defaultMessage": "Connected to {providerName}"
@@ -2613,7 +2613,7 @@
     "defaultMessage": "Local model ready"
   },
   "onboardingSuccess.privacyDescription": {
-    "defaultMessage": "Anonymous usage data helps improve goose. We never collect your conversations, code, or personal data."
+    "defaultMessage": "Anonymous usage data helps improve Crane. We never collect your conversations, code, or personal data."
   },
   "onboardingSuccess.privacyTitle": {
     "defaultMessage": "Privacy"
@@ -2994,7 +2994,7 @@
     "defaultMessage": "Error"
   },
   "providerConfigurationModal.externalSetupIntro": {
-    "defaultMessage": "This provider is configured outside of goose. Follow these steps:"
+    "defaultMessage": "This provider is configured outside of Crane. Follow these steps:"
   },
   "providerConfigurationModal.goBack": {
     "defaultMessage": "Go Back"
@@ -3078,7 +3078,7 @@
     "defaultMessage": "Loading providers..."
   },
   "providerSettings.onboardingDescription": {
-    "defaultMessage": "Select an AI model provider to get started with goose. You'll need to use API keys generated by each provider which will be encrypted and stored locally. You can change your provider at any time in settings."
+    "defaultMessage": "Select an AI model provider to get started with Crane. You'll need to use API keys generated by each provider which will be encrypted and stored locally. You can change your provider at any time in settings."
   },
   "providerSettings.otherProviders": {
     "defaultMessage": "Other providers"
@@ -4092,7 +4092,7 @@
     "defaultMessage": "Chat history"
   },
   "sessions.chatHistoryDesc": {
-    "defaultMessage": "View and search your past conversations with Goose. {shortcut} to search."
+    "defaultMessage": "View and search your past conversations with Crane. {shortcut} to search."
   },
   "sessions.close": {
     "defaultMessage": "Close"
@@ -4524,7 +4524,7 @@
     "defaultMessage": "No matching skills found"
   },
   "skillsView.noSkillsDescription": {
-    "defaultMessage": "Skills are loaded from SKILL.md files in ~/.config/agents/skills/, .goose/skills/, or other supported directories."
+    "defaultMessage": "Skills are loaded from SKILL.md files in ~/.config/agents/skills/, .crane/skills/, or other supported directories (legacy .goose/skills/ is still read)."
   },
   "skillsView.noSkillsInstalled": {
     "defaultMessage": "No skills installed"
@@ -4923,7 +4923,7 @@
     "defaultMessage": "Crane will download the update in the background and install it the next time you quit or restart."
   },
   "updateSection.autoDownloadDisabledByEnv": {
-    "defaultMessage": "Automatic downloads are disabled via the GOOSE_DISABLE_AUTO_DOWNLOAD environment variable."
+    "defaultMessage": "Automatic downloads are disabled via the CRANE_DISABLE_AUTO_DOWNLOAD environment variable (legacy GOOSE_DISABLE_AUTO_DOWNLOAD is also honored)."
   },
   "updateSection.autoDownloadDisabledNote": {
     "defaultMessage": "Automatic download is disabled. Click \"Download Now\" to download manually."
