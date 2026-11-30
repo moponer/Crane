@@ -5330,5 +5330,14 @@
   },
   "userMessage.removeImageFromEdit": {
     "defaultMessage": "從訊息中移除圖片"
+  },
+  "systemNotification.autoCompacting": {
+    "defaultMessage": "上下文已超過自動壓縮閾值（{threshold}k tokens），正在自動壓縮對話…"
+  },
+  "toolCallWithResponse.approvalRequired": {
+    "defaultMessage": "需要你的批准"
+  },
+  "toolConfirmation.approvalRequired": {
+    "defaultMessage": "需要你的批准"
   }
 }

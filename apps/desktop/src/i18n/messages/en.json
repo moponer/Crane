@@ -5293,5 +5293,14 @@
   },
   "userMessage.removeImageFromEdit": {
     "defaultMessage": "Remove image from message"
+  },
+  "systemNotification.autoCompacting": {
+    "defaultMessage": "Exceeded auto-compact threshold of {threshold}k tokens. Performing auto-compaction…"
+  },
+  "toolCallWithResponse.approvalRequired": {
+    "defaultMessage": "Approval required"
+  },
+  "toolConfirmation.approvalRequired": {
+    "defaultMessage": "Approval required"
   }
 }

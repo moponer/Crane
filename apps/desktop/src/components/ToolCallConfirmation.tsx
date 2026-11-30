@@ -1,4 +1,5 @@
 import type { ActionRequired } from '../types/message';
+import { ShieldAlert } from 'lucide-react';
 import { defineMessages, useIntl } from '../i18n';
 import { snakeToTitleCase } from '../utils';
 import ToolApprovalButtons from './ToolApprovalButtons';
@@ -12,6 +13,10 @@ const i18n = defineMessages({
   gooseWouldLikeToCallWithName: {
     id: 'toolConfirmation.gooseWouldLikeToCallWithName',
     defaultMessage: 'Crane would like to call {toolName}. Allow?',
+  },
+  approvalRequired: {
+    id: 'toolConfirmation.approvalRequired',
+    defaultMessage: 'Approval required',
   },
 });
 
@@ -40,14 +45,22 @@ export default function ToolConfirmation({
   const displayName = formatToolName(toolName);
 
   return (
-    <div className="goose-message-content bg-background-primary border border-border-primary rounded-2xl overflow-hidden">
-      <div className="bg-background-secondary px-4 py-2 text-text-primary">
-        {prompt
-          ? intl.formatMessage(i18n.allowToolCallWithName, { toolName: displayName })
-          : intl.formatMessage(i18n.gooseWouldLikeToCallWithName, { toolName: displayName })}
+    <div className="goose-message-content overflow-hidden rounded-xl border border-border-warning/70 bg-background-primary shadow-sm">
+      <div className="flex items-start gap-2 border-b border-border-warning/50 bg-background-warning/5 px-4 py-2.5">
+        <ShieldAlert className="mt-0.5 size-4 shrink-0 text-text-warning" />
+        <div className="min-w-0">
+          <p className="text-xs font-semibold text-text-warning">
+            {intl.formatMessage(i18n.approvalRequired)}
+          </p>
+          <p className="mt-0.5 text-xs text-text-secondary">
+            {prompt
+              ? intl.formatMessage(i18n.allowToolCallWithName, { toolName: displayName })
+              : intl.formatMessage(i18n.gooseWouldLikeToCallWithName, { toolName: displayName })}
+          </p>
+        </div>
       </div>
-      <div className="px-4 pb-2">
-        {prompt && <div className="py-2 text-sm text-amber-600 dark:text-amber-400">{prompt}</div>}
+      <div className="px-4 pb-3 pt-2">
+        {prompt && <div className="pb-2 text-xs text-text-secondary">{prompt}</div>}
         <ToolCallArguments args={toolArguments as Record<string, ToolCallArgumentValue>} />
         <ToolApprovalButtons
           data={{ generation, id, toolName, prompt: prompt ?? undefined, sessionId, isClicked }}

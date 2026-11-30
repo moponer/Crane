@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Ban, Check, CheckCheck, X } from 'lucide-react';
 import { Button } from './ui/button';
 import type { Permission } from '../types/permissions';
 import { resolveAcpPermissionRequest } from '../acp/permissionRequests';
@@ -122,41 +123,54 @@ export default function ToolApprovalButtons({ data }: { data: ToolApprovalData }
       deny_once: intl.formatMessage(i18n.deniedOnce),
       cancel: intl.formatMessage(i18n.cancelled),
     };
+    const DecisionIcon =
+      decision === 'always_deny'
+        ? Ban
+        : decision === 'allow_once'
+          ? Check
+          : decision === 'always_allow'
+            ? CheckCheck
+            : X;
+    const decisionTone =
+      decision === 'always_deny'
+        ? 'text-text-danger'
+        : decision === 'allow_once' || decision === 'always_allow'
+          ? 'text-text-success'
+          : 'text-text-secondary';
     return (
-      <p className="text-sm text-text-secondary mt-2">
-        {toolName} - {statusMessages[decision]}
-      </p>
+      <div className="mt-3 inline-flex items-center gap-2 rounded-lg border border-border-primary bg-background-primary px-2.5 py-1.5 text-xs">
+        <DecisionIcon className={`size-3.5 shrink-0 ${decisionTone}`} />
+        <span className="text-text-secondary">{toolName}</span>
+        <span className="text-text-primary">{statusMessages[decision]}</span>
+      </div>
     );
   }
 
   return (
     <>
-      <div className="flex items-center gap-2 mt-2">
+      <div className="mt-3 flex flex-wrap items-center gap-2">
         <Button
-          className="rounded-full"
-          variant="secondary"
-          onClick={() => handleAction('allow_once')}
+          variant="ghost"
+          size="sm"
+          className="mr-auto text-text-tertiary hover:text-text-danger"
+          onClick={() => handleAction('always_deny')}
         >
-          {intl.formatMessage(i18n.allowOnce)}
+          <Ban className="size-3.5" />
+          {intl.formatMessage(i18n.neverAllow)}
+        </Button>
+        <Button variant="ghost" size="sm" onClick={() => handleAction('deny_once')}>
+          <X className="size-3.5" />
+          {intl.formatMessage(i18n.deny)}
         </Button>
         {!prompt && (
-          <Button
-            className="rounded-full"
-            variant="secondary"
-            onClick={() => handleAction('always_allow')}
-          >
+          <Button variant="outline" size="sm" onClick={() => handleAction('always_allow')}>
+            <CheckCheck className="size-3.5" />
             {intl.formatMessage(i18n.alwaysAllow)}
           </Button>
         )}
-        <Button className="rounded-full" variant="outline" onClick={() => handleAction('deny_once')}>
-          {intl.formatMessage(i18n.deny)}
-        </Button>
-        <Button
-          className="rounded-full"
-          variant="outline"
-          onClick={() => handleAction('always_deny')}
-        >
-          {intl.formatMessage(i18n.neverAllow)}
+        <Button variant="default" size="sm" onClick={() => handleAction('allow_once')}>
+          <Check className="size-3.5" />
+          {intl.formatMessage(i18n.allowOnce)}
         </Button>
       </div>
       {approvalError && (

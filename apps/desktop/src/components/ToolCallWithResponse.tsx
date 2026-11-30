@@ -15,7 +15,7 @@ import {
   ToolConfirmationData,
 } from '../types/message';
 import { cn, snakeToTitleCase } from '../utils';
-import { ChevronRight, ExternalLink } from 'lucide-react';
+import { ChevronRight, ExternalLink, ShieldAlert } from 'lucide-react';
 import { TooltipWrapper } from './settings/providers/subcomponents/buttons/TooltipWrapper';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import type { ContentBlock } from '../types/message';
@@ -58,6 +58,10 @@ const i18n = defineMessages({
   loadingSpinner: {
     id: 'toolCallWithResponse.loadingSpinner',
     defaultMessage: 'Loading spinner',
+  },
+  approvalRequired: {
+    id: 'toolCallWithResponse.approvalRequired',
+    defaultMessage: 'Approval required',
   },
 });
 
@@ -242,6 +246,7 @@ export default function ToolCallWithResponse({
   confirmationContent,
   isApprovalClicked,
 }: ToolCallWithResponseProps) {
+  const intl = useIntl();
   // Handle both the wrapped ToolResult format and the unwrapped format
   // The server serializes ToolResult<T> as { status: "success", value: T } or { status: "error", error: string }
   const toolCallData = toolRequest.toolCall as Record<string, unknown>;
@@ -265,8 +270,10 @@ export default function ToolCallWithResponse({
     <>
       <div
         className={cn(
-          'w-full text-sm font-sans rounded-lg overflow-hidden border',
-          showInlineApproval ? 'border-border-warning bg-background-warning/5' : 'border-border-primary'
+          'w-full text-sm font-sans rounded-xl overflow-hidden border shadow-sm',
+          showInlineApproval
+            ? 'border-border-warning/70 bg-background-primary'
+            : 'border-border-primary'
         )}
       >
         <ToolCallView
@@ -280,24 +287,28 @@ export default function ToolCallWithResponse({
         />
         {/* Inline approval UI */}
         {showInlineApproval && (
-          <div className="border-t border-border-warning">
-            {confirmationContent.prompt && (
-              <div className="px-4 py-2 text-sm text-text-warning bg-background-warning/10">
-                {confirmationContent.prompt}
+          <div className="border-t border-border-warning/50 bg-background-warning/5 px-4 pb-3 pt-3">
+            <div className="flex items-start gap-2">
+              <ShieldAlert className="mt-0.5 size-4 shrink-0 text-text-warning" />
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-text-warning">
+                  {intl.formatMessage(i18n.approvalRequired)}
+                </p>
+                {confirmationContent.prompt && (
+                  <p className="mt-0.5 text-xs text-text-secondary">{confirmationContent.prompt}</p>
+                )}
               </div>
-            )}
-            <div className="px-4 pb-2">
-              <ToolApprovalButtons
-                data={{
-                  generation: confirmationContent.generation,
-                  id: confirmationContent.id,
-                  toolName: confirmationContent.toolName,
-                  prompt: confirmationContent.prompt ?? undefined,
-                  sessionId,
-                  isClicked: isApprovalClicked,
-                }}
-              />
             </div>
+            <ToolApprovalButtons
+              data={{
+                generation: confirmationContent.generation,
+                id: confirmationContent.id,
+                toolName: confirmationContent.toolName,
+                prompt: confirmationContent.prompt ?? undefined,
+                sessionId,
+                isClicked: isApprovalClicked,
+              }}
+            />
           </div>
         )}
       </div>
