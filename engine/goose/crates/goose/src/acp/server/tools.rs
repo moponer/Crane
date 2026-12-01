@@ -162,6 +162,10 @@ impl AcpConnection {
                 ToolPermissionLevel::AlwaysAllow => PermissionLevel::AlwaysAllow,
                 ToolPermissionLevel::AskBefore => PermissionLevel::AskBefore,
                 ToolPermissionLevel::NeverAllow => PermissionLevel::NeverAllow,
+                ToolPermissionLevel::Default => {
+                    permission_manager.clear_user_permission(&entry.tool_name);
+                    continue;
+                }
             };
             permission_manager.update_user_permission(&entry.tool_name, level);
         }

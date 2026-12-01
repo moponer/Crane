@@ -161,6 +161,21 @@ impl PermissionManager {
         self.update_permission(USER_PERMISSION, principal_name, level)
     }
 
+    /// Removes the user-level override for a tool, falling back to the mode default.
+    pub fn clear_user_permission(&self, principal_name: &str) {
+        self.mutate_permission_map(|map| {
+            if let Some(permission_config) = map.get_mut(USER_PERMISSION) {
+                permission_config
+                    .always_allow
+                    .retain(|p| p != principal_name);
+                permission_config.ask_before.retain(|p| p != principal_name);
+                permission_config
+                    .never_allow
+                    .retain(|p| p != principal_name);
+            }
+        });
+    }
+
     /// Updates the smart approve permission level for a specific tool.
     pub fn update_smart_approve_permission(&self, principal_name: &str, level: PermissionLevel) {
         self.update_permission(SMART_APPROVE_PERMISSION, principal_name, level)
@@ -222,19 +237,32 @@ impl PermissionManager {
     }
 
     fn load_permission_map(config_path: &Path) -> HashMap<String, PermissionConfig> {
-        let file_contents =
-            fs::read_to_string(config_path).expect("Failed to read permission.yaml");
-        serde_yaml::from_str(&file_contents).unwrap_or_else(|error| {
-            tracing::error!(
-                "Failed to parse {}: {}. Refusing to start with corrupted permission config.",
-                config_path.display(),
-                error,
-            );
-            panic!(
-                "Corrupted permission config at {}. Fix or remove the file to continue.",
-                config_path.display(),
-            );
-        })
+        let file_contents = match fs::read_to_string(config_path) {
+            Ok(contents) => contents,
+            Err(error) => {
+                tracing::error!(
+                    "Failed to read {}: {}. Starting with empty permissions.",
+                    config_path.display(),
+                    error,
+                );
+                return HashMap::new();
+            }
+        };
+        match serde_yaml::from_str(&file_contents) {
+            Ok(map) => map,
+            Err(error) => {
+                // 损坏的配置不应让引擎起不来：保留现场，改用空权限继续。
+                let backup = config_path.with_extension("yaml.corrupt");
+                let _ = fs::rename(config_path, &backup);
+                tracing::error!(
+                    "Failed to parse {}: {}. Moved it to {} and starting with empty permissions.",
+                    config_path.display(),
+                    error,
+                    backup.display(),
+                );
+                HashMap::new()
+            }
+        }
     }
 
     fn permission_storage_path(config_path: &Path) -> PathBuf {
@@ -333,6 +361,17 @@ mod tests {
 
         let permission = manager.get_user_permission("tool1");
         assert_eq!(permission, Some(PermissionLevel::AlwaysAllow));
+    }
+
+    #[test]
+    fn test_clear_user_permission_removes_override() {
+        let (manager, temp_dir) = create_test_permission_manager();
+        manager.update_user_permission("tool1", PermissionLevel::NeverAllow);
+        manager.clear_user_permission("tool1");
+
+        assert_eq!(manager.get_user_permission("tool1"), None);
+        let reloaded = PermissionManager::new(temp_dir.path().to_path_buf());
+        assert_eq!(reloaded.get_user_permission("tool1"), None);
     }
 
     #[test]
@@ -485,12 +524,16 @@ mod tests {
     }
 
     #[test]
-    #[should_panic(expected = "Corrupted permission config")]
-    fn test_corrupted_permission_file_panics() {
+    fn test_corrupted_permission_file_is_backed_up_and_ignored() {
         let temp_dir = TempDir::new().unwrap();
         let permission_path = temp_dir.path().join(PERMISSION_FILE);
         fs::write(&permission_path, "{{invalid yaml: [broken").unwrap();
-        PermissionManager::new(temp_dir.path().to_path_buf());
+
+        let manager = PermissionManager::new(temp_dir.path().to_path_buf());
+
+        assert_eq!(manager.get_user_permission("tool1"), None);
+        assert!(temp_dir.path().join("permission.yaml.corrupt").exists());
+        assert!(!permission_path.exists());
     }
 
     #[cfg(unix)]

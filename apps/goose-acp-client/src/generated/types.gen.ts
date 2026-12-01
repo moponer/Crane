@@ -252,7 +252,7 @@ export type ToolListItem = {
 /**
  * Permission level for a tool.
  */
-export type ToolPermissionLevel = 'always_allow' | 'ask_before' | 'never_allow';
+export type ToolPermissionLevel = 'always_allow' | 'ask_before' | 'never_allow' | 'default';
 
 /**
  * Set permission levels for one or more tools.

@@ -509,11 +509,20 @@
       "description": "A single tool item returned by the tools list endpoint."
     },
     "ToolPermissionLevel": {
-      "type": "string",
-      "enum": [
-        "always_allow",
-        "ask_before",
-        "never_allow"
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "always_allow",
+            "ask_before",
+            "never_allow"
+          ]
+        },
+        {
+          "type": "string",
+          "const": "default",
+          "description": "清除该工具的用户级覆盖，回落到模式默认值。"
+        }
       ],
       "description": "Permission level for a tool."
     },

@@ -132,10 +132,11 @@ export const zGetToolsRequest_unstable = z.object({
 /**
  * Permission level for a tool.
  */
-export const zToolPermissionLevel = z.enum([
-    'always_allow',
-    'ask_before',
-    'never_allow'
+export const zToolPermissionLevel = z.union([
+    z.literal('always_allow'),
+    z.literal('ask_before'),
+    z.literal('never_allow'),
+    z.literal('default')
 ]);
 
 /**

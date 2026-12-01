@@ -2388,6 +2388,8 @@ pub enum ToolPermissionLevel {
     #[default]
     AskBefore,
     NeverAllow,
+    /// 清除该工具的用户级覆盖，回落到模式默认值。
+    Default,
 }
 
 /// A single tool permission entry.
