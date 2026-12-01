@@ -27,12 +27,27 @@ export const SystemNotificationInline: React.FC<SystemNotificationInlineProps> =
   notification,
 }) => {
   const intl = useIntl();
-  const match = AUTO_COMPACT_RE.exec(notification.msg.trim());
+  const message = notification.msg.trim();
+  if (message.toLowerCase() === 'compaction complete') {
+    const label = intl.formatMessage(i18n.compactionComplete);
+    return (
+      <div
+        role="separator"
+        aria-label={label}
+        data-testid="compaction-divider"
+        className="my-4 flex items-center gap-3"
+      >
+        <span className="h-px flex-1 bg-border-primary" />
+        <span className="text-xs font-medium text-text-tertiary">{label}</span>
+        <span className="h-px flex-1 bg-border-primary" />
+      </div>
+    );
+  }
+
+  const match = AUTO_COMPACT_RE.exec(message);
   const text = match
     ? intl.formatMessage(i18n.autoCompacting, { threshold: match[1] })
-    : notification.msg.trim().toLowerCase() === 'compaction complete'
-      ? intl.formatMessage(i18n.compactionComplete)
-      : notification.msg;
+    : notification.msg;
 
   return <div className="text-xs text-gray-400 py-2 text-left">{text}</div>;
 };
