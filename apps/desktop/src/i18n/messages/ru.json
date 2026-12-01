@@ -5644,5 +5644,17 @@
   },
   "memorySettings.entryAdded": {
     "defaultMessage": "Memory added"
+  },
+  "modeSection.noSandboxWarning": {
+    "defaultMessage": "Crane запускает инструменты с правами вашего пользователя и не имеет песочницы на уровне ОС. Проверяйте команды перед подтверждением."
+  },
+  "memorySettings.importAll": {
+    "defaultMessage": "Импортировать воспоминания"
+  },
+  "memorySettings.importFailed": {
+    "defaultMessage": "Не удалось импортировать: файл не является корректной резервной копией Crane."
+  },
+  "memorySettings.imported": {
+    "defaultMessage": "Импорт воспоминаний завершён"
   }
 }

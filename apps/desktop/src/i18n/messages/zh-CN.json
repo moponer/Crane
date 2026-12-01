@@ -5681,5 +5681,17 @@
   },
   "memorySettings.entryAdded": {
     "defaultMessage": "记忆已添加"
+  },
+  "modeSection.noSandboxWarning": {
+    "defaultMessage": "Crane 以当前用户权限运行工具，没有操作系统级沙箱。批准前请先检查命令。"
+  },
+  "memorySettings.importAll": {
+    "defaultMessage": "导入记忆"
+  },
+  "memorySettings.importFailed": {
+    "defaultMessage": "导入失败：文件不是有效的 Crane 记忆备份。"
+  },
+  "memorySettings.imported": {
+    "defaultMessage": "记忆导入完成"
   }
 }

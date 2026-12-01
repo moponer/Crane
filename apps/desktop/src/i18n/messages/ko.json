@@ -5644,5 +5644,17 @@
   },
   "memorySettings.entryAdded": {
     "defaultMessage": "Memory added"
+  },
+  "modeSection.noSandboxWarning": {
+    "defaultMessage": "Crane은 사용자 권한으로 도구를 실행하며 OS 수준 샌드박스가 없습니다. 승인하기 전에 명령을 검토하세요."
+  },
+  "memorySettings.importAll": {
+    "defaultMessage": "메모리 가져오기"
+  },
+  "memorySettings.importFailed": {
+    "defaultMessage": "가져오기 실패: 올바른 Crane 메모리 백업 파일이 아닙니다."
+  },
+  "memorySettings.imported": {
+    "defaultMessage": "메모리 가져오기 완료"
   }
 }

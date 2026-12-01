@@ -5644,5 +5644,17 @@
   },
   "memorySettings.entryAdded": {
     "defaultMessage": "Memory added"
+  },
+  "modeSection.noSandboxWarning": {
+    "defaultMessage": "Crane menjalankan alat dengan kebenaran pengguna anda dan tiada sandbox peringkat OS. Semak arahan sebelum meluluskannya."
+  },
+  "memorySettings.importAll": {
+    "defaultMessage": "Import memori"
+  },
+  "memorySettings.importFailed": {
+    "defaultMessage": "Import gagal: fail bukan sandaran memori Crane yang sah."
+  },
+  "memorySettings.imported": {
+    "defaultMessage": "Import memori selesai"
   }
 }

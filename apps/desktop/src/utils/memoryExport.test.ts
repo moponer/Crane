@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildMemoryExport, memoryExportFileName } from './memoryExport';
+import { buildMemoryExport, memoryExportFileName, parseMemoryExport } from './memoryExport';
 import type { MemoryEpisode } from './memoryEpisodes';
 
 const episode: MemoryEpisode = {
@@ -41,5 +41,46 @@ describe('memoryExportFileName', () => {
   it('is padded, sortable and unique per day', () => {
     expect(memoryExportFileName(new Date(2026, 0, 5))).toBe('crane-memory-2026-01-05.json');
     expect(memoryExportFileName(new Date(2026, 11, 31))).toBe('crane-memory-2026-12-31.json');
+  });
+});
+
+describe('parseMemoryExport', () => {
+  it('round-trips a backup produced by buildMemoryExport', () => {
+    const data = buildMemoryExport(
+      [
+        { scope: 'global', categories: { preferences: 'uses pnpm\n' }, episodes: [] },
+        { scope: 'local', categories: { project: 'local facts\n' }, episodes: [episode] },
+      ],
+      new Date('2026-12-01T09:50:00.000Z')
+    );
+
+    expect(parseMemoryExport(JSON.stringify(data))).toEqual(data);
+  });
+
+  it('rejects malformed input instead of partially importing it', () => {
+    expect(parseMemoryExport('not json')).toBeNull();
+    expect(parseMemoryExport(JSON.stringify({ version: 2, scopes: {} }))).toBeNull();
+    expect(
+      parseMemoryExport(
+        JSON.stringify({
+          version: 1,
+          scopes: {
+            global: { categories: { '../evil': 'x' }, episodes: [] },
+            local: { categories: {}, episodes: [] },
+          },
+        })
+      )
+    ).toBeNull();
+    expect(
+      parseMemoryExport(
+        JSON.stringify({
+          version: 1,
+          scopes: {
+            global: { categories: {}, episodes: [{ id: 'x' }] },
+            local: { categories: {}, episodes: [] },
+          },
+        })
+      )
+    ).toBeNull();
   });
 });

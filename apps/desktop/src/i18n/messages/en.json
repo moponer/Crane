@@ -2348,6 +2348,15 @@
   "memorySettings.extensionToggled": {
     "defaultMessage": "Setting updated. It will apply to new sessions."
   },
+  "memorySettings.importAll": {
+    "defaultMessage": "Import memories"
+  },
+  "memorySettings.importFailed": {
+    "defaultMessage": "Import failed: the file is not a valid Crane memory backup."
+  },
+  "memorySettings.imported": {
+    "defaultMessage": "Memory import complete"
+  },
   "memorySettings.invalidCategory": {
     "defaultMessage": "Category must be a simple name (letters, numbers, dots, dashes)."
   },
@@ -2599,6 +2608,9 @@
   },
   "microphoneSelector.test": {
     "defaultMessage": "Test"
+  },
+  "modeSection.noSandboxWarning": {
+    "defaultMessage": "Crane runs tools with your user permissions and has no OS-level sandbox. Review commands before approving them."
   },
   "modeSelectionItem.autonomousDescription": {
     "defaultMessage": "Full file modification capabilities, edit, create, and delete files freely."

@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState, type ChangeEvent } from 'react';
-import { Trash2, RefreshCw, Download, Plus, Save, Pencil } from 'lucide-react';
+import { useCallback, useEffect, useState, useRef, type ChangeEvent } from 'react';
+import { Trash2, RefreshCw, Download, Upload, Plus, Save, Pencil } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { Button } from '../../ui/button';
 import { Input } from '../../ui/input';
@@ -19,7 +19,7 @@ import {
 } from '../../../utils/memoryFiles';
 import { searchMemories, type MemorySearchResult } from '../../../utils/memorySearch';
 import { auditMemories, type MemoryAuditIssue } from '../../../utils/memoryAudit';
-import { buildMemoryExport, memoryExportFileName } from '../../../utils/memoryExport';
+import { buildMemoryExport, memoryExportFileName, parseMemoryExport } from '../../../utils/memoryExport';
 import MemoryEpisodesSection from './MemoryEpisodesSection';
 
 type Scope = 'global' | 'local';
@@ -134,6 +134,18 @@ const i18n = defineMessages({
     id: 'memorySettings.exportAllFailed',
     defaultMessage: 'Could not export memories',
   },
+  importAll: {
+    id: 'memorySettings.importAll',
+    defaultMessage: 'Import memories',
+  },
+  importFailed: {
+    id: 'memorySettings.importFailed',
+    defaultMessage: 'Import failed: the file is not a valid Crane memory backup.',
+  },
+  imported: {
+    id: 'memorySettings.imported',
+    defaultMessage: 'Memory import complete',
+  },
   auditTitle: { id: 'memorySettings.auditTitle', defaultMessage: 'Memory check' },
   auditRun: { id: 'memorySettings.auditRun', defaultMessage: 'Run check' },
   auditEmpty: {
@@ -219,6 +231,7 @@ const i18n = defineMessages({
 export default function MemorySettingsSection() {
   const intl = useIntl();
   const { extensionsList, setExtensionEnabled } = useConfig();
+  const importInputRef = useRef<HTMLInputElement>(null);
   const [scope, setScope] = useState<Scope>('global');
   const [categories, setCategories] = useState<CategoryInfo[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
@@ -626,6 +639,43 @@ export default function MemorySettingsSection() {
     }
   }, [intl]);
 
+  // Import merges by category name and episode id; memories not present in the
+  // backup are kept, so restoring an old snapshot never silently deletes newer work.
+  const handleImportFile = useCallback(
+    async (event: ChangeEvent<HTMLInputElement>) => {
+      const file = event.target.files?.[0];
+      event.target.value = '';
+      if (!file) return;
+      try {
+        const parsed = parseMemoryExport(await file.text());
+        if (!parsed) {
+          toast.error(intl.formatMessage(i18n.importFailed));
+          return;
+        }
+        let failed = false;
+        for (const targetScope of ['global', 'local'] as Scope[]) {
+          const { categories: categoryFiles, episodes } = parsed.scopes[targetScope];
+          for (const [name, content] of Object.entries(categoryFiles)) {
+            if (!(await window.electron.memory.write(name, targetScope, content))) failed = true;
+          }
+          for (const episode of episodes) {
+            if (!(await window.electron.memory.upsertEpisode(episode, targetScope))) failed = true;
+          }
+        }
+        if (failed) {
+          toast.error(intl.formatMessage(i18n.importFailed));
+          return;
+        }
+        toast.success(intl.formatMessage(i18n.imported));
+        await loadCategories();
+      } catch (error) {
+        console.error(error);
+        toast.error(intl.formatMessage(i18n.importFailed));
+      }
+    },
+    [intl, loadCategories]
+  );
+
   const handleToggleExtension = useCallback(
     async (name: string, enabled: boolean) => {
       const extension = extensionsList.find((ext) => ext.name === name);
@@ -853,7 +903,22 @@ export default function MemorySettingsSection() {
         )}
       </section>
 
-      <div className="flex justify-end">
+      <div className="flex justify-end gap-2">
+        <input
+          ref={importInputRef}
+          type="file"
+          accept="application/json,.json"
+          className="hidden"
+          onChange={(event) => void handleImportFile(event)}
+        />
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => importInputRef.current?.click()}
+        >
+          <Upload className="h-4 w-4" />
+          {intl.formatMessage(i18n.importAll)}
+        </Button>
         <Button size="sm" variant="outline" onClick={() => void handleExportAll()}>
           <Download className="h-4 w-4" />
           {intl.formatMessage(i18n.exportAll)}

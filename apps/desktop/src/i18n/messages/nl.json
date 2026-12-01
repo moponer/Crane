@@ -5644,5 +5644,17 @@
   },
   "memorySettings.entryAdded": {
     "defaultMessage": "Memory added"
+  },
+  "modeSection.noSandboxWarning": {
+    "defaultMessage": "Crane voert tools uit met je gebruikersrechten en heeft geen sandbox op OS-niveau. Controleer opdrachten voordat je ze goedkeurt."
+  },
+  "memorySettings.importAll": {
+    "defaultMessage": "Herinneringen importeren"
+  },
+  "memorySettings.importFailed": {
+    "defaultMessage": "Importeren mislukt: het bestand is geen geldige Crane-back-up."
+  },
+  "memorySettings.imported": {
+    "defaultMessage": "Importeren van herinneringen voltooid"
   }
 }

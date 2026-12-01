@@ -5644,5 +5644,17 @@
   },
   "memorySettings.entryAdded": {
     "defaultMessage": "Memory added"
+  },
+  "modeSection.noSandboxWarning": {
+    "defaultMessage": "Crane chạy các công cụ với quyền người dùng của bạn và không có sandbox cấp hệ điều hành. Hãy xem lại lệnh trước khi phê duyệt."
+  },
+  "memorySettings.importAll": {
+    "defaultMessage": "Nhập ký ức"
+  },
+  "memorySettings.importFailed": {
+    "defaultMessage": "Nhập thất bại: tệp không phải bản sao lưu ký ức Crane hợp lệ."
+  },
+  "memorySettings.imported": {
+    "defaultMessage": "Nhập ký ức hoàn tất"
   }
 }

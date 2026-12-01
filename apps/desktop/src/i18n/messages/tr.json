@@ -5644,5 +5644,17 @@
   },
   "memorySettings.entryAdded": {
     "defaultMessage": "Memory added"
+  },
+  "modeSection.noSandboxWarning": {
+    "defaultMessage": "Crane araçları kullanıcı izinlerinizle çalıştırır ve işletim sistemi düzeyinde bir sandbox yoktur. Onaylamadan önce komutları inceleyin."
+  },
+  "memorySettings.importAll": {
+    "defaultMessage": "Anıları içe aktar"
+  },
+  "memorySettings.importFailed": {
+    "defaultMessage": "İçe aktarma başarısız: dosya geçerli bir Crane anı yedeği değil."
+  },
+  "memorySettings.imported": {
+    "defaultMessage": "Anı içe aktarma tamamlandı"
   }
 }

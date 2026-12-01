@@ -5644,5 +5644,17 @@
   },
   "memorySettings.entryAdded": {
     "defaultMessage": "Memory added"
+  },
+  "modeSection.noSandboxWarning": {
+    "defaultMessage": "O Crane executa ferramentas com as suas permissões de usuário e não possui sandbox em nível de sistema operacional. Revise os comandos antes de aprová-los."
+  },
+  "memorySettings.importAll": {
+    "defaultMessage": "Importar memórias"
+  },
+  "memorySettings.importFailed": {
+    "defaultMessage": "Falha ao importar: o arquivo não é um backup válido do Crane."
+  },
+  "memorySettings.imported": {
+    "defaultMessage": "Importação de memórias concluída"
   }
 }

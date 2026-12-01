@@ -5644,5 +5644,17 @@
   },
   "memorySettings.entryAdded": {
     "defaultMessage": "Memory added"
+  },
+  "modeSection.noSandboxWarning": {
+    "defaultMessage": "Crane はユーザー権限でツールを実行し、OS レベルのサンドボックスはありません。承認する前にコマンドを確認してください。"
+  },
+  "memorySettings.importAll": {
+    "defaultMessage": "メモリをインポート"
+  },
+  "memorySettings.importFailed": {
+    "defaultMessage": "インポートに失敗しました。有効な Crane メモリのバックアップではありません。"
+  },
+  "memorySettings.imported": {
+    "defaultMessage": "メモリのインポートが完了しました"
   }
 }

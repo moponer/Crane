@@ -5644,5 +5644,17 @@
   },
   "memorySettings.entryAdded": {
     "defaultMessage": "Memory added"
+  },
+  "modeSection.noSandboxWarning": {
+    "defaultMessage": "Crane उपकरणों को आपकी उपयोगकर्ता अनुमतियों के साथ चलाता है और इसमें OS-स्तरीय सैंडबॉक्स नहीं है। स्वीकृत करने से पहले कमांड की समीक्षा करें।"
+  },
+  "memorySettings.importAll": {
+    "defaultMessage": "यादें आयात करें"
+  },
+  "memorySettings.importFailed": {
+    "defaultMessage": "आयात विफल: फ़ाइल मान्य Crane मेमोरी बैकअप नहीं है।"
+  },
+  "memorySettings.imported": {
+    "defaultMessage": "यादें आयात हो गईं"
   }
 }

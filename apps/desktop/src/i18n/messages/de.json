@@ -5644,5 +5644,17 @@
   },
   "memorySettings.entryAdded": {
     "defaultMessage": "Memory added"
+  },
+  "modeSection.noSandboxWarning": {
+    "defaultMessage": "Crane führt Tools mit deinen Benutzerrechten aus und hat keine Sandbox auf Betriebssystemebene. Prüfe Befehle, bevor du sie genehmigst."
+  },
+  "memorySettings.importAll": {
+    "defaultMessage": "Erinnerungen importieren"
+  },
+  "memorySettings.importFailed": {
+    "defaultMessage": "Import fehlgeschlagen: Die Datei ist keine gültige Crane-Sicherung."
+  },
+  "memorySettings.imported": {
+    "defaultMessage": "Erinnerungsimport abgeschlossen"
   }
 }
