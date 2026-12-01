@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type ChangeEvent } from 'react';
-import { Trash2, RefreshCw, Download, Plus, Save } from 'lucide-react';
+import { Trash2, RefreshCw, Download, Plus, Save, Pencil } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { Button } from '../../ui/button';
 import { Input } from '../../ui/input';
@@ -9,7 +9,14 @@ import { Tabs, TabsList, TabsTrigger } from '../../ui/tabs';
 import { defineMessages, useIntl } from '../../../i18n';
 import { useConfig } from '../../ConfigContext';
 import { nameToKey } from '../extensions/utils';
-import { parseMemoryFile, type MemoryEntry } from '../../../utils/memoryFiles';
+import {
+  parseMemoryFile,
+  parseMemoryTags,
+  removeMemoryEntry,
+  replaceMemoryEntry,
+  serializeMemoryFile,
+  type MemoryEntry,
+} from '../../../utils/memoryFiles';
 import { searchMemories, type MemorySearchResult } from '../../../utils/memorySearch';
 import { auditMemories, type MemoryAuditIssue } from '../../../utils/memoryAudit';
 import MemoryEpisodesSection from './MemoryEpisodesSection';
@@ -159,6 +166,30 @@ const i18n = defineMessages({
       'Conflicts are reported only for explicit opposing claims; ambiguous wording is not guessed.',
   },
   auditFailed: { id: 'memorySettings.auditFailed', defaultMessage: 'Memory check failed' },
+  editEntry: { id: 'memorySettings.editEntry', defaultMessage: 'Edit' },
+  deleteEntry: { id: 'memorySettings.deleteEntry', defaultMessage: 'Delete entry' },
+  entryTags: { id: 'memorySettings.entryTags', defaultMessage: 'Tags' },
+  entryTagsPlaceholder: {
+    id: 'memorySettings.entryTagsPlaceholder',
+    defaultMessage: 'Space or comma separated',
+  },
+  entryContent: { id: 'memorySettings.entryContent', defaultMessage: 'Memory text' },
+  entryContentRequired: {
+    id: 'memorySettings.entryContentRequired',
+    defaultMessage: 'A memory needs some text before it can be saved.',
+  },
+  saveEntryEdit: { id: 'memorySettings.saveEntryEdit', defaultMessage: 'Save' },
+  cancelEntryEdit: { id: 'memorySettings.cancelEntryEdit', defaultMessage: 'Cancel' },
+  entryUpdated: { id: 'memorySettings.entryUpdated', defaultMessage: 'Memory updated' },
+  entryDeleted: { id: 'memorySettings.entryDeleted', defaultMessage: 'Memory deleted' },
+  entrySaveFailed: {
+    id: 'memorySettings.entrySaveFailed',
+    defaultMessage: 'Could not update this memory',
+  },
+  confirmDeleteEntry: {
+    id: 'memorySettings.confirmDeleteEntry',
+    defaultMessage: 'Delete this memory?',
+  },
 });
 
 export default function MemorySettingsSection() {
@@ -169,6 +200,9 @@ export default function MemorySettingsSection() {
   const [selected, setSelected] = useState<string | null>(null);
   const [raw, setRaw] = useState('');
   const [entries, setEntries] = useState<MemoryEntry[]>([]);
+  const [editingEntryId, setEditingEntryId] = useState<string | null>(null);
+  const [editingTags, setEditingTags] = useState('');
+  const [editingContent, setEditingContent] = useState('');
   const [newCategory, setNewCategory] = useState('');
   const [loading, setLoading] = useState(false);
   const [autoSaveEpisodes, setAutoSaveEpisodes] = useState(false);
@@ -356,6 +390,7 @@ export default function MemorySettingsSection() {
       setSelected(name);
       setRaw(content ?? '');
       setEntries(parseMemoryFile(content ?? ''));
+      setEditingEntryId(null);
     },
     [scope]
   );
@@ -416,6 +451,61 @@ export default function MemorySettingsSection() {
       toast.error(intl.formatMessage(i18n.exportFailed));
     }
   }, [selected, raw, intl]);
+
+  // Rewriting a single entry still goes through the category file: the goose memory
+  // format is a flat list, so we serialize the edited list back and let the engine
+  // pick it up on the next turn.
+  const persistEntries = useCallback(
+    async (next: MemoryEntry[]): Promise<boolean> => {
+      if (!selected) return false;
+      const content = serializeMemoryFile(next);
+      const ok = await window.electron.memory.write(selected, scope, content);
+      if (!ok) {
+        toast.error(intl.formatMessage(i18n.entrySaveFailed));
+        return false;
+      }
+      setRaw(content);
+      setEntries(parseMemoryFile(content));
+      void loadCategories();
+      return true;
+    },
+    [selected, scope, intl, loadCategories]
+  );
+
+  const startEditEntry = useCallback((entry: MemoryEntry) => {
+    setEditingEntryId(entry.id);
+    setEditingTags(entry.tags.join(' '));
+    setEditingContent(entry.content);
+  }, []);
+
+  const handleSaveEntry = useCallback(async () => {
+    if (!editingEntryId) return;
+    const content = editingContent.trim();
+    if (!content) {
+      toast.error(intl.formatMessage(i18n.entryContentRequired));
+      return;
+    }
+    const next = replaceMemoryEntry(entries, editingEntryId, {
+      tags: parseMemoryTags(editingTags),
+      content,
+    });
+    if (await persistEntries(next)) {
+      setEditingEntryId(null);
+      toast.success(intl.formatMessage(i18n.entryUpdated));
+    }
+  }, [editingEntryId, editingContent, editingTags, entries, persistEntries, intl]);
+
+  const handleDeleteEntry = useCallback(
+    async (entry: MemoryEntry) => {
+      if (!window.confirm(intl.formatMessage(i18n.confirmDeleteEntry))) return;
+      const next = removeMemoryEntry(entries, entry.id);
+      if (await persistEntries(next)) {
+        if (editingEntryId === entry.id) setEditingEntryId(null);
+        toast.success(intl.formatMessage(i18n.entryDeleted));
+      }
+    },
+    [entries, editingEntryId, persistEntries, intl]
+  );
 
   const handleToggleExtension = useCallback(
     async (name: string, enabled: boolean) => {
@@ -691,14 +781,82 @@ export default function MemorySettingsSection() {
                     key={entry.id}
                     className="rounded-md bg-background-tertiary p-3 text-sm text-text-primary"
                   >
-                    {entry.tags.length > 0 && (
-                      <div className="mb-1 flex flex-wrap gap-1">
-                        {entry.tags.map((tag) => (
-                          <Badge key={tag}>{tag}</Badge>
-                        ))}
+                    {editingEntryId === entry.id ? (
+                      <div className="space-y-2">
+                        <label className="block text-xs text-text-secondary">
+                          {intl.formatMessage(i18n.entryTags)}
+                          <Input
+                            className="mt-1"
+                            value={editingTags}
+                            onChange={(event: ChangeEvent<HTMLInputElement>) =>
+                              setEditingTags(event.target.value)
+                            }
+                            placeholder={intl.formatMessage(i18n.entryTagsPlaceholder)}
+                          />
+                        </label>
+                        <label className="block text-xs text-text-secondary">
+                          {intl.formatMessage(i18n.entryContent)}
+                          <textarea
+                            value={editingContent}
+                            onChange={(event: ChangeEvent<HTMLTextAreaElement>) =>
+                              setEditingContent(event.target.value)
+                            }
+                            rows={4}
+                            className="mt-1 w-full rounded-md border border-border-primary bg-background-primary p-2 font-sans text-sm text-text-primary"
+                          />
+                        </label>
+                        <div className="flex gap-2">
+                          <Button size="sm" onClick={() => void handleSaveEntry()}>
+                            <Save className="h-4 w-4" />
+                            {intl.formatMessage(i18n.saveEntryEdit)}
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => setEditingEntryId(null)}
+                          >
+                            {intl.formatMessage(i18n.cancelEntryEdit)}
+                          </Button>
+                        </div>
                       </div>
+                    ) : (
+                      <>
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0 flex-1">
+                            {entry.tags.length > 0 && (
+                              <div className="mb-1 flex flex-wrap gap-1">
+                                {entry.tags.map((tag) => (
+                                  <Badge key={tag}>{tag}</Badge>
+                                ))}
+                              </div>
+                            )}
+                            <pre className="whitespace-pre-wrap font-sans">
+                              {entry.content}
+                            </pre>
+                          </div>
+                          <div className="flex shrink-0 gap-1">
+                            <Button
+                              size="xs"
+                              variant="ghost"
+                              shape="round"
+                              aria-label={intl.formatMessage(i18n.editEntry)}
+                              onClick={() => startEditEntry(entry)}
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                            </Button>
+                            <Button
+                              size="xs"
+                              variant="ghost"
+                              shape="round"
+                              aria-label={intl.formatMessage(i18n.deleteEntry)}
+                              onClick={() => void handleDeleteEntry(entry)}
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </Button>
+                          </div>
+                        </div>
+                      </>
                     )}
-                    <pre className="whitespace-pre-wrap font-sans">{entry.content}</pre>
                   </div>
                 ))}
               </div>

@@ -69,6 +69,30 @@ export function groupEntriesByTag(entries: MemoryEntry[]): Record<string, string
   return grouped;
 }
 
+/** Split a user-typed tag list ("a, b c") into individual tags. */
+export function parseMemoryTags(input: string): string[] {
+  const trimmed = input.trim();
+  return trimmed ? trimmed.split(/[,\s]+/).filter(Boolean) : [];
+}
+
+/** Replace one entry in place so the rest keep their ids and order. */
+export function replaceMemoryEntry(
+  entries: MemoryEntry[],
+  id: string,
+  update: { tags: string[]; content: string }
+): MemoryEntry[] {
+  return entries.map((entry) =>
+    entry.id === id
+      ? { ...entry, tags: [...update.tags], content: update.content.trimEnd() }
+      : entry
+  );
+}
+
+/** Drop one entry, leaving the remaining entries untouched. */
+export function removeMemoryEntry(entries: MemoryEntry[], id: string): MemoryEntry[] {
+  return entries.filter((entry) => entry.id !== id);
+}
+
 /** Validate a category name against the engine's rules (single filename component). */
 export function isValidCategory(category: string): boolean {
   if (!category || category === '*' || category === '.' || category === '..') return false;

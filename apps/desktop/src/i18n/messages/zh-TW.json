@@ -5612,5 +5612,41 @@
   },
   "contextXray.remainingValue": {
     "defaultMessage": "{tokens} 個詞元 · 佔視窗的 {percent}"
+  },
+  "memorySettings.cancelEntryEdit": {
+    "defaultMessage": "取消"
+  },
+  "memorySettings.confirmDeleteEntry": {
+    "defaultMessage": "刪除這條記憶？"
+  },
+  "memorySettings.deleteEntry": {
+    "defaultMessage": "刪除條目"
+  },
+  "memorySettings.editEntry": {
+    "defaultMessage": "編輯"
+  },
+  "memorySettings.entryContent": {
+    "defaultMessage": "記憶內容"
+  },
+  "memorySettings.entryContentRequired": {
+    "defaultMessage": "記憶需要先填寫內容才能儲存。"
+  },
+  "memorySettings.entryDeleted": {
+    "defaultMessage": "記憶已刪除"
+  },
+  "memorySettings.entrySaveFailed": {
+    "defaultMessage": "無法更新這條記憶"
+  },
+  "memorySettings.entryTags": {
+    "defaultMessage": "標籤"
+  },
+  "memorySettings.entryTagsPlaceholder": {
+    "defaultMessage": "用空格或逗號分隔"
+  },
+  "memorySettings.entryUpdated": {
+    "defaultMessage": "記憶已更新"
+  },
+  "memorySettings.saveEntryEdit": {
+    "defaultMessage": "儲存"
   }
 }

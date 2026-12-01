@@ -5612,5 +5612,41 @@
   },
   "contextXray.remainingValue": {
     "defaultMessage": "{tokens} 个词元 · 占窗口的 {percent}"
+  },
+  "memorySettings.cancelEntryEdit": {
+    "defaultMessage": "取消"
+  },
+  "memorySettings.confirmDeleteEntry": {
+    "defaultMessage": "删除这条记忆？"
+  },
+  "memorySettings.deleteEntry": {
+    "defaultMessage": "删除条目"
+  },
+  "memorySettings.editEntry": {
+    "defaultMessage": "编辑"
+  },
+  "memorySettings.entryContent": {
+    "defaultMessage": "记忆内容"
+  },
+  "memorySettings.entryContentRequired": {
+    "defaultMessage": "记忆需要先填写内容才能保存。"
+  },
+  "memorySettings.entryDeleted": {
+    "defaultMessage": "记忆已删除"
+  },
+  "memorySettings.entrySaveFailed": {
+    "defaultMessage": "无法更新这条记忆"
+  },
+  "memorySettings.entryTags": {
+    "defaultMessage": "标签"
+  },
+  "memorySettings.entryTagsPlaceholder": {
+    "defaultMessage": "用空格或逗号分隔"
+  },
+  "memorySettings.entryUpdated": {
+    "defaultMessage": "记忆已更新"
+  },
+  "memorySettings.saveEntryEdit": {
+    "defaultMessage": "保存"
   }
 }

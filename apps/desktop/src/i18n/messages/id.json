@@ -5575,5 +5575,41 @@
   },
   "contextXray.remainingValue": {
     "defaultMessage": "{tokens} token · {percent} dari jendela"
+  },
+  "memorySettings.cancelEntryEdit": {
+    "defaultMessage": "Cancel"
+  },
+  "memorySettings.confirmDeleteEntry": {
+    "defaultMessage": "Delete this memory?"
+  },
+  "memorySettings.deleteEntry": {
+    "defaultMessage": "Delete entry"
+  },
+  "memorySettings.editEntry": {
+    "defaultMessage": "Edit"
+  },
+  "memorySettings.entryContent": {
+    "defaultMessage": "Memory text"
+  },
+  "memorySettings.entryContentRequired": {
+    "defaultMessage": "A memory needs some text before it can be saved."
+  },
+  "memorySettings.entryDeleted": {
+    "defaultMessage": "Memory deleted"
+  },
+  "memorySettings.entrySaveFailed": {
+    "defaultMessage": "Could not update this memory"
+  },
+  "memorySettings.entryTags": {
+    "defaultMessage": "Tags"
+  },
+  "memorySettings.entryTagsPlaceholder": {
+    "defaultMessage": "Space or comma separated"
+  },
+  "memorySettings.entryUpdated": {
+    "defaultMessage": "Memory updated"
+  },
+  "memorySettings.saveEntryEdit": {
+    "defaultMessage": "Save"
   }
 }

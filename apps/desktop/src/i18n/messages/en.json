@@ -2258,6 +2258,9 @@
   "memorySettings.autoSaveFailed": {
     "defaultMessage": "Failed to update the auto-save setting"
   },
+  "memorySettings.cancelEntryEdit": {
+    "defaultMessage": "Cancel"
+  },
   "memorySettings.capabilities": {
     "defaultMessage": "Memory capabilities"
   },
@@ -2267,8 +2270,14 @@
   "memorySettings.confirmDelete": {
     "defaultMessage": "Delete the \"{name}\" memory category? This cannot be undone."
   },
+  "memorySettings.confirmDeleteEntry": {
+    "defaultMessage": "Delete this memory?"
+  },
   "memorySettings.delete": {
     "defaultMessage": "Delete"
+  },
+  "memorySettings.deleteEntry": {
+    "defaultMessage": "Delete entry"
   },
   "memorySettings.deleted": {
     "defaultMessage": "Memory category deleted"
@@ -2276,8 +2285,32 @@
   "memorySettings.description": {
     "defaultMessage": "View and edit what Crane remembers. Global memories apply everywhere; local memories apply only to this project."
   },
+  "memorySettings.editEntry": {
+    "defaultMessage": "Edit"
+  },
   "memorySettings.entries": {
     "defaultMessage": "{count} entries"
+  },
+  "memorySettings.entryContent": {
+    "defaultMessage": "Memory text"
+  },
+  "memorySettings.entryContentRequired": {
+    "defaultMessage": "A memory needs some text before it can be saved."
+  },
+  "memorySettings.entryDeleted": {
+    "defaultMessage": "Memory deleted"
+  },
+  "memorySettings.entrySaveFailed": {
+    "defaultMessage": "Could not update this memory"
+  },
+  "memorySettings.entryTags": {
+    "defaultMessage": "Tags"
+  },
+  "memorySettings.entryTagsPlaceholder": {
+    "defaultMessage": "Space or comma separated"
+  },
+  "memorySettings.entryUpdated": {
+    "defaultMessage": "Memory updated"
   },
   "memorySettings.export": {
     "defaultMessage": "Export"
@@ -2325,6 +2358,9 @@
     "defaultMessage": "Refresh"
   },
   "memorySettings.save": {
+    "defaultMessage": "Save"
+  },
+  "memorySettings.saveEntryEdit": {
     "defaultMessage": "Save"
   },
   "memorySettings.saved": {
