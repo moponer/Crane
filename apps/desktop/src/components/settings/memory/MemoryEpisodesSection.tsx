@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type ChangeEvent } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Trash2, Plus, Pencil, Save } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { Button } from '../../ui/button';
 import { Input } from '../../ui/input';
@@ -36,6 +36,10 @@ const i18n = defineMessages({
     defaultMessage: 'Delete the episode "{title}"? This cannot be undone.',
   },
   added: { id: 'memoryEpisodes.added', defaultMessage: 'Episode added' },
+  edit: { id: 'memoryEpisodes.edit', defaultMessage: 'Edit episode' },
+  saveEdit: { id: 'memoryEpisodes.saveEdit', defaultMessage: 'Save' },
+  cancelEdit: { id: 'memoryEpisodes.cancelEdit', defaultMessage: 'Cancel' },
+  updated: { id: 'memoryEpisodes.updated', defaultMessage: 'Episode updated' },
   deleted: { id: 'memoryEpisodes.deleted', defaultMessage: 'Episode deleted' },
   failed: { id: 'memoryEpisodes.failed', defaultMessage: 'Failed to update episodes' },
   invalid: {
@@ -50,6 +54,10 @@ export default function MemoryEpisodesSection({ scope }: { scope: Scope }) {
   const [title, setTitle] = useState('');
   const [summary, setSummary] = useState('');
   const [tags, setTags] = useState('');
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingTitle, setEditingTitle] = useState('');
+  const [editingSummary, setEditingSummary] = useState('');
+  const [editingTags, setEditingTags] = useState('');
 
   const loadEpisodes = useCallback(async () => {
     try {
@@ -104,6 +112,39 @@ export default function MemoryEpisodesSection({ scope }: { scope: Scope }) {
     [scope, intl, loadEpisodes]
   );
 
+  const startEdit = useCallback((episode: MemoryEpisode) => {
+    setEditingId(episode.id);
+    setEditingTitle(episode.title);
+    setEditingSummary(episode.summary);
+    setEditingTags(episode.tags.join(', '));
+  }, []);
+
+  const handleSaveEdit = useCallback(async () => {
+    if (!editingId) return;
+    if (!editingTitle.trim() || !editingSummary.trim()) {
+      toast.error(intl.formatMessage(i18n.invalid));
+      return;
+    }
+    const current = episodes.find((episode) => episode.id === editingId);
+    if (!current) return;
+    const ok = await window.electron.memory.upsertEpisode(
+      {
+        ...current,
+        title: editingTitle.trim(),
+        summary: editingSummary.trim(),
+        tags: editingTags.split(',').map((tag) => tag.trim()).filter(Boolean),
+      },
+      scope
+    );
+    if (!ok) {
+      toast.error(intl.formatMessage(i18n.failed));
+      return;
+    }
+    setEditingId(null);
+    toast.success(intl.formatMessage(i18n.updated));
+    await loadEpisodes();
+  }, [editingId, editingTitle, editingSummary, editingTags, episodes, scope, intl, loadEpisodes]);
+
   return (
     <section className="space-y-3 rounded-lg border border-border-primary p-4">
       <div>
@@ -151,29 +192,81 @@ export default function MemoryEpisodesSection({ scope }: { scope: Scope }) {
               key={episode.id}
               className="rounded-md bg-background-tertiary p-3 text-sm text-text-primary"
             >
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="font-medium">{episode.title}</div>
-                  <div className="text-xs text-text-secondary">
-                    {new Date(episode.createdAt).toLocaleString()}
+              {editingId === episode.id ? (
+                <div className="space-y-2">
+                  <Input
+                    value={editingTitle}
+                    onChange={(event: ChangeEvent<HTMLInputElement>) =>
+                      setEditingTitle(event.target.value)
+                    }
+                    aria-label={intl.formatMessage(i18n.titlePlaceholder)}
+                    placeholder={intl.formatMessage(i18n.titlePlaceholder)}
+                  />
+                  <textarea
+                    value={editingSummary}
+                    onChange={(event: ChangeEvent<HTMLTextAreaElement>) =>
+                      setEditingSummary(event.target.value)
+                    }
+                    aria-label={intl.formatMessage(i18n.summaryPlaceholder)}
+                    placeholder={intl.formatMessage(i18n.summaryPlaceholder)}
+                    rows={2}
+                    className="w-full rounded-md border border-border-primary bg-background-primary p-2 text-sm text-text-primary"
+                  />
+                  <Input
+                    value={editingTags}
+                    onChange={(event: ChangeEvent<HTMLInputElement>) =>
+                      setEditingTags(event.target.value)
+                    }
+                    aria-label={intl.formatMessage(i18n.tagsPlaceholder)}
+                    placeholder={intl.formatMessage(i18n.tagsPlaceholder)}
+                  />
+                  <div className="flex gap-2">
+                    <Button size="sm" onClick={() => void handleSaveEdit()}>
+                      <Save className="h-4 w-4" />
+                      {intl.formatMessage(i18n.saveEdit)}
+                    </Button>
+                    <Button size="sm" variant="ghost" onClick={() => setEditingId(null)}>
+                      {intl.formatMessage(i18n.cancelEdit)}
+                    </Button>
                   </div>
                 </div>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => void handleDelete(episode)}
-                  aria-label={intl.formatMessage(i18n.delete)}
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              </div>
-              <p className="mt-1 whitespace-pre-wrap">{episode.summary}</p>
-              {episode.tags.length > 0 && (
-                <div className="mt-2 flex flex-wrap gap-1">
-                  {episode.tags.map((tag) => (
-                    <Badge key={tag}>{tag}</Badge>
-                  ))}
-                </div>
+              ) : (
+                <>
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="font-medium">{episode.title}</div>
+                      <div className="text-xs text-text-secondary">
+                        {new Date(episode.createdAt).toLocaleString()}
+                      </div>
+                    </div>
+                    <div className="flex shrink-0 gap-1">
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => startEdit(episode)}
+                        aria-label={intl.formatMessage(i18n.edit)}
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => void handleDelete(episode)}
+                        aria-label={intl.formatMessage(i18n.delete)}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                  <p className="mt-1 whitespace-pre-wrap">{episode.summary}</p>
+                  {episode.tags.length > 0 && (
+                    <div className="mt-2 flex flex-wrap gap-1">
+                      {episode.tags.map((tag) => (
+                        <Badge key={tag}>{tag}</Badge>
+                      ))}
+                    </div>
+                  )}
+                </>
               )}
             </div>
           ))

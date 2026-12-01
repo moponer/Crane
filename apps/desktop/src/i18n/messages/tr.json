@@ -5620,5 +5620,17 @@
   },
   "memorySettings.exportAllFailed": {
     "defaultMessage": "Could not export memories"
+  },
+  "memoryEpisodes.edit": {
+    "defaultMessage": "Edit episode"
+  },
+  "memoryEpisodes.saveEdit": {
+    "defaultMessage": "Save"
+  },
+  "memoryEpisodes.cancelEdit": {
+    "defaultMessage": "Cancel"
+  },
+  "memoryEpisodes.updated": {
+    "defaultMessage": "Episode updated"
   }
 }

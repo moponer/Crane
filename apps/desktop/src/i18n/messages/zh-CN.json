@@ -5657,5 +5657,17 @@
   },
   "memorySettings.exportAllFailed": {
     "defaultMessage": "无法导出记忆"
+  },
+  "memoryEpisodes.edit": {
+    "defaultMessage": "编辑情景记忆"
+  },
+  "memoryEpisodes.saveEdit": {
+    "defaultMessage": "保存"
+  },
+  "memoryEpisodes.cancelEdit": {
+    "defaultMessage": "取消"
+  },
+  "memoryEpisodes.updated": {
+    "defaultMessage": "情景记忆已更新"
   }
 }

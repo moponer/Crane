@@ -2174,6 +2174,9 @@
   "memoryEpisodes.added": {
     "defaultMessage": "Episode added"
   },
+  "memoryEpisodes.cancelEdit": {
+    "defaultMessage": "Cancel"
+  },
   "memoryEpisodes.confirmDelete": {
     "defaultMessage": "Delete the episode \"{title}\"? This cannot be undone."
   },
@@ -2186,6 +2189,9 @@
   "memoryEpisodes.description": {
     "defaultMessage": "Keep short notes about what was done so future sessions can recall it. Episodes stay in this scope."
   },
+  "memoryEpisodes.edit": {
+    "defaultMessage": "Edit episode"
+  },
   "memoryEpisodes.empty": {
     "defaultMessage": "No episodes recorded yet."
   },
@@ -2194,6 +2200,9 @@
   },
   "memoryEpisodes.invalid": {
     "defaultMessage": "Add a title and a summary first."
+  },
+  "memoryEpisodes.saveEdit": {
+    "defaultMessage": "Save"
   },
   "memoryEpisodes.summaryPlaceholder": {
     "defaultMessage": "One-line summary of the outcome"
@@ -2206,6 +2215,9 @@
   },
   "memoryEpisodes.titlePlaceholder": {
     "defaultMessage": "What did you work on?"
+  },
+  "memoryEpisodes.updated": {
+    "defaultMessage": "Episode updated"
   },
   "memorySettings.add": {
     "defaultMessage": "Add"
