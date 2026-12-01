@@ -105,7 +105,6 @@ type ElectronAPI = {
   arch: string;
   reactReady: () => void;
   getConfig: () => Record<string, unknown>;
-  hideWindow: () => void;
   directoryChooser: () => Promise<Electron.OpenDialogReturnValue>;
   createChatWindow: (options?: CreateChatWindowOptions) => void;
   logInfo: (txt: string) => void;
@@ -285,7 +284,6 @@ const electronAPI: ElectronAPI = {
     }
     return config;
   },
-  hideWindow: () => ipcRenderer.send('hide-window'),
   directoryChooser: () => ipcRenderer.invoke('directory-chooser'),
   createChatWindow: (options?: CreateChatWindowOptions) =>
     ipcRenderer.send('create-chat-window', options || {}),
