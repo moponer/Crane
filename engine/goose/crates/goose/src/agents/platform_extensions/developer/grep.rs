@@ -77,14 +77,15 @@ impl GrepTool {
             }
         };
 
-        let max_results = params
-            .max_results
-            .unwrap_or(200)
-            .clamp(1, MAX_RESULTS_CAP);
+        let max_results = params.max_results.unwrap_or(200).clamp(1, MAX_RESULTS_CAP);
 
         let mut walker = WalkBuilder::new(&root);
         walker.standard_filters(true);
-        if let Some(glob) = params.glob.as_deref().filter(|value| !value.trim().is_empty()) {
+        if let Some(glob) = params
+            .glob
+            .as_deref()
+            .filter(|value| !value.trim().is_empty())
+        {
             let mut overrides = OverrideBuilder::new(&root);
             if let Err(error) = overrides.add(glob) {
                 return error_result(format!("Invalid glob {glob:?}: {error}"));
@@ -102,7 +103,9 @@ impl GrepTool {
         let display_root = if root.is_dir() {
             root.clone()
         } else {
-            root.parent().map(Path::to_path_buf).unwrap_or_else(|| root.clone())
+            root.parent()
+                .map(Path::to_path_buf)
+                .unwrap_or_else(|| root.clone())
         };
 
         let mut lines: Vec<String> = Vec::new();
@@ -115,7 +118,11 @@ impl GrepTool {
                 Err(_) => continue,
             };
             let path = entry.path();
-            if !entry.file_type().map(|kind| kind.is_file()).unwrap_or(false) {
+            if !entry
+                .file_type()
+                .map(|kind| kind.is_file())
+                .unwrap_or(false)
+            {
                 continue;
             }
             let metadata = match entry.metadata() {
@@ -187,10 +194,7 @@ impl GrepTool {
 }
 
 fn is_binary(bytes: &[u8]) -> bool {
-    bytes
-        .iter()
-        .take(BINARY_SNIFF_BYTES)
-        .any(|byte| *byte == 0)
+    bytes.iter().take(BINARY_SNIFF_BYTES).any(|byte| *byte == 0)
 }
 
 fn error_result(message: String) -> CallToolResult {
