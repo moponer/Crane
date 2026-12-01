@@ -16,10 +16,10 @@
 
 ### 损坏配置容错
 
-- `PermissionManager::load_permission_map` 不再 `panic!`：
-  - 读取失败：记录错误，按空权限启动；
+- `PermissionManager::load_permission_map` 不再因 YAML 解析失败 `panic!`：
   - 解析失败：把原文件改名为 `permission.yaml.corrupt`，按空权限启动。
 - 保留现场便于人工恢复，同时避免引擎因一个坏文件无法启动。
+- 读取失败仍是硬错误（与上游一致），避免把权限/IO 问题误判成“配置损坏”后覆盖原文件。
 
 ## 验证
 
