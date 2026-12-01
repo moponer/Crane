@@ -5671,5 +5671,26 @@
   },
   "sessionActionsHeader.cacheHitRate": {
     "defaultMessage": "Доля попаданий в кэш"
+  },
+  "toolCallWithResponse.actionShell": {
+    "defaultMessage": "Выполнить команду"
+  },
+  "toolCallWithResponse.actionEdit": {
+    "defaultMessage": "Редактировать"
+  },
+  "toolCallWithResponse.actionWrite": {
+    "defaultMessage": "Записать"
+  },
+  "toolCallWithResponse.actionRead": {
+    "defaultMessage": "Прочитать"
+  },
+  "toolCallWithResponse.actionSearch": {
+    "defaultMessage": "Поиск"
+  },
+  "toolCallWithResponse.actionViewImage": {
+    "defaultMessage": "Просмотреть изображение"
+  },
+  "toolCallWithResponse.fileFallback": {
+    "defaultMessage": "файл"
   }
 }

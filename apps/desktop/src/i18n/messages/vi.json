@@ -5671,5 +5671,26 @@
   },
   "sessionActionsHeader.cacheHitRate": {
     "defaultMessage": "Tỷ lệ trúng bộ nhớ đệm"
+  },
+  "toolCallWithResponse.actionShell": {
+    "defaultMessage": "Chạy lệnh"
+  },
+  "toolCallWithResponse.actionEdit": {
+    "defaultMessage": "Chỉnh sửa"
+  },
+  "toolCallWithResponse.actionWrite": {
+    "defaultMessage": "Ghi"
+  },
+  "toolCallWithResponse.actionRead": {
+    "defaultMessage": "Đọc"
+  },
+  "toolCallWithResponse.actionSearch": {
+    "defaultMessage": "Tìm kiếm"
+  },
+  "toolCallWithResponse.actionViewImage": {
+    "defaultMessage": "Xem ảnh"
+  },
+  "toolCallWithResponse.fileFallback": {
+    "defaultMessage": "tệp"
   }
 }

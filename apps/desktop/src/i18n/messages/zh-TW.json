@@ -5708,5 +5708,26 @@
   },
   "sessionActionsHeader.cacheHitRate": {
     "defaultMessage": "快取命中率"
+  },
+  "toolCallWithResponse.actionShell": {
+    "defaultMessage": "執行指令"
+  },
+  "toolCallWithResponse.actionEdit": {
+    "defaultMessage": "編輯"
+  },
+  "toolCallWithResponse.actionWrite": {
+    "defaultMessage": "寫入"
+  },
+  "toolCallWithResponse.actionRead": {
+    "defaultMessage": "讀取"
+  },
+  "toolCallWithResponse.actionSearch": {
+    "defaultMessage": "搜尋"
+  },
+  "toolCallWithResponse.actionViewImage": {
+    "defaultMessage": "檢視圖片"
+  },
+  "toolCallWithResponse.fileFallback": {
+    "defaultMessage": "檔案"
   }
 }

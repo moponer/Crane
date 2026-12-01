@@ -5671,5 +5671,26 @@
   },
   "sessionActionsHeader.cacheHitRate": {
     "defaultMessage": "Cache-trefferpercentage"
+  },
+  "toolCallWithResponse.actionShell": {
+    "defaultMessage": "Opdracht uitvoeren"
+  },
+  "toolCallWithResponse.actionEdit": {
+    "defaultMessage": "Bewerken"
+  },
+  "toolCallWithResponse.actionWrite": {
+    "defaultMessage": "Schrijven"
+  },
+  "toolCallWithResponse.actionRead": {
+    "defaultMessage": "Lezen"
+  },
+  "toolCallWithResponse.actionSearch": {
+    "defaultMessage": "Zoeken"
+  },
+  "toolCallWithResponse.actionViewImage": {
+    "defaultMessage": "Afbeelding bekijken"
+  },
+  "toolCallWithResponse.fileFallback": {
+    "defaultMessage": "bestand"
   }
 }

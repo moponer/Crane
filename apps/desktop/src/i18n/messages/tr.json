@@ -5671,5 +5671,26 @@
   },
   "sessionActionsHeader.cacheHitRate": {
     "defaultMessage": "Önbellek isabet oranı"
+  },
+  "toolCallWithResponse.actionShell": {
+    "defaultMessage": "Komutu çalıştır"
+  },
+  "toolCallWithResponse.actionEdit": {
+    "defaultMessage": "Düzenle"
+  },
+  "toolCallWithResponse.actionWrite": {
+    "defaultMessage": "Yaz"
+  },
+  "toolCallWithResponse.actionRead": {
+    "defaultMessage": "Oku"
+  },
+  "toolCallWithResponse.actionSearch": {
+    "defaultMessage": "Ara"
+  },
+  "toolCallWithResponse.actionViewImage": {
+    "defaultMessage": "Resmi görüntüle"
+  },
+  "toolCallWithResponse.fileFallback": {
+    "defaultMessage": "dosya"
   }
 }

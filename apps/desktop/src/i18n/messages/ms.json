@@ -5671,5 +5671,26 @@
   },
   "sessionActionsHeader.cacheHitRate": {
     "defaultMessage": "Kadar hit cache"
+  },
+  "toolCallWithResponse.actionShell": {
+    "defaultMessage": "Jalankan arahan"
+  },
+  "toolCallWithResponse.actionEdit": {
+    "defaultMessage": "Sunting"
+  },
+  "toolCallWithResponse.actionWrite": {
+    "defaultMessage": "Tulis"
+  },
+  "toolCallWithResponse.actionRead": {
+    "defaultMessage": "Baca"
+  },
+  "toolCallWithResponse.actionSearch": {
+    "defaultMessage": "Cari"
+  },
+  "toolCallWithResponse.actionViewImage": {
+    "defaultMessage": "Lihat imej"
+  },
+  "toolCallWithResponse.fileFallback": {
+    "defaultMessage": "fail"
   }
 }

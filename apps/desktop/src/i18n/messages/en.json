@@ -5528,6 +5528,24 @@
   "toolCallStatusIndicator.toolStatus": {
     "defaultMessage": "Tool status: {status}"
   },
+  "toolCallWithResponse.actionEdit": {
+    "defaultMessage": "Edit"
+  },
+  "toolCallWithResponse.actionRead": {
+    "defaultMessage": "Read"
+  },
+  "toolCallWithResponse.actionSearch": {
+    "defaultMessage": "Search"
+  },
+  "toolCallWithResponse.actionShell": {
+    "defaultMessage": "Run command"
+  },
+  "toolCallWithResponse.actionViewImage": {
+    "defaultMessage": "View image"
+  },
+  "toolCallWithResponse.actionWrite": {
+    "defaultMessage": "Write"
+  },
   "toolCallWithResponse.activityCount": {
     "defaultMessage": "Activity ({count})"
   },
@@ -5536,6 +5554,9 @@
   },
   "toolCallWithResponse.code": {
     "defaultMessage": "Code"
+  },
+  "toolCallWithResponse.fileFallback": {
+    "defaultMessage": "file"
   },
   "toolCallWithResponse.loadingSpinner": {
     "defaultMessage": "Loading spinner"

@@ -5708,5 +5708,26 @@
   },
   "sessionActionsHeader.cacheHitRate": {
     "defaultMessage": "缓存命中率"
+  },
+  "toolCallWithResponse.actionShell": {
+    "defaultMessage": "执行命令"
+  },
+  "toolCallWithResponse.actionEdit": {
+    "defaultMessage": "编辑"
+  },
+  "toolCallWithResponse.actionWrite": {
+    "defaultMessage": "写入"
+  },
+  "toolCallWithResponse.actionRead": {
+    "defaultMessage": "读取"
+  },
+  "toolCallWithResponse.actionSearch": {
+    "defaultMessage": "搜索"
+  },
+  "toolCallWithResponse.actionViewImage": {
+    "defaultMessage": "查看图片"
+  },
+  "toolCallWithResponse.fileFallback": {
+    "defaultMessage": "文件"
   }
 }

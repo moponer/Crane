@@ -5671,5 +5671,26 @@
   },
   "sessionActionsHeader.cacheHitRate": {
     "defaultMessage": "कैश हिट दर"
+  },
+  "toolCallWithResponse.actionShell": {
+    "defaultMessage": "कमांड चलाएँ"
+  },
+  "toolCallWithResponse.actionEdit": {
+    "defaultMessage": "संपादित करें"
+  },
+  "toolCallWithResponse.actionWrite": {
+    "defaultMessage": "लिखें"
+  },
+  "toolCallWithResponse.actionRead": {
+    "defaultMessage": "पढ़ें"
+  },
+  "toolCallWithResponse.actionSearch": {
+    "defaultMessage": "खोजें"
+  },
+  "toolCallWithResponse.actionViewImage": {
+    "defaultMessage": "छवि देखें"
+  },
+  "toolCallWithResponse.fileFallback": {
+    "defaultMessage": "फ़ाइल"
   }
 }

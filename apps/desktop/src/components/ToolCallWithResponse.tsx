@@ -35,6 +35,34 @@ const i18n = defineMessages({
     id: 'toolCallWithResponse.toolDetails',
     defaultMessage: 'Tool Details',
   },
+  actionShell: {
+    id: 'toolCallWithResponse.actionShell',
+    defaultMessage: 'Run command',
+  },
+  actionEdit: {
+    id: 'toolCallWithResponse.actionEdit',
+    defaultMessage: 'Edit',
+  },
+  actionWrite: {
+    id: 'toolCallWithResponse.actionWrite',
+    defaultMessage: 'Write',
+  },
+  actionRead: {
+    id: 'toolCallWithResponse.actionRead',
+    defaultMessage: 'Read',
+  },
+  actionSearch: {
+    id: 'toolCallWithResponse.actionSearch',
+    defaultMessage: 'Search',
+  },
+  actionViewImage: {
+    id: 'toolCallWithResponse.actionViewImage',
+    defaultMessage: 'View image',
+  },
+  fileFallback: {
+    id: 'toolCallWithResponse.fileFallback',
+    defaultMessage: 'file',
+  },
   code: {
     id: 'toolCallWithResponse.code',
     defaultMessage: 'Code',
@@ -265,13 +293,16 @@ export default function ToolCallWithResponse({
   const shouldShowMcpContent = !isPendingApproval;
 
   const showInlineApproval = isPendingApproval && confirmationContent && sessionId;
+  const tone = TOOL_TONES[toolTone(toolCall.name)];
 
   return (
     <>
       <div
         className={cn(
           'w-full text-sm font-sans rounded-xl overflow-hidden shadow-sm',
-          showInlineApproval && 'border border-border-warning/70 bg-background-primary'
+          showInlineApproval
+            ? 'border border-border-warning/70 bg-background-primary'
+            : tone.outer
         )}
       >
         <ToolCallView
@@ -490,6 +521,69 @@ const liveOutputToString = (notifications: NotificationEvent[] | undefined): str
     })
     .join('') ?? '';
 
+type ToolTone = 'info' | 'warning' | 'success' | 'neutral';
+
+const TOOL_TONES: Record<
+  ToolTone,
+  { outer: string; icon: string; border: string; tab: string }
+> = {
+  info: {
+    outer: 'bg-background-info/5',
+    icon: 'bg-background-info/10 text-text-info',
+    border: 'border-border-info/25',
+    tab: 'bg-background-info/10 text-text-info',
+  },
+  warning: {
+    outer: 'bg-background-warning/5',
+    icon: 'bg-background-warning/10 text-text-warning',
+    border: 'border-border-warning/25',
+    tab: 'bg-background-warning/10 text-text-warning',
+  },
+  success: {
+    outer: 'bg-background-success/5',
+    icon: 'bg-background-success/10 text-text-success',
+    border: 'border-border-success/25',
+    tab: 'bg-background-success/10 text-text-success',
+  },
+  neutral: {
+    outer: 'bg-background-secondary/40',
+    icon: 'bg-background-secondary text-text-secondary',
+    border: 'border-border-primary/70',
+    tab: 'bg-background-secondary text-text-primary',
+  },
+};
+
+function toolTone(name: string): ToolTone {
+  const normalized = name.toLowerCase();
+  if (normalized.includes('shell') || normalized.includes('terminal')) return 'info';
+  if (
+    normalized.includes('edit') ||
+    normalized.includes('write') ||
+    normalized.includes('create_file') ||
+    normalized.includes('update_file') ||
+    normalized.includes('execute_') ||
+    normalized.includes('code_execution')
+  ) {
+    return 'warning';
+  }
+  if (normalized.includes('memory')) return 'success';
+  if (
+    normalized.includes('read') ||
+    normalized.includes('grep') ||
+    normalized.includes('search') ||
+    normalized.includes('tree')
+  ) {
+    return 'info';
+  }
+  return 'neutral';
+}
+
+function fileKind(path: string | undefined): string {
+  const name = path?.split(/[\\/]/).pop() ?? '';
+  const extension = name.includes('.') ? name.split('.').pop() : '';
+  return extension ? extension.toUpperCase() : '';
+}
+
 const MAX_TITLE_VALUE_LENGTH = 80;
 
 // Helper function to extract toolcall name
@@ -612,7 +706,63 @@ function ToolCallView({
   const getToolLabelContent = (): string => {
     const args = (toolCall.arguments ?? {}) as Record<string, ToolCallArgumentValue>;
     const toolDisplayName = snakeToTitleCase(getToolName(toolCall.name));
+    const normalizedName = getToolName(toolCall.name).toLowerCase();
     const firstEntry = Object.entries(args)[0];
+
+    const shorten = (value: string | undefined): string => {
+      if (!value) return '';
+      return value.length > MAX_TITLE_VALUE_LENGTH
+        ? `${value.substring(0, MAX_TITLE_VALUE_LENGTH)}…`
+        : value;
+    };
+    const stringArg = (key: string): string | undefined => {
+      const value = args[key];
+      return typeof value === 'string' ? value : undefined;
+    };
+    const firstString =
+      firstEntry && typeof firstEntry[1] === 'string'
+        ? (firstEntry[1] as string)
+        : undefined;
+    const command = stringArg('command') ?? stringArg('cmd') ?? firstString;
+    const path = stringArg('path') ?? stringArg('file_path') ?? firstString;
+
+    const withKind = (action: string, target: string | undefined, kind: string) =>
+      [action, kind, shorten(target)].filter(Boolean).join(' ');
+
+    if (normalizedName.includes('shell') || normalizedName.includes('terminal')) {
+      return withKind(intl.formatMessage(i18n.actionShell), command, '');
+    }
+    if (normalizedName === 'write' || normalizedName.includes('create_file')) {
+      return withKind(
+        intl.formatMessage(i18n.actionWrite),
+        path,
+        fileKind(path) || intl.formatMessage(i18n.fileFallback)
+      );
+    }
+    if (normalizedName === 'edit' || normalizedName.includes('update_file')) {
+      return withKind(
+        intl.formatMessage(i18n.actionEdit),
+        path,
+        fileKind(path) || intl.formatMessage(i18n.fileFallback)
+      );
+    }
+    if (normalizedName === 'read' || normalizedName.includes('read_file')) {
+      return withKind(
+        intl.formatMessage(i18n.actionRead),
+        path,
+        fileKind(path) || intl.formatMessage(i18n.fileFallback)
+      );
+    }
+    if (normalizedName.includes('grep') || normalizedName.includes('search')) {
+      return withKind(
+        intl.formatMessage(i18n.actionSearch),
+        stringArg('pattern') ?? stringArg('query') ?? firstString,
+        ''
+      );
+    }
+    if (normalizedName.includes('read_image')) {
+      return withKind(intl.formatMessage(i18n.actionViewImage), path, '');
+    }
 
     if (!firstEntry) {
       return toolDisplayName;
@@ -641,6 +791,7 @@ function ToolCallView({
   };
 
   const toolCallStatus = getToolCallStatus(loadingStatus);
+  const tone = TOOL_TONES[toolTone(toolCall.name)];
 
   // 文件编辑类工具：直接给“文件变更卡片”（类型图标 + 路径 + 增删行数 + 红绿 diff），
   // 不再把 "Edit after: ..." 这种参数截断串当标题。
@@ -657,15 +808,18 @@ function ToolCallView({
             .find((text) => text.trim().length > 0)
         : undefined;
     return (
-      <div
-        className="w-full overflow-hidden rounded-lg bg-background-secondary/40"
-      >
+      <div className="w-full overflow-hidden rounded-lg border border-border-warning/25 bg-background-warning/5">
         <FileChangeCard
           path={editChange.path}
           before={editChange.before}
           after={editChange.after}
           defaultExpanded={isExpandToolDetails}
           error={errorText}
+          titlePrefix={`${intl.formatMessage(
+            toolCall.name.toLowerCase().includes('write') ? i18n.actionWrite : i18n.actionEdit
+          )} ${
+            fileKind(editChange.path) || intl.formatMessage(i18n.fileFallback)
+          }`}
         />
       </div>
     );
@@ -678,7 +832,14 @@ function ToolCallView({
         extensionTooltip && 'cursor-pointer hover:opacity-80'
       )}
     >
-      <ToolIconWithStatus ToolIcon={getToolCallIcon(toolCall.name)} status={toolCallStatus} />
+      <span
+        className={cn(
+          'grid size-6 shrink-0 place-items-center rounded-md',
+          tone.icon
+        )}
+      >
+        <ToolIconWithStatus ToolIcon={getToolCallIcon(toolCall.name)} status={toolCallStatus} />
+      </span>
       <span className="truncate flex-1 min-w-0">{getToolLabelContent()}</span>
     </span>
   );
@@ -716,14 +877,6 @@ function ToolCallView({
           );
         }
 
-        if (isToolDetails) {
-          return (
-            <div className="mx-2 mb-2 mt-1 overflow-hidden rounded-lg bg-background-secondary">
-              <ToolDetailsView toolCall={toolCall} isStartExpanded={isExpandToolDetails} />
-            </div>
-          );
-        }
-
         return null;
       })()}
 
@@ -753,22 +906,13 @@ function ToolCallView({
           </div>
         ))}
 
-      {/* Tool Output */}
-      {!isCancelledMessage && (
-        <>
-          {toolResults.map((result, index) => (
-            <div
-              key={index}
-              className="mx-2 mb-2 mt-1 overflow-hidden rounded-lg bg-background-secondary"
-            >
-              <ToolResultView
-                toolCall={toolCall}
-                result={result}
-                isStartExpanded={isExpandToolDetails}
-              />
-            </div>
-          ))}
-        </>
+      {/* Tool output + details in one tabbed card */}
+      {!isCancelledMessage && (isToolDetails || toolResults.length > 0) && (
+        <ToolContentTabs
+          toolCall={toolCall}
+          results={toolResults}
+          hasDetails={Boolean(isToolDetails)}
+        />
       )}
 
       {(() => {
@@ -796,27 +940,17 @@ function ToolCallView({
   );
 }
 
-interface ToolDetailsViewProps {
+function ToolDetailsContent({
+  toolCall,
+}: {
   toolCall: {
     name: string;
     arguments: Record<string, unknown>;
   };
-  isStartExpanded: boolean;
-}
-
-function ToolDetailsView({ toolCall, isStartExpanded }: ToolDetailsViewProps) {
-  const intl = useIntl();
+}) {
+  if (!toolCall.arguments) return null;
   return (
-    <ToolCallExpandable
-      label={<span className="pl-4 font-sans text-sm">{intl.formatMessage(i18n.toolDetails)}</span>}
-      isStartExpanded={isStartExpanded}
-    >
-      <div className="pr-4 pl-8">
-        {toolCall.arguments && (
-          <ToolCallArguments args={toolCall.arguments as Record<string, ToolCallArgumentValue>} />
-        )}
-      </div>
-    </ToolCallExpandable>
+    <ToolCallArguments args={toolCall.arguments as Record<string, ToolCallArgumentValue>} />
   );
 }
 
@@ -864,15 +998,6 @@ function CodeModeView({ toolGraph, code }: CodeModeViewProps) {
   );
 }
 
-interface ToolResultViewProps {
-  toolCall: {
-    name: string;
-    arguments: Record<string, unknown>;
-  };
-  result: ContentBlock;
-  isStartExpanded: boolean;
-}
-
 function LiveOutputView({ output }: { output: string }) {
   const intl = useIntl();
   const outputRef = useRef<HTMLDivElement>(null);
@@ -895,7 +1020,16 @@ function LiveOutputView({ output }: { output: string }) {
   );
 }
 
-function ToolResultView({ toolCall, result, isStartExpanded }: ToolResultViewProps) {
+function ToolResultContent({
+  toolCall,
+  result,
+}: {
+  toolCall: {
+    name: string;
+    arguments: Record<string, unknown>;
+  };
+  result: ContentBlock;
+}) {
   const intl = useIntl();
   const isShell = toolCall.name.toLowerCase().includes('shell');
   const isGrep = toolCall.name.toLowerCase().includes('grep');
@@ -912,37 +1046,102 @@ function ToolResultView({ toolCall, result, isStartExpanded }: ToolResultViewPro
     'resource' in c;
 
   return (
-    <ToolCallExpandable
-      label={<span className="pl-4 py-1 font-sans text-sm">{intl.formatMessage(i18n.output)}</span>}
-      isStartExpanded={isStartExpanded}
+    <div className="text-text-primary">
+      {hasText(result) &&
+        (isShell ? (
+          <CommandOutput text={result.text} />
+        ) : isGrep ? (
+          <GrepOutput text={result.text} />
+        ) : (
+          <pre className="max-w-full overflow-x-auto whitespace-pre-wrap font-mono text-xs text-text-primary">
+            {result.text.trim()}
+          </pre>
+        ))}
+      {hasImage(result) && (
+        <img
+          src={`data:${result.mimeType};base64,${result.data}`}
+          alt={intl.formatMessage(i18n.toolResultAlt)}
+          className="my-2 h-auto max-w-full rounded-md"
+          onError={(e) => {
+            console.error('Failed to load image');
+            e.currentTarget.style.display = 'none';
+          }}
+        />
+      )}
+      {hasResource(result) && (
+        <pre className="font-sans text-sm text-text-primary">
+          {JSON.stringify(result, null, 2)}
+        </pre>
+      )}
+    </div>
+  );
+}
+
+function ToolContentTabs({
+  toolCall,
+  results,
+  hasDetails,
+}: {
+  toolCall: {
+    name: string;
+    arguments: Record<string, unknown>;
+  };
+  results: ContentBlock[];
+  hasDetails: boolean;
+}) {
+  const intl = useIntl();
+  const tone = TOOL_TONES[toolTone(toolCall.name)];
+  const [tab, setTab] = useState<'output' | 'details'>(
+    results.length > 0 ? 'output' : 'details'
+  );
+
+  return (
+    <div
+      className={cn(
+        'mx-2 mb-2 mt-1 overflow-hidden rounded-lg border bg-background-primary',
+        tone.border
+      )}
     >
-      <div className="pl-4 pr-4 py-4">
-        {hasText(result) &&
-          (isShell ? (
-            <CommandOutput text={result.text} />
-          ) : isGrep ? (
-            <GrepOutput text={result.text} />
-          ) : (
-            <pre className="font-mono text-xs whitespace-pre-wrap max-w-full overflow-x-auto">
-              {result.text.trim()}
-            </pre>
-          ))}
-        {hasImage(result) && (
-          <img
-            src={`data:${result.mimeType};base64,${result.data}`}
-            alt={intl.formatMessage(i18n.toolResultAlt)}
-            className="max-w-full h-auto rounded-md my-2"
-            onError={(e) => {
-              console.error('Failed to load image');
-              e.currentTarget.style.display = 'none';
-            }}
-          />
+      <div className="flex items-center gap-1 px-2 pb-0.5 pt-1">
+        {results.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setTab('output')}
+            className={cn(
+              'rounded-md px-2 py-0.5 text-xs transition-colors',
+              tab === 'output'
+                ? tone.tab
+                : 'text-text-secondary hover:text-text-primary'
+            )}
+          >
+            {intl.formatMessage(i18n.output)}
+          </button>
         )}
-        {hasResource(result) && (
-          <pre className="font-sans text-sm">{JSON.stringify(result, null, 2)}</pre>
+        {hasDetails && (
+          <button
+            type="button"
+            onClick={() => setTab('details')}
+            className={cn(
+              'rounded-md px-2 py-0.5 text-xs transition-colors',
+              tab === 'details'
+                ? tone.tab
+                : 'text-text-secondary hover:text-text-primary'
+            )}
+          >
+            {intl.formatMessage(i18n.toolDetails)}
+          </button>
         )}
       </div>
-    </ToolCallExpandable>
+      <div className="space-y-3 px-3 pb-3 pt-1 text-text-primary">
+        {tab === 'details' && hasDetails ? (
+          <ToolDetailsContent toolCall={toolCall} />
+        ) : (
+          results.map((result, index) => (
+            <ToolResultContent key={index} toolCall={toolCall} result={result} />
+          ))
+        )}
+      </div>
+    </div>
   );
 }
 

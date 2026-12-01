@@ -177,6 +177,8 @@ export interface FileChangeCardProps {
   defaultExpanded?: boolean;
   error?: string;
   className?: string;
+  /** Localized action/file-kind prefix, e.g. "编辑 JS". */
+  titlePrefix?: string;
 }
 
 /** 文件变更卡片：类型图标 + 路径 + 增删行数；展开是带行号的红绿 diff。 */
@@ -187,6 +189,7 @@ export const FileChangeCard: React.FC<FileChangeCardProps> = ({
   defaultExpanded = false,
   error,
   className,
+  titlePrefix,
 }) => {
   const [expanded, setExpanded] = useState(defaultExpanded);
   const rows = useMemo(() => diffLines(before, after), [before, after]);
@@ -202,6 +205,9 @@ export const FileChangeCard: React.FC<FileChangeCardProps> = ({
         className="flex w-full items-center gap-2 px-3 py-2 text-left transition-colors hover:bg-background-secondary"
       >
         <FileTypeIcon path={path} />
+        {titlePrefix ? (
+          <span className="shrink-0 text-xs font-medium text-text-primary">{titlePrefix}</span>
+        ) : null}
         <span className="min-w-0 flex-1 truncate font-mono text-xs text-text-primary" title={path}>
           {path}
         </span>
@@ -218,7 +224,7 @@ export const FileChangeCard: React.FC<FileChangeCardProps> = ({
       {error ? <p className="px-3 pb-2 text-xs text-text-danger">{error}</p> : null}
 
       {expanded ? (
-        <div className="max-h-[420px] overflow-auto border-t border-border-primary py-1">
+        <div className="max-h-[420px] overflow-auto rounded-md bg-background-secondary py-1">
           {rows.map((row, index) => (
             <div
               key={index}

@@ -54,7 +54,7 @@ export const GrepOutput: React.FC<GrepOutputProps> = ({ text, className }) => {
           >
             <span className="shrink-0 text-text-primary">{line.path}</span>
             <span className="shrink-0 text-text-tertiary">:{line.line}</span>
-            <span className="min-w-0 whitespace-pre-wrap break-all text-text-secondary">
+            <span className="min-w-0 whitespace-pre-wrap break-all text-text-primary">
               {line.text}
             </span>
           </div>

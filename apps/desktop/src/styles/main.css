@@ -567,6 +567,10 @@ pre:has(> code.bg-inline-code) {
   color: var(--color-text-primary);
 }
 
+.agent-message-bubble {
+  color: var(--color-text-primary);
+}
+
 .dark .user-message-bubble {
   --code-block-background: var(--color-background-secondary);
   background-color: var(--color-background-tertiary);

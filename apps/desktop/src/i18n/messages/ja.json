@@ -5671,5 +5671,26 @@
   },
   "sessionActionsHeader.cacheHitRate": {
     "defaultMessage": "キャッシュヒット率"
+  },
+  "toolCallWithResponse.actionShell": {
+    "defaultMessage": "コマンドを実行"
+  },
+  "toolCallWithResponse.actionEdit": {
+    "defaultMessage": "編集"
+  },
+  "toolCallWithResponse.actionWrite": {
+    "defaultMessage": "書き込み"
+  },
+  "toolCallWithResponse.actionRead": {
+    "defaultMessage": "読み取り"
+  },
+  "toolCallWithResponse.actionSearch": {
+    "defaultMessage": "検索"
+  },
+  "toolCallWithResponse.actionViewImage": {
+    "defaultMessage": "画像を表示"
+  },
+  "toolCallWithResponse.fileFallback": {
+    "defaultMessage": "ファイル"
   }
 }

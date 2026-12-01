@@ -10,7 +10,7 @@ function lineClass(line: string): string {
   if (dangerPattern.test(line)) return 'text-text-danger';
   if (warningPattern.test(line)) return 'text-text-warning';
   if (successPattern.test(line)) return 'text-text-success';
-  return 'text-text-secondary';
+  return 'text-text-primary';
 }
 
 export interface CommandOutputProps {

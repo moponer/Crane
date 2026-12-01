@@ -5671,5 +5671,26 @@
   },
   "sessionActionsHeader.cacheHitRate": {
     "defaultMessage": "캐시 적중률"
+  },
+  "toolCallWithResponse.actionShell": {
+    "defaultMessage": "명령 실행"
+  },
+  "toolCallWithResponse.actionEdit": {
+    "defaultMessage": "편집"
+  },
+  "toolCallWithResponse.actionWrite": {
+    "defaultMessage": "쓰기"
+  },
+  "toolCallWithResponse.actionRead": {
+    "defaultMessage": "읽기"
+  },
+  "toolCallWithResponse.actionSearch": {
+    "defaultMessage": "검색"
+  },
+  "toolCallWithResponse.actionViewImage": {
+    "defaultMessage": "이미지 보기"
+  },
+  "toolCallWithResponse.fileFallback": {
+    "defaultMessage": "파일"
   }
 }

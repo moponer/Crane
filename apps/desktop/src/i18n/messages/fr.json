@@ -5671,5 +5671,26 @@
   },
   "sessionActionsHeader.cacheHitRate": {
     "defaultMessage": "Taux de réussite du cache"
+  },
+  "toolCallWithResponse.actionShell": {
+    "defaultMessage": "Exécuter la commande"
+  },
+  "toolCallWithResponse.actionEdit": {
+    "defaultMessage": "Modifier"
+  },
+  "toolCallWithResponse.actionWrite": {
+    "defaultMessage": "Écrire"
+  },
+  "toolCallWithResponse.actionRead": {
+    "defaultMessage": "Lire"
+  },
+  "toolCallWithResponse.actionSearch": {
+    "defaultMessage": "Rechercher"
+  },
+  "toolCallWithResponse.actionViewImage": {
+    "defaultMessage": "Afficher l’image"
+  },
+  "toolCallWithResponse.fileFallback": {
+    "defaultMessage": "fichier"
   }
 }

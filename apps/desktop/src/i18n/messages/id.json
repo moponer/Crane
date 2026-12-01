@@ -5671,5 +5671,26 @@
   },
   "sessionActionsHeader.cacheHitRate": {
     "defaultMessage": "Rasio cache hit"
+  },
+  "toolCallWithResponse.actionShell": {
+    "defaultMessage": "Jalankan perintah"
+  },
+  "toolCallWithResponse.actionEdit": {
+    "defaultMessage": "Edit"
+  },
+  "toolCallWithResponse.actionWrite": {
+    "defaultMessage": "Tulis"
+  },
+  "toolCallWithResponse.actionRead": {
+    "defaultMessage": "Baca"
+  },
+  "toolCallWithResponse.actionSearch": {
+    "defaultMessage": "Cari"
+  },
+  "toolCallWithResponse.actionViewImage": {
+    "defaultMessage": "Lihat gambar"
+  },
+  "toolCallWithResponse.fileFallback": {
+    "defaultMessage": "file"
   }
 }
