@@ -2348,6 +2348,9 @@
   "memorySettings.loadFailed": {
     "defaultMessage": "Failed to load memories"
   },
+  "memorySettings.memoryDisabledNotice": {
+    "defaultMessage": "The memory extension is off, so the engine will not read or write these memories."
+  },
   "memorySettings.memoryExtension": {
     "defaultMessage": "Remember preferences"
   },

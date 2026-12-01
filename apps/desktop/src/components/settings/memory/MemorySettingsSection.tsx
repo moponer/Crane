@@ -179,6 +179,11 @@ const i18n = defineMessages({
       'Conflicts are reported only for explicit opposing claims; ambiguous wording is not guessed.',
   },
   auditFailed: { id: 'memorySettings.auditFailed', defaultMessage: 'Memory check failed' },
+  memoryDisabledNotice: {
+    id: 'memorySettings.memoryDisabledNotice',
+    defaultMessage:
+      'The memory extension is off, so the engine will not read or write these memories.',
+  },
   editEntry: { id: 'memorySettings.editEntry', defaultMessage: 'Edit' },
   deleteEntry: { id: 'memorySettings.deleteEntry', defaultMessage: 'Delete entry' },
   entryTags: { id: 'memorySettings.entryTags', defaultMessage: 'Tags' },
@@ -676,6 +681,12 @@ export default function MemorySettingsSection() {
           />
         </div>
       </div>
+
+      {extensionsList.some((ext) => ext.name === 'memory' && !ext.enabled) && (
+        <p className="rounded-md border border-border-primary bg-background-secondary px-3 py-2 text-xs text-text-secondary">
+          {intl.formatMessage(i18n.memoryDisabledNotice)}
+        </p>
+      )}
 
       <section className="space-y-3 rounded-lg border border-border-primary p-4">
         <h3 className="text-sm font-medium text-text-primary">

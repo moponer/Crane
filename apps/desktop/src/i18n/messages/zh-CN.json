@@ -5669,5 +5669,8 @@
   },
   "memoryEpisodes.updated": {
     "defaultMessage": "情景记忆已更新"
+  },
+  "memorySettings.memoryDisabledNotice": {
+    "defaultMessage": "记忆扩展当前关闭，引擎不会读取或写入这些记忆。"
   }
 }

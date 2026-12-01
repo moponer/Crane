@@ -5632,5 +5632,8 @@
   },
   "memoryEpisodes.updated": {
     "defaultMessage": "Episode updated"
+  },
+  "memorySettings.memoryDisabledNotice": {
+    "defaultMessage": "The memory extension is off, so the engine will not read or write these memories."
   }
 }
