@@ -106,6 +106,9 @@ export class HintsFileAccess {
       if (metadata.isSymbolicLink() || !metadata.isFile()) return false;
       const handle = await fs.open(filePath, fsSync.constants.O_WRONLY | noFollow);
       try {
+        // Windows rejects O_TRUNC without O_CREAT here; truncate separately so
+        // a shorter hint cannot leave the previous tail behind.
+        await handle.truncate(0);
         await handle.writeFile(content, 'utf8');
         return true;
       } finally {

@@ -188,6 +188,9 @@ export class GlobalHintsFileAccess {
         0o666
       );
       try {
+        // Windows rejects O_TRUNC without O_CREAT; truncate explicitly so a
+        // shorter hint cannot leave the previous tail behind.
+        await handle.truncate(0);
         await handle.writeFile(content, 'utf8');
         return true;
       } finally {

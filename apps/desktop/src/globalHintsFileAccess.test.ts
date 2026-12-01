@@ -42,6 +42,15 @@ describe('GlobalHintsFileAccess', () => {
     });
   });
 
+  it('truncates existing content when the new hint is shorter', async () => {
+    expect(await access.write('hints', 'a long global hint that must not leave a tail behind')).toBe(
+      true
+    );
+    expect(await access.write('hints', 'short')).toBe(true);
+    expect(await fs.readFile(path.join(configRoot, 'config', '.cranehints'), 'utf8')).toBe('short');
+    expect(await access.read('hints')).toMatchObject({ file: 'short', found: true });
+  });
+
   it('prefers .cranehints over legacy .goosehints', async () => {
     const configDir = path.join(configRoot, 'config');
     await fs.mkdir(configDir, { recursive: true });

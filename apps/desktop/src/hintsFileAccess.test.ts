@@ -39,6 +39,13 @@ describe('HintsFileAccess', () => {
     expect(result.filePath).toBe(path.join(await fs.realpath(temp), '.goosehints'));
   });
 
+  it('truncates existing content when the new hint is shorter', async () => {
+    expect(await access.write(temp, 'a long hint that must not leave a tail behind')).toBe(true);
+    expect(await access.write(temp, 'short')).toBe(true);
+    expect(await fs.readFile(path.join(temp, '.cranehints'), 'utf8')).toBe('short');
+    expect((await access.read(temp)).file).toBe('short');
+  });
+
   it('rejects a symbolic link that escapes the directory', async () => {
     await fs.writeFile(path.join(temp, 'secret'), 'secret', 'utf8');
     await fs.symlink('secret', path.join(temp, '.cranehints'));
