@@ -158,38 +158,61 @@ export default function ScreenshotOverlay() {
   } | null>(null);
   const hoverQueryRef = useRef(0);
   const hoverSeqRef = useRef(0);
+  const payloadSeqRef = useRef(0);
+  const readySentRef = useRef(false);
   const themeColors = useMemo(() => readThemeColors(), []);
 
-  // Load the frozen frame from the main process.
+  const applyPayload = useCallback((nextPayload: ScreenshotDisplayPayload | null) => {
+    const sequence = ++payloadSeqRef.current;
+    setLoadError(null);
+    setImageReady(false);
+    setSelection(null);
+    setAnnotations([]);
+    setRedoStack([]);
+    setTool('select');
+    setTextDraft(null);
+    setHoverWindow(null);
+    imageRef.current = null;
+    readySentRef.current = false;
+
+    if (!nextPayload) {
+      setPayload(null);
+      return;
+    }
+
+    setPayload(nextPayload);
+    const image = new Image();
+    image.onload = () => {
+      if (payloadSeqRef.current !== sequence) return;
+      imageRef.current = image;
+      setImageReady(true);
+    };
+    image.onerror = () => {
+      if (payloadSeqRef.current === sequence) setLoadError('image-load-failed');
+    };
+    image.src = nextPayload.imageDataUrl;
+  }, []);
+
+  // Load the frozen frame from the main process, and listen for new frames from
+  // prewarmed overlays.
   useEffect(() => {
     let cancelled = false;
     window.electron.screenshot
       .getPayload()
       .then((nextPayload) => {
-        if (cancelled) return;
-        if (!nextPayload) {
-          setLoadError('no-payload');
-          return;
-        }
-        setPayload(nextPayload);
-        const image = new Image();
-        image.onload = () => {
-          if (cancelled) return;
-          imageRef.current = image;
-          setImageReady(true);
-        };
-        image.onerror = () => {
-          if (!cancelled) setLoadError('image-load-failed');
-        };
-        image.src = nextPayload.imageDataUrl;
+        if (!cancelled) applyPayload(nextPayload);
       })
       .catch((error: unknown) => {
         if (!cancelled) setLoadError(error instanceof Error ? error.message : String(error));
       });
+    const unsubscribe = window.electron.screenshot.onPayload((nextPayload) => {
+      applyPayload(nextPayload);
+    });
     return () => {
       cancelled = true;
+      unsubscribe();
     };
-  }, []);
+  }, [applyPayload]);
 
   // Preselect the window under the cursor so the common case (grab a window)
   // does not require dragging a region first. Manual selection still works.
@@ -317,6 +340,13 @@ export default function ScreenshotOverlay() {
       ctx.strokeRect(hoverWindow.x, hoverWindow.y, hoverWindow.width, hoverWindow.height);
       ctx.restore();
     }
+
+    if (imageReady && !readySentRef.current) {
+      readySentRef.current = true;
+      // Give the compositor one frame to present the painted canvas before the
+      // main process shows the window; otherwise the first visible frame is black.
+      setTimeout(() => window.electron.screenshot.ready(), 30);
+    }
   }, [annotations, draftAnnotation, hoverWindow, imageReady, liveSelection, payload, themeColors]);
 
   const pointFromEvent = useCallback((event: React.PointerEvent<HTMLCanvasElement>): Point => {
@@ -431,11 +461,6 @@ export default function ScreenshotOverlay() {
         event.preventDefault();
         if (textDraft) {
           setTextDraft(null);
-        } else if (selection) {
-          setSelection(null);
-          setAnnotations([]);
-          setRedoStack([]);
-          setTool('select');
         } else {
           cancel();
         }

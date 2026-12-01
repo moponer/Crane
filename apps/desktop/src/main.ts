@@ -78,6 +78,7 @@ import {
   startScreenshotCapture,
   isScreenshotWindow,
   warmUpScreenshotCapture,
+  prewarmScreenshotOverlays,
 } from './screenshot/main';
 
 // 图标目录候选（按优先级）：打包后 extraResource 落在 resources/images；
@@ -2975,6 +2976,8 @@ async function appMain() {
     shouldHideWindowsOnCapture: () => getSettings().hideWindowOnScreenshot,
   });
   void warmUpScreenshotCapture();
+  // Let the main window paint before mounting hidden overlay renderers.
+  setTimeout(() => prewarmScreenshotOverlays(), 1500);
 
   session.defaultSession.webRequest.onBeforeSendHeaders((details, callback) => {
     details.requestHeaders['Origin'] = 'http://localhost:5173';

@@ -47,8 +47,10 @@ interface ScreenshotControllerOptions {
 
 let options: ScreenshotControllerOptions | null = null;
 let overlays: BrowserWindow[] = [];
+let overlayByDisplayId = new Map<number, BrowserWindow>();
 let payloadByWindowId = new Map<number, ScreenshotDisplayPayload>();
 let captureInFlight = false;
+let focusOnReadyWindowId: number | null = null;
 
 /** Native dialogs follow the UI language; the rest of the app covers more locales. */
 function t(zh: string, en: string): string {
@@ -62,12 +64,31 @@ export function isScreenshotWindow(window: BrowserWindow): boolean {
 
 /** True while the overlay is up; used by callers that need to avoid double-trigger. */
 export function isScreenshotActive(): boolean {
-  return overlays.some((window) => !window.isDestroyed());
+  return overlays.some((window) => !window.isDestroyed() && window.isVisible());
 }
 
 export function initScreenshotController(controllerOptions: ScreenshotControllerOptions): void {
   options = controllerOptions;
   registerIpc();
+  screen.on('display-added', (_event, display) => {
+    if (options && !overlayByDisplayId.has(display.id)) createOverlayWindow(display);
+  });
+  screen.on('display-removed', (_event, display) => {
+    const window = overlayByDisplayId.get(display.id);
+    if (window && !window.isDestroyed()) window.destroy();
+  });
+}
+
+/**
+ * Create one hidden overlay per display ahead of time. The renderer bundle and
+ * the screenshot route are then already loaded when the hotkey fires; capture
+ * only has to send the fresh frame and show the window.
+ */
+export function prewarmScreenshotOverlays(): void {
+  if (!options) return;
+  for (const display of screen.getAllDisplays()) {
+    if (!overlayByDisplayId.has(display.id)) createOverlayWindow(display);
+  }
 }
 
 /**
@@ -95,6 +116,16 @@ function registerIpc(): void {
     const windowId = BrowserWindow.fromWebContents(event.sender)?.id;
     if (windowId === undefined) return null;
     return payloadByWindowId.get(windowId) ?? null;
+  });
+
+  ipcMain.on('screenshot:ready', (event) => {
+    const window = BrowserWindow.fromWebContents(event.sender);
+    if (!window || window.isDestroyed() || !isScreenshotWindow(window)) return;
+    window.show();
+    if (focusOnReadyWindowId === window.id) {
+      window.focus();
+      focusOnReadyWindowId = null;
+    }
   });
 
   ipcMain.handle('screenshot:window-at', async (event, point: { x: number; y: number } | null) => {
@@ -216,8 +247,12 @@ export async function startScreenshotCapture(): Promise<void> {
   if (isScreenshotActive()) {
     const cursorDisplay = screen.getDisplayNearestPoint(screen.getCursorScreenPoint());
     const existing =
-      overlays.find((window) => !window.isDestroyed() && window.getBounds().x === cursorDisplay.bounds.x) ??
-      overlays.find((window) => !window.isDestroyed());
+      overlays.find(
+        (window) =>
+          !window.isDestroyed() &&
+          window.isVisible() &&
+          window.getBounds().x === cursorDisplay.bounds.x
+      ) ?? overlays.find((window) => !window.isDestroyed() && window.isVisible());
     existing?.focus();
     return;
   }
@@ -268,6 +303,7 @@ export async function startScreenshotCapture(): Promise<void> {
     const displays = screen.getAllDisplays();
     const primaryId = screen.getPrimaryDisplay().id;
     const cursorPoint = screen.getCursorScreenPoint();
+    const cursorDisplay = screen.getDisplayNearestPoint(cursorPoint);
     const captures = await Promise.all(
       displays.map(async (display) => {
         const thumbnailSize = {
@@ -284,18 +320,35 @@ export async function startScreenshotCapture(): Promise<void> {
             sources.find((candidate) => candidate.display_id === String(display.id)) ??
             (displays.length === 1 ? sources[0] : undefined);
           if (!source || source.thumbnail.isEmpty()) return null;
-          const dataUrl = source.thumbnail.toDataURL();
-          // Create each overlay as soon as its display is ready so the first
-          // frame appears without waiting for every monitor to finish.
-          const window = createOverlayWindow(display, {
+          const payload: ScreenshotDisplayPayload = {
             displayId: display.id,
             bounds: display.bounds,
             scaleFactor: display.scaleFactor,
-            imageDataUrl: dataUrl,
+            imageDataUrl: source.thumbnail.toDataURL(),
             cursor: cursorPoint,
             isPrimary: display.id === primaryId,
-          });
-          overlays.push(window);
+          };
+          // Prewarmed overlays are already loaded; just hand them the new frame
+          // and let the renderer show the window once the image is painted.
+          const window = overlayByDisplayId.get(display.id) ?? createOverlayWindow(display);
+          payloadByWindowId.set(window.id, payload);
+          if (display.id === cursorDisplay.id) {
+            focusOnReadyWindowId = window.id;
+          }
+          const send = () => {
+            if (!window.isDestroyed()) {
+              window.webContents.send('screenshot:payload', payload);
+            }
+          };
+          if (window.webContents.isLoadingMainFrame()) {
+            window.webContents.once('did-finish-load', send);
+          } else {
+            send();
+          }
+          // Never leave the user with an invisible capture if the renderer fails.
+          setTimeout(() => {
+            if (!window.isDestroyed() && !window.isVisible()) window.show();
+          }, 2000);
           return window;
         } catch (error) {
           console.error('[Screenshot] failed to capture display', display.id, error);
@@ -313,12 +366,6 @@ export async function startScreenshotCapture(): Promise<void> {
       );
       return;
     }
-
-    // Focus the overlay on the display the user is pointing at.
-    const cursorDisplay = screen.getDisplayNearestPoint(cursorPoint);
-    const focusedOverlay =
-      overlays.find((window) => window.getBounds().x === cursorDisplay.bounds.x) ?? overlays[0];
-    focusedOverlay?.focus();
   } finally {
     for (const window of hiddenWindows) {
       if (!window.isDestroyed()) window.showInactive();
@@ -327,10 +374,7 @@ export async function startScreenshotCapture(): Promise<void> {
   }
 }
 
-function createOverlayWindow(
-  display: Display,
-  payload: ScreenshotDisplayPayload
-): BrowserWindow {
+function createOverlayWindow(display: Display): BrowserWindow {
   if (!options) throw new Error('screenshot controller not initialized');
 
   const window = new BrowserWindow({
@@ -347,18 +391,21 @@ function createOverlayWindow(
     fullscreenable: false,
     skipTaskbar: true,
     hasShadow: false,
-    backgroundColor: '#000000',
+    backgroundColor: '#00000000',
+    transparent: true,
     enableLargerThanScreen: true,
     webPreferences: {
       preload: options.preloadPath,
       nodeIntegration: false,
       contextIsolation: true,
       partition: 'persist:goose',
+      backgroundThrottling: false,
       additionalArguments: [JSON.stringify(options.getBaseAdditionalArguments())],
     },
   });
 
-  payloadByWindowId.set(window.id, payload);
+  overlays.push(window);
+  overlayByDisplayId.set(display.id, window);
 
   window.setAlwaysOnTop(true, 'screen-saver');
   window.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
@@ -366,11 +413,6 @@ function createOverlayWindow(
   const url = options.getAppUrl();
   url.hash = `/screenshot?displayId=${display.id}`;
   void window.loadURL(url.toString());
-
-  window.once('ready-to-show', () => {
-    window.show();
-    window.focus();
-  });
 
   window.webContents.on('did-fail-load', (_event, code, description) => {
     console.error('[Screenshot] overlay failed to load', code, description);
@@ -380,17 +422,21 @@ function createOverlayWindow(
   window.on('closed', () => {
     payloadByWindowId.delete(window.id);
     overlays = overlays.filter((candidate) => candidate.id !== window.id);
+    if (overlayByDisplayId.get(display.id) === window) {
+      overlayByDisplayId.delete(display.id);
+    }
   });
 
   return window;
 }
 
 function closeOverlays(): void {
-  const current = overlays;
-  overlays = [];
   payloadByWindowId.clear();
-  for (const window of current) {
-    if (!window.isDestroyed()) window.destroy();
+  focusOnReadyWindowId = null;
+  for (const window of overlays) {
+    if (window.isDestroyed()) continue;
+    window.webContents.send('screenshot:payload', null);
+    window.hide();
   }
 }
 

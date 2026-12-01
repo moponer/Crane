@@ -271,10 +271,8 @@ export default function ToolCallWithResponse({
     <>
       <div
         className={cn(
-          'w-full text-sm font-sans rounded-xl overflow-hidden border shadow-sm',
-          showInlineApproval
-            ? 'border-border-warning/70 bg-background-primary'
-            : 'border-border-primary'
+          'w-full text-sm font-sans rounded-xl overflow-hidden shadow-sm',
+          showInlineApproval && 'border border-border-warning/70 bg-background-primary'
         )}
       >
         <ToolCallView

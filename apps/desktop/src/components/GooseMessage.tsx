@@ -184,7 +184,7 @@ function GooseMessage({
         {toolRequests.length > 0 && (
           <div className={cn(displayText && 'mt-2')}>
             <div className="relative flex flex-col w-full group">
-              <div className="flex flex-col gap-3">
+              <div className="flex flex-col gap-2">
                 {toolRequests.map((toolRequest, toolIndex) => {
                   const toolState = toolStates[toolIndex];
                   const hasResponse = toolState.response !== undefined;
@@ -226,14 +226,6 @@ function GooseMessage({
                 >
                   {!isStreaming && !hideTimestamp && timestamp}
                 </div>
-                {!isStreaming && hasMessageDetails && (
-                  <div className="pt-1 transition-all duration-200 opacity-0 group-hover:opacity-100 -translate-y-4 group-hover:translate-y-0">
-                    <MessageUsageStats
-                      usage={message.metadata.usage}
-                      operationLogs={message.metadata.operationLogs}
-                    />
-                  </div>
-                )}
               </div>
             </div>
           </div>

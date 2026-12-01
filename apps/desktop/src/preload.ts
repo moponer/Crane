@@ -202,6 +202,10 @@ type ElectronAPI = {
   screenshot: {
     /** Frozen-frame payload for the overlay window that is asking. */
     getPayload: () => Promise<ScreenshotDisplayPayload | null>;
+    onPayload: (
+      callback: (payload: ScreenshotDisplayPayload | null) => void
+    ) => () => void;
+    ready: () => void;
     /** Send the cropped image back for clipboard/save handling. */
     complete: (
       request: ScreenshotCompleteRequest
@@ -398,6 +402,13 @@ const electronAPI: ElectronAPI = {
   },
   screenshot: {
     getPayload: () => ipcRenderer.invoke('screenshot:get-payload'),
+    onPayload: (callback) => {
+      const listener = (_event: Electron.IpcRendererEvent, payload: ScreenshotDisplayPayload | null) =>
+        callback(payload);
+      ipcRenderer.on('screenshot:payload', listener);
+      return () => ipcRenderer.removeListener('screenshot:payload', listener);
+    },
+    ready: () => ipcRenderer.send('screenshot:ready'),
     complete: (request) => ipcRenderer.invoke('screenshot:complete', request),
     cancel: () => ipcRenderer.send('screenshot:cancel'),
     start: () => ipcRenderer.send('screenshot:start'),
