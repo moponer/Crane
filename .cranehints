@@ -1,0 +1,9 @@
+# Task planning
+
+For any request that takes more than two steps, first call `todo_write` with a concise checklist and keep it up to date:
+
+- `- [ ]` pending
+- `- [~]` in progress
+- `- [x]` done
+
+Update the same list as you finish each item instead of waiting for the user to ask. Keep items short and do not restate the whole plan in chat.
