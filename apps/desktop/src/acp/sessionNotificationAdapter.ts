@@ -106,6 +106,17 @@ function applyAcpSessionNotification(
 
       return changes;
     }
+    case 'current_mode_update':
+      return [{ type: 'sessionInfo', gooseMode: update.currentModeId }];
+    case 'config_option_update': {
+      const modeOption = update.configOptions.find(
+        (option) => option.category === 'mode' && option.type === 'select'
+      );
+      if (modeOption?.type === 'select') {
+        return [{ type: 'sessionInfo', gooseMode: modeOption.currentValue }];
+      }
+      return [];
+    }
     case 'usage_update':
       return [];
     default:

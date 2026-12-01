@@ -1171,4 +1171,65 @@ describe('createAcpSessionNotificationAdapter', () => {
       expect(changes).toEqual([]);
     });
   });
+
+  describe('permission mode updates', () => {
+    it('maps current_mode_update to a session goose mode', () => {
+      const adapter = createAcpSessionNotificationAdapter();
+      const changes = adapter.apply(
+        acpUpdate({ sessionUpdate: 'current_mode_update', currentModeId: 'approve' })
+      );
+
+      expect(changes).toEqual([{ type: 'sessionInfo', gooseMode: 'approve' }]);
+    });
+
+    it('reads the mode value from config_option_update', () => {
+      const adapter = createAcpSessionNotificationAdapter();
+      const changes = adapter.apply(
+        acpUpdate({
+          sessionUpdate: 'config_option_update',
+          configOptions: [
+            {
+              id: 'model',
+              name: 'Model',
+              category: 'model',
+              type: 'select',
+              currentValue: 'gpt-4',
+              options: [],
+            },
+            {
+              id: 'mode',
+              name: 'Mode',
+              category: 'mode',
+              type: 'select',
+              currentValue: 'smart_approve',
+              options: [],
+            },
+          ],
+        })
+      );
+
+      expect(changes).toEqual([{ type: 'sessionInfo', gooseMode: 'smart_approve' }]);
+    });
+
+    it('ignores config_option_update without a mode option', () => {
+      const adapter = createAcpSessionNotificationAdapter();
+      const changes = adapter.apply(
+        acpUpdate({
+          sessionUpdate: 'config_option_update',
+          configOptions: [
+            {
+              id: 'model',
+              name: 'Model',
+              category: 'model',
+              type: 'select',
+              currentValue: 'gpt-4',
+              options: [],
+            },
+          ],
+        })
+      );
+
+      expect(changes).toEqual([]);
+    });
+  });
 });

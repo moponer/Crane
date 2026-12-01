@@ -668,6 +668,12 @@ function applyChatStateChanges(entry: StoreEntry, changes: AcpChatStateChange[])
         if (change.activeRunId !== undefined) {
           entry.activeRunId = change.activeRunId;
         }
+        if (change.gooseMode && entry.session) {
+          entry.session = {
+            ...entry.session,
+            goose_mode: change.gooseMode as Session['goose_mode'],
+          };
+        }
         break;
       case 'localSteerConfirmed':
         if (!entry.pendingLocalSteerMessageIds.delete(change.messageId)) {
