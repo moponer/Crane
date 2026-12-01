@@ -5535,13 +5535,13 @@
     "defaultMessage": "Category \"{category}\" is empty."
   },
   "memorySettings.auditExpiryDays": {
-    "defaultMessage": "Stale after (days)"
+    "defaultMessage": "Luput selepas (hari)"
   },
   "memorySettings.auditFailed": {
     "defaultMessage": "Memory check failed"
   },
   "memorySettings.auditNote": {
-    "defaultMessage": "Expiry uses first-seen time from a sidecar file; goose memory files are not changed."
+    "defaultMessage": "Luput menggunakan masa pertama kali dilihat daripada fail sidecar; fail memori goose tidak diubah."
   },
   "memorySettings.auditRun": {
     "defaultMessage": "Run check"
@@ -5550,7 +5550,7 @@
     "defaultMessage": "Category \"{category}\" has {count} very short entries."
   },
   "memorySettings.auditStaleMemory": {
-    "defaultMessage": "Category \"{category}\" has {count} entries older than {days} days."
+    "defaultMessage": "Kategori \"{category}\" mempunyai {count} entri yang lebih lama daripada {days} hari."
   },
   "memorySettings.auditTitle": {
     "defaultMessage": "Memory check"
@@ -5563,5 +5563,17 @@
   },
   "scheduleModal.autoModeHint": {
     "defaultMessage": "Jalan berjadual sentiasa berjalan secara autonomi; gesaan kelulusan dilangkau."
+  },
+  "contextXray.autoCompactAt": {
+    "defaultMessage": "Pemadatan automatik pada {tokens} token"
+  },
+  "contextXray.beforeAutoCompact": {
+    "defaultMessage": "{tokens} token sebelum pemadatan automatik"
+  },
+  "contextXray.remaining": {
+    "defaultMessage": "Baki"
+  },
+  "contextXray.remainingValue": {
+    "defaultMessage": "{tokens} token · {percent} tetingkap"
   }
 }

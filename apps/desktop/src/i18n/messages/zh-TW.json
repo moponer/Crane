@@ -5600,5 +5600,17 @@
   },
   "scheduleModal.autoModeHint": {
     "defaultMessage": "排程工作階段一律以全自動模式執行，不會顯示核准提示。"
+  },
+  "contextXray.autoCompactAt": {
+    "defaultMessage": "{tokens} 個詞元時自動壓縮"
+  },
+  "contextXray.beforeAutoCompact": {
+    "defaultMessage": "距離自動壓縮還有 {tokens} 個詞元"
+  },
+  "contextXray.remaining": {
+    "defaultMessage": "剩餘"
+  },
+  "contextXray.remainingValue": {
+    "defaultMessage": "{tokens} 個詞元 · 佔視窗的 {percent}"
   }
 }

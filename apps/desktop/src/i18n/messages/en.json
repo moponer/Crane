@@ -353,8 +353,14 @@
   "contextWindowIndicator.open": {
     "defaultMessage": "{used} of {limit} tokens used. Show what is in the context window"
   },
+  "contextXray.autoCompactAt": {
+    "defaultMessage": "Auto-compact at {tokens} tokens"
+  },
   "contextXray.autoCompactionPending": {
     "defaultMessage": "Past the auto-compaction threshold: the conversation is compacted before the next request is sent."
+  },
+  "contextXray.beforeAutoCompact": {
+    "defaultMessage": "{tokens} tokens before auto-compaction"
   },
   "contextXray.category.additionalInstructions": {
     "defaultMessage": "Instructions & hints"
@@ -394,6 +400,12 @@
   },
   "contextXray.refresh": {
     "defaultMessage": "Refresh"
+  },
+  "contextXray.remaining": {
+    "defaultMessage": "Remaining"
+  },
+  "contextXray.remainingValue": {
+    "defaultMessage": "{tokens} tokens · {percent} of the window"
   },
   "contextXray.retry": {
     "defaultMessage": "Retry"

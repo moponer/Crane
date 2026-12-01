@@ -5535,13 +5535,13 @@
     "defaultMessage": "Category \"{category}\" is empty."
   },
   "memorySettings.auditExpiryDays": {
-    "defaultMessage": "Stale after (days)"
+    "defaultMessage": "Cũ sau (ngày)"
   },
   "memorySettings.auditFailed": {
     "defaultMessage": "Memory check failed"
   },
   "memorySettings.auditNote": {
-    "defaultMessage": "Expiry uses first-seen time from a sidecar file; goose memory files are not changed."
+    "defaultMessage": "Thời hạn dùng thời điểm phát hiện lần đầu trong tệp phụ; các tệp bộ nhớ goose không bị thay đổi."
   },
   "memorySettings.auditRun": {
     "defaultMessage": "Run check"
@@ -5550,7 +5550,7 @@
     "defaultMessage": "Category \"{category}\" has {count} very short entries."
   },
   "memorySettings.auditStaleMemory": {
-    "defaultMessage": "Category \"{category}\" has {count} entries older than {days} days."
+    "defaultMessage": "Danh mục \"{category}\" có {count} mục cũ hơn {days} ngày."
   },
   "memorySettings.auditTitle": {
     "defaultMessage": "Memory check"
@@ -5563,5 +5563,17 @@
   },
   "scheduleModal.autoModeHint": {
     "defaultMessage": "Các lần chạy theo lịch luôn chạy tự động; lời nhắc phê duyệt sẽ bị bỏ qua."
+  },
+  "contextXray.autoCompactAt": {
+    "defaultMessage": "Tự động nén tại {tokens} token"
+  },
+  "contextXray.beforeAutoCompact": {
+    "defaultMessage": "Còn {tokens} token trước khi tự động nén"
+  },
+  "contextXray.remaining": {
+    "defaultMessage": "Còn lại"
+  },
+  "contextXray.remainingValue": {
+    "defaultMessage": "{tokens} token · {percent} cửa sổ"
   }
 }

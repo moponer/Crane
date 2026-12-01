@@ -5535,13 +5535,13 @@
     "defaultMessage": "Category \"{category}\" is empty."
   },
   "memorySettings.auditExpiryDays": {
-    "defaultMessage": "Stale after (days)"
+    "defaultMessage": "Şu kadar gün sonra eski (gün)"
   },
   "memorySettings.auditFailed": {
     "defaultMessage": "Memory check failed"
   },
   "memorySettings.auditNote": {
-    "defaultMessage": "Expiry uses first-seen time from a sidecar file; goose memory files are not changed."
+    "defaultMessage": "Son kullanma, yan dosyada ilk görülme zamanına göre hesaplanır; goose bellek dosyaları değiştirilmez."
   },
   "memorySettings.auditRun": {
     "defaultMessage": "Run check"
@@ -5550,7 +5550,7 @@
     "defaultMessage": "Category \"{category}\" has {count} very short entries."
   },
   "memorySettings.auditStaleMemory": {
-    "defaultMessage": "Category \"{category}\" has {count} entries older than {days} days."
+    "defaultMessage": "\"{category}\" kategorisinde {days} günden eski {count} kayıt var."
   },
   "memorySettings.auditTitle": {
     "defaultMessage": "Memory check"
@@ -5563,5 +5563,17 @@
   },
   "scheduleModal.autoModeHint": {
     "defaultMessage": "Zamanlanmış çalıştırmalar her zaman otonom çalışır; onay istemleri atlanır."
+  },
+  "contextXray.autoCompactAt": {
+    "defaultMessage": "{tokens} belirteçte otomatik sıkıştır"
+  },
+  "contextXray.beforeAutoCompact": {
+    "defaultMessage": "Otomatik sıkıştırmaya {tokens} belirteç kaldı"
+  },
+  "contextXray.remaining": {
+    "defaultMessage": "Kalan"
+  },
+  "contextXray.remainingValue": {
+    "defaultMessage": "{tokens} belirteç · pencerenin {percent}"
   }
 }

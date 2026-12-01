@@ -5535,13 +5535,13 @@
     "defaultMessage": "Category \"{category}\" is empty."
   },
   "memorySettings.auditExpiryDays": {
-    "defaultMessage": "Stale after (days)"
+    "defaultMessage": "오래된 항목 기준(일)"
   },
   "memorySettings.auditFailed": {
     "defaultMessage": "Memory check failed"
   },
   "memorySettings.auditNote": {
-    "defaultMessage": "Expiry uses first-seen time from a sidecar file; goose memory files are not changed."
+    "defaultMessage": "만료는 사이드카 파일의 최초 확인 시각을 사용하며 goose 메모리 파일은 변경되지 않습니다."
   },
   "memorySettings.auditRun": {
     "defaultMessage": "Run check"
@@ -5550,7 +5550,7 @@
     "defaultMessage": "Category \"{category}\" has {count} very short entries."
   },
   "memorySettings.auditStaleMemory": {
-    "defaultMessage": "Category \"{category}\" has {count} entries older than {days} days."
+    "defaultMessage": "\"{category}\" 범주에 {days}일보다 오래된 항목이 {count}개 있습니다."
   },
   "memorySettings.auditTitle": {
     "defaultMessage": "Memory check"
@@ -5563,5 +5563,17 @@
   },
   "scheduleModal.autoModeHint": {
     "defaultMessage": "예약 실행은 항상 자동으로 실행되며 승인 요청은 건너뜁니다."
+  },
+  "contextXray.autoCompactAt": {
+    "defaultMessage": "{tokens} 토큰에서 자동 압축"
+  },
+  "contextXray.beforeAutoCompact": {
+    "defaultMessage": "자동 압축까지 {tokens} 토큰 남음"
+  },
+  "contextXray.remaining": {
+    "defaultMessage": "남음"
+  },
+  "contextXray.remainingValue": {
+    "defaultMessage": "{tokens} 토큰 · 창의 {percent}"
   }
 }

@@ -5600,5 +5600,17 @@
   },
   "scheduleModal.autoModeHint": {
     "defaultMessage": "定时任务始终以全自动模式运行，不会弹出审批提示。"
+  },
+  "contextXray.autoCompactAt": {
+    "defaultMessage": "{tokens} 个词元时自动压缩"
+  },
+  "contextXray.beforeAutoCompact": {
+    "defaultMessage": "距离自动压缩还有 {tokens} 个词元"
+  },
+  "contextXray.remaining": {
+    "defaultMessage": "剩余"
+  },
+  "contextXray.remainingValue": {
+    "defaultMessage": "{tokens} 个词元 · 占窗口的 {percent}"
   }
 }

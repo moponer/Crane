@@ -5535,13 +5535,13 @@
     "defaultMessage": "Category \"{category}\" is empty."
   },
   "memorySettings.auditExpiryDays": {
-    "defaultMessage": "Stale after (days)"
+    "defaultMessage": "古いとみなす日数（日）"
   },
   "memorySettings.auditFailed": {
     "defaultMessage": "Memory check failed"
   },
   "memorySettings.auditNote": {
-    "defaultMessage": "Expiry uses first-seen time from a sidecar file; goose memory files are not changed."
+    "defaultMessage": "有効期限はサイドカーファイルに記録された初回検出時刻で判定され、goose のメモリファイルは変更されません。"
   },
   "memorySettings.auditRun": {
     "defaultMessage": "Run check"
@@ -5550,7 +5550,7 @@
     "defaultMessage": "Category \"{category}\" has {count} very short entries."
   },
   "memorySettings.auditStaleMemory": {
-    "defaultMessage": "Category \"{category}\" has {count} entries older than {days} days."
+    "defaultMessage": "カテゴリ「{category}」に {days} 日より古いエントリが {count} 件あります。"
   },
   "memorySettings.auditTitle": {
     "defaultMessage": "Memory check"
@@ -5563,5 +5563,17 @@
   },
   "scheduleModal.autoModeHint": {
     "defaultMessage": "スケジュール実行は常に自動で行われ、承認プロンプトは表示されません。"
+  },
+  "contextXray.autoCompactAt": {
+    "defaultMessage": "{tokens} トークンで自動圧縮"
+  },
+  "contextXray.beforeAutoCompact": {
+    "defaultMessage": "自動圧縮まであと {tokens} トークン"
+  },
+  "contextXray.remaining": {
+    "defaultMessage": "残り"
+  },
+  "contextXray.remainingValue": {
+    "defaultMessage": "{tokens} トークン · ウィンドウの {percent}"
   }
 }

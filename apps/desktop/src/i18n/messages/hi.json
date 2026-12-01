@@ -5535,13 +5535,13 @@
     "defaultMessage": "Category \"{category}\" is empty."
   },
   "memorySettings.auditExpiryDays": {
-    "defaultMessage": "Stale after (days)"
+    "defaultMessage": "कितने दिनों बाद पुराना (दिन)"
   },
   "memorySettings.auditFailed": {
     "defaultMessage": "Memory check failed"
   },
   "memorySettings.auditNote": {
-    "defaultMessage": "Expiry uses first-seen time from a sidecar file; goose memory files are not changed."
+    "defaultMessage": "समाप्ति साइडकार फ़ाइल में पहली बार देखे गए समय पर आधारित है; goose मेमोरी फ़ाइलें नहीं बदली जाती हैं।"
   },
   "memorySettings.auditRun": {
     "defaultMessage": "Run check"
@@ -5550,7 +5550,7 @@
     "defaultMessage": "Category \"{category}\" has {count} very short entries."
   },
   "memorySettings.auditStaleMemory": {
-    "defaultMessage": "Category \"{category}\" has {count} entries older than {days} days."
+    "defaultMessage": "श्रेणी \"{category}\" में {count} प्रविष्टियाँ {days} दिनों से पुरानी हैं।"
   },
   "memorySettings.auditTitle": {
     "defaultMessage": "Memory check"
@@ -5563,5 +5563,17 @@
   },
   "scheduleModal.autoModeHint": {
     "defaultMessage": "निर्धारित रन हमेशा स्वायत्त रूप से चलते हैं; स्वीकृति संकेत छोड़ दिए जाते हैं।"
+  },
+  "contextXray.autoCompactAt": {
+    "defaultMessage": "{tokens} टोकन पर स्वतः संपीड़न"
+  },
+  "contextXray.beforeAutoCompact": {
+    "defaultMessage": "स्वतः संपीड़न से {tokens} टोकन पहले"
+  },
+  "contextXray.remaining": {
+    "defaultMessage": "शेष"
+  },
+  "contextXray.remainingValue": {
+    "defaultMessage": "{tokens} टोकन · विंडो का {percent}"
   }
 }

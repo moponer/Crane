@@ -5535,13 +5535,13 @@
     "defaultMessage": "Category \"{category}\" is empty."
   },
   "memorySettings.auditExpiryDays": {
-    "defaultMessage": "Stale after (days)"
+    "defaultMessage": "Obsoleto dopo (giorni)"
   },
   "memorySettings.auditFailed": {
     "defaultMessage": "Memory check failed"
   },
   "memorySettings.auditNote": {
-    "defaultMessage": "Expiry uses first-seen time from a sidecar file; goose memory files are not changed."
+    "defaultMessage": "La scadenza usa la prima data di rilevamento da un file sidecar; i file di memoria di goose non vengono modificati."
   },
   "memorySettings.auditRun": {
     "defaultMessage": "Run check"
@@ -5550,7 +5550,7 @@
     "defaultMessage": "Category \"{category}\" has {count} very short entries."
   },
   "memorySettings.auditStaleMemory": {
-    "defaultMessage": "Category \"{category}\" has {count} entries older than {days} days."
+    "defaultMessage": "La categoria \"{category}\" ha {count} voci più vecchie di {days} giorni."
   },
   "memorySettings.auditTitle": {
     "defaultMessage": "Memory check"
@@ -5563,5 +5563,17 @@
   },
   "scheduleModal.autoModeHint": {
     "defaultMessage": "Le esecuzioni pianificate sono sempre autonome; le richieste di approvazione vengono saltate."
+  },
+  "contextXray.autoCompactAt": {
+    "defaultMessage": "Compattazione automatica a {tokens} token"
+  },
+  "contextXray.beforeAutoCompact": {
+    "defaultMessage": "{tokens} token prima della compattazione automatica"
+  },
+  "contextXray.remaining": {
+    "defaultMessage": "Rimanente"
+  },
+  "contextXray.remainingValue": {
+    "defaultMessage": "{tokens} token · {percent} della finestra"
   }
 }

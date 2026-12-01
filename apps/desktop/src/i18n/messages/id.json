@@ -5535,13 +5535,13 @@
     "defaultMessage": "Category \"{category}\" is empty."
   },
   "memorySettings.auditExpiryDays": {
-    "defaultMessage": "Stale after (days)"
+    "defaultMessage": "Kedaluwarsa setelah (hari)"
   },
   "memorySettings.auditFailed": {
     "defaultMessage": "Memory check failed"
   },
   "memorySettings.auditNote": {
-    "defaultMessage": "Expiry uses first-seen time from a sidecar file; goose memory files are not changed."
+    "defaultMessage": "Kedaluwarsa memakai waktu pertama terlihat dari file sidecar; file memori goose tidak diubah."
   },
   "memorySettings.auditRun": {
     "defaultMessage": "Run check"
@@ -5550,7 +5550,7 @@
     "defaultMessage": "Category \"{category}\" has {count} very short entries."
   },
   "memorySettings.auditStaleMemory": {
-    "defaultMessage": "Category \"{category}\" has {count} entries older than {days} days."
+    "defaultMessage": "Kategori \"{category}\" memiliki {count} entri yang lebih lama dari {days} hari."
   },
   "memorySettings.auditTitle": {
     "defaultMessage": "Memory check"
@@ -5563,5 +5563,17 @@
   },
   "scheduleModal.autoModeHint": {
     "defaultMessage": "Proses terjadwal selalu berjalan otomatis; permintaan persetujuan dilewati."
+  },
+  "contextXray.autoCompactAt": {
+    "defaultMessage": "Pemadatan otomatis pada {tokens} token"
+  },
+  "contextXray.beforeAutoCompact": {
+    "defaultMessage": "{tokens} token sebelum pemadatan otomatis"
+  },
+  "contextXray.remaining": {
+    "defaultMessage": "Tersisa"
+  },
+  "contextXray.remainingValue": {
+    "defaultMessage": "{tokens} token · {percent} dari jendela"
   }
 }

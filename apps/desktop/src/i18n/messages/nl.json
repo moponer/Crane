@@ -5535,13 +5535,13 @@
     "defaultMessage": "Category \"{category}\" is empty."
   },
   "memorySettings.auditExpiryDays": {
-    "defaultMessage": "Stale after (days)"
+    "defaultMessage": "Verouderd na (dagen)"
   },
   "memorySettings.auditFailed": {
     "defaultMessage": "Memory check failed"
   },
   "memorySettings.auditNote": {
-    "defaultMessage": "Expiry uses first-seen time from a sidecar file; goose memory files are not changed."
+    "defaultMessage": "Veroudering gebruikt de eerste keer dat een item is gezien uit een sidecar-bestand; goose-geheugenbestanden worden niet gewijzigd."
   },
   "memorySettings.auditRun": {
     "defaultMessage": "Run check"
@@ -5550,7 +5550,7 @@
     "defaultMessage": "Category \"{category}\" has {count} very short entries."
   },
   "memorySettings.auditStaleMemory": {
-    "defaultMessage": "Category \"{category}\" has {count} entries older than {days} days."
+    "defaultMessage": "Categorie \"{category}\" heeft {count} items ouder dan {days} dagen."
   },
   "memorySettings.auditTitle": {
     "defaultMessage": "Memory check"
@@ -5563,5 +5563,17 @@
   },
   "scheduleModal.autoModeHint": {
     "defaultMessage": "Geplande uitvoeringen verlopen altijd autonoom; goedkeuringsprompts worden overgeslagen."
+  },
+  "contextXray.autoCompactAt": {
+    "defaultMessage": "Automatisch comprimeren bij {tokens} tokens"
+  },
+  "contextXray.beforeAutoCompact": {
+    "defaultMessage": "Nog {tokens} tokens tot automatische compressie"
+  },
+  "contextXray.remaining": {
+    "defaultMessage": "Resterend"
+  },
+  "contextXray.remainingValue": {
+    "defaultMessage": "{tokens} tokens · {percent} van het venster"
   }
 }
