@@ -5692,5 +5692,17 @@
   },
   "toolCallWithResponse.fileFallback": {
     "defaultMessage": "file"
+  },
+  "todoPanel.title": {
+    "defaultMessage": "Tugas"
+  },
+  "todoPanel.done": {
+    "defaultMessage": "selesai"
+  },
+  "todoPanel.active": {
+    "defaultMessage": "sedang berjalan"
+  },
+  "todoPanel.pending": {
+    "defaultMessage": "tertunda"
   }
 }

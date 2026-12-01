@@ -5692,5 +5692,17 @@
   },
   "toolCallWithResponse.fileFallback": {
     "defaultMessage": "archivo"
+  },
+  "todoPanel.title": {
+    "defaultMessage": "Tareas"
+  },
+  "todoPanel.done": {
+    "defaultMessage": "hechas"
+  },
+  "todoPanel.active": {
+    "defaultMessage": "en curso"
+  },
+  "todoPanel.pending": {
+    "defaultMessage": "pendientes"
   }
 }

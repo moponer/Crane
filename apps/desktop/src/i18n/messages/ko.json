@@ -5692,5 +5692,17 @@
   },
   "toolCallWithResponse.fileFallback": {
     "defaultMessage": "파일"
+  },
+  "todoPanel.title": {
+    "defaultMessage": "작업"
+  },
+  "todoPanel.done": {
+    "defaultMessage": "완료"
+  },
+  "todoPanel.active": {
+    "defaultMessage": "진행 중"
+  },
+  "todoPanel.pending": {
+    "defaultMessage": "대기 중"
   }
 }

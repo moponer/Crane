@@ -5729,5 +5729,17 @@
   },
   "toolCallWithResponse.fileFallback": {
     "defaultMessage": "檔案"
+  },
+  "todoPanel.title": {
+    "defaultMessage": "任務"
+  },
+  "todoPanel.done": {
+    "defaultMessage": "已完成"
+  },
+  "todoPanel.active": {
+    "defaultMessage": "進行中"
+  },
+  "todoPanel.pending": {
+    "defaultMessage": "待處理"
   }
 }

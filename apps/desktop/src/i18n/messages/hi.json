@@ -5692,5 +5692,17 @@
   },
   "toolCallWithResponse.fileFallback": {
     "defaultMessage": "फ़ाइल"
+  },
+  "todoPanel.title": {
+    "defaultMessage": "कार्य"
+  },
+  "todoPanel.done": {
+    "defaultMessage": "पूर्ण"
+  },
+  "todoPanel.active": {
+    "defaultMessage": "प्रगति पर"
+  },
+  "todoPanel.pending": {
+    "defaultMessage": "लंबित"
   }
 }

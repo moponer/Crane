@@ -5495,6 +5495,18 @@
   "toasts.copyError": {
     "defaultMessage": "Copy error"
   },
+  "todoPanel.active": {
+    "defaultMessage": "in progress"
+  },
+  "todoPanel.done": {
+    "defaultMessage": "done"
+  },
+  "todoPanel.pending": {
+    "defaultMessage": "pending"
+  },
+  "todoPanel.title": {
+    "defaultMessage": "Tasks"
+  },
   "toolApprovalButtons.allowOnce": {
     "defaultMessage": "Allow Once"
   },

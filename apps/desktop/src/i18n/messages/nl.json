@@ -5692,5 +5692,17 @@
   },
   "toolCallWithResponse.fileFallback": {
     "defaultMessage": "bestand"
+  },
+  "todoPanel.title": {
+    "defaultMessage": "Taken"
+  },
+  "todoPanel.done": {
+    "defaultMessage": "voltooid"
+  },
+  "todoPanel.active": {
+    "defaultMessage": "in uitvoering"
+  },
+  "todoPanel.pending": {
+    "defaultMessage": "openstaand"
   }
 }

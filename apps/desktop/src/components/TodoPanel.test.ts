@@ -1,0 +1,68 @@
+import { describe, expect, it } from 'vitest';
+import type { Message } from '../types/message';
+import { latestTodoContent, parseTodoContent } from './TodoPanel';
+
+function todoMessage(name: string, content: string | null): Message {
+  return {
+    role: 'assistant',
+    created: 0,
+    metadata: { userVisible: true, agentVisible: true },
+    content: [
+      {
+        type: 'toolRequest',
+        id: 'todo-1',
+        toolCall: {
+          status: 'success',
+          value: {
+            name,
+            arguments: content === null ? {} : { content },
+          },
+        },
+      },
+    ],
+  } as Message;
+}
+
+describe('parseTodoContent', () => {
+  it('maps checkboxes and emoji statuses', () => {
+    const items = parseTodoContent(
+      [
+        '# Plan',
+        '- [x] finished item',
+        '- [~] active item',
+        '- [ ] pending item',
+        '1. numbered pending',
+        '✅ emoji done',
+        '🔄 emoji active',
+      ].join('\n')
+    );
+
+    expect(items).toEqual([
+      { status: 'done', text: 'finished item' },
+      { status: 'active', text: 'active item' },
+      { status: 'pending', text: 'pending item' },
+      { status: 'pending', text: 'numbered pending' },
+      { status: 'done', text: 'emoji done' },
+      { status: 'active', text: 'emoji active' },
+    ]);
+  });
+
+  it('ignores empty content', () => {
+    expect(parseTodoContent('   \n\n')).toEqual([]);
+  });
+});
+
+describe('latestTodoContent', () => {
+  it('returns the newest todo_write content', () => {
+    const messages = [
+      todoMessage('todo__todo_write', '- [ ] first'),
+      todoMessage('developer__shell', 'ignored'),
+      todoMessage('todo__todo_write', '- [x] second'),
+    ];
+    expect(latestTodoContent(messages)).toBe('- [x] second');
+  });
+
+  it('returns null when no todo tool was called', () => {
+    expect(latestTodoContent([todoMessage('developer__shell', 'x')])).toBeNull();
+  });
+});

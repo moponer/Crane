@@ -5692,5 +5692,17 @@
   },
   "toolCallWithResponse.fileFallback": {
     "defaultMessage": "файл"
+  },
+  "todoPanel.title": {
+    "defaultMessage": "Задачи"
+  },
+  "todoPanel.done": {
+    "defaultMessage": "готово"
+  },
+  "todoPanel.active": {
+    "defaultMessage": "в работе"
+  },
+  "todoPanel.pending": {
+    "defaultMessage": "ожидает"
   }
 }

@@ -5692,5 +5692,17 @@
   },
   "toolCallWithResponse.fileFallback": {
     "defaultMessage": "dosya"
+  },
+  "todoPanel.title": {
+    "defaultMessage": "Görevler"
+  },
+  "todoPanel.done": {
+    "defaultMessage": "tamamlandı"
+  },
+  "todoPanel.active": {
+    "defaultMessage": "devam ediyor"
+  },
+  "todoPanel.pending": {
+    "defaultMessage": "bekliyor"
   }
 }

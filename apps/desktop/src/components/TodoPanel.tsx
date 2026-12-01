@@ -1,0 +1,157 @@
+import { useMemo, useState } from 'react';
+import { CheckCircle2, ChevronDown, Circle, CircleDot, ListTodo } from 'lucide-react';
+import { defineMessages, useIntl } from '../i18n';
+import { getToolRequests, type Message } from '../types/message';
+import { cn } from '../utils';
+
+const i18n = defineMessages({
+  title: { id: 'todoPanel.title', defaultMessage: 'Tasks' },
+  done: { id: 'todoPanel.done', defaultMessage: 'done' },
+  active: { id: 'todoPanel.active', defaultMessage: 'in progress' },
+  pending: { id: 'todoPanel.pending', defaultMessage: 'pending' },
+});
+
+export type TodoStatus = 'done' | 'active' | 'pending';
+
+export interface TodoItem {
+  status: TodoStatus;
+  text: string;
+}
+
+const CHECKBOX_RE = /^[-*]\s*\[([ xX~>\-.])\]\s*(.*)$/;
+const NUMBERED_RE = /^\d+[.)]\s*(.*)$/;
+const DONE_EMOJI_RE = /^(✅|✔️?|☑️?)\s*/;
+const ACTIVE_EMOJI_RE = /^(🔄|🚧|⏳|▶️?)\s*/;
+
+/** Parse the free-form todo_write content into rows with a coarse status. */
+export function parseTodoContent(content: string): TodoItem[] {
+  const items: TodoItem[] = [];
+  for (const rawLine of content.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#') || line.startsWith('//')) continue;
+
+    let status: TodoStatus = 'pending';
+    let text = line;
+
+    const checkbox = CHECKBOX_RE.exec(line);
+    if (checkbox) {
+      const mark = checkbox[1].toLowerCase();
+      status = mark === 'x' ? 'done' : mark === '~' || mark === '>' || mark === '-' ? 'active' : 'pending';
+      text = checkbox[2];
+    } else {
+      const numbered = NUMBERED_RE.exec(line);
+      if (numbered) {
+        text = numbered[1];
+      } else if (line.startsWith('- ') || line.startsWith('* ')) {
+        text = line.slice(2);
+      }
+      if (DONE_EMOJI_RE.test(text)) {
+        status = 'done';
+        text = text.replace(DONE_EMOJI_RE, '');
+      } else if (ACTIVE_EMOJI_RE.test(text)) {
+        status = 'active';
+        text = text.replace(ACTIVE_EMOJI_RE, '');
+      }
+    }
+
+    text = text.replace(/\*\*/g, '').trim();
+    if (text) items.push({ status, text });
+  }
+  return items;
+}
+
+/** Find the newest todo_write tool call in the conversation. */
+export function latestTodoContent(messages: Message[]): string | null {
+  for (let index = messages.length - 1; index >= 0; index -= 1) {
+    const requests = getToolRequests(messages[index]);
+    for (let requestIndex = requests.length - 1; requestIndex >= 0; requestIndex -= 1) {
+      const raw = requests[requestIndex].toolCall as unknown;
+      const wrapped =
+        raw && typeof raw === 'object' && (raw as { status?: unknown }).status === 'success'
+          ? (raw as { value?: unknown }).value
+          : raw;
+      if (!wrapped || typeof wrapped !== 'object') continue;
+      const call = wrapped as { name?: unknown; arguments?: unknown };
+      const name = typeof call.name === 'string' ? call.name : '';
+      if (!name.toLowerCase().includes('todo_write')) continue;
+      const args = call.arguments as Record<string, unknown> | undefined;
+      const content = args?.content;
+      if (typeof content === 'string' && content.trim()) return content;
+    }
+  }
+  return null;
+}
+
+export default function TodoPanel({ messages }: { messages: Message[] }) {
+  const intl = useIntl();
+  const content = useMemo(() => latestTodoContent(messages), [messages]);
+  const items = useMemo(() => (content ? parseTodoContent(content) : []), [content]);
+  const [open, setOpen] = useState(true);
+
+  if (items.length === 0) return null;
+
+  const done = items.filter((item) => item.status === 'done').length;
+  const active = items.filter((item) => item.status === 'active').length;
+  const pending = items.filter((item) => item.status === 'pending').length;
+
+  return (
+    <div className="mx-4 mb-2 shrink-0 overflow-hidden rounded-xl border border-border-primary bg-background-secondary/40">
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open}
+        className="flex w-full items-center gap-2 px-3 py-1.5 text-left transition-colors hover:bg-background-secondary/70"
+      >
+        <ListTodo className="size-3.5 shrink-0 text-text-secondary" />
+        <span className="text-xs font-medium text-text-primary">
+          {intl.formatMessage(i18n.title)}
+        </span>
+        <span className="min-w-0 truncate text-[11px] text-text-tertiary">
+          {done} {intl.formatMessage(i18n.done)} · {active} {intl.formatMessage(i18n.active)} ·{' '}
+          {pending} {intl.formatMessage(i18n.pending)}
+        </span>
+        <ChevronDown
+          className={cn(
+            'ml-auto size-3.5 shrink-0 text-text-tertiary transition-transform',
+            open && 'rotate-180'
+          )}
+        />
+      </button>
+
+      {open && (
+        <div className="max-h-36 space-y-1 overflow-auto px-3 pb-2">
+          {items.map((item, index) => {
+            const Icon =
+              item.status === 'done' ? CheckCircle2 : item.status === 'active' ? CircleDot : Circle;
+            return (
+              <div key={`${index}-${item.text}`} className="flex items-start gap-2 text-xs">
+                <Icon
+                  className={cn(
+                    'mt-0.5 size-3.5 shrink-0',
+                    item.status === 'done'
+                      ? 'text-text-success'
+                      : item.status === 'active'
+                        ? 'text-text-info'
+                        : 'text-text-tertiary'
+                  )}
+                />
+                <span
+                  className={cn(
+                    'min-w-0 break-words',
+                    item.status === 'done'
+                      ? 'text-text-tertiary line-through'
+                      : item.status === 'active'
+                        ? 'text-text-primary'
+                        : 'text-text-secondary'
+                  )}
+                >
+                  {item.text}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}

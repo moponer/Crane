@@ -8,6 +8,7 @@ import MessageList from './MessageList';
 import { MainPanelLayout } from './Layout/MainPanelLayout';
 import ChatInput from './ChatInput';
 import { ChatInputCard } from './ChatInputCard';
+import TodoPanel from './TodoPanel';
 import { SubagentSessionNotice } from './SubagentSessionNotice';
 import { Button } from './ui/button';
 import { ScrollArea, ScrollAreaHandle } from './ui/scroll-area';
@@ -557,12 +558,14 @@ export default function BaseChat({
             onRefresh={() => void refreshSession()}
           />
         ) : (
-          <ChatInputCard
-            className={cn(
-              'relative z-30 mx-4 mb-6 shrink-0',
-              !disableAnimation && 'animate-[fadein_400ms_ease-in_forwards]'
-            )}
-          >
+          <>
+            <TodoPanel messages={messages} />
+            <ChatInputCard
+              className={cn(
+                'relative z-30 mx-4 mb-6 shrink-0',
+                !disableAnimation && 'animate-[fadein_400ms_ease-in_forwards]'
+              )}
+            >
             <ChatInput
               inputRef={chatInputRef}
               sessionId={sessionId}
@@ -603,6 +606,7 @@ export default function BaseChat({
               onAppendQuoteConsumed={() => setPendingQuote(null)}
             />
           </ChatInputCard>
+          </>
         )}
       </MainPanelLayout>
     </div>
