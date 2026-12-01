@@ -6,6 +6,7 @@ import { Button } from './ui/button';
 import { ToolCallArguments, ToolCallArgumentValue } from './ToolCallArguments';
 import { FileChangeCard, extractEditChange } from './ui/file-change';
 import { CommandOutput } from './ui/command-output';
+import { GrepOutput } from './ui/grep-output';
 import MarkdownContent from './MarkdownContent';
 import {
   ToolRequestMessageContent,
@@ -897,6 +898,7 @@ function LiveOutputView({ output }: { output: string }) {
 function ToolResultView({ toolCall, result, isStartExpanded }: ToolResultViewProps) {
   const intl = useIntl();
   const isShell = toolCall.name.toLowerCase().includes('shell');
+  const isGrep = toolCall.name.toLowerCase().includes('grep');
   const hasText = (c: ContentBlock): c is ContentBlock & { text: string } =>
     'text' in c && typeof (c as Record<string, unknown>).text === 'string';
 
@@ -918,6 +920,8 @@ function ToolResultView({ toolCall, result, isStartExpanded }: ToolResultViewPro
         {hasText(result) &&
           (isShell ? (
             <CommandOutput text={result.text} />
+          ) : isGrep ? (
+            <GrepOutput text={result.text} />
           ) : (
             <pre className="font-mono text-xs whitespace-pre-wrap max-w-full overflow-x-auto">
               {result.text.trim()}
