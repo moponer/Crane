@@ -442,6 +442,23 @@ Another very long URL: https://www.example.com/very/long/path/with/many/segments
       expect(markdownContainer).toHaveClass('prose-a:break-all');
       expect(markdownContainer).toHaveClass('prose-a:overflow-wrap-anywhere');
     });
+
+    it('renders inline file paths as clickable preview links', async () => {
+      const { container } = renderWithIntl(
+        <MarkdownContent content="交接词在 `docs/notes/handoff/2026-12-01-handoff.md` 里。" />
+      );
+
+      const link = await waitFor(() => {
+        const element = container.querySelector<HTMLButtonElement>(
+          'button[title="docs/notes/handoff/2026-12-01-handoff.md"]'
+        );
+        expect(element).toBeInTheDocument();
+        return element as HTMLButtonElement;
+      });
+
+      expect(link).toHaveClass('text-info');
+      expect(link).toHaveClass('underline');
+    });
   });
 
   describe('KaTeX Math Rendering - singleDollarTextMath: false', () => {

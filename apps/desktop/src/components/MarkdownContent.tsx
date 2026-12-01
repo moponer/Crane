@@ -367,11 +367,12 @@ const MarkdownCode = memo(
     // a trailing newline, which inline code spans can never contain.
     const isBlockLevelCode = !inline && codeContent.endsWith('\n');
 
-    // 形如路径/文件名的内联代码：渲染为可点击的链接（绿色 + 下划线），
+    // 形如路径/文件名的内联代码：渲染为可点击的链接（蓝色 + 下划线），
     // 点击后在右侧预览面板打开。
+    // react-markdown v9+ 不再传 `inline`，块级代码以结尾换行区分。
     const trimmed = codeContent.trim();
     const isFilePath =
-      inline &&
+      !isBlockLevelCode &&
       /^(?:[A-Za-z]:[\\/]|\.{1,2}[\\/]|~[\\/]|[\w@.-]+[\\/])[\w\s.@#%+\-/\\]*\.(?:mdx?|txt|log|json|jsonc|ya?ml|toml|ini|env|css|scss|less|html?|xml|jsx?|mjs|cjs|tsx?|py|rs|go|java|c|h|cpp|hpp|cs|sh|bash|ps1|sql|graphql|vue|svelte|pdf|png|jpe?g|gif|webp|svg|bmp)$/i.test(
         trimmed
       );
