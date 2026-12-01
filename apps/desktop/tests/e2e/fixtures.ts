@@ -43,9 +43,12 @@ export const test = base.extend<GooseTestFixtures>({
 
       // Start the electron-forge process with Playwright remote debugging enabled
       // Use detached mode on Unix to create a process group we can kill together
-      appProcess = spawn('pnpm', ['run', 'start-gui'], {
+      const pnpmCommand = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm';
+      appProcess = spawn(pnpmCommand, ['run', 'start-gui'], {
         cwd: join(__dirname, '../..'),
         stdio: 'pipe',
+        // Windows cannot spawn .cmd shims directly without a shell.
+        shell: process.platform === 'win32',
         detached: process.platform !== 'win32',
         env: {
           ...process.env,
@@ -72,8 +75,9 @@ export const test = base.extend<GooseTestFixtures>({
       // Wait for the app to start and remote debugging to be available
       // Retry connection until it succeeds (app is ready) or timeout
       console.log(`Waiting for Electron app to start on port ${debugPort}...`);
-      const maxRetries = 100; // 100 retries * 100ms = 10 seconds max
-      const retryDelay = 100; // 100ms between retries
+      // start-gui first rebuilds the ACP client + i18n catalogs, so allow up to 150s.
+      const maxRetries = 600; // 600 retries * 250ms = 150 seconds max
+      const retryDelay = 250; // 250ms between retries
 
       for (let attempt = 1; attempt <= maxRetries; attempt++) {
         try {
