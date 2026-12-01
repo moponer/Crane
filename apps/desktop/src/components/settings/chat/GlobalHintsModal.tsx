@@ -53,11 +53,11 @@ const i18n = defineMessages({
   },
   placeholderHints: {
     id: 'globalHintsModal.placeholderHints',
-    defaultMessage: 'Enter global hints here...',
+    defaultMessage: 'Enter global hints here…',
   },
   placeholderAgents: {
     id: 'globalHintsModal.placeholderAgents',
-    defaultMessage: 'Enter AGENTS.md content here...',
+    defaultMessage: 'Enter AGENTS.md content here…',
   },
   savedSuccessfully: {
     id: 'globalHintsModal.savedSuccessfully',
@@ -69,7 +69,7 @@ const i18n = defineMessages({
   },
   saving: {
     id: 'globalHintsModal.saving',
-    defaultMessage: 'Saving...',
+    defaultMessage: 'Saving…',
   },
   save: {
     id: 'globalHintsModal.save',
@@ -85,7 +85,7 @@ const i18n = defineMessages({
   },
   loading: {
     id: 'globalHintsModal.loading',
-    defaultMessage: 'Loading...',
+    defaultMessage: 'Loading…',
   },
 });
 
@@ -178,6 +178,7 @@ export const GlobalHintsModal = ({
             <Button
               variant={file === 'hints' ? 'secondary' : 'outline'}
               size="sm"
+              aria-pressed={file === 'hints'}
               onClick={() => handleSelectFile('hints')}
             >
               <Globe className="size-4" />
@@ -186,6 +187,7 @@ export const GlobalHintsModal = ({
             <Button
               variant={file === 'agents' ? 'secondary' : 'outline'}
               size="sm"
+              aria-pressed={file === 'agents'}
               onClick={() => handleSelectFile('agents')}
             >
               <FileText className="size-4" />
@@ -196,7 +198,7 @@ export const GlobalHintsModal = ({
           <p className="text-sm text-text-secondary">{intl.formatMessage(i18n.helpText)}</p>
 
           {readError ? (
-            <div className="text-sm text-text-danger">
+            <div className="text-sm text-text-danger" role="alert">
               {intl.formatMessage(i18n.errorReading, { filePath, error: errorMessage(new Error(readError)) })}
             </div>
           ) : (
@@ -210,6 +212,7 @@ export const GlobalHintsModal = ({
               </div>
               <textarea
                 value={content}
+                aria-label={intl.formatMessage(file === 'hints' ? i18n.hintsLabel : i18n.agentsLabel)}
                 className="w-full h-80 border rounded-md p-2 text-sm resize-none bg-background-primary text-text-primary border-border-primary focus:outline-none focus:ring-2 focus:ring-blue-500"
                 onChange={(event) => setContent(event.target.value)}
                 placeholder={intl.formatMessage(placeholder)}
@@ -221,7 +224,7 @@ export const GlobalHintsModal = ({
 
         <DialogFooter>
           {saveSuccess && (
-            <span className="text-green-600 text-sm flex items-center gap-1 mr-auto">
+            <span className="text-green-600 text-sm flex items-center gap-1 mr-auto" role="status" aria-live="polite">
               <Check className="w-4 h-4" />
               {intl.formatMessage(i18n.savedSuccessfully)}
             </span>

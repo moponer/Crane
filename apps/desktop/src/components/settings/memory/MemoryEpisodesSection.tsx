@@ -119,17 +119,20 @@ export default function MemoryEpisodesSection({ scope }: { scope: Scope }) {
         <Input
           value={title}
           onChange={(event: ChangeEvent<HTMLInputElement>) => setTitle(event.target.value)}
+          aria-label={intl.formatMessage(i18n.titlePlaceholder)}
           placeholder={intl.formatMessage(i18n.titlePlaceholder)}
         />
         <Input
           value={tags}
           onChange={(event: ChangeEvent<HTMLInputElement>) => setTags(event.target.value)}
+          aria-label={intl.formatMessage(i18n.tagsPlaceholder)}
           placeholder={intl.formatMessage(i18n.tagsPlaceholder)}
         />
       </div>
       <textarea
         value={summary}
         onChange={(event: ChangeEvent<HTMLTextAreaElement>) => setSummary(event.target.value)}
+        aria-label={intl.formatMessage(i18n.summaryPlaceholder)}
         placeholder={intl.formatMessage(i18n.summaryPlaceholder)}
         rows={2}
         className="w-full rounded-md border border-border-primary bg-background-primary p-2 text-sm text-text-primary"

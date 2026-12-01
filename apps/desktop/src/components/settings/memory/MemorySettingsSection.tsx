@@ -417,6 +417,7 @@ export default function MemorySettingsSection() {
           <Switch
             checked={isExtensionEnabled('memory')}
             onCheckedChange={(checked) => void handleToggleExtension('memory', checked)}
+            aria-label={intl.formatMessage(i18n.memoryExtension)}
             variant="mono"
           />
         </div>
@@ -432,6 +433,7 @@ export default function MemorySettingsSection() {
           <Switch
             checked={isExtensionEnabled('chatrecall')}
             onCheckedChange={(checked) => void handleToggleExtension('chatrecall', checked)}
+            aria-label={intl.formatMessage(i18n.recallExtension)}
             variant="mono"
           />
         </div>
@@ -447,6 +449,7 @@ export default function MemorySettingsSection() {
           <Switch
             checked={autoSaveEpisodes}
             onCheckedChange={(checked) => void handleAutoSaveChange(checked)}
+            aria-label={intl.formatMessage(i18n.autoSaveEpisodes)}
             variant="mono"
           />
         </div>
@@ -459,13 +462,16 @@ export default function MemorySettingsSection() {
         <Input
           value={searchQuery}
           onChange={(event: ChangeEvent<HTMLInputElement>) => setSearchQuery(event.target.value)}
+          aria-label={intl.formatMessage(i18n.searchTitle)}
           placeholder={intl.formatMessage(i18n.searchPlaceholder)}
         />
         {searchQuery.trim() &&
           (searchResults.length === 0 ? (
-            <p className="text-sm text-text-secondary">{intl.formatMessage(i18n.searchEmpty)}</p>
+            <p className="text-sm text-text-secondary" role="status" aria-live="polite">
+              {intl.formatMessage(i18n.searchEmpty)}
+            </p>
           ) : (
-            <div className="space-y-2">
+            <div className="space-y-2" role="status" aria-live="polite">
               {searchResults.map((result) => (
                 <div
                   key={result.id}
@@ -549,6 +555,7 @@ export default function MemorySettingsSection() {
           onChange={(event: ChangeEvent<HTMLInputElement>) =>
             setNewCategory(event.target.value)
           }
+          aria-label={intl.formatMessage(i18n.categoryPlaceholder)}
           placeholder={intl.formatMessage(i18n.categoryPlaceholder)}
           className="max-w-xs"
         />
@@ -573,6 +580,7 @@ export default function MemorySettingsSection() {
               <button
                 key={category.name}
                 type="button"
+                aria-pressed={selected === category.name}
                 onClick={() => void selectCategory(category.name)}
                 className={`flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-sm hover:bg-background-tertiary ${
                   selected === category.name ? 'bg-background-tertiary' : ''
@@ -634,10 +642,11 @@ export default function MemorySettingsSection() {
               </div>
 
               <div className="space-y-1 border-t border-border-primary pt-3">
-                <label className="text-xs text-text-secondary">
+                <label htmlFor="memory-raw-editor" className="text-xs text-text-secondary">
                   {intl.formatMessage(i18n.raw)}
                 </label>
                 <textarea
+                  id="memory-raw-editor"
                   value={raw}
                   onChange={(event: ChangeEvent<HTMLTextAreaElement>) =>
                     setRaw(event.target.value)
