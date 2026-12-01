@@ -8,8 +8,8 @@
     "rustc": "1.99.0（engine/goose/rust-toolchain.toml 钉版）",
     "build_command": "cargo build --release -p goose-cli --bin goose --no-default-features --features \"rustls-tls,acp-http,scheduler,platform-apps,bundled-mcp,code-mode,tree-sitter,system-keyring,chat-recall,telemetry,otel,online-model-meta,live-voice\"",
     "build_excludes": "local-inference（需 LLVM/libclang 与 whisper bindgen）、aws-providers、update（goose 自更新）、cuda/vulkan",
-    "size_bytes": 144829952,
-    "sha256": "1652734933bca22231e4d369a04b1de844f499491b29de032a243c96422bc5e4",
+    "size_bytes": 144886272,
+    "sha256": "a8e58dc4682c41978a40a2dd40a9e5e4e6daaf71c06e27862fb4ef4c137aec82",
     "verify": {
       "--version": "crane 1.61.1",
       "serve --help": "Start ACP server over HTTP and WebSocket",
@@ -87,6 +87,12 @@
       "target": "crates/goose-mcp/src/memory/mod.rs; crates/goose/src/agents/prompt_manager.rs",
       "applied_at": "2026-12-01",
       "note": "global 记忆注入加 4k 字符预算；系统提示注入当前项目 .crane/memory（回退 .goose/memory），带分类/标签与预算；详见 next/patches/goose/0010-resident-memory-injection.md"
+    },
+    {
+      "id": "xray-memory-category",
+      "target": "crates/goose-acp-types/src/custom_requests.rs; crates/goose/src/agents/context_report.rs; crates/goose/src/agents/prompt_manager.rs",
+      "applied_at": "2026-12-01",
+      "note": "ContextCategory 新增 memory；global/project 记忆统一由 PromptManager 注入并归入 Memory 分类；详见 next/patches/goose/0011-xray-memory-category.md"
     }
   ]
 }
