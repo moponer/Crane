@@ -426,6 +426,18 @@ export default function MemorySettingsSection() {
     void selectCategory(pending.category);
   }, [pendingSelection, scope, selectCategory]);
 
+  const openCategory = useCallback(
+    (targetScope: Scope, category: string) => {
+      if (targetScope !== scope) {
+        setPendingSelection({ scope: targetScope, category });
+        setScope(targetScope);
+        return;
+      }
+      void selectCategory(category);
+    },
+    [scope, selectCategory]
+  );
+
   const handleSave = useCallback(async () => {
     if (!selected) return;
     const ok = await window.electron.memory.write(selected, scope, raw);
@@ -723,19 +735,37 @@ export default function MemorySettingsSection() {
                 {intl.formatMessage(i18n.auditEmpty)}
               </p>
             ) : (
-              auditIssues.map((issue) => (
-                <div
-                  key={issue.id}
-                  className="flex items-center gap-2 rounded-md bg-background-tertiary px-3 py-2 text-sm text-text-primary"
-                >
-                  <Badge>
-                    {issue.scope === 'global'
-                      ? intl.formatMessage(i18n.scopeGlobal)
-                      : intl.formatMessage(i18n.scopeLocal)}
-                  </Badge>
-                  <span>{describeIssue(issue)}</span>
-                </div>
-              ))
+              auditIssues.map((issue) => {
+                const category = issue.category;
+                const issueContent = (
+                  <>
+                    <Badge>
+                      {issue.scope === 'global'
+                        ? intl.formatMessage(i18n.scopeGlobal)
+                        : intl.formatMessage(i18n.scopeLocal)}
+                    </Badge>
+                    <span>{describeIssue(issue)}</span>
+                  </>
+                );
+                return category ? (
+                  <button
+                    key={issue.id}
+                    type="button"
+                    onClick={() => openCategory(issue.scope, category)}
+                    aria-label={`${intl.formatMessage(i18n.openCategory)}: ${category}`}
+                    className="flex w-full items-center gap-2 rounded-md bg-background-tertiary px-3 py-2 text-left text-sm text-text-primary transition-colors hover:bg-background-secondary"
+                  >
+                    {issueContent}
+                  </button>
+                ) : (
+                  <div
+                    key={issue.id}
+                    className="flex items-center gap-2 rounded-md bg-background-tertiary px-3 py-2 text-sm text-text-primary"
+                  >
+                    {issueContent}
+                  </div>
+                );
+              })
             )}
           </div>
         )}
