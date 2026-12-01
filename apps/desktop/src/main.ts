@@ -2023,7 +2023,13 @@ ipcMain.handle(
   }
 );
 
-ipcMain.handle('preview:open', async (_event, filePath: string) => shell.openPath(filePath));
+ipcMain.handle('preview:open', async (event, filePath: string) => {
+  requireRegularRendererWindow(event);
+  if (typeof filePath !== 'string' || filePath.length === 0) {
+    throw new Error('preview:open requires a file path');
+  }
+  return shell.openPath(filePath);
+});
 
 const PREVIEW_IMAGE_MIME: Record<string, string> = {
   '.png': 'image/png',
@@ -2077,11 +2083,15 @@ const PREVIEW_TEXT_EXT = new Set([
   '.svelte',
 ]);
 
-ipcMain.handle('preview:read', async (_event, filePath: string, baseDir?: string) => {
+ipcMain.handle('preview:read', async (event, filePath: string, baseDir?: string) => {
+  requireRegularRendererWindow(event);
   try {
+    if (typeof filePath !== 'string' || filePath.length === 0) {
+      return { kind: 'error', path: String(filePath), message: 'A file path is required' };
+    }
     const target = path.isAbsolute(filePath)
       ? filePath
-      : path.resolve(baseDir || app.getPath('home'), filePath);
+      : path.resolve(typeof baseDir === 'string' && baseDir ? baseDir : app.getPath('home'), filePath);
     const stat = await fs.stat(target);
     if (!stat.isFile()) return { kind: 'unsupported', path: target };
     if (stat.size > 20 * 1024 * 1024) return { kind: 'too-large', path: target };
@@ -2709,7 +2719,9 @@ ipcMain.handle(
   }
 );
 
-ipcMain.handle('write-file', async (_event, filePath, content) => {
+ipcMain.handle('write-file', async (event, filePath, content) => {
+  requireRegularRendererWindow(event);
+  if (typeof filePath !== 'string' || typeof content !== 'string') return false;
   try {
     // Expand tilde to home directory
     const expandedPath = expandTilde(filePath);
@@ -2722,7 +2734,9 @@ ipcMain.handle('write-file', async (_event, filePath, content) => {
 });
 
 // Enhanced file operations
-ipcMain.handle('ensure-directory', async (_event, dirPath) => {
+ipcMain.handle('ensure-directory', async (event, dirPath) => {
+  requireRegularRendererWindow(event);
+  if (typeof dirPath !== 'string') return false;
   try {
     // Expand tilde to home directory
     const expandedPath = expandTilde(dirPath);
@@ -2735,13 +2749,15 @@ ipcMain.handle('ensure-directory', async (_event, dirPath) => {
   }
 });
 
-ipcMain.handle('list-files', async (_event, dirPath, extension) => {
+ipcMain.handle('list-files', async (event, dirPath, extension) => {
+  requireRegularRendererWindow(event);
+  if (typeof dirPath !== 'string') return [];
   try {
     // Expand tilde to home directory
     const expandedPath = expandTilde(dirPath);
 
     const files = await fs.readdir(expandedPath);
-    if (extension) {
+    if (typeof extension === 'string' && extension) {
       return files.filter((file) => file.endsWith(extension));
     }
     return files;
@@ -2878,15 +2894,23 @@ async function appMain() {
   });
 
   // Handle microphone permission requests
+  // Only the capabilities Crane actually uses are granted: the renderer needs
+  // the microphone for dictation/live voice, notifications, clipboard access and
+  // fullscreen/pointer lock for embedded app views. Everything else (geolocation,
+  // USB/serial/HID, MIDI, screen capture…) is denied instead of defaulting to yes.
+  const allowedPermissions = new Set([
+    'media',
+    'notifications',
+    'clipboard-read',
+    'clipboard-sanitized-write',
+    'fullscreen',
+    'pointerLock',
+  ]);
+  session.defaultSession.setPermissionCheckHandler((_webContents, permission) =>
+    allowedPermissions.has(permission)
+  );
   session.defaultSession.setPermissionRequestHandler((_webContents, permission, callback) => {
-    console.log('Permission requested:', permission);
-    // Allow microphone and media access
-    if (permission === 'media') {
-      callback(true);
-    } else {
-      // Default behavior for other permissions
-      callback(true);
-    }
+    callback(allowedPermissions.has(permission));
   });
 
   // Add CSP headers to the renderer's own documents, recomputed on every
