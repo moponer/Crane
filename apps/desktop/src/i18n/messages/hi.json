@@ -5560,5 +5560,8 @@
   },
   "modeSelectionItem.configurePermissions": {
     "defaultMessage": "अनुमतियाँ कॉन्फ़िगर करें"
+  },
+  "scheduleModal.autoModeHint": {
+    "defaultMessage": "निर्धारित रन हमेशा स्वायत्त रूप से चलते हैं; स्वीकृति संकेत छोड़ दिए जाते हैं।"
   }
 }

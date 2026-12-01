@@ -5560,5 +5560,8 @@
   },
   "modeSelectionItem.configurePermissions": {
     "defaultMessage": "Configurar permissões"
+  },
+  "scheduleModal.autoModeHint": {
+    "defaultMessage": "Execuções agendadas sempre rodam de forma autônoma; solicitações de aprovação são ignoradas."
   }
 }

@@ -5560,5 +5560,8 @@
   },
   "modeSelectionItem.configurePermissions": {
     "defaultMessage": "権限を設定"
+  },
+  "scheduleModal.autoModeHint": {
+    "defaultMessage": "スケジュール実行は常に自動で行われ、承認プロンプトは表示されません。"
   }
 }

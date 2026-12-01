@@ -5597,5 +5597,8 @@
   },
   "modeSelectionItem.configurePermissions": {
     "defaultMessage": "設定權限"
+  },
+  "scheduleModal.autoModeHint": {
+    "defaultMessage": "排程工作階段一律以全自動模式執行，不會顯示核准提示。"
   }
 }

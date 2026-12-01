@@ -5560,5 +5560,8 @@
   },
   "modeSelectionItem.configurePermissions": {
     "defaultMessage": "Настроить разрешения"
+  },
+  "scheduleModal.autoModeHint": {
+    "defaultMessage": "Запуски по расписанию всегда выполняются автономно; запросы подтверждения пропускаются."
   }
 }

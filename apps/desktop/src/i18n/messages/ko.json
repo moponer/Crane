@@ -5560,5 +5560,8 @@
   },
   "modeSelectionItem.configurePermissions": {
     "defaultMessage": "권한 구성"
+  },
+  "scheduleModal.autoModeHint": {
+    "defaultMessage": "예약 실행은 항상 자동으로 실행되며 승인 요청은 건너뜁니다."
   }
 }

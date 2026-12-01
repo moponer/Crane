@@ -5560,5 +5560,8 @@
   },
   "modeSelectionItem.configurePermissions": {
     "defaultMessage": "Konfigurasikan kebenaran"
+  },
+  "scheduleModal.autoModeHint": {
+    "defaultMessage": "Jalan berjadual sentiasa berjalan secara autonomi; gesaan kelulusan dilangkau."
   }
 }

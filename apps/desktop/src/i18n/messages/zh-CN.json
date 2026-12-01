@@ -5597,5 +5597,8 @@
   },
   "modeSelectionItem.configurePermissions": {
     "defaultMessage": "配置权限"
+  },
+  "scheduleModal.autoModeHint": {
+    "defaultMessage": "定时任务始终以全自动模式运行，不会弹出审批提示。"
   }
 }

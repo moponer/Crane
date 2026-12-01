@@ -57,9 +57,13 @@ const i18n = defineMessages({
     defaultMessage: 'Description: {description}',
   },
   scheduleLabel: { id: 'scheduleModal.scheduleLabel', defaultMessage: 'Schedule:' },
+  autoModeHint: {
+    id: 'scheduleModal.autoModeHint',
+    defaultMessage: 'Scheduled runs always run autonomously; approval prompts are skipped.',
+  },
   cancel: { id: 'scheduleModal.cancel', defaultMessage: 'Cancel' },
-  updating: { id: 'scheduleModal.updating', defaultMessage: 'Updating...' },
-  creating: { id: 'scheduleModal.creating', defaultMessage: 'Creating...' },
+  updating: { id: 'scheduleModal.updating', defaultMessage: 'Updating…' },
+  creating: { id: 'scheduleModal.creating', defaultMessage: 'Creating…' },
   updateSchedule: { id: 'scheduleModal.updateSchedule', defaultMessage: 'Update Schedule' },
   createSchedule: { id: 'scheduleModal.createSchedule', defaultMessage: 'Create Schedule' },
   invalidDeepLink: {
@@ -561,6 +565,9 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
           <div>
             <label className={modalLabelClassName}>{intl.formatMessage(i18n.scheduleLabel)}</label>
             <CronPicker schedule={schedule} onChange={setCronExpression} isValid={setIsValid} />
+            <p className="mt-2 text-xs text-text-secondary">
+              {intl.formatMessage(i18n.autoModeHint)}
+            </p>
           </div>
         </form>
 

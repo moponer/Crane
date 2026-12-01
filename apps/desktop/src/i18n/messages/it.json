@@ -5560,5 +5560,8 @@
   },
   "modeSelectionItem.configurePermissions": {
     "defaultMessage": "Configura autorizzazioni"
+  },
+  "scheduleModal.autoModeHint": {
+    "defaultMessage": "Le esecuzioni pianificate sono sempre autonome; le richieste di approvazione vengono saltate."
   }
 }

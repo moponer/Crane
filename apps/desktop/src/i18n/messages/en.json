@@ -4040,6 +4040,9 @@
   "scheduleModal.alreadyScheduledOption": {
     "defaultMessage": "{title} (already scheduled)"
   },
+  "scheduleModal.autoModeHint": {
+    "defaultMessage": "Scheduled runs always run autonomously; approval prompts are skipped."
+  },
   "scheduleModal.browseYaml": {
     "defaultMessage": "Browse for YAML file..."
   },
@@ -4053,7 +4056,7 @@
     "defaultMessage": "Create Schedule"
   },
   "scheduleModal.creating": {
-    "defaultMessage": "Creating..."
+    "defaultMessage": "Creating…"
   },
   "scheduleModal.deepLink": {
     "defaultMessage": "Deep link"
@@ -4128,7 +4131,7 @@
     "defaultMessage": "Update Schedule"
   },
   "scheduleModal.updating": {
-    "defaultMessage": "Updating..."
+    "defaultMessage": "Updating…"
   },
   "scheduleModal.yaml": {
     "defaultMessage": "YAML"

@@ -5560,5 +5560,8 @@
   },
   "modeSelectionItem.configurePermissions": {
     "defaultMessage": "Cấu hình quyền"
+  },
+  "scheduleModal.autoModeHint": {
+    "defaultMessage": "Các lần chạy theo lịch luôn chạy tự động; lời nhắc phê duyệt sẽ bị bỏ qua."
   }
 }

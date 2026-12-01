@@ -5560,5 +5560,8 @@
   },
   "modeSelectionItem.configurePermissions": {
     "defaultMessage": "Konfigurasikan izin"
+  },
+  "scheduleModal.autoModeHint": {
+    "defaultMessage": "Proses terjadwal selalu berjalan otomatis; permintaan persetujuan dilewati."
   }
 }

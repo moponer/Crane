@@ -5560,5 +5560,8 @@
   },
   "modeSelectionItem.configurePermissions": {
     "defaultMessage": "Berechtigungen konfigurieren"
+  },
+  "scheduleModal.autoModeHint": {
+    "defaultMessage": "Geplante Ausführungen laufen immer autonom; Genehmigungsabfragen werden übersprungen."
   }
 }

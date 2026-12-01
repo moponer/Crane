@@ -5560,5 +5560,8 @@
   },
   "modeSelectionItem.configurePermissions": {
     "defaultMessage": "İzinleri yapılandır"
+  },
+  "scheduleModal.autoModeHint": {
+    "defaultMessage": "Zamanlanmış çalıştırmalar her zaman otonom çalışır; onay istemleri atlanır."
   }
 }

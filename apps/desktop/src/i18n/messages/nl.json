@@ -5560,5 +5560,8 @@
   },
   "modeSelectionItem.configurePermissions": {
     "defaultMessage": "Machtigingen configureren"
+  },
+  "scheduleModal.autoModeHint": {
+    "defaultMessage": "Geplande uitvoeringen verlopen altijd autonoom; goedkeuringsprompts worden overgeslagen."
   }
 }
