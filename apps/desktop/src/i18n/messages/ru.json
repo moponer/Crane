@@ -5548,5 +5548,11 @@
   },
   "memorySettings.auditTitle": {
     "defaultMessage": "Memory check"
+  },
+  "permissionModal.defaultPermission": {
+    "defaultMessage": "По умолчанию (по режиму)"
+  },
+  "modeSelectionItem.configurePermissions": {
+    "defaultMessage": "Настроить разрешения"
   }
 }

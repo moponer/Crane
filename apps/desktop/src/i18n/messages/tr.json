@@ -5548,5 +5548,11 @@
   },
   "memorySettings.auditTitle": {
     "defaultMessage": "Memory check"
+  },
+  "permissionModal.defaultPermission": {
+    "defaultMessage": "Varsayılan (moda göre)"
+  },
+  "modeSelectionItem.configurePermissions": {
+    "defaultMessage": "İzinleri yapılandır"
   }
 }

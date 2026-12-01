@@ -2519,6 +2519,9 @@
   "modeSelectionItem.autonomousLabel": {
     "defaultMessage": "Autonomous"
   },
+  "modeSelectionItem.configurePermissions": {
+    "defaultMessage": "Configure permissions"
+  },
   "modeSelectionItem.manualDescription": {
     "defaultMessage": "All tools, extensions and file modifications will require human approval"
   },
@@ -3049,6 +3052,9 @@
   },
   "permissionModal.close": {
     "defaultMessage": "Close"
+  },
+  "permissionModal.defaultPermission": {
+    "defaultMessage": "Default (follows mode)"
   },
   "permissionModal.failedToLoadTools": {
     "defaultMessage": "Failed to load tools"

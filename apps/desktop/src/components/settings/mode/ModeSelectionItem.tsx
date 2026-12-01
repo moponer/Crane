@@ -28,6 +28,10 @@ const i18n = defineMessages({
     id: 'modeSelectionItem.smartDescription',
     defaultMessage: 'Intelligently determine which actions need approval based on risk level',
   },
+  configurePermissions: {
+    id: 'modeSelectionItem.configurePermissions',
+    defaultMessage: 'Configure permissions',
+  },
 });
 
 export interface GooseMode {
@@ -90,6 +94,9 @@ export const ModeSelectionItem = forwardRef<HTMLDivElement, ModeSelectionItemPro
           <div className="relative flex items-center gap-2">
             {!isApproveModeConfigure && (mode.key == 'approve' || mode.key == 'smart_approve') && (
               <button
+                type="button"
+                aria-label={intl.formatMessage(i18n.configurePermissions)}
+                title={intl.formatMessage(i18n.configurePermissions)}
                 onClick={(e) => {
                   e.stopPropagation(); // Prevent triggering the mode change
                   setIsPermissionModalOpen(true);

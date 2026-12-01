@@ -5548,5 +5548,11 @@
   },
   "memorySettings.auditTitle": {
     "defaultMessage": "Memory check"
+  },
+  "permissionModal.defaultPermission": {
+    "defaultMessage": "Lalai (mengikut mod)"
+  },
+  "modeSelectionItem.configurePermissions": {
+    "defaultMessage": "Konfigurasikan kebenaran"
   }
 }

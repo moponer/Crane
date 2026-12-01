@@ -5585,5 +5585,11 @@
   },
   "memorySettings.auditTitle": {
     "defaultMessage": "记忆体检"
+  },
+  "permissionModal.defaultPermission": {
+    "defaultMessage": "默认（跟随模式）"
+  },
+  "modeSelectionItem.configurePermissions": {
+    "defaultMessage": "配置权限"
   }
 }

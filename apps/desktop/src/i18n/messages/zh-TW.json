@@ -5585,5 +5585,11 @@
   },
   "memorySettings.auditTitle": {
     "defaultMessage": "記憶體檢查"
+  },
+  "permissionModal.defaultPermission": {
+    "defaultMessage": "預設（跟隨模式）"
+  },
+  "modeSelectionItem.configurePermissions": {
+    "defaultMessage": "設定權限"
   }
 }

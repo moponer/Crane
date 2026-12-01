@@ -5548,5 +5548,11 @@
   },
   "memorySettings.auditTitle": {
     "defaultMessage": "Memory check"
+  },
+  "permissionModal.defaultPermission": {
+    "defaultMessage": "デフォルト（モードに従う）"
+  },
+  "modeSelectionItem.configurePermissions": {
+    "defaultMessage": "権限を設定"
   }
 }

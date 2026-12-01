@@ -22,6 +22,10 @@ const i18n = defineMessages({
     id: 'permissionModal.askBefore',
     defaultMessage: 'Ask before',
   },
+  defaultPermission: {
+    id: 'permissionModal.defaultPermission',
+    defaultMessage: 'Default (follows mode)',
+  },
   neverAllow: {
     id: 'permissionModal.neverAllow',
     defaultMessage: 'Never allow',
@@ -233,7 +237,7 @@ export default function PermissionModal({ extensionName, onClose }: PermissionMo
                         {permissionOptions.find(
                           (option) =>
                             option.value === (updatedPermissions[tool.name] || tool.permission)
-                        )?.label || intl.formatMessage(i18n.askBefore)}
+                        )?.label || intl.formatMessage(i18n.defaultPermission)}
                         <ChevronDownIcon className="h-4 w-4" />
                       </Button>
                     </DropdownMenuTrigger>

@@ -5548,5 +5548,11 @@
   },
   "memorySettings.auditTitle": {
     "defaultMessage": "Memory check"
+  },
+  "permissionModal.defaultPermission": {
+    "defaultMessage": "Par défaut (selon le mode)"
+  },
+  "modeSelectionItem.configurePermissions": {
+    "defaultMessage": "Configurer les autorisations"
   }
 }

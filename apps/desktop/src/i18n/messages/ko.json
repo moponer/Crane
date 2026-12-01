@@ -5548,5 +5548,11 @@
   },
   "memorySettings.auditTitle": {
     "defaultMessage": "Memory check"
+  },
+  "permissionModal.defaultPermission": {
+    "defaultMessage": "기본값(모드 따름)"
+  },
+  "modeSelectionItem.configurePermissions": {
+    "defaultMessage": "권한 구성"
   }
 }
