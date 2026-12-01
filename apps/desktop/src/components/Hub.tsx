@@ -229,7 +229,7 @@ export default function Hub({
       <div className="w-full max-w-3xl">
         <div className="hero-enter mb-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-3">
           <Goose className="hero-mark h-24 w-24 text-text-primary" />
-          <span className="hero-wordmark pl-[0.14em] text-6xl font-semibold leading-none tracking-[0.14em]">
+          <span className="hero-wordmark text-6xl leading-none">
             CRANE
           </span>
         </div>
