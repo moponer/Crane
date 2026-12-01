@@ -14,6 +14,10 @@ export const categoryMessages = defineMessages({
     id: 'contextXray.category.additionalInstructions',
     defaultMessage: 'Instructions & hints',
   },
+  memory: {
+    id: 'memorySettings.title',
+    defaultMessage: 'Memory',
+  },
   turn_context: {
     id: 'contextXray.category.turnContext',
     defaultMessage: 'Turn context',
@@ -36,6 +40,7 @@ export const categoryColorClass: Record<ContextCategory, string> = {
   system_prompt: 'bg-[#eda100] dark:bg-[#c98500]',
   extension_instructions: 'bg-[#008300]',
   additional_instructions: 'bg-[#4a3aa7] dark:bg-[#9085e9]',
+  memory: 'bg-[#8b5cf6] dark:bg-[#a78bfa]',
   turn_context: 'bg-[#e34948] dark:bg-[#e66767]',
   tool_definitions: 'bg-[#1baf7a] dark:bg-[#199e70]',
   compaction_summary: 'bg-[#b5359b] dark:bg-[#d76bc4]',
