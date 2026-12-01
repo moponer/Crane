@@ -72,4 +72,24 @@ describe('GitHubUpdater download staging', () => {
       expect(await fs.readFile(archivePath)).toEqual(Buffer.from([0x50, 0x4b, 0x03, 0x04]));
     }
   );
+
+  it('rejects archives that exceed the download size limit', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response(new Uint8Array([0x50]), {
+            status: 200,
+            headers: { 'content-length': String(3 * 1024 * 1024 * 1024) },
+          })
+      )
+    );
+
+    const result = await new GitHubUpdater().downloadUpdate(
+      'https://example.invalid/Crane.zip',
+      '9.9.9'
+    );
+    expect(result.success).toBe(false);
+    expect(result.error).toContain('too large');
+  });
 });

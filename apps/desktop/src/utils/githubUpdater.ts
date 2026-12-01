@@ -143,6 +143,10 @@ const ELECTRON_RUNTIME_EXTENSIONS = new Set([
   '.txt',
 ]);
 
+// Update archives are written to the temp directory and held in memory while
+// downloading; cap them so a bad (or compromised) release cannot exhaust the disk.
+const MAX_UPDATE_DOWNLOAD_BYTES = 2 * 1024 * 1024 * 1024;
+
 // Directories users commonly unpack portable builds into. Replacing one of these
 // wholesale would delete unrelated files, so an install there is never swapped.
 const SHARED_DIRECTORY_NAMES = new Set([
@@ -685,6 +689,11 @@ export class GitHubUpdater {
       // Get total size from headers
       const contentLength = response.headers.get('content-length');
       const totalSize = contentLength ? parseInt(contentLength, 10) : 0;
+      if (totalSize > MAX_UPDATE_DOWNLOAD_BYTES) {
+        throw new Error(
+          `Update archive is too large (${totalSize} bytes, limit ${MAX_UPDATE_DOWNLOAD_BYTES})`
+        );
+      }
       log.info(
         `GitHubUpdater: Content-Length: ${totalSize} bytes (${(totalSize / 1024 / 1024).toFixed(2)} MB)`
       );
@@ -708,6 +717,12 @@ export class GitHubUpdater {
 
         chunks.push(value);
         downloadedSize += value.length;
+        if (downloadedSize > MAX_UPDATE_DOWNLOAD_BYTES) {
+          await reader.cancel();
+          throw new Error(
+            `Update archive exceeded the size limit (${MAX_UPDATE_DOWNLOAD_BYTES} bytes)`
+          );
+        }
 
         // Report progress - only when percentage changes by at least 1%
         if (totalSize > 0 && onProgress) {
