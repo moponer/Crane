@@ -42,6 +42,7 @@ import { addRecentDir, loadRecentDirs } from './utils/recentDirs';
 import { formatAppName, errorMessage, formatErrorForLogging } from './utils/conversionUtils';
 import { isRetiredGooseChatApp } from './utils/retiredApps';
 import type { Settings, SettingKey } from './utils/settings';
+import { getMainDialogStrings } from './mainDialogStrings';
 import { defaultSettings, getKeyboardShortcuts } from './utils/settings';
 import * as crypto from 'crypto';
 import windowStateKeeper from 'electron-window-state';
@@ -168,6 +169,11 @@ const MENU_TRANSLATIONS_ZH_CN: Record<string, string> = {
 
 function detectMenuLocale(): string {
   return getConfiguredGooseLocale() ?? 'zh-CN';
+}
+
+/** Native dialogs and notifications in the main process use their own string table. */
+function dialogT() {
+  return getMainDialogStrings(detectMenuLocale());
 }
 
 function menuT(label: string): string {
@@ -812,7 +818,7 @@ async function handleFileOpen(filePath: string) {
     // Show user-friendly error notification
     new Notification({
       title: 'Crane',
-      body: `Could not open directory: ${path.basename(filePath)}`,
+      body: dialogT().couldNotOpenDirectory(path.basename(filePath)),
     }).show();
   }
 }
@@ -1078,6 +1084,7 @@ const createChat = async (
     scheduledJobId,
     recipeParameters,
   } = options;
+  const strings = dialogT();
   const settings = getSettings();
 
   let externalBackend: ExternalBackend | null;
@@ -1086,10 +1093,10 @@ const createChat = async (
   } catch (error) {
     dialog.showMessageBoxSync({
       type: 'error',
-      title: 'External Backend Misconfigured',
-      message: 'The external backend environment is invalid.',
+      title: strings.externalBackendMisconfiguredTitle,
+      message: strings.externalBackendInvalidEnvironment,
       detail: errorMessage(error),
-      buttons: ['Quit'],
+      buttons: [strings.quit],
     });
     app.quit();
     return;
@@ -1108,10 +1115,10 @@ const createChat = async (
     if (!usesHttps) {
       const response = dialog.showMessageBoxSync({
         type: 'error',
-        title: 'External Backend Misconfigured',
-        message: 'Certificate fingerprint requires an HTTPS external backend URL.',
-        detail: 'Use an https:// URL or remove the configured certificate fingerprint.',
-        buttons: ['Disable External Backend & Retry', 'Quit'],
+        title: strings.externalBackendMisconfiguredTitle,
+        message: strings.externalBackendFingerprintRequiresHttps,
+        detail: strings.externalBackendFingerprintHttpsDetail,
+        buttons: [strings.disableExternalBackendAndRetry, strings.quit],
         defaultId: 0,
         cancelId: 1,
       });
@@ -1158,12 +1165,12 @@ const createChat = async (
         const canDisableExternalBackend = externalBackend.source === 'settings';
         const response = dialog.showMessageBoxSync({
           type: 'error',
-          title: 'External Backend Unreachable',
-          message: `Could not connect to external backend at ${externalBaseUrl}`,
+          title: strings.externalBackendUnreachableTitle,
+          message: strings.externalBackendUnreachableMessage(externalBaseUrl),
           detail: externalBackendCheck.failure ?? undefined,
           buttons: canDisableExternalBackend
-            ? ['Disable External Backend & Retry', 'Quit']
-            : ['Quit'],
+            ? [strings.disableExternalBackendAndRetry, strings.quit]
+            : [strings.quit],
           defaultId: 0,
           cancelId: canDisableExternalBackend ? 1 : 0,
         });
@@ -1199,12 +1206,12 @@ const createChat = async (
       const canDisableExternalBackend = externalBackend.source === 'settings';
       const response = dialog.showMessageBoxSync({
         type: 'error',
-        title: 'External Backend Misconfigured',
-        message: 'The external backend URL is invalid.',
+        title: strings.externalBackendMisconfiguredTitle,
+        message: strings.externalBackendInvalidUrl,
         detail: errorMessage(error),
         buttons: canDisableExternalBackend
-          ? ['Disable External Backend & Retry', 'Quit']
-          : ['Quit'],
+          ? [strings.disableExternalBackendAndRetry, strings.quit]
+          : [strings.quit],
         defaultId: 0,
         cancelId: canDisableExternalBackend ? 1 : 0,
       });
@@ -1263,14 +1270,14 @@ const createChat = async (
       log.error('goose serve failed to start', error);
       dialog.showMessageBoxSync({
         type: 'error',
-        title: 'Crane Failed to Start',
-        message: 'The backend server failed to start.',
+        title: strings.craneFailedToStartTitle,
+        message: strings.backendFailedToStart,
         detail: [
-          'Backend: goose serve',
-          'Readiness check: HTTPS GET /status',
-          `Startup error:\n${errorMessage(error)}`,
+          `${strings.backendDetailLabel}: goose serve`,
+          `${strings.readinessCheckDetailLabel}: HTTPS GET /status`,
+          `${strings.startupErrorDetailLabel}:\n${errorMessage(error)}`,
         ].join('\n\n'),
-        buttons: ['OK'],
+        buttons: [strings.ok],
       });
       app.quit();
       return;
@@ -2476,11 +2483,12 @@ ipcMain.handle('select-recipe-file', async (event) => {
     // The recipe directory is optional; the native picker falls back to the home directory.
   }
 
+  const strings = dialogT();
   const result = await dialog.showOpenDialog(senderWindow, {
-    title: 'Select a recipe',
+    title: strings.selectWorkflowTitle,
     defaultPath,
     properties: ['openFile'],
-    filters: [{ name: 'YAML recipes', extensions: ['yaml', 'yml'] }],
+    filters: [{ name: strings.workflowFileFilter, extensions: ['yaml', 'yml'] }],
   });
   if (result.canceled || result.filePaths.length === 0) {
     return null;
@@ -2664,13 +2672,14 @@ ipcMain.handle('memory:deleteEpisode', async (event, id: unknown, scope: unknown
 // .json/.jsonl, and returns the file's contents inline so the renderer doesn't
 // need a separate read step.
 ipcMain.handle('select-import-session-file', async () => {
+  const strings = dialogT();
   const result = (await dialog.showOpenDialog({
-    title: 'Import session',
+    title: strings.importSessionTitle,
     defaultPath: os.homedir(),
     properties: ['openFile', 'showHiddenFiles'],
     filters: [
-      { name: 'Session files', extensions: ['json', 'jsonl'] },
-      { name: 'All files', extensions: ['*'] },
+      { name: strings.sessionFileFilter, extensions: ['json', 'jsonl'] },
+      { name: strings.allFilesFilter, extensions: ['*'] },
     ],
   })) as unknown as OpenDialogReturnValue;
 
@@ -3578,7 +3587,8 @@ app.whenReady().then(async () => {
   try {
     await appMain();
   } catch (error) {
-    dialog.showErrorBox('Crane Error', `Failed to create main window: ${error}`);
+    const strings = dialogT();
+    dialog.showErrorBox(strings.craneErrorTitle, strings.failedToCreateMainWindow(String(error)));
     app.quit();
   }
 });
