@@ -35,9 +35,7 @@ pub fn handle(host: &mut Host, request: &Value) -> Option<Value> {
     if method.starts_with("notifications/") {
         return None;
     }
-    let Some(id) = id.filter(|value| !value.is_null()) else {
-        return None;
-    };
+    let id = id.filter(|value| !value.is_null())?;
 
     let result = match method {
         "initialize" => Ok(json!({
