@@ -16,6 +16,11 @@ import {
 } from '../types/message';
 import { errorMessage } from '../utils/conversionUtils';
 import { buildSessionEpisode } from '../utils/memoryEpisodes';
+import {
+  buildProjectProfileEntry,
+  mergeProjectProfile,
+  PROJECT_PROFILE_CATEGORY,
+} from '../utils/projectProfile';
 import { getEffectiveWorkingDir } from '../utils/workingDir';
 import type { UseChatSessionParams, UseChatSessionResult } from './useChatSessionTypes';
 import { resolveAcpElicitationRequest } from '../acp/elicitationRequests';
@@ -143,14 +148,32 @@ export function useChatSession({
             if (memoryEnabled) {
               const snapshot = getCurrentSnapshot();
               const directory = await getEffectiveWorkingDir();
+              const project = directory.split(/[\\/]/).filter(Boolean).pop();
               const episode = buildSessionEpisode({
                 sessionId,
                 sessionName: snapshot?.session?.name,
                 messages: snapshot?.messages ?? [],
-                project: directory.split(/[\\/]/).filter(Boolean).pop(),
+                project,
               });
               if (episode) {
                 await window.electron.memory.upsertEpisode(episode, 'local');
+              }
+              const profile = buildProjectProfileEntry({
+                sessionId,
+                sessionName: snapshot?.session?.name,
+                messages: snapshot?.messages ?? [],
+                project,
+              });
+              if (profile) {
+                const current = await window.electron.memory.read(
+                  PROJECT_PROFILE_CATEGORY,
+                  'local'
+                );
+                await window.electron.memory.write(
+                  PROJECT_PROFILE_CATEGORY,
+                  'local',
+                  mergeProjectProfile(current, profile)
+                );
               }
             }
           }
