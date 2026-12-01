@@ -5656,5 +5656,11 @@
   },
   "memorySettings.imported": {
     "defaultMessage": "Erinnerungsimport abgeschlossen"
+  },
+  "settings.screenshot.hideWindow.title": {
+    "defaultMessage": "Crane beim Aufnehmen ausblenden"
+  },
+  "settings.screenshot.hideWindow.description": {
+    "defaultMessage": "Crane-Fenster vor dem Screenshot ausblenden und danach wiederherstellen"
   }
 }

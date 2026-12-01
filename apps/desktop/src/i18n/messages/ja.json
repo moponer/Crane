@@ -5656,5 +5656,11 @@
   },
   "memorySettings.imported": {
     "defaultMessage": "メモリのインポートが完了しました"
+  },
+  "settings.screenshot.hideWindow.title": {
+    "defaultMessage": "キャプチャ中は Crane を非表示"
+  },
+  "settings.screenshot.hideWindow.description": {
+    "defaultMessage": "スクリーンショットの前に Crane のウィンドウを隠し、後で元に戻します"
   }
 }

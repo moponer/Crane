@@ -5656,5 +5656,11 @@
   },
   "memorySettings.imported": {
     "defaultMessage": "यादें आयात हो गईं"
+  },
+  "settings.screenshot.hideWindow.title": {
+    "defaultMessage": "कैप्चर करते समय Crane छिपाएँ"
+  },
+  "settings.screenshot.hideWindow.description": {
+    "defaultMessage": "स्क्रीनशॉट लेने से पहले Crane विंडो छिपाएँ, फिर बाद में बहाल करें"
   }
 }

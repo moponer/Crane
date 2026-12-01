@@ -5656,5 +5656,11 @@
   },
   "memorySettings.imported": {
     "defaultMessage": "Anı içe aktarma tamamlandı"
+  },
+  "settings.screenshot.hideWindow.title": {
+    "defaultMessage": "Yakalarken Crane'i gizle"
+  },
+  "settings.screenshot.hideWindow.description": {
+    "defaultMessage": "Ekran görüntüsü almadan önce Crane pencerelerini gizle, sonra geri yükle"
   }
 }

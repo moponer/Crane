@@ -5656,5 +5656,11 @@
   },
   "memorySettings.imported": {
     "defaultMessage": "Importação de memórias concluída"
+  },
+  "settings.screenshot.hideWindow.title": {
+    "defaultMessage": "Ocultar o Crane ao capturar"
+  },
+  "settings.screenshot.hideWindow.description": {
+    "defaultMessage": "Oculta as janelas do Crane antes da captura e restaura-as depois"
   }
 }

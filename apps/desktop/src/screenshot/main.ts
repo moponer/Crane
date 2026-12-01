@@ -41,6 +41,8 @@ interface ScreenshotControllerOptions {
   getBaseAdditionalArguments: () => Record<string, unknown>;
   /** Current UI locale (BCP 47), for native dialogs. */
   getLocale: () => string;
+  /** Hide Crane's own windows before freezing the screen, then restore them. */
+  shouldHideWindowsOnCapture?: () => boolean;
 }
 
 let options: ScreenshotControllerOptions | null = null;
@@ -229,7 +231,20 @@ export async function startScreenshotCapture(): Promise<void> {
   }
 
   captureInFlight = true;
+  const hiddenWindows: BrowserWindow[] = [];
   try {
+    if (options.shouldHideWindowsOnCapture?.()) {
+      for (const window of BrowserWindow.getAllWindows()) {
+        if (window.isDestroyed() || !window.isVisible() || isScreenshotWindow(window)) continue;
+        window.hide();
+        hiddenWindows.push(window);
+      }
+      if (hiddenWindows.length > 0) {
+        // Let the compositor paint the desktop without our windows before capture.
+        await new Promise((resolve) => setTimeout(resolve, 180));
+      }
+    }
+
     const displays = screen.getAllDisplays();
     const captures = await Promise.all(
       displays.map(async (display) => {
@@ -290,6 +305,9 @@ export async function startScreenshotCapture(): Promise<void> {
       overlays.find((window) => window.getBounds().x === cursorDisplay.bounds.x) ?? overlays[0];
     focusedOverlay?.focus();
   } finally {
+    for (const window of hiddenWindows) {
+      if (!window.isDestroyed()) window.showInactive();
+    }
     captureInFlight = false;
   }
 }

@@ -5656,5 +5656,11 @@
   },
   "memorySettings.imported": {
     "defaultMessage": "Nhập ký ức hoàn tất"
+  },
+  "settings.screenshot.hideWindow.title": {
+    "defaultMessage": "Ẩn Crane khi chụp"
+  },
+  "settings.screenshot.hideWindow.description": {
+    "defaultMessage": "Ẩn cửa sổ Crane trước khi chụp rồi khôi phục lại sau đó"
   }
 }

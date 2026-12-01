@@ -5009,6 +5009,12 @@
   "settings.preventSleep.title": {
     "defaultMessage": "Prevent Sleep"
   },
+  "settings.screenshot.hideWindow.description": {
+    "defaultMessage": "Hide Crane windows before taking a screenshot, then restore them afterwards"
+  },
+  "settings.screenshot.hideWindow.title": {
+    "defaultMessage": "Hide Crane while capturing"
+  },
   "settings.theme.description": {
     "defaultMessage": "Customize the look and feel of Crane"
   },

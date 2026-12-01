@@ -5656,5 +5656,11 @@
   },
   "memorySettings.imported": {
     "defaultMessage": "메모리 가져오기 완료"
+  },
+  "settings.screenshot.hideWindow.title": {
+    "defaultMessage": "캡처하는 동안 Crane 숨기기"
+  },
+  "settings.screenshot.hideWindow.description": {
+    "defaultMessage": "스크린샷 전에 Crane 창을 숨기고 이후 복원합니다"
   }
 }

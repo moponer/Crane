@@ -2966,6 +2966,7 @@ async function appMain() {
       GOOSE_LOCALE: getConfiguredGooseLocale(),
     }),
     getLocale: () => getConfiguredGooseLocale(),
+    shouldHideWindowsOnCapture: () => getSettings().hideWindowOnScreenshot,
   });
 
   session.defaultSession.webRequest.onBeforeSendHeaders((details, callback) => {

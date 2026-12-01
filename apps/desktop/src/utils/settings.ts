@@ -60,6 +60,7 @@ export interface Settings {
   showThinking: ShowThinking;
   autoSaveEpisodes: boolean;
   memoryExpiryDays: number;
+  hideWindowOnScreenshot: boolean;
 }
 
 export type SettingKey = keyof Settings;
@@ -104,6 +105,7 @@ export const defaultSettings: Settings = {
   showThinking: 'collapsed',
   autoSaveEpisodes: false,
   memoryExpiryDays: 30,
+  hideWindowOnScreenshot: false,
 };
 
 export function getKeyboardShortcuts(settings: Settings): KeyboardShortcuts {

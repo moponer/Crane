@@ -5693,5 +5693,11 @@
   },
   "memorySettings.imported": {
     "defaultMessage": "记忆导入完成"
+  },
+  "settings.screenshot.hideWindow.title": {
+    "defaultMessage": "截图时隐藏 Crane"
+  },
+  "settings.screenshot.hideWindow.description": {
+    "defaultMessage": "截图前隐藏 Crane 窗口，完成后自动恢复"
   }
 }

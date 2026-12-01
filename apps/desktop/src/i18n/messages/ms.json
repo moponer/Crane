@@ -5656,5 +5656,11 @@
   },
   "memorySettings.imported": {
     "defaultMessage": "Import memori selesai"
+  },
+  "settings.screenshot.hideWindow.title": {
+    "defaultMessage": "Sembunyikan Crane semasa menangkap"
+  },
+  "settings.screenshot.hideWindow.description": {
+    "defaultMessage": "Sembunyikan tetingkap Crane sebelum menangkap, kemudian pulihkan selepas itu"
   }
 }

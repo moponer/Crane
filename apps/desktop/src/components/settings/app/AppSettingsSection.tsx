@@ -55,6 +55,14 @@ const i18n = defineMessages({
     defaultMessage:
       'Keep your computer awake while Crane is running a task (screen can still lock)',
   },
+  hideWindowOnScreenshot: {
+    id: 'settings.screenshot.hideWindow.title',
+    defaultMessage: 'Hide Crane while capturing',
+  },
+  hideWindowOnScreenshotDesc: {
+    id: 'settings.screenshot.hideWindow.description',
+    defaultMessage: 'Hide Crane windows before taking a screenshot, then restore them afterwards',
+  },
   themeTitle: { id: 'settings.theme.title', defaultMessage: 'Theme' },
   themeDesc: {
     id: 'settings.theme.description',
@@ -203,6 +211,7 @@ export default function AppSettingsSection({ scrollToSection }: AppSettingsSecti
   const [dockIconEnabled, setDockIconEnabled] = useState(true);
   const [wakelockEnabled, setWakelockEnabled] = useState(true);
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
+  const [hideWindowOnScreenshot, setHideWindowOnScreenshot] = useState(false);
   const [isMacOS, setIsMacOS] = useState(false);
   const [isDockSwitchDisabled, setIsDockSwitchDisabled] = useState(false);
   const [showNotificationModal, setShowNotificationModal] = useState(false);
@@ -237,6 +246,10 @@ export default function AppSettingsSection({ scrollToSection }: AppSettingsSecti
 
     window.electron.getSetting('enableNotifications').then((enabled) => {
       setNotificationsEnabled(enabled ?? true);
+    });
+
+    window.electron.getSetting('hideWindowOnScreenshot').then((enabled) => {
+      setHideWindowOnScreenshot(enabled ?? false);
     });
 
     if (isMacOS) {
@@ -301,6 +314,12 @@ export default function AppSettingsSection({ scrollToSection }: AppSettingsSecti
     setNotificationsEnabled(checked);
     await window.electron.setSetting('enableNotifications', checked);
     trackSettingToggled('task_notifications', checked);
+  };
+
+  const handleHideWindowOnScreenshotToggle = async (checked: boolean) => {
+    setHideWindowOnScreenshot(checked);
+    await window.electron.setSetting('hideWindowOnScreenshot', checked);
+    trackSettingToggled('screenshot_hide_window', checked);
   };
 
   const handleLanguageChange = async (value: string) => {
@@ -407,6 +426,17 @@ export default function AppSettingsSection({ scrollToSection }: AppSettingsSecti
               <Switch
                 checked={wakelockEnabled}
                 onCheckedChange={handleWakelockToggle}
+                variant="mono"
+              />
+            </SettingRow>
+
+            <SettingRow
+              title={intl.formatMessage(i18n.hideWindowOnScreenshot)}
+              description={intl.formatMessage(i18n.hideWindowOnScreenshotDesc)}
+            >
+              <Switch
+                checked={hideWindowOnScreenshot}
+                onCheckedChange={handleHideWindowOnScreenshotToggle}
                 variant="mono"
               />
             </SettingRow>

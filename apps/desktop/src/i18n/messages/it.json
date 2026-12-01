@@ -5656,5 +5656,11 @@
   },
   "memorySettings.imported": {
     "defaultMessage": "Importazione dei ricordi completata"
+  },
+  "settings.screenshot.hideWindow.title": {
+    "defaultMessage": "Nascondi Crane durante l'acquisizione"
+  },
+  "settings.screenshot.hideWindow.description": {
+    "defaultMessage": "Nascondi le finestre di Crane prima dello screenshot e ripristinale dopo"
   }
 }
