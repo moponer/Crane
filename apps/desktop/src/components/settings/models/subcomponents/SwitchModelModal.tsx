@@ -797,7 +797,7 @@ export const SwitchModelModal = ({
             </div>
 
             {attemptedSubmit && validationErrors.model && (
-              <div className="text-red-500 text-sm">{validationErrors.model}</div>
+              <div className="text-text-danger text-sm">{validationErrors.model}</div>
             )}
 
             {thinkingEffortControl}
@@ -906,7 +906,7 @@ export const SwitchModelModal = ({
                     value={model}
                   />
                   {attemptedSubmit && validationErrors.model && (
-                    <div className="text-red-500 text-sm">{validationErrors.model}</div>
+                    <div className="text-text-danger text-sm">{validationErrors.model}</div>
                   )}
                 </div>
               ) : isCustomModel ? (
@@ -929,7 +929,7 @@ export const SwitchModelModal = ({
                     value={model}
                   />
                   {attemptedSubmit && validationErrors.model && (
-                    <div className="text-red-500 text-sm">{validationErrors.model}</div>
+                    <div className="text-text-danger text-sm">{validationErrors.model}</div>
                   )}
                 </div>
               ) : (
@@ -1021,7 +1021,7 @@ export const SwitchModelModal = ({
               )}
 
               {attemptedSubmit && validationErrors.provider && (
-                <div className="text-red-500 text-sm">{validationErrors.provider}</div>
+                <div className="text-text-danger text-sm">{validationErrors.provider}</div>
               )}
 
               {thinkingEffortControl}

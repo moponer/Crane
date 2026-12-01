@@ -573,7 +573,7 @@ export function PipWindow({
           {onFullscreen && (
             <button
               onClick={onFullscreen}
-              className="pointer-events-auto cursor-pointer rounded-md p-1 text-text-secondary transition-colors hover:bg-black/10 hover:text-text-primary dark:hover:bg-white/10"
+              className="pointer-events-auto cursor-pointer rounded-md p-1 text-text-secondary transition-colors hover:bg-background-hover hover:text-text-primary"
               title={intl.formatMessage(i18n.fullscreen)}
               aria-label={intl.formatMessage(i18n.fullscreen)}
             >
@@ -582,7 +582,7 @@ export function PipWindow({
           )}
           <button
             onClick={onClose}
-            className="pointer-events-auto cursor-pointer rounded-md p-1 text-text-secondary transition-colors hover:bg-black/10 hover:text-text-primary dark:hover:bg-white/10"
+            className="pointer-events-auto cursor-pointer rounded-md p-1 text-text-secondary transition-colors hover:bg-background-hover hover:text-text-primary"
             title={intl.formatMessage(i18n.close)}
             aria-label={intl.formatMessage(i18n.close)}
           >

@@ -263,7 +263,7 @@ export default function ImportRecipeForm({ isOpen, onClose, onSuccess }: ImportR
 
   return (
     <>
-      <div className="fixed inset-0 z-[300] flex items-center justify-center bg-black/50">
+      <div className="fixed inset-0 z-[300] flex items-center justify-center bg-background-scrim">
         <div className="bg-background-primary border border-border-primary rounded-lg p-6 w-[500px] max-w-[90vw]">
           <h3 className="text-lg font-medium text-text-primary mb-4">{intl.formatMessage(i18n.importRecipeTitle)}</h3>
 
@@ -422,7 +422,7 @@ export default function ImportRecipeForm({ isOpen, onClose, onSuccess }: ImportR
 
       {/* Schema Modal */}
       {showSchemaModal && (
-        <div className="fixed inset-0 z-[400] flex items-center justify-center bg-black/50">
+        <div className="fixed inset-0 z-[400] flex items-center justify-center bg-background-scrim">
           <div className="bg-background-primary border border-border-primary rounded-lg p-6 w-[800px] max-w-[90vw] max-h-[80vh] flex flex-col">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-medium text-text-primary">{intl.formatMessage(i18n.expectedRecipeStructure)}</h3>

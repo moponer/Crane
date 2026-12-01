@@ -290,8 +290,8 @@ export default function LocalModelPicker({ onConfigured }: LocalModelPickerProps
       <div className="p-4 border rounded-xl bg-background-secondary">
         {phase === 'error' && (
           <div className="space-y-3">
-            <div className="border border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-900/20 rounded-lg p-3">
-              <p className="text-sm text-red-700 dark:text-red-400">{errorMessage}</p>
+            <div className="border border-border-danger bg-background-danger/10 rounded-lg p-3">
+              <p className="text-sm text-text-danger">{errorMessage}</p>
             </div>
             <button
               onClick={() => {
@@ -312,12 +312,12 @@ export default function LocalModelPicker({ onConfigured }: LocalModelPickerProps
                 onClick={() => setSelectedModelId(recommended.id)}
                 className={`relative w-full p-4 border rounded-lg cursor-pointer transition-all duration-200 ${
                   selectedModelId === recommended.id
-                    ? 'border-blue-500 bg-blue-500/5'
+                    ? 'border-border-info bg-background-info/5'
                     : 'border-border-primary hover:border-border-secondary'
                 }`}
               >
                 <div className="absolute -top-2 -right-2 z-10">
-                  <span className="inline-block px-2 py-0.5 text-xs font-medium bg-blue-600 text-white rounded-full">
+                  <span className="inline-block px-2 py-0.5 text-xs font-medium bg-background-info text-text-on-overlay rounded-full">
                     {intl.formatMessage(i18n.bestForMachine)}
                   </span>
                 </div>
@@ -334,7 +334,7 @@ export default function LocalModelPicker({ onConfigured }: LocalModelPickerProps
                         {recommended.id}
                       </span>
                       {recommended.status.state === 'Downloaded' && (
-                        <span className="text-xs bg-green-600 text-white px-2 py-0.5 rounded-full">
+                        <span className="text-xs bg-background-success text-text-on-overlay px-2 py-0.5 rounded-full">
                           {intl.formatMessage(i18n.ready)}
                         </span>
                       )}
@@ -351,7 +351,7 @@ export default function LocalModelPicker({ onConfigured }: LocalModelPickerProps
               <div>
                 <button
                   onClick={() => setShowAllModels(!showAllModels)}
-                  className="text-sm text-blue-500 hover:text-blue-400 transition-colors flex items-center gap-1"
+                  className="text-sm text-text-info hover:opacity-80 transition-colors flex items-center gap-1"
                 >
                   {showAllModels
                     ? intl.formatMessage(i18n.hideOtherSizes)
@@ -379,7 +379,7 @@ export default function LocalModelPicker({ onConfigured }: LocalModelPickerProps
                         onClick={() => setSelectedModelId(model.id)}
                         className={`w-full p-4 border rounded-lg cursor-pointer transition-all duration-200 ${
                           selectedModelId === model.id
-                            ? 'border-blue-500 bg-blue-500/5'
+                            ? 'border-border-info bg-background-info/5'
                             : 'border-border-primary hover:border-border-secondary'
                         }`}
                       >
@@ -399,7 +399,7 @@ export default function LocalModelPicker({ onConfigured }: LocalModelPickerProps
                                 {formatSize(model.sizeBytes)}
                               </span>
                               {model.status.state === 'Downloaded' && (
-                                <span className="text-xs bg-green-600 text-white px-2 py-0.5 rounded-full">
+                                <span className="text-xs bg-background-success text-text-on-overlay px-2 py-0.5 rounded-full">
                                   Ready
                                 </span>
                               )}
@@ -416,7 +416,7 @@ export default function LocalModelPicker({ onConfigured }: LocalModelPickerProps
             <button
               onClick={handlePrimaryAction}
               disabled={!selectedModelId}
-              className="w-full px-4 py-2.5 bg-blue-600 rounded-lg text-white text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed hover:bg-blue-700 cursor-pointer"
+              className="w-full px-4 py-2.5 bg-background-info rounded-lg text-text-on-overlay text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed hover:brightness-110 cursor-pointer"
             >
               {selectedModel?.status.state === 'Downloaded'
                 ? intl.formatMessage(i18n.useModel, { modelId: selectedModel.id })
@@ -449,7 +449,7 @@ export default function LocalModelPicker({ onConfigured }: LocalModelPickerProps
                 <div className="space-y-2">
                   <div className="w-full bg-background-secondary rounded-full h-2 overflow-hidden">
                     <div
-                      className="bg-blue-500 h-2 rounded-full transition-all duration-500 ease-out"
+                      className="bg-background-info h-2 rounded-full transition-all duration-500 ease-out"
                       style={{ width: `${downloadProgress.progressPercent}%` }}
                     />
                   </div>
@@ -498,8 +498,8 @@ export default function LocalModelPicker({ onConfigured }: LocalModelPickerProps
           </div>
         )}
       </div>
-      <div className="rounded-lg bg-yellow-50/50 dark:bg-yellow-900/10 p-3 mt-3">
-        <p className="text-sm text-yellow-700 dark:text-yellow-300 leading-relaxed">
+      <div className="rounded-lg bg-background-warning/10 p-3 mt-3">
+        <p className="text-sm text-text-warning leading-relaxed">
           {intl.formatMessage(i18n.localModelsNote)}
         </p>
       </div>

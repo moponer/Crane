@@ -643,7 +643,7 @@ export default function CustomProviderForm({
             className="flex items-center text-sm font-medium text-text-primary mb-2"
           >
             {intl.formatMessage(i18n.providerType)}
-            <span className="text-red-500 ml-1">*</span>
+            <span className="text-text-danger ml-1">*</span>
           </label>
           <Select
             id="provider-select"
@@ -663,7 +663,7 @@ export default function CustomProviderForm({
             isSearchable={false}
           />
           {validationErrors.providerType && (
-            <p id="provider-select-error" className="text-red-500 text-sm mt-1">
+            <p id="provider-select-error" className="text-text-danger text-sm mt-1">
               {validationErrors.providerType}
             </p>
           )}
@@ -678,7 +678,7 @@ export default function CustomProviderForm({
             className="flex items-center text-sm font-medium text-text-primary mb-2"
           >
             {intl.formatMessage(i18n.displayName)}
-            <span className="text-red-500 ml-1">*</span>
+            <span className="text-text-danger ml-1">*</span>
           </label>
           <Input
             id="display-name"
@@ -687,10 +687,10 @@ export default function CustomProviderForm({
             placeholder={intl.formatMessage(i18n.displayNamePlaceholder)}
             aria-invalid={!!validationErrors.displayName}
             aria-describedby={validationErrors.displayName ? 'display-name-error' : undefined}
-            className={validationErrors.displayName ? 'border-red-500' : ''}
+            className={validationErrors.displayName ? 'border-border-danger' : ''}
           />
           {validationErrors.displayName && (
-            <p id="display-name-error" className="text-red-500 text-sm mt-1">
+            <p id="display-name-error" className="text-text-danger text-sm mt-1">
               {validationErrors.displayName}
             </p>
           )}
@@ -705,7 +705,7 @@ export default function CustomProviderForm({
             className="flex items-center text-sm font-medium text-text-primary mb-2"
           >
             {intl.formatMessage(i18n.apiUrl)}
-            <span className="text-red-500 ml-1">*</span>
+            <span className="text-text-danger ml-1">*</span>
           </label>
           <Input
             id="api-url"
@@ -718,10 +718,10 @@ export default function CustomProviderForm({
             }
             aria-invalid={!!validationErrors.apiUrl}
             aria-describedby={validationErrors.apiUrl ? 'api-url-error' : undefined}
-            className={validationErrors.apiUrl ? 'border-red-500' : ''}
+            className={validationErrors.apiUrl ? 'border-border-danger' : ''}
           />
           {validationErrors.apiUrl && (
-            <p id="api-url-error" className="text-red-500 text-sm mt-1">
+            <p id="api-url-error" className="text-text-danger text-sm mt-1">
               {validationErrors.apiUrl}
             </p>
           )}
@@ -778,7 +778,7 @@ export default function CustomProviderForm({
                   ({selectedTemplate.envVar})
                 </span>
               )}
-              {!initialData && <span className="text-red-500 ml-1">*</span>}
+              {!initialData && <span className="text-text-danger ml-1">*</span>}
             </label>
             <Input
               id="api-key"
@@ -792,10 +792,10 @@ export default function CustomProviderForm({
               }
               aria-invalid={!!validationErrors.apiKey}
               aria-describedby={validationErrors.apiKey ? 'api-key-error' : undefined}
-              className={validationErrors.apiKey ? 'border-red-500' : ''}
+              className={validationErrors.apiKey ? 'border-border-danger' : ''}
             />
             {validationErrors.apiKey && (
-              <p id="api-key-error" className="text-red-500 text-sm mt-1">
+              <p id="api-key-error" className="text-text-danger text-sm mt-1">
                 {validationErrors.apiKey}
               </p>
             )}
@@ -811,7 +811,7 @@ export default function CustomProviderForm({
             className="flex items-center text-sm font-medium text-text-primary mb-2"
           >
             {intl.formatMessage(i18n.availableModels)}
-            <span className="text-red-500 ml-1">*</span>
+            <span className="text-text-danger ml-1">*</span>
           </label>
           <Input
             id="available-models"
@@ -820,10 +820,10 @@ export default function CustomProviderForm({
             placeholder={intl.formatMessage(i18n.modelsPlaceholder)}
             aria-invalid={!!validationErrors.models}
             aria-describedby={validationErrors.models ? 'available-models-error' : undefined}
-            className={validationErrors.models ? 'border-red-500' : ''}
+            className={validationErrors.models ? 'border-border-danger' : ''}
           />
           {validationErrors.models && (
-            <p id="available-models-error" className="text-red-500 text-sm mt-1">
+            <p id="available-models-error" className="text-text-danger text-sm mt-1">
               {validationErrors.models}
             </p>
           )}
@@ -831,7 +831,7 @@ export default function CustomProviderForm({
           {selectedTemplate && templateModelCapabilities && (
             <div className="flex gap-2 mt-2">
               {templateModelCapabilities.tool_call && (
-                <span className="text-xs px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300">
+                <span className="text-xs px-2 py-0.5 rounded-full bg-background-info/10 text-text-info">
                   {intl.formatMessage(i18n.toolCalling)}
                 </span>
               )}
@@ -841,7 +841,7 @@ export default function CustomProviderForm({
                 </span>
               )}
               {templateModelCapabilities.attachment && (
-                <span className="text-xs px-2 py-0.5 rounded-full bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300">
+                <span className="text-xs px-2 py-0.5 rounded-full bg-background-success/10 text-text-success">
                   {intl.formatMessage(i18n.attachments)}
                 </span>
               )}
@@ -909,7 +909,7 @@ export default function CustomProviderForm({
                   type="button"
                   className="group p-2 h-auto text-iconSubtle hover:bg-transparent"
                 >
-                  <X className="h-3 w-3 text-gray-400 group-hover:text-white group-hover:drop-shadow-sm transition-all" />
+                  <X className="h-3 w-3 text-text-tertiary group-hover:text-text-on-overlay group-hover:drop-shadow-sm transition-all" />
                 </Button>
               </React.Fragment>
             ))}
@@ -924,7 +924,7 @@ export default function CustomProviderForm({
               placeholder={intl.formatMessage(i18n.headerNamePlaceholder)}
               className={cn(
                 'w-full text-textStandard border-borderSubtle hover:border-borderStandard',
-                invalidHeaderFields.key && 'border-red-500 focus:border-red-500'
+                invalidHeaderFields.key && 'border-border-danger focus:border-border-danger'
               )}
             />
             <Input
@@ -937,7 +937,7 @@ export default function CustomProviderForm({
               placeholder={intl.formatMessage(i18n.valuePlaceholder)}
               className={cn(
                 'w-full text-textStandard border-borderSubtle hover:border-borderStandard',
-                invalidHeaderFields.value && 'border-red-500 focus:border-red-500'
+                invalidHeaderFields.value && 'border-border-danger focus:border-border-danger'
               )}
             />
             <Button
@@ -950,27 +950,27 @@ export default function CustomProviderForm({
             </Button>
           </div>
           {headerValidationError && (
-            <div className="mt-2 text-red-500 text-sm">{headerValidationError}</div>
+            <div className="mt-2 text-text-danger text-sm">{headerValidationError}</div>
           )}
         </div>
       )}
 
       <SecureStorageNotice />
 
-      {submitError && <p className="text-red-500 text-sm">{submitError}</p>}
+      {submitError && <p className="text-text-danger text-sm">{submitError}</p>}
 
       {showDeleteConfirmation ? (
         <div className="pt-4 space-y-3">
           {isActiveProvider ? (
-            <div className="px-4 py-3 bg-yellow-600/20 border border-yellow-500/30 rounded">
-              <p className="text-yellow-500 text-sm flex items-start">
+            <div className="px-4 py-3 bg-background-warning/20 border border-border-warning/40 rounded">
+              <p className="text-text-warning text-sm flex items-start">
                 <AlertTriangle className="h-4 w-4 mr-2 mt-0.5 flex-shrink-0" />
                 <span>{intl.formatMessage(i18n.cannotDeleteActive)}</span>
               </p>
             </div>
           ) : (
-            <div className="px-4 py-3 bg-red-900/20 border border-red-500/30 rounded">
-              <p className="text-red-400 text-sm">{intl.formatMessage(i18n.deleteConfirmation)}</p>
+            <div className="px-4 py-3 bg-background-danger/10 border border-border-danger/30 rounded">
+              <p className="text-text-danger text-sm">{intl.formatMessage(i18n.deleteConfirmation)}</p>
             </div>
           )}
           <div className="flex justify-end space-x-2">
@@ -995,7 +995,7 @@ export default function CustomProviderForm({
             <Button
               type="button"
               variant="outline"
-              className="text-red-500 hover:text-red-600 mr-auto"
+              className="text-text-danger hover:text-text-danger mr-auto"
               onClick={() => setShowDeleteConfirmation(true)}
             >
               <Trash2 className="h-4 w-4 mr-2" />

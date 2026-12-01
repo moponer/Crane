@@ -1009,7 +1009,7 @@ export default function McpAppRenderer({
         {appSupportsPip && (
           <button
             onClick={() => changeDisplayMode('pip')}
-            className="no-drag cursor-pointer rounded-md p-1.5 text-text-secondary transition-colors hover:bg-black/10 hover:text-text-primary dark:hover:bg-white/10"
+            className="no-drag cursor-pointer rounded-md p-1.5 text-text-secondary transition-colors hover:bg-background-hover hover:text-text-primary"
             title={intl.formatMessage(i18n.pictureInPicture)}
             aria-label={intl.formatMessage(i18n.pictureInPicture)}
           >
@@ -1019,7 +1019,7 @@ export default function McpAppRenderer({
         <button
           ref={fullscreenCloseRef}
           onClick={() => changeDisplayMode('inline')}
-          className="no-drag cursor-pointer rounded-md p-1.5 text-text-secondary transition-colors hover:bg-black/10 hover:text-text-primary dark:hover:bg-white/10"
+          className="no-drag cursor-pointer rounded-md p-1.5 text-text-secondary transition-colors hover:bg-background-hover hover:text-text-primary"
           title={intl.formatMessage(i18n.exitFullscreenTitle)}
           aria-label={intl.formatMessage(i18n.exitFullscreen)}
         >
@@ -1044,7 +1044,7 @@ export default function McpAppRenderer({
         {appSupportsFullscreen && (
           <button
             onClick={() => changeDisplayMode('fullscreen')}
-            className="cursor-pointer rounded-md bg-black/40 p-1.5 text-white backdrop-blur-sm transition-opacity hover:bg-black/60"
+            className="cursor-pointer rounded-md bg-background-overlay p-1.5 text-text-on-overlay backdrop-blur-sm transition-opacity hover:brightness-110"
             title={intl.formatMessage(i18n.fullscreen)}
             aria-label={intl.formatMessage(i18n.fullscreen)}
           >
@@ -1054,7 +1054,7 @@ export default function McpAppRenderer({
         {appSupportsPip && (
           <button
             onClick={() => changeDisplayMode('pip')}
-            className="cursor-pointer rounded-md bg-black/40 p-1.5 text-white backdrop-blur-sm transition-opacity hover:bg-black/60"
+            className="cursor-pointer rounded-md bg-background-overlay p-1.5 text-text-on-overlay backdrop-blur-sm transition-opacity hover:brightness-110"
             title={intl.formatMessage(i18n.pictureInPicture)}
             aria-label={intl.formatMessage(i18n.pictureInPicture)}
           >

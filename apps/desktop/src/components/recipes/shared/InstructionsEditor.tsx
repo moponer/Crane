@@ -97,7 +97,7 @@ Use {{parameter_name}} syntax for any user-provided values.`;
 
   return (
     <div
-      className="fixed inset-0 z-[400] flex items-center justify-center bg-black/50"
+      className="fixed inset-0 z-[400] flex items-center justify-center bg-background-scrim"
       onClick={(e) => {
         // Close modal when clicking backdrop
         if (e.target === e.currentTarget) {

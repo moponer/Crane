@@ -390,21 +390,21 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
   if (!isOpen) return null;
 
   const recipeParsedPreview = parsedRecipe ? (
-    <div className="mt-2 p-2 bg-green-100 dark:bg-green-900/30 rounded-md border border-green-500/50">
-      <p className="text-xs text-green-700 dark:text-green-300 font-medium">
+    <div className="mt-2 p-2 bg-background-success/10 rounded-md border border-border-success/50">
+      <p className="text-xs text-text-success font-medium">
         ✓ {intl.formatMessage(i18n.recipeParsed)}
       </p>
-      <p className="text-xs text-green-600 dark:text-green-400">
+      <p className="text-xs text-text-success">
         {intl.formatMessage(i18n.recipeTitle, { title: parsedRecipe.title })}
       </p>
-      <p className="text-xs text-green-600 dark:text-green-400">
+      <p className="text-xs text-text-success">
         {intl.formatMessage(i18n.recipeDescription, { description: parsedRecipe.description })}
       </p>
     </div>
   ) : null;
 
   return (
-    <div className="fixed inset-0 bg-black/50 z-40 flex items-center justify-center p-4">
+    <div className="fixed inset-0 bg-background-scrim z-40 flex items-center justify-center p-4">
       <Card className="w-full max-w-md bg-background-primary shadow-xl rounded-3xl z-50 flex flex-col max-h-[90vh] overflow-hidden">
         <div className="px-8 pt-6 pb-4 flex-shrink-0">
           <div className="flex items-center gap-3">
@@ -441,7 +441,7 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
               {sourceType !== 'saved' && (
                 <div>
                   <label htmlFor="scheduleId-modal" className={modalLabelClassName}>
-                    {intl.formatMessage(i18n.nameLabel)} <span className="text-red-500">*</span>
+                    {intl.formatMessage(i18n.nameLabel)} <span className="text-text-danger">*</span>
                   </label>
                   <Input
                     type="text"
@@ -456,17 +456,17 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
 
               <div>
                 <label className={modalLabelClassName}>
-                  {intl.formatMessage(i18n.sourceLabel)} <span className="text-red-500">*</span>
+                  {intl.formatMessage(i18n.sourceLabel)} <span className="text-text-danger">*</span>
                 </label>
                 <div className="space-y-2">
-                  <div className="flex bg-gray-100 dark:bg-gray-700 rounded-full p-1">
+                  <div className="flex bg-background-secondary rounded-full p-1">
                     <button
                       type="button"
                       onClick={() => handleSourceTypeChange('file')}
                       className={`flex-1 px-4 py-2 text-sm font-medium rounded-full transition-all ${
                         sourceType === 'file'
-                          ? 'bg-white dark:bg-gray-800 text-gray-900 dark:text-white shadow-sm'
-                          : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+                          ? 'bg-background-primary text-text-primary shadow-sm'
+                          : 'text-text-secondary hover:text-text-primary'
                       }`}
                     >
                       {intl.formatMessage(i18n.yaml)}
@@ -476,8 +476,8 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
                       onClick={() => handleSourceTypeChange('deeplink')}
                       className={`flex-1 px-4 py-2 text-sm font-medium rounded-full transition-all ${
                         sourceType === 'deeplink'
-                          ? 'bg-white dark:bg-gray-800 text-gray-900 dark:text-white shadow-sm'
-                          : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+                          ? 'bg-background-primary text-text-primary shadow-sm'
+                          : 'text-text-secondary hover:text-text-primary'
                       }`}
                     >
                       {intl.formatMessage(i18n.deepLink)}
@@ -487,8 +487,8 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
                       onClick={() => handleSourceTypeChange('saved')}
                       className={`flex-1 px-4 py-2 text-sm font-medium rounded-full transition-all ${
                         sourceType === 'saved'
-                          ? 'bg-white dark:bg-gray-800 text-gray-900 dark:text-white shadow-sm'
-                          : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+                          ? 'bg-background-primary text-text-primary shadow-sm'
+                          : 'text-text-secondary hover:text-text-primary'
                       }`}
                     >
                       {intl.formatMessage(i18n.savedRecipes)}
@@ -506,7 +506,7 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
                         {intl.formatMessage(i18n.browseYaml)}
                       </Button>
                       {recipeSourcePath && (
-                        <p className="mt-2 text-xs text-gray-500 dark:text-gray-400 italic">
+                        <p className="mt-2 text-xs text-text-secondary italic">
                           {intl.formatMessage(i18n.selected, { path: recipeSourcePath })}
                         </p>
                       )}
@@ -577,7 +577,7 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
             variant="ghost"
             onClick={onClose}
             disabled={isLoadingExternally}
-            className="flex-1 text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800"
+            className="flex-1 text-text-tertiary hover:bg-background-hover"
           >
             {intl.formatMessage(i18n.cancel)}
           </Button>

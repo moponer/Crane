@@ -485,7 +485,7 @@ export default function CreateEditRecipeModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[400] flex items-center justify-center bg-black/50">
+    <div className="fixed inset-0 z-[400] flex items-center justify-center bg-background-scrim">
       <div className="bg-background-primary border border-border-primary rounded-lg w-[90vw] max-w-4xl h-[90vh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-border-primary">

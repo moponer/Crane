@@ -328,7 +328,7 @@ export default function ModelsBottomBar({
       ) : null}
 
       {isLocalModelSettingsOpen && currentModel && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-background-scrim">
           <div className="bg-background-primary border border-border-primary rounded-lg shadow-lg w-[480px] max-h-[80vh] flex flex-col">
             <div className="flex items-center justify-between px-4 py-3 border-b border-border-primary">
               <h3 className="text-sm font-medium text-text-primary">

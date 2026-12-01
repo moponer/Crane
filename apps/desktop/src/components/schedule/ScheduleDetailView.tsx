@@ -354,7 +354,7 @@ const ScheduleDetailView: React.FC<ScheduleDetailViewProps> = ({ scheduleId, onN
 
   if (!scheduleId) {
     return (
-      <div className="h-screen w-full flex flex-col items-center justify-center bg-white dark:bg-gray-900 text-text-primary p-8">
+      <div className="h-screen w-full flex flex-col items-center justify-center bg-background-primary text-text-primary p-8">
         <BackButton onClick={onNavigateBack} />
         <h1 className="text-2xl font-medium text-text-primary mt-4">
           {intl.formatMessage(i18n.scheduleNotFound)}
@@ -412,8 +412,8 @@ const ScheduleDetailView: React.FC<ScheduleDetailViewProps> = ({ scheduleId, onN
                     </h3>
                     <div className="mt-2 md:mt-0 flex items-center gap-2">
                       {scheduleDetails.currentlyRunning && (
-                        <div className="text-sm text-green-500 dark:text-green-400 font-semibold flex items-center">
-                          <span className="inline-block w-2 h-2 bg-green-500 dark:bg-green-400 rounded-full mr-1 animate-pulse"></span>
+                        <div className="text-sm text-text-success font-semibold flex items-center">
+                          <span className="inline-block w-2 h-2 bg-background-success rounded-full mr-1 animate-pulse"></span>
                           {intl.formatMessage(i18n.currentlyRunning)}
                         </div>
                       )}
@@ -480,7 +480,7 @@ const ScheduleDetailView: React.FC<ScheduleDetailViewProps> = ({ scheduleId, onN
                   <Button
                     onClick={() => setIsModalOpen(true)}
                     variant="outline"
-                    className="w-full md:w-auto flex items-center gap-2 text-blue-600 dark:text-blue-400 border-blue-300 dark:border-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20"
+                    className="w-full md:w-auto flex items-center gap-2 text-text-info border-border-info hover:bg-background-hover"
                     disabled={isActionLoading}
                   >
                     <Edit className="w-4 h-4" />
@@ -491,7 +491,7 @@ const ScheduleDetailView: React.FC<ScheduleDetailViewProps> = ({ scheduleId, onN
                     variant="outline"
                     className={`w-full md:w-auto flex items-center gap-2 ${
                       scheduleDetails.paused
-                        ? 'text-green-600 dark:text-green-400 border-green-300 dark:border-green-600 hover:bg-green-50 dark:hover:bg-green-900/20'
+                        ? 'text-text-success border-border-success hover:bg-background-hover'
                         : 'text-orange-600 dark:text-orange-400 border-orange-300 dark:border-orange-600 hover:bg-orange-50 dark:hover:bg-orange-900/20'
                     }`}
                     disabled={isActionLoading}
@@ -516,7 +516,7 @@ const ScheduleDetailView: React.FC<ScheduleDetailViewProps> = ({ scheduleId, onN
                   <Button
                     onClick={handleInspect}
                     variant="outline"
-                    className="w-full md:w-auto flex items-center gap-2 text-blue-600 dark:text-blue-400 border-blue-300 dark:border-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20"
+                    className="w-full md:w-auto flex items-center gap-2 text-text-info border-border-info hover:bg-background-hover"
                     disabled={isActionLoading}
                   >
                     <Eye className="w-4 h-4" />
@@ -525,7 +525,7 @@ const ScheduleDetailView: React.FC<ScheduleDetailViewProps> = ({ scheduleId, onN
                   <Button
                     onClick={handleKill}
                     variant="outline"
-                    className="w-full md:w-auto flex items-center gap-2 text-red-600 dark:text-red-400 border-red-300 dark:border-red-600 hover:bg-red-50 dark:hover:bg-red-900/20"
+                    className="w-full md:w-auto flex items-center gap-2 text-text-danger border-border-danger hover:bg-background-hover dark:hover:bg-background-danger/10"
                     disabled={isActionLoading}
                   >
                     <Square className="w-4 h-4" />
@@ -536,7 +536,7 @@ const ScheduleDetailView: React.FC<ScheduleDetailViewProps> = ({ scheduleId, onN
             </div>
 
             {scheduleDetails?.currentlyRunning && (
-              <p className="text-sm text-amber-600 dark:text-amber-400 mt-2">
+              <p className="text-sm text-text-warning mt-2">
                 {intl.formatMessage(i18n.cannotModifyRunning)}
               </p>
             )}
