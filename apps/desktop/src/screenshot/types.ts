@@ -22,6 +22,8 @@ export interface ScreenshotDisplayPayload {
   scaleFactor: number;
   /** Frozen screen image (PNG data URL) at physical resolution. */
   imageDataUrl: string;
+  /** Global cursor position in DIP when the capture started. */
+  cursor: { x: number; y: number };
   /** True when the display is the primary monitor (hint/preview ordering). */
   isPrimary: boolean;
 }

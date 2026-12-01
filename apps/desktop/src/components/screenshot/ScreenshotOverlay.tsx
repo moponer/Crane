@@ -191,6 +191,37 @@ export default function ScreenshotOverlay() {
     };
   }, []);
 
+  // Preselect the window under the cursor so the common case (grab a window)
+  // does not require dragging a region first. Manual selection still works.
+  const autoSelectedRef = useRef(false);
+  useEffect(() => {
+    if (!payload || autoSelectedRef.current) return;
+    autoSelectedRef.current = true;
+    const cursorPoint = payload.cursor;
+    if (!cursorPoint) return;
+    const localX = cursorPoint.x - payload.bounds.x;
+    const localY = cursorPoint.y - payload.bounds.y;
+    if (
+      localX < 0 ||
+      localY < 0 ||
+      localX > payload.bounds.width ||
+      localY > payload.bounds.height
+    ) {
+      return;
+    }
+    let cancelled = false;
+    window.electron.screenshot
+      .windowAt(localX, localY)
+      .then((hit) => {
+        if (cancelled || !hit) return;
+        setSelection((current) => current ?? hit);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [payload]);
+
   const liveSelection = useMemo<Rect | null>(() => {
     if (!payload) return null;
     const bounds = { width: payload.bounds.width, height: payload.bounds.height };

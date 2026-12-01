@@ -20,7 +20,7 @@ import { defineMessages, useIntl } from '../i18n';
 import { getDiagnosticsReport } from '../acp/diagnostics';
 import { acpExportSession, acpForkSession, acpRenameSession } from '../acp/sessions';
 import { getSessionDisplayName } from '../sessions';
-import { getSessionExtensions, type SessionExtension } from '../acp/session-extensions';
+import { getConfiguredExtensions, setConfigExtensionEnabled, type ConfiguredExtensionEntry } from '../acp/extensions';
 import { listSkillSources } from '../acp/sources';
 import SessionModeMenu from './sessions/SessionModeMenu';
 import { useNavigationContextSafe } from './Layout/NavigationContext';
@@ -28,6 +28,7 @@ import type { Session } from '../types/session';
 import { errorMessage } from '../utils/conversionUtils';
 import { cn } from '../utils';
 import { Button } from './ui/button';
+import { Switch } from './ui/switch';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from './ui/dialog';
 import CreateEditRecipeModal from './recipes/CreateEditRecipeModal';
 import { acpChatSessionStore } from '../acp/chatSessionStore';
@@ -38,6 +39,9 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from './ui/dropdown-menu';
 
@@ -256,54 +260,59 @@ const LONG_STRING_THRESHOLD = 180;
 const STRING_PREVIEW_START = 96;
 const STRING_PREVIEW_END = 56;
 
-function ContextGroup({
+function ContextSubMenu({
   icon,
   label,
   count,
-  open,
-  onToggle,
   emptyLabel,
   children,
 }: {
   icon: ReactNode;
   label: string;
   count: number;
-  open: boolean;
-  onToggle: () => void;
   emptyLabel: string;
   children: ReactNode;
 }) {
   return (
-    <div>
-      <button
-        type="button"
-        onClick={(event) => {
-          event.preventDefault();
-          event.stopPropagation();
-          onToggle();
-        }}
-        aria-expanded={open}
-        className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors hover:bg-background-secondary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring-info"
-      >
+    <DropdownMenuSub>
+      <DropdownMenuSubTrigger className="gap-2 text-xs">
         <span className="text-text-secondary">{icon}</span>
         <span className="flex-1 text-text-primary">{label}</span>
         <span className="font-mono text-[11px] text-text-tertiary">{count}</span>
-        <ChevronRight
-          className={cn(
-            'size-3.5 text-text-tertiary transition-transform',
-            open && 'rotate-90'
-          )}
-        />
-      </button>
-      {open ? (
-        <div className="mb-1 ml-7 space-y-0.5">
-          {count === 0 ? (
-            <div className="px-1 py-0.5 text-[11px] text-text-tertiary">{emptyLabel}</div>
-          ) : (
-            children
-          )}
-        </div>
-      ) : null}
+        <ChevronRight className="size-3.5 text-text-tertiary" />
+      </DropdownMenuSubTrigger>
+      <DropdownMenuSubContent className="max-h-80 w-72 overflow-auto">
+        {count === 0 ? (
+          <div className="px-2 py-1.5 text-[11px] text-text-tertiary">{emptyLabel}</div>
+        ) : (
+          children
+        )}
+      </DropdownMenuSubContent>
+    </DropdownMenuSub>
+  );
+}
+
+function ContextToggleRow({
+  icon,
+  label,
+  checked,
+  onCheckedChange,
+}: {
+  icon: ReactNode;
+  label: string;
+  checked: boolean;
+  onCheckedChange: (checked: boolean) => void;
+}) {
+  return (
+    <div
+      className="flex items-center gap-2 rounded-sm px-2 py-1.5 text-xs hover:bg-background-secondary"
+      onClick={(event) => event.stopPropagation()}
+    >
+      <span className="shrink-0 text-text-secondary">{icon}</span>
+      <span className="min-w-0 flex-1 truncate text-text-primary" title={label}>
+        {label}
+      </span>
+      <Switch checked={checked} onCheckedChange={onCheckedChange} aria-label={label} />
     </div>
   );
 }
@@ -322,6 +331,14 @@ interface ParsedSessionJson {
 interface FullTextSelection {
   path: string;
   value: string;
+}
+
+interface SkillItem {
+  name: string;
+  description: string;
+  path: string;
+  enabled: boolean;
+  global: boolean;
 }
 
 type JsonDialogKind = 'session' | 'modelInteractions';
@@ -536,9 +553,10 @@ export default function SessionActionsHeader({
   const [fullTextSelection, setFullTextSelection] = useState<FullTextSelection | null>(null);
   const [contextOpen, setContextOpen] = useState(false);
   const [contextLoading, setContextLoading] = useState(false);
-  const [openContextGroup, setOpenContextGroup] = useState<'mcp' | 'plugin' | 'skill' | null>(null);
-  const [sessionExtensions, setSessionExtensions] = useState<SessionExtension[] | null>(null);
-  const [skillNames, setSkillNames] = useState<string[] | null>(null);
+  const [configuredExtensions, setConfiguredExtensions] = useState<
+    ConfiguredExtensionEntry[] | null
+  >(null);
+  const [skillItems, setSkillItems] = useState<SkillItem[] | null>(null);
   const jsonLoadRequestId = useRef(0);
 
   const title = useMemo(() => (session ? getSessionDisplayName(session) : ''), [session]);
@@ -719,22 +737,84 @@ export default function SessionActionsHeader({
     }
   }, []);
 
+  const refreshContextData = useCallback(async () => {
+    if (!session) return;
+    const [extensionsResult, skillsResult, disabledSkillsResult] = await Promise.allSettled([
+      getConfiguredExtensions(),
+      listSkillSources(session.working_dir),
+      window.electron.skills.listDisabled(),
+    ]);
+    setConfiguredExtensions(
+      extensionsResult.status === 'fulfilled' ? extensionsResult.value.extensions : []
+    );
+    const enabledSkills = skillsResult.status === 'fulfilled' ? skillsResult.value : [];
+    const disabledSkills =
+      disabledSkillsResult.status === 'fulfilled' ? disabledSkillsResult.value : [];
+    setSkillItems([
+      ...enabledSkills.map((skill) => ({
+        name: skill.name,
+        description: skill.description ?? '',
+        path: skill.path,
+        enabled: true,
+        global: Boolean(skill.global),
+      })),
+      ...disabledSkills.map((skill) => ({
+        name: skill.name,
+        description: skill.description,
+        path: `${skill.dir}/SKILL.md.disabled`,
+        enabled: false,
+        global: skill.global,
+      })),
+    ]);
+  }, [session]);
+
   const handleContextOpen = useCallback(
     async (open: boolean) => {
       setContextOpen(open);
       if (!open || !session || contextLoading) return;
       setContextLoading(true);
-      const [extensionsResult, skillsResult] = await Promise.allSettled([
-        getSessionExtensions(session.id),
-        listSkillSources(session.working_dir),
-      ]);
-      setSessionExtensions(extensionsResult.status === 'fulfilled' ? extensionsResult.value : []);
-      setSkillNames(
-        skillsResult.status === 'fulfilled' ? skillsResult.value.map((entry) => entry.name) : []
-      );
+      await refreshContextData();
       setContextLoading(false);
     },
-    [contextLoading, session]
+    [contextLoading, refreshContextData, session]
+  );
+
+  const handleToggleExtension = useCallback(
+    async (entry: ConfiguredExtensionEntry, enabled: boolean) => {
+      if (!entry.configKey) return;
+      try {
+        await setConfigExtensionEnabled(entry.configKey, enabled);
+        await refreshContextData();
+      } catch (error) {
+        toast.error(errorMessage(error, 'Unknown error'));
+      }
+    },
+    [refreshContextData]
+  );
+
+  const handleToggleSkill = useCallback(
+    async (skill: SkillItem, enabled: boolean) => {
+      try {
+        const result = await window.electron.skills.setEnabled(
+          skill.path,
+          enabled,
+          enabled
+            ? undefined
+            : {
+                name: skill.name,
+                description: skill.description,
+                global: skill.global,
+              }
+        );
+        if (!result.ok) {
+          throw new Error(`Failed to update skill ${skill.name}`);
+        }
+        await refreshContextData();
+      } catch (error) {
+        toast.error(errorMessage(error, 'Unknown error'));
+      }
+    },
+    [refreshContextData]
   );
 
   const handleRenameKeyDown = useCallback(
@@ -773,13 +853,14 @@ export default function SessionActionsHeader({
     maximumFractionDigits: 1,
   }).format(totalTokens);
   const showUsage = totalTokens > 0 || cacheRate !== null;
-  const mcpExtensions = (sessionExtensions ?? []).filter(
+  const configured = configuredExtensions ?? [];
+  const mcpExtensions = configured.filter(
     (ext) => ext.type === 'stdio' || ext.type === 'streamable_http'
   );
-  const pluginExtensions = (sessionExtensions ?? []).filter(
+  const pluginExtensions = configured.filter(
     (ext) => ext.type === 'builtin' || ext.type === 'platform'
   );
-  const skillList = skillNames ?? [];
+  const skillList = skillItems ?? [];
 
   return (
     <>
@@ -925,7 +1006,7 @@ export default function SessionActionsHeader({
                 <Puzzle className="size-3.5" />
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="max-h-80 w-72 overflow-auto p-2">
+            <DropdownMenuContent align="end" className="w-64 p-2">
               {contextLoading ? (
                 <div className="flex items-center gap-2 px-2 py-3 text-xs text-text-secondary">
                   <LoaderCircle className="size-3.5 animate-spin" />
@@ -934,63 +1015,54 @@ export default function SessionActionsHeader({
               ) : (
                 <>
                   <DropdownMenuLabel>{intl.formatMessage(i18n.contextLabel)}</DropdownMenuLabel>
-                  <ContextGroup
+                  <ContextSubMenu
                     icon={<Server className="size-3.5" />}
                     label={intl.formatMessage(i18n.mcpLabel)}
                     count={mcpExtensions.length}
-                    open={openContextGroup === 'mcp'}
-                    onToggle={() =>
-                      setOpenContextGroup(openContextGroup === 'mcp' ? null : 'mcp')
-                    }
                     emptyLabel={intl.formatMessage(i18n.noMcp)}
                   >
                     {mcpExtensions.map((ext) => (
-                      <div
-                        key={ext.extensionKey}
-                        className="truncate px-1 py-0.5 text-[11px] text-text-primary"
-                      >
-                        {ext.name}
-                      </div>
+                      <ContextToggleRow
+                        key={ext.configKey ?? ext.name}
+                        icon={<Server className="size-3.5" />}
+                        label={ext.name}
+                        checked={ext.enabled}
+                        onCheckedChange={(checked) => void handleToggleExtension(ext, checked)}
+                      />
                     ))}
-                  </ContextGroup>
-                  <ContextGroup
+                  </ContextSubMenu>
+                  <ContextSubMenu
                     icon={<Puzzle className="size-3.5" />}
                     label={intl.formatMessage(i18n.pluginsLabel)}
                     count={pluginExtensions.length}
-                    open={openContextGroup === 'plugin'}
-                    onToggle={() =>
-                      setOpenContextGroup(openContextGroup === 'plugin' ? null : 'plugin')
-                    }
                     emptyLabel={intl.formatMessage(i18n.noPlugins)}
                   >
                     {pluginExtensions.map((ext) => (
-                      <div
-                        key={ext.extensionKey}
-                        className="truncate px-1 py-0.5 text-[11px] text-text-primary"
-                      >
-                        {ext.name}
-                      </div>
+                      <ContextToggleRow
+                        key={ext.configKey ?? ext.name}
+                        icon={<Puzzle className="size-3.5" />}
+                        label={ext.name}
+                        checked={ext.enabled}
+                        onCheckedChange={(checked) => void handleToggleExtension(ext, checked)}
+                      />
                     ))}
-                  </ContextGroup>
-                  <ContextGroup
+                  </ContextSubMenu>
+                  <ContextSubMenu
                     icon={<Sparkles className="size-3.5" />}
                     label={intl.formatMessage(i18n.skillsLabel)}
                     count={skillList.length}
-                    open={openContextGroup === 'skill'}
-                    onToggle={() =>
-                      setOpenContextGroup(openContextGroup === 'skill' ? null : 'skill')
-                    }
                     emptyLabel={intl.formatMessage(i18n.noSkills)}
                   >
-                    {skillList.map((name) => (
-                      <div
-                        key={name}
-                        className="truncate px-1 py-0.5 text-[11px] text-text-primary"
-                      >
-                        {name}
-                      </div>
+                    {skillList.map((skill) => (
+                      <ContextToggleRow
+                        key={skill.path}
+                        icon={<Sparkles className="size-3.5" />}
+                        label={skill.name}
+                        checked={skill.enabled}
+                        onCheckedChange={(checked) => void handleToggleSkill(skill, checked)}
+                      />
                     ))}
-                  </ContextGroup>
+                  </ContextSubMenu>
                 </>
               )}
             </DropdownMenuContent>

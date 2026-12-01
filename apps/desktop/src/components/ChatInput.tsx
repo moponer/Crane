@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect, useMemo, useCallback } from 'react';
-import { ArrowUp, Bug } from 'lucide-react';
+import { ArrowUp, Bug, Camera } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/Tooltip';
 import { Button } from './ui/button';
 import type { View } from '../utils/navigationUtils';
@@ -161,6 +161,10 @@ const i18n = defineMessages({
   attachFile: {
     id: 'chatInput.attachFile',
     defaultMessage: 'Attach file',
+  },
+  screenshot: {
+    id: 'keyboardShortcuts.screenshotLabel',
+    defaultMessage: 'Screenshot',
   },
   diagnosticsBundle: {
     id: 'chatInput.diagnosticsBundle',
@@ -1814,6 +1818,24 @@ export default function ChatInput({
                 <TooltipContent>{intl.formatMessage(i18n.diagnosticsBundle)}</TooltipContent>
               </Tooltip>
             )}
+
+            {/* Right: screenshot */}
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type="button"
+                  onClick={() => window.electron.screenshot.start()}
+                  variant="ghost"
+                  size="sm"
+                  shape="round"
+                  className="text-text-primary/70 hover:text-text-primary cursor-pointer transition-colors"
+                  aria-label={intl.formatMessage(i18n.screenshot)}
+                >
+                  <Camera className="w-4 h-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>{intl.formatMessage(i18n.screenshot)}</TooltipContent>
+            </Tooltip>
 
             {/* Right: attach */}
             <Tooltip>

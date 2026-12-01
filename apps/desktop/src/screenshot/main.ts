@@ -70,6 +70,26 @@ export function initScreenshotController(controllerOptions: ScreenshotController
   registerIpc();
 }
 
+/**
+ * Warm the screen capturer once at startup so the first Ctrl+Shift+A does not
+ * pay the capturer initialization cost. Skipped on macOS to avoid prompting for
+ * screen recording permission before the user asks for a screenshot.
+ */
+export async function warmUpScreenshotCapture(): Promise<void> {
+  // Only Windows is safe to warm up silently: macOS prompts for screen
+  // recording permission and Linux portals may show a share dialog.
+  if (process.platform !== 'win32') return;
+  try {
+    await desktopCapturer.getSources({
+      types: ['screen'],
+      thumbnailSize: { width: 1, height: 1 },
+      fetchWindowIcons: false,
+    });
+  } catch (error) {
+    console.warn('[Screenshot] warm-up failed', error);
+  }
+}
+
 function registerIpc(): void {
   ipcMain.handle('screenshot:get-payload', (event) => {
     const windowId = BrowserWindow.fromWebContents(event.sender)?.id;
@@ -246,6 +266,8 @@ export async function startScreenshotCapture(): Promise<void> {
     }
 
     const displays = screen.getAllDisplays();
+    const primaryId = screen.getPrimaryDisplay().id;
+    const cursorPoint = screen.getCursorScreenPoint();
     const captures = await Promise.all(
       displays.map(async (display) => {
         const thumbnailSize = {
@@ -263,10 +285,18 @@ export async function startScreenshotCapture(): Promise<void> {
             (displays.length === 1 ? sources[0] : undefined);
           if (!source || source.thumbnail.isEmpty()) return null;
           const dataUrl = source.thumbnail.toDataURL();
-          return { display, dataUrl } satisfies {
-            display: Display;
-            dataUrl: string;
-          };
+          // Create each overlay as soon as its display is ready so the first
+          // frame appears without waiting for every monitor to finish.
+          const window = createOverlayWindow(display, {
+            displayId: display.id,
+            bounds: display.bounds,
+            scaleFactor: display.scaleFactor,
+            imageDataUrl: dataUrl,
+            cursor: cursorPoint,
+            isPrimary: display.id === primaryId,
+          });
+          overlays.push(window);
+          return window;
         } catch (error) {
           console.error('[Screenshot] failed to capture display', display.id, error);
           return null;
@@ -274,9 +304,7 @@ export async function startScreenshotCapture(): Promise<void> {
       })
     );
 
-    const usable = captures.filter(
-      (capture): capture is { display: Display; dataUrl: string } => capture !== null
-    );
+    const usable = captures.filter((window): window is BrowserWindow => window !== null);
     if (usable.length === 0) {
       console.error('[Screenshot] no display could be captured');
       dialog.showErrorBox(
@@ -286,21 +314,8 @@ export async function startScreenshotCapture(): Promise<void> {
       return;
     }
 
-    const primaryId = screen.getPrimaryDisplay().id;
-    for (const { display, dataUrl } of usable) {
-      const window = createOverlayWindow(display, {
-        displayId: display.id,
-        bounds: display.bounds,
-        scaleFactor: display.scaleFactor,
-        imageDataUrl: dataUrl,
-        isPrimary: display.id === primaryId,
-      });
-      overlays.push(window);
-    }
-
     // Focus the overlay on the display the user is pointing at.
-    const cursor = screen.getCursorScreenPoint();
-    const cursorDisplay = screen.getDisplayNearestPoint(cursor);
+    const cursorDisplay = screen.getDisplayNearestPoint(cursorPoint);
     const focusedOverlay =
       overlays.find((window) => window.getBounds().x === cursorDisplay.bounds.x) ?? overlays[0];
     focusedOverlay?.focus();

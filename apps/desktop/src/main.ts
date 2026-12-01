@@ -77,6 +77,7 @@ import {
   initScreenshotController,
   startScreenshotCapture,
   isScreenshotWindow,
+  warmUpScreenshotCapture,
 } from './screenshot/main';
 
 // 图标目录候选（按优先级）：打包后 extraResource 落在 resources/images；
@@ -2186,6 +2187,8 @@ const validSettingKeys: Set<string> = new Set([
   'recentModels',
   'showThinking',
   'autoSaveEpisodes',
+  'memoryExpiryDays',
+  'hideWindowOnScreenshot',
 ]);
 
 ipcMain.handle('set-setting', (_event, key: SettingKey, value: unknown) => {
@@ -2971,6 +2974,7 @@ async function appMain() {
     getLocale: () => getConfiguredGooseLocale(),
     shouldHideWindowsOnCapture: () => getSettings().hideWindowOnScreenshot,
   });
+  void warmUpScreenshotCapture();
 
   session.defaultSession.webRequest.onBeforeSendHeaders((details, callback) => {
     details.requestHeaders['Origin'] = 'http://localhost:5173';
