@@ -4,17 +4,19 @@
     "asset": "crane-engine.exe（桌面端用，crane serve）",
     "built_from": "v1.61.1",
     "source": "git https://github.com/aaif-goose/goose @ 66a0e6c（tag v1.61.1，blob:none sparse clone）",
-    "source_tree": "third_party/goose（不入库，见根 .gitignore）",
+    "source_tree": "engine/goose（正式跟踪；上游 v1.61.1 + Crane 补丁）",
     "rustc": "1.99.0（third_party/goose/rust-toolchain.toml 钉版）",
     "build_command": "cargo build --release -p goose-cli --bin goose --no-default-features --features \"rustls-tls,acp-http,scheduler,platform-apps,bundled-mcp,code-mode,tree-sitter,system-keyring,chat-recall,telemetry,otel,online-model-meta,live-voice\"",
     "build_excludes": "local-inference（需 LLVM/libclang 与 whisper bindgen）、aws-providers、update（goose 自更新）、cuda/vulkan",
-    "size_bytes": 144825856,
-    "sha256": "37d122d060eaa4a9ae15cfe5ec8b388b6db537c5fc80c40ad0a802db5ceadc76",
+    "size_bytes": 144829952,
+    "sha256": "c7fdd6118037da582c6b21bcfabec5c18e78d400cf2adc9b4a8a5278793c9fdc",
     "verify": {
       "--version": "crane 1.61.1",
       "serve --help": "Start ACP server over HTTP and WebSocket",
       "acp initialize": "agentInfo crane 1.61.1, protocolVersion 1, mcpCapabilities.http=true"
-    }
+    },
+    "tracked": true,
+    "build_cwd": "engine/goose"
   },
   "goose-acp": {
     "asset": "goose-acp-x86_64-pc-windows-msvc.zip",
@@ -23,7 +25,7 @@
     "note": "stdio 版 ACP，桌面端不需要；hx-acp GPUI 线遗留，保留供参考。"
   },
   "license": "Apache-2.0",
-  "note": "底座源码不入库：third_party/goose（gitignore）；产物 vendor/goose/<version>/。源码获取走 blob:none sparse clone + sparse-checkout add crates（代理下 git pack 整包传输不稳，submodule 方案已弃）。cargo 配 rsproxy.cn 镜像 + check-revoke=false + git-fetch-with-cli，见 third_party/goose/.cargo/config.toml。",
+  "note": "源码随仓库跟踪：engine/goose（上游 v1.61.1 + Crane 补丁）。vendor/ 仅存构建产物，全部 gitignore。构建：node scripts/build-engine.js（或 pnpm --dir apps/desktop run engine:build）；构建脚本会把 crane-engine 拷到 apps/desktop/src/bin 与 vendor/goose/<version>/goose-package/，并用 --update-lock 写入新的 sha256。",
   "patches": [
     {
       "id": "brand-prompts-zh",

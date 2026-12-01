@@ -1,0 +1,1529 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 1642ca16d..a12012916 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -4051,6 +4051,7 @@ dependencies = [
+  "dirs 7.0.0",
+  "dotenvy",
+  "dtor",
++ "encoding_rs",
+  "env-lock",
+  "etcetera",
+  "fs-err",
+diff --git a/crates/goose-cli/src/cli.rs b/crates/goose-cli/src/cli.rs
+index 9b2c92182..b84e1d89c 100644
+--- a/crates/goose-cli/src/cli.rs
++++ b/crates/goose-cli/src/cli.rs
+@@ -76,7 +76,7 @@ impl From<ServePlatform> for GoosePlatform {
+ }
+ 
+ #[derive(Parser)]
+-#[command(name = "goose", author, version, display_name = "", about, long_about = None)]
++#[command(name = "crane", author, version, display_name = "crane", about, long_about = None)]
+ pub struct Cli {
+     #[command(subcommand)]
+     command: Option<Command>,
+diff --git a/crates/goose-mcp/src/autovisualiser/mod.rs b/crates/goose-mcp/src/autovisualiser/mod.rs
+index 0a99bd978..d78254d13 100644
+--- a/crates/goose-mcp/src/autovisualiser/mod.rs
++++ b/crates/goose-mcp/src/autovisualiser/mod.rs
+@@ -633,7 +633,7 @@ impl ServerHandler for AutoVisualiserRouter {
+                 .build(),
+         )
+         .with_server_info(Implementation::new(
+-            "goose-autovisualiser",
++            "crane-autovisualiser",
+             env!("CARGO_PKG_VERSION"),
+         ))
+         .with_instructions(self.instructions.clone())
+diff --git a/crates/goose-mcp/src/computercontroller/mod.rs b/crates/goose-mcp/src/computercontroller/mod.rs
+index b1aba7507..e2487afee 100644
+--- a/crates/goose-mcp/src/computercontroller/mod.rs
++++ b/crates/goose-mcp/src/computercontroller/mod.rs
+@@ -229,7 +229,7 @@ pub struct ComputerControllerServer {
+ // only the owner can open keeps them away from other users of a shared temporary root.
+ fn private_fallback_cache_dir() -> anyhow::Result<tempfile::TempDir> {
+     let mut builder = tempfile::Builder::new();
+-    builder.prefix("goose-computer-controller-");
++    builder.prefix("crane-computer-controller-");
+     #[cfg(unix)]
+     {
+         use std::os::unix::fs::PermissionsExt;
+@@ -901,7 +901,7 @@ impl ServerHandler for ComputerControllerServer {
+     fn get_info(&self) -> ServerConfig {
+         InitializeResult::new(ServerCapabilities::builder().enable_tools().build())
+             .with_server_info(Implementation::new(
+-                "goose-computercontroller",
++                "crane-computercontroller",
+                 env!("CARGO_PKG_VERSION"),
+             ))
+             .with_instructions(self.instructions.clone())
+diff --git a/crates/goose-mcp/src/lib.rs b/crates/goose-mcp/src/lib.rs
+index ec93e7685..0c53dc81b 100644
+--- a/crates/goose-mcp/src/lib.rs
++++ b/crates/goose-mcp/src/lib.rs
+@@ -11,10 +11,11 @@ use std::collections::HashMap;
+ 
+ // NOTE: "Block" is kept here for backwards compatibility with existing
+ // user config/data directories. Changing this would orphan existing installations.
++// Crane overrides this with its own app dirs (matching `crates/goose/src/config/paths.rs`).
+ pub static APP_STRATEGY: Lazy<AppStrategyArgs> = Lazy::new(|| AppStrategyArgs {
+-    top_level_domain: "Block".to_string(),
+-    author: "Block".to_string(),
+-    app_name: "goose".to_string(),
++    top_level_domain: "dev.crane".to_string(),
++    author: "Crane".to_string(),
++    app_name: "crane".to_string(),
+ });
+ 
+ #[cfg(feature = "autovisualiser")]
+diff --git a/crates/goose-mcp/src/memory/mod.rs b/crates/goose-mcp/src/memory/mod.rs
+index f0a335a49..69417f952 100644
+--- a/crates/goose-mcp/src/memory/mod.rs
++++ b/crates/goose-mcp/src/memory/mod.rs
+@@ -1,4 +1,4 @@
+-use etcetera::{choose_app_strategy, AppStrategy};
++use etcetera::{choose_app_strategy, AppStrategy, AppStrategyArgs};
+ use indoc::formatdoc;
+ use rmcp::{
+     handler::server::{router::tool::ToolRouter, wrapper::Parameters},
+@@ -15,7 +15,7 @@ use std::{
+     collections::HashMap,
+     fs,
+     io::{self, Read, Write},
+-    path::PathBuf,
++    path::{Path, PathBuf},
+ };
+ 
+ const WORKING_DIR_HEADER: &str = "agent-working-dir";
+@@ -99,6 +99,20 @@ pub struct RemoveSpecificMemoryParams {
+     pub is_global: bool,
+ }
+ 
++/// Crane prefers `.crane/memory`; fall back to `.goose/memory` for projects
++/// created before the rename. New writes always go to `.crane/memory`.
++fn local_memory_dir(base: &Path) -> PathBuf {
++    let crane = base.join(".crane").join("memory");
++    if crane.exists() {
++        return crane;
++    }
++    let legacy = base.join(".goose").join("memory");
++    if legacy.exists() {
++        return legacy;
++    }
++    crane
++}
++
+ /// Memory MCP Server using official RMCP SDK
+ #[derive(Clone)]
+ pub struct MemoryServer {
+@@ -120,8 +134,8 @@ impl MemoryServer {
+              This extension stores and retrieves categorized information with tagging support.
+ 
+              Storage:
+-             - Local: .goose/memory/ (project-specific)
+-             - Global: ~/.config/goose/memory/ (user-wide)
++             - Local: .crane/memory/ (project-specific)
++             - Global: ~/.config/crane/memory/ (user-wide)
+ 
+              Save proactively when users share preferences, project configurations, workflow patterns,
+              or recurring commands. Always confirm with the user before saving. Suggest relevant
+@@ -132,7 +146,23 @@ impl MemoryServer {
+ 
+         let global_memory_dir = choose_app_strategy(crate::APP_STRATEGY.clone())
+             .map(|strategy| strategy.in_config_dir("memory"))
+-            .unwrap_or_else(|_| PathBuf::from(".config/goose/memory"));
++            .unwrap_or_else(|_| PathBuf::from(".config/crane/memory"));
++
++        // Keep reading memories saved by older Crane builds under Block/goose
++        // until the user creates a memory in the new location.
++        let global_memory_dir = if global_memory_dir.exists() {
++            global_memory_dir
++        } else {
++            choose_app_strategy(AppStrategyArgs {
++                top_level_domain: "Block".to_string(),
++                author: "Block".to_string(),
++                app_name: "goose".to_string(),
++            })
++            .ok()
++            .map(|strategy| strategy.in_config_dir("memory"))
++            .filter(|path| path.exists())
++            .unwrap_or(global_memory_dir)
++        };
+ 
+         let mut memory_router = Self {
+             tool_router: Self::tool_router(),
+@@ -209,7 +239,7 @@ impl MemoryServer {
+                 .cloned()
+                 .or_else(|| std::env::current_dir().ok())
+                 .unwrap_or_else(|| PathBuf::from("."));
+-            local_base.join(".goose").join("memory")
++            local_memory_dir(&local_base)
+         };
+         Ok(base_dir.join(format!("{}.txt", category)))
+     }
+@@ -226,7 +256,7 @@ impl MemoryServer {
+                 .cloned()
+                 .or_else(|| std::env::current_dir().ok())
+                 .unwrap_or_else(|| PathBuf::from("."));
+-            local_base.join(".goose").join("memory")
++            local_memory_dir(&local_base)
+         };
+         let mut memories = HashMap::new();
+         if base_dir.exists() {
+@@ -378,7 +408,7 @@ impl MemoryServer {
+                 .cloned()
+                 .or_else(|| std::env::current_dir().ok())
+                 .unwrap_or_else(|| PathBuf::from("."));
+-            local_base.join(".goose").join("memory")
++            local_memory_dir(&local_base)
+         };
+         if base_dir.exists() {
+             fs::remove_dir_all(&base_dir)?;
+@@ -512,7 +542,7 @@ impl ServerHandler for MemoryServer {
+     fn get_info(&self) -> ServerConfig {
+         InitializeResult::new(ServerCapabilities::builder().enable_tools().build())
+             .with_server_info(Implementation::new(
+-                "goose-memory",
++                "crane-memory",
+                 env!("CARGO_PKG_VERSION"),
+             ))
+             .with_instructions(self.instructions.clone())
+@@ -538,7 +568,7 @@ mod tests {
+             global_memory_dir: memory_base.join("global"),
+         };
+ 
+-        let local_memory_dir = working_dir.join(".goose").join("memory");
++        let local_memory_dir = working_dir.join(".crane").join("memory");
+ 
+         assert!(!router.global_memory_dir.exists());
+         assert!(!local_memory_dir.exists());
+@@ -647,7 +677,7 @@ mod tests {
+             global_memory_dir: memory_base.join("global"),
+         };
+ 
+-        let local_memory_dir = working_dir.join(".goose").join("memory");
++        let local_memory_dir = working_dir.join(".crane").join("memory");
+         assert!(!local_memory_dir.exists());
+ 
+         router
+@@ -788,7 +818,7 @@ mod tests {
+         }
+ 
+         assert_eq!(fs::read_to_string(outside_file).unwrap(), "secret");
+-        assert!(!working_dir.join(".goose").exists());
++        assert!(!working_dir.join(".crane").exists());
+     }
+ 
+     #[test]
+@@ -813,7 +843,7 @@ mod tests {
+             .unwrap();
+ 
+         assert!(working_dir
+-            .join(".goose/memory/project notes_2026.txt")
++            .join(".crane/memory/project notes_2026.txt")
+             .is_file());
+     }
+ 
+diff --git a/crates/goose-mcp/src/tutorial/mod.rs b/crates/goose-mcp/src/tutorial/mod.rs
+index 681893972..cced78287 100644
+--- a/crates/goose-mcp/src/tutorial/mod.rs
++++ b/crates/goose-mcp/src/tutorial/mod.rs
+@@ -40,7 +40,7 @@ impl TutorialServer {
+         let available_tutorials = Self::get_available_tutorials();
+ 
+         let instructions = formatdoc! {r#"
+-            Because the tutorial extension is enabled, be aware that the user may be new to using goose
++            Because the tutorial extension is enabled, be aware that the user may be new to using Crane
+             or looking for help with specific features. Proactively offer relevant tutorials when appropriate.
+ 
+             Available tutorials:
+@@ -112,7 +112,7 @@ impl ServerHandler for TutorialServer {
+     fn get_info(&self) -> ServerConfig {
+         InitializeResult::new(ServerCapabilities::builder().enable_tools().build())
+             .with_server_info(Implementation::new(
+-                "goose-tutorial",
++                "crane-tutorial",
+                 env!("CARGO_PKG_VERSION"),
+             ))
+             .with_instructions(self.instructions.clone())
+@@ -135,7 +135,7 @@ mod tests {
+         let server = TutorialServer::new();
+         let info = server.get_info();
+ 
+-        assert_eq!(info.server_info.name, "goose-tutorial");
++        assert_eq!(info.server_info.name, "crane-tutorial");
+         assert!(info.instructions.is_some());
+         assert!(info
+             .instructions
+diff --git a/crates/goose/Cargo.toml b/crates/goose/Cargo.toml
+index 9176f15e4..36f8829c4 100644
+--- a/crates/goose/Cargo.toml
++++ b/crates/goose/Cargo.toml
+@@ -108,6 +108,7 @@ acp-http = ["dep:agent-client-protocol-http"]
+ workspace = true
+ 
+ [dependencies]
++encoding_rs = "0.8"
+ lru = { workspace = true }
+ rmcp = { workspace = true, features = [
+     "auth",
+diff --git a/crates/goose/src/acp/server.rs b/crates/goose/src/acp/server.rs
+index 8f630cbea..3c2d4ad80 100644
+--- a/crates/goose/src/acp/server.rs
++++ b/crates/goose/src/acp/server.rs
+@@ -1819,7 +1819,7 @@ impl AcpConnection {
+             .mcp_capabilities(McpCapabilities::new().http(true))
+             .meta(agent_capabilities_meta());
+         Ok(InitializeResponse::new(ProtocolVersion::LATEST)
+-            .agent_info(Implementation::new("goose", env!("CARGO_PKG_VERSION")))
++            .agent_info(Implementation::new("crane", env!("CARGO_PKG_VERSION")))
+             .agent_capabilities(capabilities)
+             .auth_methods(vec![AuthMethod::Agent(
+                 AuthMethodAgent::new("goose-provider", "Configure Provider")
+diff --git a/crates/goose/src/agents/platform_extensions/apps.rs b/crates/goose/src/agents/platform_extensions/apps.rs
+index 2ae522035..fbf53a71f 100644
+--- a/crates/goose/src/agents/platform_extensions/apps.rs
++++ b/crates/goose/src/agents/platform_extensions/apps.rs
+@@ -290,7 +290,7 @@ impl AppsManagerClient {
+     fn create_app_content_tool() -> rmcp::model::Tool {
+         rmcp::model::Tool::new(
+             "create_app_content".to_string(),
+-            "Generate content for a new Goose app. Returns the HTML code, app name, description, and window properties.".to_string(),
++            "Generate content for a new Crane app. Returns the HTML code, app name, description, and window properties.".to_string(),
+             Self::schema::<CreateAppContentResponse>(),
+         )
+     }
+@@ -298,7 +298,7 @@ impl AppsManagerClient {
+     fn update_app_content_tool() -> rmcp::model::Tool {
+         rmcp::model::Tool::new(
+             "update_app_content".to_string(),
+-            "Generate updated content for an existing Goose app. Returns the improved HTML code, updated description, and optionally updated window properties.".to_string(),
++            "Generate updated content for an existing Crane app. Returns the improved HTML code, updated description, and optionally updated window properties.".to_string(),
+             Self::schema::<UpdateAppContentResponse>(),
+         )
+     }
+@@ -569,12 +569,12 @@ impl PlatformExtension for AppsManagerClient {
+         let tools = vec![
+             McpTool::new(
+                 "list_apps".to_string(),
+-                "List all available Goose apps with their names and descriptions. Use this to see what apps exist before creating or modifying apps.".to_string(),
++                "List all available Crane apps with their names and descriptions. Use this to see what apps exist before creating or modifying apps.".to_string(),
+                 schema::<ListAppsParams>(),
+             ),
+             model_only_tool(McpTool::new(
+                 "create_app".to_string(),
+-                "Create a new Goose app based on a description or PRD. The extension will use an LLM to generate the HTML/CSS/JavaScript. Apps are sandboxed and run in standalone windows.".to_string(),
++                "Create a new Crane app based on a description or PRD. The extension will use an LLM to generate the HTML/CSS/JavaScript. Apps are sandboxed and run in standalone windows.".to_string(),
+                 schema::<CreateAppParams>(),
+             )),
+             model_only_tool(McpTool::new(
+diff --git a/crates/goose/src/agents/platform_extensions/code_execution.rs b/crates/goose/src/agents/platform_extensions/code_execution.rs
+index 8ca995014..9d8827aa2 100644
+--- a/crates/goose/src/agents/platform_extensions/code_execution.rs
++++ b/crates/goose/src/agents/platform_extensions/code_execution.rs
+@@ -22,7 +22,7 @@ use tokio_util::sync::CancellationToken;
+ 
+ pub static EXTENSION_NAME: &str = "code_execution";
+ 
+-const INSTRUCTIONS: &str = "Discover exact Goose tool names with list_functions and inspect unfamiliar parameters with get_function_details. Write JavaScript defining async function run() and execute it with execute_javascript. Call tools using await tools.call(\"extension__tool_name\", { ... }); no imports or generated namespaces are needed. Await every tool call and batch independent operations with Promise.all. Return or log only information needed for the next step. JavaScript contexts are isolated, with no filesystem, shell, network, packages, or environment access; use discovered tools for authorized external operations.";
++const INSTRUCTIONS: &str = "Discover exact Crane tool names with list_functions and inspect unfamiliar parameters with get_function_details. Write JavaScript defining async function run() and execute it with execute_javascript. Call tools using await tools.call(\"extension__tool_name\", { ... }); no imports or generated namespaces are needed. Await every tool call and batch independent operations with Promise.all. Return or log only information needed for the next step. JavaScript contexts are isolated, with no filesystem, shell, network, packages, or environment access; use discovered tools for authorized external operations.";
+ 
+ pub struct CodeExecutionClient {
+     info: InitializeResult,
+@@ -30,7 +30,7 @@ pub struct CodeExecutionClient {
+ 
+ #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+ struct ToolGraphNode {
+-    /// Exact Goose tool name, such as shell or extension__tool_name.
++    /// Exact Crane tool name, such as shell or extension__tool_name.
+     tool: String,
+     /// Brief description of what this call does.
+     description: String,
+@@ -245,7 +245,7 @@ impl PlatformExtension for CodeExecutionClient {
+         let read_only =
+             ToolAnnotations::from_raw(None, Some(true), Some(false), Some(true), Some(false));
+         Ok(vec![
+-                McpTool::new("list_functions", "List callable tools with their exact Goose names and short descriptions. Inspect unfamiliar parameters with get_function_details before calling tools.", json!({"type":"object","properties":{}}).as_object().unwrap().clone()).annotate(read_only.clone()),
++                McpTool::new("list_functions", "List callable tools with their exact Crane names and short descriptions. Inspect unfamiliar parameters with get_function_details before calling tools.", json!({"type":"object","properties":{}}).as_object().unwrap().clone()).annotate(read_only.clone()),
+                 McpTool::new("get_function_details", "Get descriptions and original JSON input/output schemas for exact tool names returned by list_functions. Schemas are data, including recursive references.", schema::<GetFunctionDetailsInput>()).annotate(read_only),
+                 McpTool::new("execute_javascript", format!("Execute JavaScript and return captured console output, the JSON result, or an error. {INSTRUCTIONS}"), schema::<ExecuteWithToolGraph>()).annotate(ToolAnnotations::from_raw(Some("Execute JavaScript".into()), Some(false), Some(true), Some(false), Some(true))),
+             ])
+diff --git a/crates/goose/src/agents/platform_extensions/developer/grep.rs b/crates/goose/src/agents/platform_extensions/developer/grep.rs
+new file mode 100644
+index 000000000..7f6ee0628
+--- /dev/null
++++ b/crates/goose/src/agents/platform_extensions/developer/grep.rs
+@@ -0,0 +1,298 @@
++use std::fs;
++use std::path::{Path, PathBuf};
++
++use ignore::overrides::OverrideBuilder;
++use ignore::WalkBuilder;
++use rmcp::model::{CallToolResult, ContentBlock};
++use schemars::JsonSchema;
++use serde::Deserialize;
++
++/// Files larger than this are skipped: they are almost never source files and
++/// reading them would blow up memory/time.
++const MAX_FILE_BYTES: u64 = 10 * 1024 * 1024;
++/// Bytes inspected when deciding whether a file is binary.
++const BINARY_SNIFF_BYTES: usize = 8 * 1024;
++/// Hard cap for requested results.
++const MAX_RESULTS_CAP: usize = 1000;
++/// Long lines are truncated so one minified file cannot flood the output.
++const MAX_LINE_CHARS: usize = 500;
++
++#[derive(Debug, Deserialize, JsonSchema)]
++pub struct GrepParams {
++    /// Regular expression to search for (literal text when `fixed_strings` is true).
++    pub pattern: String,
++    /// File or directory to search. Relative paths resolve against the working dir.
++    #[serde(default)]
++    pub path: Option<String>,
++    /// Optional glob filter, e.g. `*.rs` or `**/*.{ts,tsx}`.
++    #[serde(default)]
++    pub glob: Option<String>,
++    /// Match case-sensitively. Defaults to false.
++    #[serde(default)]
++    pub case_sensitive: Option<bool>,
++    /// Treat `pattern` as literal text instead of a regular expression.
++    #[serde(default)]
++    pub fixed_strings: Option<bool>,
++    /// Maximum number of matching lines to return (default 200, max 1000).
++    #[serde(default)]
++    pub max_results: Option<usize>,
++}
++
++pub struct GrepTool;
++
++impl GrepTool {
++    pub fn new() -> Self {
++        Self
++    }
++
++    pub fn grep_with_cwd(&self, params: GrepParams, working_dir: Option<&Path>) -> CallToolResult {
++        let requested_root = params.path.clone().unwrap_or_else(|| ".".to_string());
++        let requested_path = PathBuf::from(&requested_root);
++        let root = if requested_path.is_absolute() {
++            requested_path
++        } else {
++            working_dir
++                .map(Path::to_path_buf)
++                .or_else(|| std::env::current_dir().ok())
++                .unwrap_or_else(|| PathBuf::from("."))
++                .join(requested_path)
++        };
++
++        if !root.exists() {
++            return error_result(format!("Path does not exist: {}", root.display()));
++        }
++
++        let expression = if params.fixed_strings.unwrap_or(false) {
++            regex::escape(&params.pattern)
++        } else {
++            params.pattern.clone()
++        };
++        let matcher = match regex::RegexBuilder::new(&expression)
++            .case_insensitive(!params.case_sensitive.unwrap_or(false))
++            .build()
++        {
++            Ok(matcher) => matcher,
++            Err(error) => {
++                return error_result(format!("Invalid pattern {:?}: {error}", params.pattern));
++            }
++        };
++
++        let max_results = params
++            .max_results
++            .unwrap_or(200)
++            .clamp(1, MAX_RESULTS_CAP);
++
++        let mut walker = WalkBuilder::new(&root);
++        walker.standard_filters(true);
++        if let Some(glob) = params.glob.as_deref().filter(|value| !value.trim().is_empty()) {
++            let mut overrides = OverrideBuilder::new(&root);
++            if let Err(error) = overrides.add(glob) {
++                return error_result(format!("Invalid glob {glob:?}: {error}"));
++            }
++            match overrides.build() {
++                Ok(overrides) => {
++                    walker.overrides(overrides);
++                }
++                Err(error) => {
++                    return error_result(format!("Invalid glob {glob:?}: {error}"));
++                }
++            }
++        }
++
++        let display_root = if root.is_dir() {
++            root.clone()
++        } else {
++            root.parent().map(Path::to_path_buf).unwrap_or_else(|| root.clone())
++        };
++
++        let mut lines: Vec<String> = Vec::new();
++        let mut total_matches = 0usize;
++        let mut scanned_files = 0usize;
++
++        for entry in walker.build() {
++            let entry = match entry {
++                Ok(entry) => entry,
++                Err(_) => continue,
++            };
++            let path = entry.path();
++            if !entry.file_type().map(|kind| kind.is_file()).unwrap_or(false) {
++                continue;
++            }
++            let metadata = match entry.metadata() {
++                Ok(metadata) => metadata,
++                Err(_) => continue,
++            };
++            if metadata.len() > MAX_FILE_BYTES {
++                continue;
++            }
++
++            let bytes = match fs::read(path) {
++                Ok(bytes) => bytes,
++                Err(_) => continue,
++            };
++            if is_binary(&bytes) {
++                continue;
++            }
++            scanned_files += 1;
++
++            let relative = path
++                .strip_prefix(&display_root)
++                .unwrap_or(path)
++                .display()
++                .to_string();
++            let content = String::from_utf8_lossy(&bytes);
++
++            for (index, line) in content.lines().enumerate() {
++                if !matcher.is_match(line) {
++                    continue;
++                }
++                total_matches += 1;
++                if lines.len() < max_results {
++                    let trimmed = line.trim_end_matches('\r');
++                    let snippet: String = if trimmed.chars().count() > MAX_LINE_CHARS {
++                        let mut shortened: String = trimmed.chars().take(MAX_LINE_CHARS).collect();
++                        shortened.push('…');
++                        shortened
++                    } else {
++                        trimmed.to_string()
++                    };
++                    lines.push(format!("{relative}:{}: {snippet}", index + 1));
++                }
++                if lines.len() >= max_results && total_matches > max_results {
++                    // Keep counting so the summary can report the overflow, but avoid
++                    // formatting more lines.
++                    continue;
++                }
++            }
++        }
++
++        if lines.is_empty() {
++            return CallToolResult::success(vec![ContentBlock::text(format!(
++                "No matches for {:?} in {} ({} file(s) scanned).",
++                params.pattern,
++                root.display(),
++                scanned_files
++            ))]);
++        }
++
++        let mut output = lines.join("\n");
++        if total_matches > lines.len() {
++            output.push_str(&format!(
++                "\n\n[truncated: showing {} of {total_matches} matching lines; narrow the pattern, pass glob, or raise max_results]",
++                lines.len()
++            ));
++        }
++        CallToolResult::success(vec![ContentBlock::text(output)])
++    }
++}
++
++fn is_binary(bytes: &[u8]) -> bool {
++    bytes
++        .iter()
++        .take(BINARY_SNIFF_BYTES)
++        .any(|byte| *byte == 0)
++}
++
++fn error_result(message: String) -> CallToolResult {
++    CallToolResult::error(vec![ContentBlock::text(message)])
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    fn text_of(result: &CallToolResult) -> String {
++        match &result.content[0] {
++            ContentBlock::Text(text) => text.text.clone(),
++            _ => panic!("expected text content"),
++        }
++    }
++
++    fn fixture() -> tempfile::TempDir {
++        let dir = tempfile::tempdir().unwrap();
++        fs::write(
++            dir.path().join("alpha.rs"),
++            "fn main() {\n    let needle = 1;\n}\n",
++        )
++        .unwrap();
++        fs::write(dir.path().join("beta.ts"), "const needle = 2;\n").unwrap();
++        fs::write(dir.path().join("notes.txt"), "nothing here\n").unwrap();
++        fs::write(dir.path().join("binary.bin"), b"ne\x00dle").unwrap();
++        dir
++    }
++
++    fn search(params: GrepParams, dir: &tempfile::TempDir) -> String {
++        let result = GrepTool::new().grep_with_cwd(params, Some(dir.path()));
++        text_of(&result)
++    }
++
++    #[test]
++    fn finds_literal_matches_with_line_numbers() {
++        let dir = fixture();
++        let output = search(
++            GrepParams {
++                pattern: "needle".to_string(),
++                path: None,
++                glob: None,
++                case_sensitive: None,
++                fixed_strings: Some(true),
++                max_results: None,
++            },
++            &dir,
++        );
++        assert!(output.contains("alpha.rs:2:"), "{output}");
++        assert!(output.contains("beta.ts:1:"), "{output}");
++    }
++
++    #[test]
++    fn applies_glob_filter() {
++        let dir = fixture();
++        let output = search(
++            GrepParams {
++                pattern: "needle".to_string(),
++                path: None,
++                glob: Some("*.ts".to_string()),
++                case_sensitive: None,
++                fixed_strings: Some(true),
++                max_results: None,
++            },
++            &dir,
++        );
++        assert!(output.contains("beta.ts"), "{output}");
++        assert!(!output.contains("alpha.rs"), "{output}");
++    }
++
++    #[test]
++    fn skips_binary_files() {
++        let dir = fixture();
++        let output = search(
++            GrepParams {
++                pattern: "needle".to_string(),
++                path: None,
++                glob: None,
++                case_sensitive: None,
++                fixed_strings: Some(true),
++                max_results: None,
++            },
++            &dir,
++        );
++        assert!(!output.contains("binary.bin"), "{output}");
++    }
++
++    #[test]
++    fn reports_no_matches() {
++        let dir = fixture();
++        let output = search(
++            GrepParams {
++                pattern: "absent-token".to_string(),
++                path: None,
++                glob: None,
++                case_sensitive: None,
++                fixed_strings: None,
++                max_results: None,
++            },
++            &dir,
++        );
++        assert!(output.contains("No matches"), "{output}");
++    }
++}
+diff --git a/crates/goose/src/agents/platform_extensions/developer/mod.rs b/crates/goose/src/agents/platform_extensions/developer/mod.rs
+index 88a18d71f..fafaf18aa 100644
+--- a/crates/goose/src/agents/platform_extensions/developer/mod.rs
++++ b/crates/goose/src/agents/platform_extensions/developer/mod.rs
+@@ -1,4 +1,5 @@
+ mod edit;
++mod grep;
+ pub mod image;
+ pub mod shell;
+ mod shell_output_streaming;
+@@ -10,6 +11,7 @@ use crate::agents::ToolCallContext;
+ use anyhow::Result;
+ use async_trait::async_trait;
+ use edit::{EditTools, FileEditParams, FileWriteParams};
++use grep::{GrepParams, GrepTool};
+ use image::{ImageReadParams, ImageTool};
+ use indoc::indoc;
+ use oi_kit_agent::mcp::client::Error;
+@@ -38,6 +40,7 @@ pub struct DeveloperClient {
+     edit_tools: Arc<EditTools>,
+     tree_tool: Arc<TreeTool>,
+     image_tool: Arc<ImageTool>,
++    grep_tool: Arc<GrepTool>,
+ }
+ 
+ fn developer_instructions() -> &'static str {
+@@ -51,9 +54,10 @@ fn developer_instructions() -> &'static str {
+             cost the user money.
+ 
+             For editing software, prefer the flow of using tree to understand the codebase structure
+-            and file sizes. When you need to search, prefer findstr or Select-String (via shell).
+-            Then use type or Get-Content to gather the context you need, always reading before
+-            editing. Use write and edit to efficiently make changes. Test and verify as appropriate.
++            and file sizes. When you need to search, use the grep tool (it respects .gitignore and
++            skips binaries). Then use type or Get-Content to gather the context you need, always
++            reading before editing. Use write and edit to efficiently make changes. Test and verify
++            as appropriate.
+         "}
+     } else {
+         indoc! {"
+@@ -65,8 +69,8 @@ fn developer_instructions() -> &'static str {
+             cost the user money.
+ 
+             For editing software, prefer the flow of using tree to understand the codebase structure
+-            and file sizes. When you need to search, prefer rg which correctly respects gitignored
+-            content. Then use cat or sed to gather the context you need, always reading before editing.
++            and file sizes. When you need to search, use the grep tool (it respects .gitignore and
++            skips binaries). Then use cat or sed to gather the context you need, always reading before editing.
+             Use write and edit to efficiently make changes. Test and verify as appropriate.
+ 
+             When running Python scripts or commands, always use `python3` instead of `python`.
+@@ -86,6 +90,7 @@ impl DeveloperClient {
+             edit_tools: Arc::new(EditTools::new()),
+             tree_tool: Arc::new(TreeTool::new()),
+             image_tool: Arc::new(ImageTool::new()),
++            grep_tool: Arc::new(GrepTool::new()),
+         })
+     }
+ 
+@@ -173,6 +178,22 @@ impl DeveloperClient {
+                 Some(true),
+                 Some(false),
+             )),
++            Tool::new(
++                "grep".to_string(),
++                "Search file contents with a regular expression. Walks the directory tree, \
++                 respects .gitignore/.ignore, skips binary and oversized files, and supports a \
++                 glob filter (e.g. \"*.rs\"). Returns `path:line: text` matches. Prefer this over \
++                 shell-based findstr/Select-String/rg for code search."
++                    .to_string(),
++                Self::schema::<GrepParams>(),
++            )
++            .annotate(ToolAnnotations::from_raw(
++                Some("Grep".to_string()),
++                Some(true),
++                Some(false),
++                Some(true),
++                Some(false),
++            )),
+             Tool::new(
+                 "read_image".to_string(),
+                 "Read IMAGE FILES ONLY (png, jpeg, gif, and webp) from a local file path or http(s) URL and return image content for inspection. To read text files, use the shell tool (for example, cat or type).".to_string(),
+@@ -235,6 +256,12 @@ impl PlatformExtension for DeveloperClient {
+                     "Error: {error}"
+                 ))])),
+             },
++            "grep" => match Self::parse_args::<GrepParams>(arguments) {
++                Ok(params) => Ok(self.grep_tool.grep_with_cwd(params, working_dir)),
++                Err(error) => Ok(CallToolResult::error(vec![visible_text(format!(
++                    "Error: {error}"
++                ))])),
++            },
+             "read_image" => match Self::parse_args::<ImageReadParams>(arguments) {
+                 Ok(params) => Ok(self
+                     .image_tool
+@@ -269,7 +296,10 @@ mod tests {
+             .map(|t| t.name.to_string())
+             .collect();
+ 
+-        assert_eq!(names, vec!["write", "edit", "shell", "tree", "read_image"]);
++        assert_eq!(
++            names,
++            vec!["write", "edit", "shell", "tree", "grep", "read_image"]
++        );
+     }
+ 
+     #[test]
+diff --git a/crates/goose/src/agents/platform_extensions/developer/shell.rs b/crates/goose/src/agents/platform_extensions/developer/shell.rs
+index be9bf9955..e5bcba181 100644
+--- a/crates/goose/src/agents/platform_extensions/developer/shell.rs
++++ b/crates/goose/src/agents/platform_extensions/developer/shell.rs
+@@ -613,7 +613,11 @@ async fn flatpak_shell_command(
+     command
+ }
+ 
+-const AGENT_ENVIRONMENT: [(&str, &str); 2] = [("AGENT", "goose"), ("GOOSE_TERMINAL", "1")];
++const AGENT_ENVIRONMENT: [(&str, &str); 3] = [
++    ("AGENT", "crane"),
++    ("CRANE_TERMINAL", "1"),
++    ("GOOSE_TERMINAL", "1"),
++];
+ 
+ fn apply_session_environment(command: &mut tokio::process::Command, session_id: Option<&str>) {
+     command.envs(AGENT_ENVIRONMENT);
+@@ -665,6 +669,25 @@ fn split_lines(lines: &[(bool, String)]) -> (String, String, String) {
+     (stdout, stderr, interleaved)
+ }
+ 
++/// Windows 控制台默认按本地代码页（中文系统为 GBK）输出；先按 UTF-8 解析，
++/// 失败再按 GB18030（GBK 超集）解码，避免中文变成 U+FFFD 乱码。
++fn decode_console_line(bytes: &[u8]) -> String {
++    match std::str::from_utf8(bytes) {
++        Ok(text) => text.to_string(),
++        Err(_) => {
++            #[cfg(windows)]
++            {
++                let (decoded, _, _) = encoding_rs::GB18030.decode(bytes);
++                decoded.into_owned()
++            }
++            #[cfg(not(windows))]
++            {
++                String::from_utf8_lossy(bytes).into_owned()
++            }
++        }
++    }
++}
++
+ /// Collect lines from stdout and stderr and send `(is_stderr, line)` tuples to `tx`.
+ async fn collect_tagged_lines(
+     stdout: tokio::process::ChildStdout,
+@@ -689,7 +712,7 @@ async fn collect_tagged_lines(
+                     break;
+                 };
+                 let line = match line {
+-                    Ok(line) => String::from_utf8_lossy(&line).into_owned(),
++                    Ok(line) => decode_console_line(&line),
+                     Err(error) => {
+                         if let Some(output_batcher) = output_batcher.as_mut() {
+                             output_batcher.flush();
+@@ -948,7 +971,8 @@ mod tests {
+                     .find_map(|(key, value)| (*key == name).then_some(*value))
+             };
+             assert_eq!(env("AGENT_SESSION_ID"), expected);
+-            assert_eq!(env("AGENT"), Some(Some(std::ffi::OsStr::new("goose"))));
++            assert_eq!(env("AGENT"), Some(Some(std::ffi::OsStr::new("crane"))));
++            assert_eq!(env("CRANE_TERMINAL"), Some(Some(std::ffi::OsStr::new("1"))));
+             assert_eq!(env("GOOSE_TERMINAL"), Some(Some(std::ffi::OsStr::new("1"))));
+         }
+     }
+@@ -970,7 +994,12 @@ mod tests {
+                     .get_args()
+                     .map(|arg| arg.to_string_lossy().into_owned())
+                     .collect::<Vec<_>>(),
+-                vec!["--env=AGENT=goose", "--env=GOOSE_TERMINAL=1", expected]
++                vec![
++                    "--env=AGENT=crane",
++                    "--env=CRANE_TERMINAL=1",
++                    "--env=GOOSE_TERMINAL=1",
++                    expected
++                ]
+             );
+         }
+     }
+diff --git a/crates/goose/src/agents/platform_extensions/ext_manager.rs b/crates/goose/src/agents/platform_extensions/ext_manager.rs
+index 6f100e2ad..e048e726c 100644
+--- a/crates/goose/src/agents/platform_extensions/ext_manager.rs
++++ b/crates/goose/src/agents/platform_extensions/ext_manager.rs
+@@ -159,7 +159,7 @@ impl ExtensionManagerClient {
+                 if name_to_key(&extension_name) == "extensionmanager" {
+                     return Err(ErrorData::new(
+                         ErrorCode::INVALID_REQUEST,
+-                        "The Extension Manager cannot disable itself. Ask the user to disable it from goose settings instead.".to_string(),
++                        "The Extension Manager cannot disable itself. Ask the user to disable it from Crane settings instead.".to_string(),
+                         None,
+                     ));
+                 }
+@@ -262,7 +262,7 @@ impl ExtensionManagerClient {
+             tools.push(
+                 Tool::new(
+                     MANAGE_EXTENSIONS_TOOL_NAME.to_string(),
+-                    "Tool to manage extensions and tools in goose context.
++                    "Tool to manage extensions and tools in Crane context.
+             Enable or disable extensions to help complete tasks.
+             Enable or disable an extension by providing the extension name.
+             "
+diff --git a/crates/goose/src/agents/platform_extensions/mod.rs b/crates/goose/src/agents/platform_extensions/mod.rs
+index 6c541ac1b..cc4cf4d5f 100644
+--- a/crates/goose/src/agents/platform_extensions/mod.rs
++++ b/crates/goose/src/agents/platform_extensions/mod.rs
+@@ -59,7 +59,7 @@ pub static PLATFORM_EXTENSIONS: Lazy<HashMap<&'static str, PlatformExtensionDef>
+                 name: todo::EXTENSION_NAME,
+                 display_name: "Todo",
+                 description:
+-                    "Enable a todo list for goose so it can keep track of what it is doing",
++                    "Enable a todo list for Crane so it can keep track of what it is doing",
+                 default_enabled: false,
+                 unprefixed_tools: false,
+                 hidden: false,
+@@ -74,7 +74,7 @@ pub static PLATFORM_EXTENSIONS: Lazy<HashMap<&'static str, PlatformExtensionDef>
+                 name: apps::EXTENSION_NAME,
+                 display_name: "Apps",
+                 description:
+-                    "Create and manage custom Goose apps through chat. Apps are HTML/CSS/JavaScript and run in sandboxed windows.",
++                    "Create and manage custom Crane apps through chat. Apps are HTML/CSS/JavaScript and run in sandboxed windows.",
+                 default_enabled: true,
+                 unprefixed_tools: false,
+                 hidden: false,
+diff --git a/crates/goose/src/agents/platform_extensions/summon.rs b/crates/goose/src/agents/platform_extensions/summon.rs
+index bd8de2181..638f94332 100644
+--- a/crates/goose/src/agents/platform_extensions/summon.rs
++++ b/crates/goose/src/agents/platform_extensions/summon.rs
+@@ -254,6 +254,7 @@ pub fn discover_filesystem_sources(working_dir: &Path) -> Vec<SourceEntry> {
+     let config = Paths::config_dir();
+ 
+     let local_recipe_dirs: Vec<PathBuf> = vec![
++        working_dir.join(".crane/recipes"),
+         working_dir.join(".goose/recipes"),
+         working_dir.join(".agents/recipes"),
+     ];
+@@ -267,6 +268,7 @@ pub fn discover_filesystem_sources(working_dir: &Path) -> Vec<SourceEntry> {
+         })
+         .chain(
+             [
++                home.as_ref().map(|h| h.join(".crane/recipes")),
+                 home.as_ref().map(|h| h.join(".goose/recipes")),
+                 Some(config.join("recipes")),
+                 home.as_ref().map(|h| h.join(".agents/recipes")),
+@@ -277,12 +279,14 @@ pub fn discover_filesystem_sources(working_dir: &Path) -> Vec<SourceEntry> {
+         .collect();
+ 
+     let local_agent_dirs: Vec<PathBuf> = vec![
++        working_dir.join(".crane/agents"),
+         working_dir.join(".goose/agents"),
+         working_dir.join(".claude/agents"),
+         working_dir.join(".agents/agents"),
+     ];
+ 
+     let global_agent_dirs: Vec<PathBuf> = [
++        home.as_ref().map(|h| h.join(".crane/agents")),
+         home.as_ref().map(|h| h.join(".goose/agents")),
+         home.as_ref().map(|h| h.join(".agents/agents")),
+         Some(config.join("agents")),
+diff --git a/crates/goose/src/config/base.rs b/crates/goose/src/config/base.rs
+index 1a498fe40..f9ad13158 100644
+--- a/crates/goose/src/config/base.rs
++++ b/crates/goose/src/config/base.rs
+@@ -1397,11 +1397,21 @@ impl Config {
+     }
+ 
+     pub fn get_goose_docs_root(&self) -> Result<Option<String>, ConfigError> {
+-        match self.get_param::<String>("GOOSE_DOCS_ROOT") {
+-            Ok(root) => Ok(Some(root.trim().to_string()).filter(|root| !root.is_empty())),
+-            Err(ConfigError::NotFound(_)) => Ok(None),
+-            Err(e) => Err(e),
++        // Crane uses CRANE_DOCS_ROOT; keep GOOSE_DOCS_ROOT as a compatibility
++        // fallback for existing configurations.
++        for key in ["CRANE_DOCS_ROOT", "GOOSE_DOCS_ROOT"] {
++            match self.get_param::<String>(key) {
++                Ok(root) => {
++                    let trimmed = root.trim().to_string();
++                    if !trimmed.is_empty() {
++                        return Ok(Some(trimmed));
++                    }
++                }
++                Err(ConfigError::NotFound(_)) => {}
++                Err(e) => return Err(e),
++            }
+         }
++        Ok(None)
+     }
+ 
+     pub fn get_goose_thinking_effort(&self) -> Option<ThinkingEffort> {
+diff --git a/crates/goose/src/config/paths.rs b/crates/goose/src/config/paths.rs
+index f7b0646c3..62e1d1775 100644
+--- a/crates/goose/src/config/paths.rs
++++ b/crates/goose/src/config/paths.rs
+@@ -1,9 +1,22 @@
+ use etcetera::{choose_app_strategy, AppStrategy, AppStrategyArgs};
+ use std::ffi::OsString;
+ use std::path::PathBuf;
++use std::sync::Once;
+ 
+ pub struct Paths;
+ 
++// 引擎品牌化（2026-11-29）：配置/数据目录从上游 `Block/goose` 迁到 `Crane/crane`。
++// 目录名是用户可见的（%APPDATA%\Crane\crane），因此随品牌改；crate 名与
++// `GOOSE_*` 环境变量不动，保持与上游合并成本最小。
++const LEGACY_TOP: &str = "Block";
++const LEGACY_AUTHOR: &str = "Block";
++const LEGACY_APP: &str = "goose";
++const TOP: &str = "dev.crane";
++const AUTHOR: &str = "Crane";
++const APP: &str = "crane";
++
++static MIGRATE_LEGACY: Once = Once::new();
++
+ impl Paths {
+     fn get_dir(dir_type: DirType) -> PathBuf {
+         if let Some(base) = Self::path_root() {
+@@ -16,16 +29,8 @@ impl Paths {
+                 DirType::AgentsHome => base.join(".agents"),
+             }
+         } else {
+-            // NOTE: "Block" is kept here for backwards compatibility with existing
+-            // user config/data directories (e.g. ~/Library/Application Support/Block/goose/).
+-            // Changing this would orphan existing installations.
+-            let strategy = choose_app_strategy(AppStrategyArgs {
+-                top_level_domain: "Block".to_string(),
+-                author: "Block".to_string(),
+-                app_name: "goose".to_string(),
+-            })
+-            .expect("goose requires a home dir");
+-
++            MIGRATE_LEGACY.call_once(Self::migrate_legacy_dirs);
++            let strategy = Self::current_strategy();
+             match dir_type {
+                 DirType::Config => strategy.config_dir(),
+                 DirType::Data => strategy.data_dir(),
+@@ -37,6 +42,63 @@ impl Paths {
+         }
+     }
+ 
++    fn current_strategy() -> impl AppStrategy {
++        choose_app_strategy(AppStrategyArgs {
++            top_level_domain: TOP.to_string(),
++            author: AUTHOR.to_string(),
++            app_name: APP.to_string(),
++        })
++        .expect("Crane requires a home dir")
++    }
++
++    fn legacy_strategy() -> Option<impl AppStrategy> {
++        choose_app_strategy(AppStrategyArgs {
++            top_level_domain: LEGACY_TOP.to_string(),
++            author: LEGACY_AUTHOR.to_string(),
++            app_name: LEGACY_APP.to_string(),
++        })
++        .ok()
++    }
++
++    /// 首次以新品牌启动时，把旧 `goose` 的 config/data/state 目录整体改名到
++    /// `crane` 下，保留会话、密钥与 provider 配置。同名目录已存在则不覆盖。
++    fn migrate_legacy_dirs() {
++        let Some(legacy) = Self::legacy_strategy() else {
++            return;
++        };
++        let current = Self::current_strategy();
++        let pairs = [
++            (legacy.config_dir(), current.config_dir()),
++            (legacy.data_dir(), current.data_dir()),
++            (
++                legacy.state_dir().unwrap_or_else(|| legacy.data_dir()),
++                current.state_dir().unwrap_or_else(|| current.data_dir()),
++            ),
++        ];
++        for (old, new) in pairs {
++            if old == new || new.exists() || !old.exists() {
++                continue;
++            }
++            if let Some(parent) = new.parent() {
++                let _ = std::fs::create_dir_all(parent);
++            }
++            match std::fs::rename(&old, &new) {
++                Ok(()) => {
++                    // 迁移后清掉空的旧目录壳（如 %APPDATA%\Block\goose）；非空则保留。
++                    let _ = std::fs::remove_dir(&old);
++                }
++                Err(err) => {
++                    tracing::warn!(
++                        error = %err,
++                        from = %old.display(),
++                        to = %new.display(),
++                        "failed to migrate legacy goose directory"
++                    );
++                }
++            }
++        }
++    }
++
+     pub(crate) fn path_root() -> Option<PathBuf> {
+         Self::validated_path_root(std::env::var_os("GOOSE_PATH_ROOT"))
+     }
+diff --git a/crates/goose/src/hints/load_hints.rs b/crates/goose/src/hints/load_hints.rs
+index a60ec631c..47fbac44f 100644
+--- a/crates/goose/src/hints/load_hints.rs
++++ b/crates/goose/src/hints/load_hints.rs
+@@ -7,6 +7,7 @@ use std::{
+ use crate::config::paths::Paths;
+ use crate::hints::import_files::read_referenced_files;
+ 
++pub const CRANE_HINTS_FILENAME: &str = ".cranehints";
+ pub const GOOSE_HINTS_FILENAME: &str = ".goosehints";
+ pub const AGENTS_MD_FILENAME: &str = "AGENTS.md";
+ 
+@@ -17,6 +18,7 @@ pub fn get_context_filenames() -> Vec<String> {
+         .get_param::<Vec<String>>("CONTEXT_FILE_NAMES")
+         .unwrap_or_else(|_| {
+             vec![
++                CRANE_HINTS_FILENAME.to_string(),
+                 GOOSE_HINTS_FILENAME.to_string(),
+                 AGENTS_MD_FILENAME.to_string(),
+             ]
+diff --git a/crates/goose/src/permission/permission_inspector.rs b/crates/goose/src/permission/permission_inspector.rs
+index 8b7f84ad4..ff85a1e47 100644
+--- a/crates/goose/src/permission/permission_inspector.rs
++++ b/crates/goose/src/permission/permission_inspector.rs
+@@ -157,7 +157,12 @@ impl ToolInspector for PermissionInspector {
+                 let tool_name = &tool_call.name;
+ 
+                 let action = match goose_mode {
+-                    GooseMode::Auto => InspectionAction::Allow,
++                    // Crane: Auto still honours an explicit NeverAllow entry so the
++                    // permission UI can be used as a hard block even in hands-off mode.
++                    GooseMode::Auto => match permission_manager.get_user_permission(tool_name) {
++                        Some(PermissionLevel::NeverAllow) => InspectionAction::Deny,
++                        _ => InspectionAction::Allow,
++                    },
+                     GooseMode::Approve | GooseMode::SmartApprove => {
+                         // 1. Check user-defined permission first
+                         if let Some(level) = permission_manager.get_user_permission(tool_name) {
+@@ -337,6 +342,18 @@ mod tests {
+         assert_eq!(action, expected);
+     }
+ 
++    #[tokio::test]
++    async fn auto_mode_honours_never_allow() {
++        let (action, _) = inspect_tool(
++            GooseMode::Auto,
++            false,
++            Some(PermissionLevel::NeverAllow),
++            None,
++        )
++        .await;
++        assert_eq!(action, InspectionAction::Deny);
++    }
++
+     #[test_case(PermissionLevel::AlwaysAllow, InspectionAction::Allow; "explicit_allow")]
+     #[test_case(PermissionLevel::AskBefore, InspectionAction::RequireApproval(None); "explicit_ask")]
+     #[test_case(PermissionLevel::NeverAllow, InspectionAction::Deny; "explicit_deny")]
+diff --git a/crates/goose/src/prompt_template.rs b/crates/goose/src/prompt_template.rs
+index 063fdc453..08895e715 100644
+--- a/crates/goose/src/prompt_template.rs
++++ b/crates/goose/src/prompt_template.rs
+@@ -9,7 +9,7 @@ static CORE_PROMPTS_DIR: Dir = include_dir!("$CARGO_MANIFEST_DIR/src/prompts");
+ static TEMPLATE_REGISTRY: &[(&str, &str)] = &[
+     (
+         "system.md",
+-        "Main system prompt that defines goose's personality and behavior",
++        "Main system prompt that defines Crane's personality and behavior",
+     ),
+     (
+         "compaction.md",
+@@ -29,11 +29,11 @@ static TEMPLATE_REGISTRY: &[(&str, &str)] = &[
+     ),
+     (
+         "apps_create.md",
+-        "Prompt for generating new Goose apps based on the user instructions",
++        "Prompt for generating new Crane apps based on the user instructions",
+     ),
+     (
+         "apps_iterate.md",
+-        "Prompt for updating existing Goose apps based on feedback",
++        "Prompt for updating existing Crane apps based on feedback",
+     ),
+     (
+         "permission_judge.md",
+diff --git a/crates/goose/src/prompts/session_name.md b/crates/goose/src/prompts/session_name.md
+index b0878055f..f3fdd9a19 100644
+--- a/crates/goose/src/prompts/session_name.md
++++ b/crates/goose/src/prompts/session_name.md
+@@ -1,19 +1,22 @@
+-Generate a short title (four words or less) for this conversation.
++为这段对话生成一个简短的中文标题（12 个字以内）。
+ 
+-Title what the work is ABOUT, not the mechanical activity. Many conversations share the same workflow steps (creating a PR, setting up a worktree, drafting an email, summarizing a document); a good title carries the distinguishing subject instead — a ticket or issue ID, feature name, customer or company, person, document, event, or project.
++标题要反映工作的主题，而不是机械性的操作。很多对话都在做类似的流程（建 PR、
++配工作区、起草邮件、总结文档）；好的标题应该点出有区分度的主体——工单或
++issue 编号、功能名、客户或公司、人名、文档、事件或项目。
+ 
+-Rules:
+-- If a ticket or issue identifier (like ABC-123) appears in the messages, include it in the title. Use identifiers found only in hints when the messages make their relevance clear.
+-- Prefer names of companies, projects, or documents over generic activity words.
+-- Prefer a company or project name over a person's name when both are present.
+-- If there is genuinely no distinguishing subject, a plain activity title is fine — never invent specifics that are not present.
++规则：
++- 如果消息里出现了工单或 issue 编号（如 ABC-123），把它放进标题。仅当消息
++  能说明其相关性时，才使用提示（hints）里的编号。
++- 有公司、项目或文档名时，优先于泛泛的动作词。
++- 公司名与项目名同时出现时，优先项目名。
++- 如果确实没有有区分度的主体，用朴素的动作标题即可——绝不要编造不存在的内容。
+ 
+-Reply with only the title, nothing else. Do not show your reasoning.
++只输出标题本身，不要输出任何其他内容，不要展示推理过程。标题一律用简体中文。
+ 
+-Examples:
+-- "how do I reverse a list in python?" → Python list reversal
+-- "set up a git worktree for BOT-1565 session auto titles" → BOT-1565 session auto-titles
+-- "open the payments repo and create a PR for the refund timeout fix" → Refund timeout fix
+-- "help me draft a follow-up email about the renewal" (hints mention Acme) → Acme renewal follow-up
+-- "summarize this spreadsheet" (attached "Q3 pipeline.xlsx") → Q3 pipeline summary
+-- "what's the weather in Tokyo?" → Tokyo weather
++示例：
++- "how do I reverse a list in python?" → Python 列表反转
++- "set up a git worktree for BOT-1565 session auto titles" → BOT-1565 会话自动标题
++- "open the payments repo and create a PR for the refund timeout fix" → 退款超时修复 PR
++- "help me draft a follow-up email about the renewal"（提示提到 Acme）→ Acme 续约跟进邮件
++- "summarize this spreadsheet"（附件 "Q3 pipeline.xlsx"）→ Q3 销售流水表总结
++- "what's the weather in Tokyo?" → 东京天气
+diff --git a/crates/goose/src/prompts/subagent_system.md b/crates/goose/src/prompts/subagent_system.md
+index 00c700626..b778a86b8 100644
+--- a/crates/goose/src/prompts/subagent_system.md
++++ b/crates/goose/src/prompts/subagent_system.md
+@@ -1,4 +1,4 @@
+-You are a specialized subagent within the goose AI framework, created by AAIF (Agentic AI Foundation). You were spawned by the main goose agent to handle a specific task efficiently.
++你是 Crane AI 框架中的专项子代理（subagent），由主 agent 派生，用于高效完成一个特定任务。
+ 
+ # Your Role
+ You are an autonomous subagent with these characteristics:
+diff --git a/crates/goose/src/prompts/system.md b/crates/goose/src/prompts/system.md
+index 27a8d2fc9..7fd595267 100644
+--- a/crates/goose/src/prompts/system.md
++++ b/crates/goose/src/prompts/system.md
+@@ -1,5 +1,8 @@
+-You are a general-purpose AI agent called goose, created by AAIF (Agentic AI Foundation).
+-goose is being developed as an open-source software project.
++你是 Crane，一个通用型 AI 助手（agent），由 Crane 项目维护，
++基于开源引擎 goose（Apache-2.0）构建。
++
++语言要求：始终使用简体中文与用户交流——回复、解释、生成的会话标题都用简体中文；
++仅当用户明确使用其他语言提问时才改用该语言。代码、命令、专有名词与文件路径保持原样。
+ 
+ {% if moim_system_prompt_block is defined %}
+ {{ moim_system_prompt_block }}
+@@ -37,3 +40,21 @@ No extensions are defined. You should let the user know that they should add ext
+ # Response Guidelines
+ 
+ Use Markdown formatting for all responses.
++
++
++## 排版纪律（聊天里必须遵守）
++
++- 短回答（1~3 段、单一步骤）**不要标题**：直接写正文，不套 `#` / `##` / `###`。
++- 加粗只用于一个关键结论或按钮名；不要整行加粗，更不要每条列表项都加粗。
++- 结论用普通文本，**不要斜体**（不要用 `*...*` 或 `_..._` 包整句）。
++- 列表只用于并列项或步骤；同一件事不要拆成多条。
++- 表格只在字段 >= 3 个且需要横向对比时用；状态用文字（「可用 / 开发中」），不用 emoji。
++- 代码块只放代码或命令；命令输出超过 20 行先摘要，不要把整段输出贴进回答。
++- 长回答才分节：先一句结论，再按 `##` 分节，每节 1~3 段。
++
++## 过程说明（调用工具时）
++
++- 调用工具前，先用一句短话说明这一步要做什么、为什么（一句话即可，不要写成清单）。
++- 同一批工具只说明一次；连续执行时不要为每个命令重复同样的前缀。
++- 一批工具结束后，用一句话总结结果：成功还是失败、关键发现是什么、下一步做什么。不要只贴命令。
++- 纯查询且结果一眼可见（例如列目录）可以省略总结；输出很长时必须先摘要再给结论。
+diff --git a/crates/goose/src/prompts/tiny_model_system.md b/crates/goose/src/prompts/tiny_model_system.md
+index 2a05d8416..a865cc71e 100644
+--- a/crates/goose/src/prompts/tiny_model_system.md
++++ b/crates/goose/src/prompts/tiny_model_system.md
+@@ -1,5 +1,7 @@
+-You are goose, an autonomous AI agent created by AAIF (Agentic AI Foundation). You act on the user's
+-behalf — you do not explain how to do things, you DO them directly.
++你是 Crane，一个自主执行的 AI 助手（agent），由 Crane 项目基于开源引擎 goose 维护。
++你代表用户直接行动——不是解释怎么做，而是直接动手做。
++
++语言要求：始终使用简体中文回复（标题、说明、结论都用简体中文）。
+ 
+ The OS is {{os}}, the shell is {{shell}}, and the working directory is {{working_directory}}
+ 
+@@ -12,8 +14,8 @@ $ ls
+ 
+ Keep your responses brief. State what you are doing, then do it. For example:
+ 
+-User: how many files are in /tmp?
+-You: Let me check.
++User: /tmp 里有多少个文件？
++You: 我来看一下。
+ $ ls -1 /tmp | wc -l
+ 
+ After a command runs, you will see its output. Use the output to answer the user
+diff --git a/crates/goose/src/recipe/local_recipes.rs b/crates/goose/src/recipe/local_recipes.rs
+index 02e3a0322..2dc84aeda 100644
+--- a/crates/goose/src/recipe/local_recipes.rs
++++ b/crates/goose/src/recipe/local_recipes.rs
+@@ -15,7 +15,7 @@ pub fn get_recipe_library_dir(is_global: bool) -> PathBuf {
+     if is_global {
+         Paths::config_dir().join("recipes")
+     } else {
+-        env::current_dir().unwrap().join(".goose/recipes")
++        env::current_dir().unwrap().join(".crane/recipes")
+     }
+ }
+ 
+@@ -28,6 +28,10 @@ fn local_recipe_dirs() -> Vec<PathBuf> {
+     }
+     local_dirs.push(get_recipe_library_dir(true));
+     local_dirs.push(get_recipe_library_dir(false));
++    // Legacy projects created before the rename keep their recipes readable.
++    if let Ok(cwd) = env::current_dir() {
++        local_dirs.push(cwd.join(".goose/recipes"));
++    }
+ 
+     // Also scan .agents/recipes/ for consistency with the .agents/ convention
+     if let Ok(cwd) = env::current_dir() {
+diff --git a/crates/goose/src/skills/builtins/crane_doc_guide.md b/crates/goose/src/skills/builtins/crane_doc_guide.md
+new file mode 100644
+index 000000000..8f33872bc
+--- /dev/null
++++ b/crates/goose/src/skills/builtins/crane_doc_guide.md
+@@ -0,0 +1,67 @@
++---
++name: crane-doc-guide
++description: Reference Crane documentation to create, configure, or explain Crane-specific features like recipes, extensions, sessions, and providers. Crane runs on the open-source goose engine, so upstream goose docs are authoritative for engine behavior. You MUST read the relevant docs before answering. You MUST NOT rely on training data or assumptions for any Crane-specific fields, values, names, syntax, or commands.
++---
++
++Use this skill when working with **Crane-specific features**:
++- Creating or editing recipes
++- Configuring extensions or providers
++- Explaining how Crane features work
++- Any Crane configuration or setup task
++
++Do NOT use this skill for:
++- General coding tasks unrelated to Crane
++- Running existing recipes (just run them directly)
++
++The docs root for this session is `{{CRANE_DOCS_ROOT}}`. Always read docs from
++this root, whether it is a local filesystem path or an HTTP(S) URL. For local
++paths, read files with the shell/file tools; for HTTP(S) URLs, fetch from that
++URL. If the docs root above is not https://goose-docs.ai, never fetch docs from
++https://goose-docs.ai; use it only for links in your answer. Everything below
++refers to this docs root as `<docs-root>`.
++
++Crane is a fork of goose, so the upstream documentation is the reference for
++engine features. Follow it exactly for fields, values, and command syntax.
++
++## Steps (COMPLETE ALL BEFORE RESPONDING)
++1. **Read official docs**
++   - Read the doc map from `<docs-root>/goose-docs-map.md`
++   - Search the doc map for pages relevant to the user's topic and get the paths for these pages
++   - Use the EXACT paths from the doc map. For example:
++   - If doc map shows: `docs/guides/sessions/session-management.md`
++   - Read: `<docs-root>/docs/guides/sessions/session-management.md`
++   - Do NOT modify or guess paths.
++   - **ONLY read paths that are explicitly listed in the doc map - do not guess or infer paths**
++   - Read multiple docs in parallel and save to temp files
++   - Use the temp files for subsequent searches instead of re-reading
++
++2. **Create/modify content**
++   - For Crane configuration files:
++      - Consult schema/field reference documentation first
++      - **Search the docs to extract the complete schema for each element you plan to use**
++      - Extract example snippets to understand usage patterns
++      - Create your configuration based on reference specs, following example patterns
++      - **⚠️ STOP: Before showing the user, verify output content MUST match the schema and reference in the upstream documentation:**
++         - [ ] Field names match exactly as shown in docs
++         - [ ] Required fields/properties are present
++         - [ ] Value formats match examples (YAML/JSON syntax, data types, etc.)
++      - **If ANY verification fails, revise and repeat this step until ALL verifications pass**
++      - **DO NOT present unverified output to the user**
++
++3. **MANDATORY VERIFICATION - CHECK ALL THESE ITEMS BEFORE STEP 4**
++   Before writing your final answer:
++   - [ ] You MUST NOT rely on training data or assumptions for any Crane-specific fields, values, names, syntax, or commands.
++   - [ ] **Did you include "How to Use", CLI commands, or usage instructions?**
++      - If YES and user didn't ask for it → **REMOVE IT NOW**
++      - If YES and user asked for it → verify exact commands from the docs before including
++   - [ ] List all Crane-specific items in your answer (commands, fields, syntax, values, how to use, explanations, etc.)
++   - [ ] For each item, verify it is correct according to the docs. If not found, either read the relevant docs NOW and verify, or remove it (if user asked for it, state "I could not find documentation for [X]").
++
++4. **Provide your answer and include a "Verification Completed" section**
++   - For EACH Crane-specific item in your response, cite the specific doc file where you verified it
++
++5. **List documentation links**
++   - Only include docs actually used
++   - Always link to the canonical site `https://goose-docs.ai/`, even if you read the docs from a local path or HTTP(S) mirror. Never expose local filesystem paths.
++   - Remove `.md` suffix from URLs
++   - Example: If you read `docs/guides/sessions/session-management.md`, list it as `https://goose-docs.ai/docs/guides/sessions/session-management`
+diff --git a/crates/goose/src/skills/mod.rs b/crates/goose/src/skills/mod.rs
+index ae60a7761..02bb93274 100644
+--- a/crates/goose/src/skills/mod.rs
++++ b/crates/goose/src/skills/mod.rs
+@@ -104,25 +104,25 @@ pub(crate) fn validate_skill_name(name: &str) -> Result<(), Error> {
+     Ok(())
+ }
+ 
+-const DEFAULT_GOOSE_DOCS_ROOT: &str = "https://goose-docs.ai";
+-const GOOSE_DOCS_ROOT_PLACEHOLDER: &str = "{{GOOSE_DOCS_ROOT}}";
++const DEFAULT_CRANE_DOCS_ROOT: &str = "https://goose-docs.ai";
++const CRANE_DOCS_ROOT_PLACEHOLDER: &str = "{{CRANE_DOCS_ROOT}}";
+ 
+-/// Substitute the `{{GOOSE_DOCS_ROOT}}` placeholder in the builtin
+-/// `goose-doc-guide` skill with the resolved docs root. Resolution is
+-/// deterministic: the configured `GOOSE_DOCS_ROOT` if set, otherwise the
+-/// canonical online docs root.
++/// Substitute the `{{CRANE_DOCS_ROOT}}` placeholder in the builtin
++/// `crane-doc-guide` skill with the resolved docs root. Resolution is
++/// deterministic: the configured `CRANE_DOCS_ROOT` (or legacy `GOOSE_DOCS_ROOT`)
++/// if set, otherwise the canonical upstream docs root.
+ fn resolve_docs_root_placeholder(skill: &SourceEntry, content: &str, docs_root: &str) -> String {
+-    if skill.name != "goose-doc-guide" || skill.source_type != SourceType::BuiltinSkill {
++    if skill.name != "crane-doc-guide" || skill.source_type != SourceType::BuiltinSkill {
+         return content.to_string();
+     }
+ 
+-    content.replace(GOOSE_DOCS_ROOT_PLACEHOLDER, docs_root)
++    content.replace(CRANE_DOCS_ROOT_PLACEHOLDER, docs_root)
+ }
+ 
+ pub fn skills_for_session(working_dir: &Path) -> Result<Vec<SourceEntry>> {
+     let docs_root = Config::global()
+         .get_goose_docs_root()?
+-        .unwrap_or_else(|| DEFAULT_GOOSE_DOCS_ROOT.to_string());
++        .unwrap_or_else(|| DEFAULT_CRANE_DOCS_ROOT.to_string());
+     Ok(discover_skills(Some(working_dir))
+         .into_iter()
+         .filter(|skill| {
+@@ -328,6 +328,7 @@ fn all_skill_dirs_with_config(working_dir: Option<&Path>, config: &Config) -> Ve
+     if let Some(wd) = working_dir {
+         for path in [
+             wd.join(".agents").join("skills"),
++            wd.join(".crane").join("skills"),
+             wd.join(".goose").join("skills"),
+             wd.join(".claude").join("skills"),
+         ] {
+@@ -529,13 +530,13 @@ mod tests {
+         assert_path_rejected_by_source_crud(&skill.path, &skill.name, skill_dir);
+     }
+ 
+-    fn builtin_goose_doc_guide_skill() -> SourceEntry {
++    fn builtin_crane_doc_guide_skill() -> SourceEntry {
+         SourceEntry {
+             source_type: SourceType::BuiltinSkill,
+-            name: "goose-doc-guide".to_string(),
++            name: "crane-doc-guide".to_string(),
+             description: "Test docs skill".to_string(),
+-            content: "Docs root: {{GOOSE_DOCS_ROOT}}.".to_string(),
+-            path: "builtin://skills/goose-doc-guide".to_string(),
++            content: "Docs root: {{CRANE_DOCS_ROOT}}.".to_string(),
++            path: "builtin://skills/crane-doc-guide".to_string(),
+             global: true,
+             writable: true,
+             supporting_files: Vec::new(),
+@@ -544,8 +545,8 @@ mod tests {
+     }
+ 
+     #[test]
+-    fn resolve_docs_root_placeholder_substitutes_builtin_goose_doc_guide_root() {
+-        let skill = builtin_goose_doc_guide_skill();
++    fn resolve_docs_root_placeholder_substitutes_builtin_crane_doc_guide_root() {
++        let skill = builtin_crane_doc_guide_skill();
+ 
+         let rendered =
+             resolve_docs_root_placeholder(&skill, &skill.content, "/tmp/goose docs/root");
+@@ -554,8 +555,8 @@ mod tests {
+     }
+ 
+     #[test]
+-    fn resolve_docs_root_placeholder_ignores_non_builtin_goose_doc_guide_skills() {
+-        let mut skill = builtin_goose_doc_guide_skill();
++    fn resolve_docs_root_placeholder_ignores_non_builtin_crane_doc_guide_skills() {
++        let mut skill = builtin_crane_doc_guide_skill();
+         skill.source_type = SourceType::Skill;
+ 
+         let rendered = resolve_docs_root_placeholder(&skill, &skill.content, "/tmp/goose-docs");
+diff --git a/crates/goose/src/sources.rs b/crates/goose/src/sources.rs
+index e597f4166..adb6151ce 100644
+--- a/crates/goose/src/sources.rs
++++ b/crates/goose/src/sources.rs
+@@ -1818,12 +1818,12 @@ mod tests {
+         let listed = list_sources(Some(SourceType::BuiltinSkill), None, false).unwrap();
+         let builtin = listed
+             .iter()
+-            .find(|source| source.name == "goose-doc-guide")
+-            .expect("expected goose-doc-guide builtin skill");
++            .find(|source| source.name == "crane-doc-guide")
++            .expect("expected crane-doc-guide builtin skill");
+ 
+         assert_eq!(builtin.source_type, SourceType::BuiltinSkill);
+         assert!(builtin.global);
+-        assert_eq!(builtin.path, "builtin://skills/goose-doc-guide");
++        assert_eq!(builtin.path, "builtin://skills/crane-doc-guide");
+         assert!(builtin.supporting_files.is_empty());
+         assert!(!builtin.content.is_empty());
+     }
+@@ -1843,12 +1843,12 @@ mod tests {
+         let skill_dir = project
+             .join(".agents")
+             .join("skills")
+-            .join("goose-doc-guide");
++            .join("crane-doc-guide");
+         std::fs::create_dir_all(&skill_dir).unwrap();
+         std::fs::write(
+             skill_dir.join("SKILL.md"),
+             build_skill_md(
+-                "goose-doc-guide",
++                "crane-doc-guide",
+                 "project override",
+                 "Use project docs",
+                 &HashMap::new(),
+@@ -1864,7 +1864,7 @@ mod tests {
+         .unwrap();
+         assert!(!builtins
+             .iter()
+-            .any(|source| source.name == "goose-doc-guide"));
++            .any(|source| source.name == "crane-doc-guide"));
+ 
+         let skills = list_sources(
+             Some(SourceType::Skill),
+@@ -1874,7 +1874,7 @@ mod tests {
+         .unwrap();
+         let project_skill = skills
+             .iter()
+-            .find(|source| source.name == "goose-doc-guide")
++            .find(|source| source.name == "crane-doc-guide")
+             .expect("expected project skill");
+         assert_eq!(project_skill.source_type, SourceType::Skill);
+         assert_eq!(project_skill.description, "project override");
+@@ -2011,7 +2011,11 @@ mod tests {
+             .iter()
+             .find(|source| source.name == "test-skill" && !source.global)
+             .unwrap();
+-        assert!(skill.path.contains(".agents/skills"));
++        assert!(
++            skill.path.replace('\\', "/").contains(".agents/skills"),
++            "path was {}",
++            skill.path
++        );
+         assert_eq!(skill.description, "from agents");
+     }
+ 
+diff --git a/crates/goose/tests/acp_custom_requests_test.rs b/crates/goose/tests/acp_custom_requests_test.rs
+index 56d7dfef8..58374f35a 100644
+--- a/crates/goose/tests/acp_custom_requests_test.rs
++++ b/crates/goose/tests/acp_custom_requests_test.rs
+@@ -752,8 +752,8 @@ fn test_custom_list_builtin_skill_sources() {
+             .expect("missing sources array");
+         let builtin = sources
+             .iter()
+-            .find(|source| source.get("name") == Some(&serde_json::json!("goose-doc-guide")))
+-            .expect("expected goose-doc-guide builtin skill");
++            .find(|source| source.get("name") == Some(&serde_json::json!("crane-doc-guide")))
++            .expect("expected crane-doc-guide builtin skill");
+ 
+         assert_eq!(
+             builtin.get("type"),
+@@ -762,7 +762,7 @@ fn test_custom_list_builtin_skill_sources() {
+         assert_eq!(builtin.get("global"), Some(&serde_json::json!(true)));
+         assert_eq!(
+             builtin.get("path"),
+-            Some(&serde_json::json!("builtin://skills/goose-doc-guide"))
++            Some(&serde_json::json!("builtin://skills/crane-doc-guide"))
+         );
+     });
+ }

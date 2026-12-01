@@ -48,3 +48,4 @@ desktop.ini
 
 # ── 本地临时检查产物 ──────────────────────────────────
 .icon-check/
+engine.local.toml

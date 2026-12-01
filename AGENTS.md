@@ -18,7 +18,8 @@ Crane = Electron 外壳（fork goose `ui/desktop`）+ Rust 引擎 `crane-engine.
 | `apps/goose-binary/*` | 平台二进制分发壳（darwin/linux 包在 Windows 上会有 platform 警告，正常） |
 | `crates/hx-acp`、`crates/hx-module` | Rust 侧 ACP 客户端与模块系统，改动要跑 `cargo check` |
 | `crates/hx-shell` | GPUI 实验线，**非主路径**，改动前先确认是否值得 |
-| `vendor/`、`target/`、`third_party/` | 产物/底座源码，全部 gitignore，不进库 |
+| `engine/goose` | goose v1.61.1 源码（含 Crane 补丁），**正式跟踪**；改引擎直接改这里 |
+| `vendor/`、`target/` | 构建产物，全部 gitignore，不进库 |
 
 ## 3. 命令
 
@@ -32,6 +33,10 @@ pnpm test:run
 
 # Rust
 cargo check --workspace --all-targets
+
+# 引擎（engine/goose → apps/desktop/src/bin + vendor）
+pnpm --dir apps/desktop run engine:build
+pnpm --dir apps/desktop run engine:check
 ```
 
 - Node 26 可用但会报 engine 警告（要求 ^24.22.3）；pnpm 用 10.30+。
@@ -43,8 +48,9 @@ cargo check --workspace --all-targets
 
 - 改 TS/TSX：`pnpm typecheck` 必须过；涉及逻辑再补 `pnpm test:run`。
 - 改 Rust：`cargo check --workspace --all-targets` 必须过。
+- 改 `engine/goose`：`pnpm --dir apps/desktop run engine:build` 必须过；只改 UI 不需要重编引擎。
 - 改 i18n：`pnpm lint:check` 里含 i18n 检查。
-- 不要提交 `node_modules/`、`target/`、`vendor/`、`third_party/`、`out/`、`.env*`。
+- 不要提交 `node_modules/`、`target/`、`vendor/`、`out/`、`.env*`。
 
 ## 5. 前端约定
 
@@ -58,9 +64,14 @@ cargo check --workspace --all-targets
 
 ## 6. 引擎与底座
 
-- goose 版本、sha256、编译命令、补丁清单一律以 `goose.lock.json` 为准，改版本先改它。
-- 对 goose 源码的改动必须写成 `patches/goose/NNNN-*.md`（原文 + 重放步骤 + 日期）。
-- 引擎二进制从 `vendor/goose/<version>/` 解析；`goose.lock.json` 里的 sha256 校验不过就不要跑。
+- goose 源码在 `engine/goose`（上游 v1.61.1 + Crane 补丁），**已纳入仓库**；改引擎直接改这里。
+- 版本、feature、sha256、校验命令一律以 `goose.lock.json` 为准，升级上游先改它。
+- 构建：`pnpm --dir apps/desktop run engine:build`。脚本会 cargo build，并把 `crane-engine` 拷到
+  `apps/desktop/src/bin/`（开发 + 打包 extraResource）和 `vendor/goose/<version>/goose-package/`；
+  `engine:build -- --update-lock` 会写回新的 size/sha256，`engine:check` 用于校验产物。
+- 对上游行为有长期影响的改动，仍在 `patches/goose/NNNN-*.md` 留原文、重放步骤与日期。
+- 本机工具链/镜像/链接器路径放仓库根的 `engine.local.toml`（gitignore），构建脚本会自动
+  通过 `cargo --config` 传入，不要把它提交进来。
 
 ## 7. 远端
 

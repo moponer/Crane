@@ -74,9 +74,10 @@ crane-engine.exe（goose-cli v1.61.1 源码编译，版本与 sha256 钉在 goos
 hx-mcp-bridge（把 hx-module 的模块工具聚合成单一 MCP 端点）
 ```
 
-- 引擎二进制**不入库**：由 `scripts/fetch-goose.ps1` 下载，或本地编译后放到
-  `vendor/goose/<version>/`（已 gitignore）。
-- goose 源码不入库；对上游的改动以 `patches/goose/*.md` 记录原文与重放步骤。
+- 引擎源码随仓库跟踪：`engine/goose`（上游 v1.61.1 + Crane 补丁）。
+- 引擎二进制不入库：`node scripts/build-engine.js` 会从 `engine/goose` 编译，
+  并拷到 `apps/desktop/src/bin/` 与 `vendor/goose/<version>/`（后两者 gitignore）。
+- 对上游的改动同时保留在 `patches/goose/*.md`，用于审计与上游升级时重放。
 - 前端主题令牌唯一来源：`apps/desktop/src/theme/theme-tokens.ts`。
 
 ## 目录
@@ -89,12 +90,13 @@ apps/goose-binary       平台二进制分发壳
 crates/hx-acp           ACP 客户端（Rust）
 crates/hx-module        模块清单 / 注册表 / 生命周期 / RPC / 安装管线
 crates/hx-shell         GPUI 外壳（实验线，非主路径）
+engine/goose            goose v1.61.1 源码（含 Crane 补丁，正式跟踪）
 examples/modules/echo   模块示例
 patches/goose           对 goose 底座的补丁记录
 patches/electron-builder NSIS 覆盖安装补丁记录
 branding/crane          Logo、托盘、图标生成脚本
 docs/notes              架构、审计与决策记录
-scripts                 fetch-goose.ps1 / bridge_acceptance.py
+scripts                 build-engine.js / fetch-goose.ps1 / bridge_acceptance.py
 ```
 
 ## 开发
@@ -113,12 +115,18 @@ scripts                 fetch-goose.ps1 / bridge_acceptance.py
 cd apps
 pnpm install
 
-# 启动开发版
+# 启动开发版（需要先有引擎二进制）
 pnpm --dir apps/desktop run start-gui
 
-# 首次使用且本机没有引擎二进制时
-powershell -ExecutionPolicy Bypass -File scripts/fetch-goose.ps1
+# 从源码编译引擎（首次或改过 engine/goose 后）
+pnpm --dir apps/desktop run engine:build
+
+# 校验引擎产物与 goose.lock.json 的 sha256
+pnpm --dir apps/desktop run engine:check
 ```
+
+`scripts/fetch-goose.ps1` 只下载 stdio 版 `goose-acp.exe`；HTTP/WS 引擎由
+`engine/goose` 源码编译，不再依赖预编译的 `crane-engine.exe`。
 
 校验：
 
@@ -130,6 +138,10 @@ pnpm test:run         # vitest
 
 # Rust
 cargo check --workspace --all-targets
+
+# 引擎源码
+pnpm --dir apps/desktop run engine:build
+pnpm --dir apps/desktop run engine:check
 ```
 
 ## 打包与发版
