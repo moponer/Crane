@@ -46,8 +46,15 @@ impl Downloader for HttpDownloader {
 pub enum Source {
     LocalDir(PathBuf),
     LocalZip(PathBuf),
-    Url { url: String, sha256: Option<String> },
-    Github { repo: String, asset: String, sha256: Option<String> },
+    Url {
+        url: String,
+        sha256: Option<String>,
+    },
+    Github {
+        repo: String,
+        asset: String,
+        sha256: Option<String>,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -91,7 +98,11 @@ impl<'a> Installer<'a> {
                 verify_sha256(&bytes, sha256.as_deref())?;
                 self.install_zip(&bytes)
             }
-            Source::Github { repo, asset, sha256 } => {
+            Source::Github {
+                repo,
+                asset,
+                sha256,
+            } => {
                 let url = github_asset_url(self.downloader, repo, asset)?;
                 let bytes = self.downloader.get(&url)?;
                 verify_sha256(&bytes, sha256.as_deref())?;
@@ -262,13 +273,19 @@ fn extract_zip(bytes: &[u8], staging: &Path) -> Result<(), String> {
     let mut archive =
         zip::ZipArchive::new(Cursor::new(bytes)).map_err(|e| format!("zip 解析失败: {e}"))?;
     if archive.len() > MAX_ENTRIES {
-        return Err(format!("zip 条目过多（{} 个，上限 {MAX_ENTRIES}）", archive.len()));
+        return Err(format!(
+            "zip 条目过多（{} 个，上限 {MAX_ENTRIES}）",
+            archive.len()
+        ));
     }
     let mut total_uncompressed: u64 = 0;
     for i in 0..archive.len() {
         let mut entry = archive.by_index(i).map_err(|e| e.to_string())?;
         let Some(relative) = entry.enclosed_name() else {
-            return Err(format!("zip 条目越界（拒绝 .. 或绝对路径）: {}", entry.name()));
+            return Err(format!(
+                "zip 条目越界（拒绝 .. 或绝对路径）: {}",
+                entry.name()
+            ));
         };
         let out = staging.join(relative);
         if entry.is_dir() {
@@ -278,7 +295,8 @@ fn extract_zip(bytes: &[u8], staging: &Path) -> Result<(), String> {
         if let Some(parent) = out.parent() {
             fs::create_dir_all(parent).map_err(|e| e.to_string())?;
         }
-        let mut file = fs::File::create(&out).map_err(|e| format!("创建 {}: {e}", out.display()))?;
+        let mut file =
+            fs::File::create(&out).map_err(|e| format!("创建 {}: {e}", out.display()))?;
         let written = std::io::copy(&mut entry, &mut file).map_err(|e| e.to_string())?;
         total_uncompressed = total_uncompressed.saturating_add(written);
         if total_uncompressed > MAX_TOTAL_UNCOMPRESSED {
@@ -302,9 +320,7 @@ pub fn github_asset_url(
     let release: Value =
         serde_json::from_slice(&bytes).map_err(|e| format!("GitHub release JSON: {e}"))?;
     pick_asset(&release, asset).ok_or_else(|| {
-        format!(
-            "{repo} 的最新 release 里没有匹配 '{asset}' 的资产（可在 Release 页确认命名）"
-        )
+        format!("{repo} 的最新 release 里没有匹配 '{asset}' 的资产（可在 Release 页确认命名）")
     })
 }
 
@@ -394,7 +410,10 @@ mod tests {
 
     impl Downloader for MemoryDownloader {
         fn get(&self, url: &str) -> Result<Vec<u8>, String> {
-            self.0.get(url).cloned().ok_or_else(|| format!("no fixture for {url}"))
+            self.0
+                .get(url)
+                .cloned()
+                .ok_or_else(|| format!("no fixture for {url}"))
         }
     }
 
@@ -402,9 +421,7 @@ mod tests {
         fs::create_dir_all(dir).unwrap();
         fs::write(
             dir.join("module.json"),
-            format!(
-                r#"{{"id":"{id}","name":"{id}","version":"{version}","kind":"native"}}"#
-            ),
+            format!(r#"{{"id":"{id}","name":"{id}","version":"{version}","kind":"native"}}"#),
         )
         .unwrap();
     }
@@ -416,7 +433,9 @@ mod tests {
         let dest = tempfile::tempdir().unwrap();
         let dl = MemoryDownloader(Default::default());
         let installer = Installer::new(dest.path(), &dl);
-        let record = installer.install(&Source::LocalDir(src.path().to_path_buf())).unwrap();
+        let record = installer
+            .install(&Source::LocalDir(src.path().to_path_buf()))
+            .unwrap();
         assert_eq!(record.id, "alpha");
         assert!(dest.path().join("alpha/module.json").is_file());
         let registry = ModuleRegistry::scan(dest.path());
@@ -517,10 +536,14 @@ mod tests {
         let installer = Installer::new(dest.path(), &dl);
         let v1 = tempfile::tempdir().unwrap();
         write_module(v1.path(), "delta", "0.1.0");
-        installer.install(&Source::LocalDir(v1.path().to_path_buf())).unwrap();
+        installer
+            .install(&Source::LocalDir(v1.path().to_path_buf()))
+            .unwrap();
         let v2 = tempfile::tempdir().unwrap();
         write_module(v2.path(), "delta", "0.2.0");
-        installer.install(&Source::LocalDir(v2.path().to_path_buf())).unwrap();
+        installer
+            .install(&Source::LocalDir(v2.path().to_path_buf()))
+            .unwrap();
         let registry = ModuleRegistry::scan(dest.path());
         assert_eq!(registry.get("delta").unwrap().manifest.version, "0.2.0");
         assert_eq!(installer.installed().len(), 1);
@@ -533,7 +556,9 @@ mod tests {
         let installer = Installer::new(dest.path(), &dl);
         let src = tempfile::tempdir().unwrap();
         write_module(src.path(), "epsilon", "1.0.0");
-        installer.install(&Source::LocalDir(src.path().to_path_buf())).unwrap();
+        installer
+            .install(&Source::LocalDir(src.path().to_path_buf()))
+            .unwrap();
         installer.uninstall("epsilon").unwrap();
         assert!(!dest.path().join("epsilon").exists());
         assert!(installer.installed().is_empty());

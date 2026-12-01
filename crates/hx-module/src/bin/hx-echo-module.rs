@@ -52,7 +52,10 @@ fn main() {
                 }
             }
             "shutdown" => {
-                write_line(&mut stdout, &json!({ "jsonrpc": "2.0", "id": id, "result": {} }));
+                write_line(
+                    &mut stdout,
+                    &json!({ "jsonrpc": "2.0", "id": id, "result": {} }),
+                );
                 return;
             }
             other => {

@@ -20,7 +20,11 @@ pub fn handle_line(host: &mut Host, line: &str) -> Option<Value> {
     let request: Value = match serde_json::from_str(line) {
         Ok(value) => value,
         Err(error) => {
-            return Some(error_response(Value::Null, -32700, &format!("parse error: {error}")));
+            return Some(error_response(
+                Value::Null,
+                -32700,
+                &format!("parse error: {error}"),
+            ));
         }
     };
     handle(host, &request)

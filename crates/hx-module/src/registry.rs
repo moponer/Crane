@@ -80,13 +80,8 @@ impl ModuleRegistry {
                 ));
                 continue;
             }
-            reg.modules.insert(
-                manifest.id.clone(),
-                InstalledModule {
-                    manifest,
-                    dir,
-                },
-            );
+            reg.modules
+                .insert(manifest.id.clone(), InstalledModule { manifest, dir });
         }
         reg
     }
@@ -218,7 +213,11 @@ mod tests {
         write_manifest(tmp.path(), "alpha", &["read"], true);
         let dup = tmp.path().join("b");
         fs::create_dir_all(&dup).unwrap();
-        fs::copy(tmp.path().join("alpha/module.json"), dup.join("module.json")).unwrap();
+        fs::copy(
+            tmp.path().join("alpha/module.json"),
+            dup.join("module.json"),
+        )
+        .unwrap();
         let reg = ModuleRegistry::scan(tmp.path());
         assert_eq!(reg.list().len(), 1);
         assert_eq!(reg.warnings().len(), 1);

@@ -236,8 +236,14 @@ mod tests {
     fn call_result_joins_text() {
         let result = CallResult {
             content: vec![
-                Content { kind: "text".into(), text: "a".into() },
-                Content { kind: "text".into(), text: "b".into() },
+                Content {
+                    kind: "text".into(),
+                    text: "a".into(),
+                },
+                Content {
+                    kind: "text".into(),
+                    text: "b".into(),
+                },
             ],
             is_error: false,
         };

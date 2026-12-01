@@ -110,7 +110,8 @@ impl Host {
                     });
                 }
                 self.clients.insert(id.to_string(), client);
-                self.connected_version.insert(id.to_string(), version.to_string());
+                self.connected_version
+                    .insert(id.to_string(), version.to_string());
                 // 注意：这里**不**清 quick_exits —— 重启成功不等于恢复，
                 // 计数只在「活过窗口期后的死亡」（handle_dead 慢速分支）或显式 stop 时重置。
                 self.errors.remove(id);
@@ -181,7 +182,12 @@ impl Host {
 
     /// 调用命名空间工具（`office.docx_read`）。调用前做死亡检测与有限重启；
     /// 调用中管道断裂/进程退出同样按死亡处理，并对本次调用原位重试一次。
-    pub fn call(&mut self, name: &str, arguments: Value, timeout: Duration) -> Result<CallResult, String> {
+    pub fn call(
+        &mut self,
+        name: &str,
+        arguments: Value,
+        timeout: Duration,
+    ) -> Result<CallResult, String> {
         let (module, tool) = name
             .split_once('.')
             .ok_or_else(|| format!("工具名 '{name}' 缺少命名空间（模块.工具）"))?;
@@ -194,7 +200,8 @@ impl Host {
             Ok(result) => Ok(result),
             // 管道断开（写入失败）或进程退出（pending 失败）：进程刚死，
             // try_wait 有窗口竞态，统一按死亡处理并重试一次。
-            Err(error) if error.contains("写入模块失败") || error.contains("进程已退出") => {
+            Err(error) if error.contains("写入模块失败") || error.contains("进程已退出") =>
+            {
                 self.handle_dead(module)?;
                 let client = self
                     .clients
@@ -231,16 +238,24 @@ impl Host {
             let count = self.quick_exits.entry(module.to_string()).or_insert(0);
             *count += 1;
             #[cfg(test)]
-            eprintln!("[handle_dead] {module} quick-exit count={count} elapsed={:?}", started.elapsed());
+            eprintln!(
+                "[handle_dead] {module} quick-exit count={count} elapsed={:?}",
+                started.elapsed()
+            );
             if *count > MAX_QUICK_RESTARTS {
                 self.quick_exits.remove(module);
                 self.disable_for_crash(module);
-                return Err(format!("模块 '{module}' 连续崩溃 {MAX_QUICK_RESTARTS} 次，已自动停用"));
+                return Err(format!(
+                    "模块 '{module}' 连续崩溃 {MAX_QUICK_RESTARTS} 次，已自动停用"
+                ));
             }
         } else {
             // 活过窗口期才死：正常重启，计数归零
             #[cfg(test)]
-            eprintln!("[handle_dead] {module} slow-exit (elapsed={:?}), reset", started.elapsed());
+            eprintln!(
+                "[handle_dead] {module} slow-exit (elapsed={:?}), reset",
+                started.elapsed()
+            );
             self.quick_exits.remove(module);
         }
         // 原位重启
@@ -287,7 +302,10 @@ impl Host {
                 }),
             );
         }
-        let _ = std::fs::write(&path, serde_json::to_string_pretty(&merged).unwrap_or_default());
+        let _ = std::fs::write(
+            &path,
+            serde_json::to_string_pretty(&merged).unwrap_or_default(),
+        );
     }
 
     /// 停用一个模块：断开进程并移除其工具（注册表状态另行持久化）。
@@ -317,7 +335,11 @@ mod tests {
         let tmp = tempfile::tempdir().unwrap();
         let mut host = Host::new(ModuleRegistry::scan(tmp.path()));
         let error = host
-            .call("no_namespace", serde_json::json!({}), Duration::from_secs(1))
+            .call(
+                "no_namespace",
+                serde_json::json!({}),
+                Duration::from_secs(1),
+            )
             .unwrap_err();
         assert!(error.contains("命名空间"), "{error}");
     }

@@ -36,7 +36,11 @@ fn host_with_echo() -> (tempfile::TempDir, Host, PathBuf) {
     let registry = ModuleRegistry::scan(tmp.path());
     let mut host = Host::new(registry);
     host.connect_enabled();
-    assert!(host.errors().is_empty(), "connect errors: {:?}", host.errors());
+    assert!(
+        host.errors().is_empty(),
+        "connect errors: {:?}",
+        host.errors()
+    );
     let dir = tmp.path().to_path_buf();
     (tmp, host, dir)
 }
@@ -48,10 +52,16 @@ fn call(host: &mut Host, request: Value) -> Value {
 #[test]
 fn initialize_and_list_tools() {
     let (_tmp, mut host, _) = host_with_echo();
-    let init = call(&mut host, json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}));
+    let init = call(
+        &mut host,
+        json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}),
+    );
     assert_eq!(init["result"]["protocolVersion"], "2024-11-05");
 
-    let list = call(&mut host, json!({"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}));
+    let list = call(
+        &mut host,
+        json!({"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}),
+    );
     let names: Vec<&str> = list["result"]["tools"]
         .as_array()
         .unwrap()

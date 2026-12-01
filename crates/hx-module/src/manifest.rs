@@ -57,9 +57,21 @@ pub struct Capabilities {
 
 impl Capabilities {
     pub fn summary(&self) -> String {
-        let fs = if self.fs.is_empty() { "无".to_string() } else { self.fs.join(", ") };
-        let net = if self.net.is_empty() { "无".to_string() } else { self.net.join(", ") };
-        let exec = if self.exec.is_empty() { "无".to_string() } else { self.exec.join(", ") };
+        let fs = if self.fs.is_empty() {
+            "无".to_string()
+        } else {
+            self.fs.join(", ")
+        };
+        let net = if self.net.is_empty() {
+            "无".to_string()
+        } else {
+            self.net.join(", ")
+        };
+        let exec = if self.exec.is_empty() {
+            "无".to_string()
+        } else {
+            self.exec.join(", ")
+        };
         format!("文件: {fs} · 网络: {net} · 进程: {exec}")
     }
 }
@@ -116,9 +128,7 @@ impl ModuleManifest {
         let mut seen = std::collections::BTreeSet::new();
         for tool in &self.contributes.tools {
             if !valid_tool(tool) {
-                return Err(format!(
-                    "tool '{tool}' 不合法：只能用小写字母/数字/_/-"
-                ));
+                return Err(format!("tool '{tool}' 不合法：只能用小写字母/数字/_/-"));
             }
             if !seen.insert(tool.clone()) {
                 return Err(format!("tool '{tool}' 重复声明"));
@@ -181,7 +191,11 @@ mod tests {
         let m = base(ModuleKind::Process);
         assert!(m.validate().unwrap_err().contains("entry.command"));
         let mut m = m;
-        m.entry = Some(Entry { command: "hx-office".into(), args: vec![], env: Default::default() });
+        m.entry = Some(Entry {
+            command: "hx-office".into(),
+            args: vec![],
+            env: Default::default(),
+        });
         assert!(m.validate().is_ok());
     }
 
@@ -205,10 +219,17 @@ mod tests {
     #[test]
     fn namespaces_tools() {
         let mut m = base(ModuleKind::Process);
-        m.entry = Some(Entry { command: "x".into(), args: vec![], env: Default::default() });
+        m.entry = Some(Entry {
+            command: "x".into(),
+            args: vec![],
+            env: Default::default(),
+        });
         m.contributes.tools = vec!["docx_read".into(), "xlsx_read".into()];
         assert!(m.validate().is_ok());
-        assert_eq!(m.namespaced_tools(), vec!["office.docx_read", "office.xlsx_read"]);
+        assert_eq!(
+            m.namespaced_tools(),
+            vec!["office.docx_read", "office.xlsx_read"]
+        );
     }
 
     #[test]

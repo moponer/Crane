@@ -169,6 +169,8 @@ fn version_bump_restarts_only_that_module() {
     // b 的调用照常（会话不断）
     let response = call_tool(&mut host, 4, "bravo.add");
     // b.add 需要 arguments，这里只验证桥未断（非「未运行」错误）
-    let text = response["result"]["content"][0]["text"].as_str().unwrap_or("");
+    let text = response["result"]["content"][0]["text"]
+        .as_str()
+        .unwrap_or("");
     assert!(!text.contains("未运行"), "{response}");
 }

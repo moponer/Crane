@@ -74,11 +74,7 @@ fn find_vendored_in(root: &Path, version: &str) -> Option<PathBuf> {
     } else {
         "goose-acp"
     };
-    let candidate = root
-        .join("vendor")
-        .join("goose")
-        .join(version)
-        .join(name);
+    let candidate = root.join("vendor").join("goose").join(version).join(name);
     candidate.is_file().then_some(candidate)
 }
 
@@ -90,7 +86,11 @@ pub enum Incoming {
     /// `session/update` 等通知（带 method、无 id）。
     Notification { method: String, params: Value },
     /// 服务端发起的请求（如 `session/request_permission`，带 method 和 id）。
-    ServerRequest { id: u64, method: String, params: Value },
+    ServerRequest {
+        id: u64,
+        method: String,
+        params: Value,
+    },
     /// 无法归类的行（保留原文，不静默丢）。
     Unknown,
 }
@@ -186,9 +186,7 @@ pub struct AcpClient {
 impl AcpClient {
     /// 启动 `goose acp`。`bin` 取环境变量 `GOOSE_BIN` 或 PATH 里的 `goose`。
     pub async fn spawn(bin: Option<&str>) -> anyhow::Result<Self> {
-        let bin = bin
-            .map(str::to_string)
-            .unwrap_or_else(resolve_goose_bin);
+        let bin = bin.map(str::to_string).unwrap_or_else(resolve_goose_bin);
         // `goose` CLI 需要 `acp` 子命令；官方 `goose-acp` 独立二进制本身就是 ACP 服务。
         let stem = std::path::Path::new(&bin)
             .file_stem()
@@ -252,11 +250,7 @@ impl AcpClient {
                         // 权限请求需要有订阅方才能让用户选择；没有 UI 订阅时
                         // 保持旧行为（立即取消），避免阻塞整轮对话。
                         if is_permission_method(&method) {
-                            let request = ServerRequest {
-                                id,
-                                method,
-                                params,
-                            };
+                            let request = ServerRequest { id, method, params };
                             if reader_requests.receiver_count() > 0
                                 && reader_requests.send(request).is_ok()
                             {
@@ -273,10 +267,8 @@ impl AcpClient {
                                         timeout_shared.pending_server_requests.lock().await;
                                     if pending.remove(&id) {
                                         drop(pending);
-                                        let reply =
-                                            jsonrpc_result(id, permission_result(None));
-                                        if let Err(error) =
-                                            timeout_shared.write_json(&reply).await
+                                        let reply = jsonrpc_result(id, permission_result(None));
+                                        if let Err(error) = timeout_shared.write_json(&reply).await
                                         {
                                             tracing::warn!(%id, %error, "ACP: failed to cancel timed-out permission request");
                                         }
@@ -290,11 +282,8 @@ impl AcpClient {
                             }
                         } else {
                             tracing::warn!(%id, %method, "ACP: unhandled server request");
-                            let reply = jsonrpc_error(
-                                id,
-                                -32601,
-                                format!("Method not found: {method}"),
-                            );
+                            let reply =
+                                jsonrpc_error(id, -32601, format!("Method not found: {method}"));
                             let _ = reader_shared.write_json(&reply).await;
                         }
                     }
@@ -430,7 +419,9 @@ mod tests {
         let got = classify_line(
             r#"{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"s"}}"#,
         );
-        assert!(matches!(got, Incoming::Notification { ref method, .. } if method == "session/update"));
+        assert!(
+            matches!(got, Incoming::Notification { ref method, .. } if method == "session/update")
+        );
     }
 
     #[test]
@@ -465,7 +456,11 @@ mod tests {
         let tmp = tempfile::tempdir().unwrap();
         let dir = tmp.path().join("vendor/goose/1.61.1");
         std::fs::create_dir_all(&dir).unwrap();
-        let name = if cfg!(windows) { "goose-acp.exe" } else { "goose-acp" };
+        let name = if cfg!(windows) {
+            "goose-acp.exe"
+        } else {
+            "goose-acp"
+        };
         std::fs::write(dir.join(name), b"x").unwrap();
         assert!(find_vendored_in(tmp.path(), "1.61.1").is_some());
         assert!(find_vendored_in(tmp.path(), "9.9.9").is_none());

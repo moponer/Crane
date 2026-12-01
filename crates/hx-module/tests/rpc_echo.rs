@@ -28,7 +28,11 @@ fn initialize_lists_tools_and_calls_them() {
     assert_eq!(tools.len(), 5);
 
     let result = client
-        .call_tool("echo", json!({ "text": "你好，模块" }), Duration::from_secs(2))
+        .call_tool(
+            "echo",
+            json!({ "text": "你好，模块" }),
+            Duration::from_secs(2),
+        )
         .expect("tools/call echo");
     assert!(!result.is_error);
     assert_eq!(result.text(), "你好，模块");
@@ -70,7 +74,11 @@ fn slow_tool_times_out_without_hanging() {
     assert!(error.contains("超时"), "{error}");
     // 超时后仍可继续调用（连接未坏）。
     let result = client
-        .call_tool("echo", json!({ "text": "still alive" }), Duration::from_secs(2))
+        .call_tool(
+            "echo",
+            json!({ "text": "still alive" }),
+            Duration::from_secs(2),
+        )
         .expect("call after timeout");
     assert_eq!(result.text(), "still alive");
 }

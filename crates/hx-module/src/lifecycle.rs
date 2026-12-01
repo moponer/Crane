@@ -25,11 +25,23 @@ pub enum Status {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Event {
-    Started { id: String, pid: u32 },
-    Restarted { id: String, attempt: u32 },
-    Exited { id: String, code: Option<i32> },
+    Started {
+        id: String,
+        pid: u32,
+    },
+    Restarted {
+        id: String,
+        attempt: u32,
+    },
+    Exited {
+        id: String,
+        code: Option<i32>,
+    },
     /// 连续快速退出，已达上限；调用方应停用该模块。
-    CrashLoop { id: String, attempts: u32 },
+    CrashLoop {
+        id: String,
+        attempts: u32,
+    },
 }
 
 struct Runtime {
@@ -72,7 +84,10 @@ impl Supervisor {
     /// 启动一个模块进程。`native` 模块不在这里启动。
     pub fn start(&mut self, module: &InstalledModule) -> Result<u32, String> {
         if module.manifest.kind == ModuleKind::Native {
-            return Err(format!("'{}' 是 native 模块，随核心运行", module.manifest.id));
+            return Err(format!(
+                "'{}' 是 native 模块，随核心运行",
+                module.manifest.id
+            ));
         }
         if self.is_running(&module.manifest.id) {
             return Ok(self
@@ -137,13 +152,19 @@ impl Supervisor {
             let quick = rt.started_at.elapsed() < restart_window;
             if !quick {
                 rt.status = Status::Stopped;
-                events.push(Event::Exited { id: id.clone(), code });
+                events.push(Event::Exited {
+                    id: id.clone(),
+                    code,
+                });
                 continue;
             }
             rt.restarts += 1;
             if rt.restarts > max_restarts {
                 rt.status = Status::Failed(format!("连续 {} 次启动后退出", rt.restarts));
-                events.push(Event::Exited { id: id.clone(), code });
+                events.push(Event::Exited {
+                    id: id.clone(),
+                    code,
+                });
                 events.push(Event::CrashLoop {
                     id: id.clone(),
                     attempts: rt.restarts,
@@ -209,24 +230,42 @@ mod tests {
     fn long_running() -> Entry {
         Entry {
             command: "cmd".into(),
-            args: vec!["/c".into(), "ping".into(), "-n".into(), "20".into(), "127.0.0.1".into()],
+            args: vec![
+                "/c".into(),
+                "ping".into(),
+                "-n".into(),
+                "20".into(),
+                "127.0.0.1".into(),
+            ],
             env: Default::default(),
         }
     }
 
     #[cfg(not(windows))]
     fn long_running() -> Entry {
-        Entry { command: "sh".into(), args: vec!["-c".into(), "sleep 20".into()], env: Default::default() }
+        Entry {
+            command: "sh".into(),
+            args: vec!["-c".into(), "sleep 20".into()],
+            env: Default::default(),
+        }
     }
 
     #[cfg(windows)]
     fn exits_immediately() -> Entry {
-        Entry { command: "cmd".into(), args: vec!["/c".into(), "exit".into(), "7".into()], env: Default::default() }
+        Entry {
+            command: "cmd".into(),
+            args: vec!["/c".into(), "exit".into(), "7".into()],
+            env: Default::default(),
+        }
     }
 
     #[cfg(not(windows))]
     fn exits_immediately() -> Entry {
-        Entry { command: "sh".into(), args: vec!["-c".into(), "exit 7".into()], env: Default::default() }
+        Entry {
+            command: "sh".into(),
+            args: vec!["-c".into(), "exit 7".into()],
+            env: Default::default(),
+        }
     }
 
     #[test]
@@ -276,7 +315,11 @@ mod tests {
     #[test]
     fn native_module_rejected() {
         let mut sup = Supervisor::default();
-        let mut m = module(Entry { command: "x".into(), args: vec![], env: Default::default() });
+        let mut m = module(Entry {
+            command: "x".into(),
+            args: vec![],
+            env: Default::default(),
+        });
         m.manifest.kind = ModuleKind::Native;
         assert!(sup.start(&m).is_err());
     }
