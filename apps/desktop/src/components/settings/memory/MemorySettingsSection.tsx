@@ -185,6 +185,12 @@ const i18n = defineMessages({
       'The memory extension is off, so the engine will not read or write these memories.',
   },
   editEntry: { id: 'memorySettings.editEntry', defaultMessage: 'Edit' },
+  addEntry: { id: 'memorySettings.addEntry', defaultMessage: 'Add memory' },
+  newEntryContent: {
+    id: 'memorySettings.newEntryContent',
+    defaultMessage: 'What should Crane remember?',
+  },
+  entryAdded: { id: 'memorySettings.entryAdded', defaultMessage: 'Memory added' },
   deleteEntry: { id: 'memorySettings.deleteEntry', defaultMessage: 'Delete entry' },
   entryTags: { id: 'memorySettings.entryTags', defaultMessage: 'Tags' },
   entryTagsPlaceholder: {
@@ -221,6 +227,8 @@ export default function MemorySettingsSection() {
   const [editingEntryId, setEditingEntryId] = useState<string | null>(null);
   const [editingTags, setEditingTags] = useState('');
   const [editingContent, setEditingContent] = useState('');
+  const [newEntryTags, setNewEntryTags] = useState('');
+  const [newEntryContent, setNewEntryContent] = useState('');
   const [newCategory, setNewCategory] = useState('');
   const [loading, setLoading] = useState(false);
   const [autoSaveEpisodes, setAutoSaveEpisodes] = useState(false);
@@ -528,6 +536,27 @@ export default function MemorySettingsSection() {
     },
     [selected, scope, intl, loadCategories]
   );
+
+  const handleAddEntry = useCallback(async () => {
+    const content = newEntryContent.trim();
+    if (!content) {
+      toast.error(intl.formatMessage(i18n.entryContentRequired));
+      return;
+    }
+    const next = [
+      ...entries,
+      {
+        id: `entry-${entries.length}`,
+        tags: parseMemoryTags(newEntryTags),
+        content,
+      },
+    ];
+    if (await persistEntries(next)) {
+      setNewEntryTags('');
+      setNewEntryContent('');
+      toast.success(intl.formatMessage(i18n.entryAdded));
+    }
+  }, [entries, newEntryTags, newEntryContent, persistEntries, intl]);
 
   const startEditEntry = useCallback((entry: MemoryEntry) => {
     setEditingEntryId(entry.id);
@@ -912,6 +941,31 @@ export default function MemorySettingsSection() {
                     {intl.formatMessage(i18n.delete)}
                   </Button>
                 </div>
+              </div>
+
+              <div className="space-y-2 rounded-md border border-border-primary p-3">
+                <Input
+                  value={newEntryTags}
+                  onChange={(event: ChangeEvent<HTMLInputElement>) =>
+                    setNewEntryTags(event.target.value)
+                  }
+                  aria-label={intl.formatMessage(i18n.entryTags)}
+                  placeholder={intl.formatMessage(i18n.entryTagsPlaceholder)}
+                />
+                <textarea
+                  value={newEntryContent}
+                  onChange={(event: ChangeEvent<HTMLTextAreaElement>) =>
+                    setNewEntryContent(event.target.value)
+                  }
+                  aria-label={intl.formatMessage(i18n.newEntryContent)}
+                  placeholder={intl.formatMessage(i18n.newEntryContent)}
+                  rows={2}
+                  className="w-full rounded-md border border-border-primary bg-background-primary p-2 text-sm text-text-primary"
+                />
+                <Button size="sm" onClick={() => void handleAddEntry()}>
+                  <Plus className="h-4 w-4" />
+                  {intl.formatMessage(i18n.addEntry)}
+                </Button>
               </div>
 
               <div className="space-y-2">

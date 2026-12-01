@@ -2222,6 +2222,9 @@
   "memorySettings.add": {
     "defaultMessage": "Add"
   },
+  "memorySettings.addEntry": {
+    "defaultMessage": "Add memory"
+  },
   "memorySettings.auditContradiction": {
     "defaultMessage": "Potential conflict: \"{first}\" vs \"{second}\"."
   },
@@ -2303,6 +2306,9 @@
   "memorySettings.entries": {
     "defaultMessage": "{count} entries"
   },
+  "memorySettings.entryAdded": {
+    "defaultMessage": "Memory added"
+  },
   "memorySettings.entryContent": {
     "defaultMessage": "Memory text"
   },
@@ -2359,6 +2365,9 @@
   },
   "memorySettings.newCategory": {
     "defaultMessage": "New category"
+  },
+  "memorySettings.newEntryContent": {
+    "defaultMessage": "What should Crane remember?"
   },
   "memorySettings.noMemories": {
     "defaultMessage": "No memories yet. Crane will create them as you teach it your preferences."

@@ -5672,5 +5672,14 @@
   },
   "memorySettings.memoryDisabledNotice": {
     "defaultMessage": "记忆扩展当前关闭，引擎不会读取或写入这些记忆。"
+  },
+  "memorySettings.addEntry": {
+    "defaultMessage": "添加记忆"
+  },
+  "memorySettings.newEntryContent": {
+    "defaultMessage": "想让 Crane 记住什么？"
+  },
+  "memorySettings.entryAdded": {
+    "defaultMessage": "记忆已添加"
   }
 }

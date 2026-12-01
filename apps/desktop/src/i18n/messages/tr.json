@@ -5635,5 +5635,14 @@
   },
   "memorySettings.memoryDisabledNotice": {
     "defaultMessage": "The memory extension is off, so the engine will not read or write these memories."
+  },
+  "memorySettings.addEntry": {
+    "defaultMessage": "Add memory"
+  },
+  "memorySettings.newEntryContent": {
+    "defaultMessage": "What should Crane remember?"
+  },
+  "memorySettings.entryAdded": {
+    "defaultMessage": "Memory added"
   }
 }
