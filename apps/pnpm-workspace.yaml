@@ -25,6 +25,8 @@ overrides:
   'js-yaml@>=4.0.0 <4.3.2': 4.3.2
   # Pulled in by knip.
   'picomatch@>=4.0.0 <4.0.4': 4.0.7
+  # router@2 (via @modelcontextprotocol/sdk → express) pins path-to-regexp <8.4.0.
+  'path-to-regexp@>=8.0.0 <8.4.0': 8.4.0
 allowBuilds:
   '@modelcontextprotocol/ext-apps': true
   electron: true
