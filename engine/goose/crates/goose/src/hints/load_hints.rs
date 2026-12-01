@@ -28,6 +28,7 @@ pub fn get_context_filenames() -> Vec<String> {
 #[derive(Default)]
 pub struct SubdirectoryHintTracker {
     loaded_dirs: HashSet<PathBuf>,
+    loaded_hint_dirs: HashSet<PathBuf>,
     pending_dirs: Vec<PathBuf>,
     hints_filenames: Vec<String>,
 }
@@ -36,9 +37,18 @@ impl SubdirectoryHintTracker {
     pub fn new() -> Self {
         Self {
             loaded_dirs: HashSet::new(),
+            loaded_hint_dirs: HashSet::new(),
             pending_dirs: Vec::new(),
             hints_filenames: get_context_filenames(),
         }
+    }
+
+    /// Marks directories whose hint files already contribute to the session's
+    /// prompt extras so they are not emitted again.
+    pub fn with_existing_hint_dirs(dirs: HashSet<PathBuf>) -> Self {
+        let mut tracker = Self::new();
+        tracker.loaded_hint_dirs = dirs;
+        tracker
     }
 
     pub fn record_tool_arguments(
@@ -92,13 +102,37 @@ impl SubdirectoryHintTracker {
             if self.loaded_dirs.contains(&dir) {
                 continue;
             }
-            if let Some(content) =
-                load_hints_from_directory(&dir, &working_dir, &self.hints_filenames)
-            {
-                let key = format!("subdir_hints:{}", dir.display());
-                results.push((key, content));
+            self.loaded_dirs.insert(dir.clone());
+            // Hint files apply to their whole subtree, so each directory's
+            // files are emitted once, keyed by that directory — not once per
+            // touched descendant. Ancestors are walked closest to the working
+            // dir first, matching how the request prefix grows.
+            let mut chain: Vec<PathBuf> = dir
+                .ancestors()
+                .take_while(|d| d.starts_with(&working_dir) && *d != working_dir)
+                .map(PathBuf::from)
+                .collect();
+            chain.reverse();
+            for hint_dir in chain {
+                if !self.loaded_hint_dirs.insert(hint_dir.clone()) {
+                    continue;
+                }
+                if let Some(content) = load_hints_from_directory(
+                    &hint_dir,
+                    &working_dir,
+                    &self.hints_filenames,
+                ) {
+                    let key = format!("subdir_hints:{}", hint_dir.display());
+                    results.push((
+                        key,
+                        format!(
+                            "### Subdirectory Hints ({})\n{}",
+                            hint_dir.display(),
+                            content
+                        ),
+                    ));
+                }
             }
-            self.loaded_dirs.insert(dir);
         }
         results
     }
@@ -131,29 +165,20 @@ fn load_hints_from_directory(
     let import_boundary = git_root.unwrap_or(working_dir);
     let gitignore = Gitignore::empty();
 
-    let mut directories: Vec<PathBuf> = directory
-        .ancestors()
-        .take_while(|d| d.starts_with(working_dir) && *d != working_dir)
-        .map(|d| d.to_path_buf())
-        .collect();
-    directories.reverse();
-
     let mut contents = Vec::new();
-    for dir in &directories {
-        for hints_filename in hints_filenames {
-            let hints_path = dir.join(hints_filename);
-            if hints_path.is_file() {
-                let mut visited = HashSet::new();
-                let expanded = read_referenced_files(
-                    &hints_path,
-                    import_boundary,
-                    &mut visited,
-                    0,
-                    &gitignore,
-                );
-                if !expanded.is_empty() {
-                    contents.push(expanded);
-                }
+    for hints_filename in hints_filenames {
+        let hints_path = directory.join(hints_filename);
+        if hints_path.is_file() {
+            let mut visited = HashSet::new();
+            let expanded = read_referenced_files(
+                &hints_path,
+                import_boundary,
+                &mut visited,
+                0,
+                &gitignore,
+            );
+            if !expanded.is_empty() {
+                contents.push(expanded);
             }
         }
     }
@@ -161,11 +186,7 @@ fn load_hints_from_directory(
     if contents.is_empty() {
         None
     } else {
-        Some(format!(
-            "### Subdirectory Hints ({})\n{}",
-            directory.display(),
-            contents.join("\n")
-        ))
+        Some(contents.join("\n"))
     }
 }
 
@@ -316,6 +337,7 @@ pub fn load_hint_files(
 mod tests {
     use super::*;
     use ignore::gitignore::GitignoreBuilder;
+    use std::collections::HashSet;
     use std::fs;
     use tempfile::TempDir;
 
@@ -857,6 +879,81 @@ End of hints"#;
         tracker.record_tool_arguments(&Some(args), &project_root);
         let hints = tracker.load_new_hints(&project_root);
         assert!(hints.is_empty());
+    }
+
+    #[test]
+    fn tracker_emits_shared_ancestor_hint_once_across_touched_directories() {
+        let temp_dir = TempDir::new().unwrap();
+        let project_root = temp_dir.path().to_path_buf();
+        fs::create_dir_all(project_root.join("common/a")).unwrap();
+        fs::create_dir_all(project_root.join("common/b")).unwrap();
+        fs::write(
+            project_root.join("common").join(GOOSE_HINTS_FILENAME),
+            "shared ancestor hints",
+        )
+        .unwrap();
+
+        let mut tracker = SubdirectoryHintTracker::new();
+        let args: serde_json::Map<String, serde_json::Value> =
+            serde_json::from_str(r#"{"path": "common/a/file.rs"}"#).unwrap();
+        tracker.record_tool_arguments(&Some(args), &project_root);
+        let hints = tracker.load_new_hints(&project_root);
+        assert_eq!(hints.len(), 1);
+        assert!(hints[0].0.contains("common"));
+        assert!(hints[0].1.contains("### Subdirectory Hints ("));
+        assert!(hints[0].1.contains("shared ancestor hints"));
+
+        // A sibling shares the same ancestor hint file; it must not be
+        // injected a second time.
+        let args: serde_json::Map<String, serde_json::Value> =
+            serde_json::from_str(r#"{"path": "common/b/file.rs"}"#).unwrap();
+        tracker.record_tool_arguments(&Some(args), &project_root);
+        let hints = tracker.load_new_hints(&project_root);
+        assert!(hints.is_empty());
+    }
+
+    #[test]
+    fn tracker_emits_each_hint_directory_in_the_chain_once() {
+        let temp_dir = TempDir::new().unwrap();
+        let project_root = temp_dir.path().to_path_buf();
+        fs::create_dir_all(project_root.join("sub/deep")).unwrap();
+        fs::write(project_root.join("sub").join(GOOSE_HINTS_FILENAME), "parent hints")
+            .unwrap();
+        fs::write(
+            project_root.join("sub/deep").join(GOOSE_HINTS_FILENAME),
+            "deep hints",
+        )
+        .unwrap();
+
+        let mut tracker = SubdirectoryHintTracker::new();
+        let args: serde_json::Map<String, serde_json::Value> =
+            serde_json::from_str(r#"{"path": "sub/deep/file.rs"}"#).unwrap();
+        tracker.record_tool_arguments(&Some(args), &project_root);
+
+        let hints = tracker.load_new_hints(&project_root);
+        assert_eq!(hints.len(), 2);
+        assert!(hints[0].1.contains("parent hints"));
+        assert!(hints[1].1.contains("deep hints"));
+    }
+
+    #[test]
+    fn tracker_skips_hint_dirs_already_in_session_extras() {
+        let temp_dir = TempDir::new().unwrap();
+        let project_root = temp_dir.path().to_path_buf();
+        fs::create_dir_all(project_root.join("nested")).unwrap();
+        fs::write(
+            project_root.join("nested").join(GOOSE_HINTS_FILENAME),
+            "already injected hints",
+        )
+        .unwrap();
+
+        let existing = HashSet::from([project_root.join("nested").canonicalize().unwrap()]);
+        let mut tracker = SubdirectoryHintTracker::with_existing_hint_dirs(existing);
+        let args: serde_json::Map<String, serde_json::Value> =
+            serde_json::from_str(r#"{"path": "nested/file.rs"}"#).unwrap();
+        tracker.record_tool_arguments(&Some(args), &project_root);
+
+        assert!(tracker.load_new_hints(&project_root).is_empty());
     }
 
     #[test]

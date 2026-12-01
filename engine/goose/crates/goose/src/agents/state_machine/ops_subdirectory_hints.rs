@@ -2,6 +2,7 @@
 
 use anyhow::Result;
 use async_trait::async_trait;
+use std::path::PathBuf;
 
 use crate::agents::state_machine::{GooseEffect, Operation};
 use crate::conversation::message::MessageContent;
@@ -22,7 +23,13 @@ impl Operation<Session, GooseEffect> for SubdirectoryHintOperation {
         session: &Session,
         conversation: &Conversation,
     ) -> Result<Vec<(String, String)>> {
-        let mut hints = SubdirectoryHintTracker::new();
+        let existing_hint_dirs = session
+            .system_prompt_extras
+            .keys()
+            .filter_map(|key| key.strip_prefix("subdir_hints:"))
+            .map(PathBuf::from)
+            .collect();
+        let mut hints = SubdirectoryHintTracker::with_existing_hint_dirs(existing_hint_dirs);
         for message in conversation
             .messages()
             .iter()

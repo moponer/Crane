@@ -295,7 +295,14 @@ fn memory_block(dir: &Path, title: &str, intro: &str) -> Option<String> {
                 tag_prefix,
                 truncate_project_memory_line(&content)
             );
-            if output.len() + section.len() + line.len() > PROJECT_MEMORY_CHAR_BUDGET {
+            // The budget counts characters: byte counting would silently
+            // shrink multi-byte scripts (Chinese, Japanese, …) to ~a third.
+            if output.chars().count() + section.chars().count() + line.chars().count()
+                > PROJECT_MEMORY_CHAR_BUDGET
+            {
+                // Entries that already fit stay visible; only the rest is
+                // deferred to memory_search.
+                output.push_str(&section);
                 output.push_str("\n- … more memories are available via memory_search\n");
                 return Some(output);
             }
@@ -781,6 +788,28 @@ mod tests {
         let block = project_memory_block(working_dir.path()).unwrap();
         assert!(block.contains("more memories are available via memory_search"));
         assert!(block.len() < PROJECT_MEMORY_CHAR_BUDGET + 200);
+    }
+
+    #[test]
+    fn project_memory_block_budget_counts_multibyte_chars_once() {
+        let working_dir = tempfile::tempdir().unwrap();
+        let memory_dir = working_dir.path().join(".crane").join("memory");
+        fs::create_dir_all(&memory_dir).unwrap();
+        // 30 entries × 240 CJK chars = 3 bytes per char under UTF-8: byte
+        // counting would truncate this at roughly a third of the budget.
+        let entries = (0..30)
+            .map(|index| format!("条目 {index} {}", "记".repeat(240)))
+            .collect::<Vec<_>>()
+            .join("\n\n");
+        fs::write(memory_dir.join("project.txt"), entries).unwrap();
+
+        let block = project_memory_block(working_dir.path()).unwrap();
+        let kept = block.lines().filter(|line| line.starts_with("- 条目")).count();
+        // One entry is 240+ chars over its label, so the budget fits
+        // ~15 entries; byte counting would keep only ~5.
+        assert!(kept >= 12, "kept only {kept} entries");
+        assert!(kept < 30, "budget should still truncate");
+        assert!(block.contains("more memories are available via memory_search"));
     }
 
     #[test]
