@@ -237,17 +237,8 @@ impl PermissionManager {
     }
 
     fn load_permission_map(config_path: &Path) -> HashMap<String, PermissionConfig> {
-        let file_contents = match fs::read_to_string(config_path) {
-            Ok(contents) => contents,
-            Err(error) => {
-                tracing::error!(
-                    "Failed to read {}: {}. Starting with empty permissions.",
-                    config_path.display(),
-                    error,
-                );
-                return HashMap::new();
-            }
-        };
+        let file_contents =
+            fs::read_to_string(config_path).expect("Failed to read permission.yaml");
         match serde_yaml::from_str(&file_contents) {
             Ok(map) => map,
             Err(error) => {
