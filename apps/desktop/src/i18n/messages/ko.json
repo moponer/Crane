@@ -5611,5 +5611,8 @@
   },
   "memorySettings.saveEntryEdit": {
     "defaultMessage": "Save"
+  },
+  "memorySettings.openCategory": {
+    "defaultMessage": "Open this category"
   }
 }

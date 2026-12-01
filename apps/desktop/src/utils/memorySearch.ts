@@ -22,6 +22,8 @@ export interface MemorySearchResult {
   title: string;
   snippet: string;
   tags: string[];
+  /** Present for memory hits: the category file the entry came from. */
+  category?: string;
 }
 
 function makeSnippet(text: string, term: string, radius = 60): string {
@@ -57,6 +59,7 @@ export function searchMemories(
         scope: group.scope,
         kind: 'memory',
         title: entry.tags.length > 0 ? entry.tags.join(', ') : group.category,
+        category: group.category,
         snippet: makeSnippet(entry.content, terms[0]),
         tags: entry.tags,
       });

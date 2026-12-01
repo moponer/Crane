@@ -5648,5 +5648,8 @@
   },
   "memorySettings.saveEntryEdit": {
     "defaultMessage": "保存"
+  },
+  "memorySettings.openCategory": {
+    "defaultMessage": "打开该分类"
   }
 }

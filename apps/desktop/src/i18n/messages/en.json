@@ -2342,6 +2342,9 @@
   "memorySettings.noMemories": {
     "defaultMessage": "No memories yet. Crane will create them as you teach it your preferences."
   },
+  "memorySettings.openCategory": {
+    "defaultMessage": "Open this category"
+  },
   "memorySettings.raw": {
     "defaultMessage": "Raw file"
   },

@@ -5648,5 +5648,8 @@
   },
   "memorySettings.saveEntryEdit": {
     "defaultMessage": "儲存"
+  },
+  "memorySettings.openCategory": {
+    "defaultMessage": "開啟該分類"
   }
 }

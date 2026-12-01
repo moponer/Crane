@@ -45,7 +45,7 @@ describe('searchMemories', () => {
 
   it('finds entries by content and tag', () => {
     expect(searchMemories('pnpm', categories, episodes)).toMatchObject([
-      { kind: 'memory', scope: 'global', title: 'tooling' },
+      { kind: 'memory', scope: 'global', title: 'tooling', category: 'preferences' },
     ]);
     expect(searchMemories('tooling', categories, episodes)).toHaveLength(1);
   });

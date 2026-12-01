@@ -121,6 +121,10 @@ const i18n = defineMessages({
     id: 'memorySettings.searchKindEpisode',
     defaultMessage: 'Recent work',
   },
+  openCategory: {
+    id: 'memorySettings.openCategory',
+    defaultMessage: 'Open this category',
+  },
   auditTitle: { id: 'memorySettings.auditTitle', defaultMessage: 'Memory check' },
   auditRun: { id: 'memorySettings.auditRun', defaultMessage: 'Run check' },
   auditEmpty: {
@@ -212,6 +216,10 @@ export default function MemorySettingsSection() {
   const [auditing, setAuditing] = useState(false);
   const [expiryDays, setExpiryDays] = useState(30);
   const [expiryDaysInput, setExpiryDaysInput] = useState('30');
+  const [pendingSelection, setPendingSelection] = useState<{
+    scope: Scope;
+    category: string;
+  } | null>(null);
 
   useEffect(() => {
     void (async () => {
@@ -394,6 +402,29 @@ export default function MemorySettingsSection() {
     },
     [scope]
   );
+
+  // Search spans both scopes; when a hit lives in the other scope we switch tabs
+  // first and open the category once the new scope is active.
+  const openSearchResult = useCallback(
+    (result: MemorySearchResult) => {
+      if (result.kind !== 'memory' || !result.category) return;
+      const category = result.category;
+      if (result.scope !== scope) {
+        setPendingSelection({ scope: result.scope, category });
+        setScope(result.scope);
+        return;
+      }
+      void selectCategory(category);
+    },
+    [scope, selectCategory]
+  );
+
+  useEffect(() => {
+    if (!pendingSelection || pendingSelection.scope !== scope) return;
+    const pending = pendingSelection;
+    setPendingSelection(null);
+    void selectCategory(pending.category);
+  }, [pendingSelection, scope, selectCategory]);
 
   const handleSave = useCallback(async () => {
     if (!selected) return;
@@ -609,27 +640,45 @@ export default function MemorySettingsSection() {
             </p>
           ) : (
             <div className="space-y-2" role="status" aria-live="polite">
-              {searchResults.map((result) => (
-                <div
-                  key={result.id}
-                  className="rounded-md bg-background-tertiary p-3 text-sm text-text-primary"
-                >
-                  <div className="mb-1 flex flex-wrap items-center gap-1">
-                    <Badge>
-                      {result.scope === 'global'
-                        ? intl.formatMessage(i18n.scopeGlobal)
-                        : intl.formatMessage(i18n.scopeLocal)}
-                    </Badge>
-                    <Badge>
-                      {result.kind === 'memory'
-                        ? intl.formatMessage(i18n.searchKindMemory)
-                        : intl.formatMessage(i18n.searchKindEpisode)}
-                    </Badge>
-                    <span className="font-medium">{result.title}</span>
+              {searchResults.map((result) => {
+                const isMemory = result.kind === 'memory';
+                const content = (
+                  <>
+                    <div className="mb-1 flex flex-wrap items-center gap-1">
+                      <Badge>
+                        {result.scope === 'global'
+                          ? intl.formatMessage(i18n.scopeGlobal)
+                          : intl.formatMessage(i18n.scopeLocal)}
+                      </Badge>
+                      <Badge>
+                        {isMemory
+                          ? intl.formatMessage(i18n.searchKindMemory)
+                          : intl.formatMessage(i18n.searchKindEpisode)}
+                      </Badge>
+                      <span className="font-medium">{result.title}</span>
+                    </div>
+                    <p className="whitespace-pre-wrap text-text-secondary">{result.snippet}</p>
+                  </>
+                );
+                return isMemory ? (
+                  <button
+                    key={result.id}
+                    type="button"
+                    onClick={() => openSearchResult(result)}
+                    aria-label={`${intl.formatMessage(i18n.openCategory)}: ${result.category ?? result.title}`}
+                    className="w-full rounded-md bg-background-tertiary p-3 text-left text-sm text-text-primary transition-colors hover:bg-background-secondary"
+                  >
+                    {content}
+                  </button>
+                ) : (
+                  <div
+                    key={result.id}
+                    className="rounded-md bg-background-tertiary p-3 text-sm text-text-primary"
+                  >
+                    {content}
                   </div>
-                  <p className="whitespace-pre-wrap text-text-secondary">{result.snippet}</p>
-                </div>
-              ))}
+                );
+              })}
             </div>
           ))}
       </section>
