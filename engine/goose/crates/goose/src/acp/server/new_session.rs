@@ -51,7 +51,8 @@ impl AcpConnection {
         validate_absolute_cwd(&args.cwd)?;
         let config = Config::global();
         let session_type = session_type_from_meta(args.meta.as_ref())?;
-        let current_mode: GooseMode = config.get_goose_mode().unwrap_or_default();
+        // 默认要求人工确认：当前 Windows 没有 OS 级沙箱，首次使用不应直接全自动。
+        let current_mode: GooseMode = config.get_goose_mode().unwrap_or(GooseMode::Approve);
         let recipe = self.resolve_recipe_from_meta(args.meta.as_ref()).await?;
         let meta = new_session_meta_fields(args.meta.as_ref(), recipe.as_ref())?;
         let session_name = recipe_title(recipe.as_ref())

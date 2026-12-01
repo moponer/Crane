@@ -38,7 +38,7 @@ impl AcpConnection {
             Some(session_id) => self.load_live_voice_session(session_id).await?.goose_mode,
             None => crate::config::Config::global()
                 .get_goose_mode()
-                .unwrap_or_default(),
+                .unwrap_or(GooseMode::Approve),
         };
         Ok(
             match self
