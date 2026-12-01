@@ -2315,6 +2315,12 @@
   "memorySettings.export": {
     "defaultMessage": "Export"
   },
+  "memorySettings.exportAll": {
+    "defaultMessage": "Export all memories"
+  },
+  "memorySettings.exportAllFailed": {
+    "defaultMessage": "Could not export memories"
+  },
   "memorySettings.exportFailed": {
     "defaultMessage": "Export failed"
   },

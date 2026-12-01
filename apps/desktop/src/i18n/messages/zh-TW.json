@@ -5651,5 +5651,11 @@
   },
   "memorySettings.openCategory": {
     "defaultMessage": "開啟該分類"
+  },
+  "memorySettings.exportAll": {
+    "defaultMessage": "匯出全部記憶"
+  },
+  "memorySettings.exportAllFailed": {
+    "defaultMessage": "無法匯出記憶"
   }
 }

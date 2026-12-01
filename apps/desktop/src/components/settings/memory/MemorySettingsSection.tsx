@@ -19,6 +19,7 @@ import {
 } from '../../../utils/memoryFiles';
 import { searchMemories, type MemorySearchResult } from '../../../utils/memorySearch';
 import { auditMemories, type MemoryAuditIssue } from '../../../utils/memoryAudit';
+import { buildMemoryExport, memoryExportFileName } from '../../../utils/memoryExport';
 import MemoryEpisodesSection from './MemoryEpisodesSection';
 
 type Scope = 'global' | 'local';
@@ -124,6 +125,14 @@ const i18n = defineMessages({
   openCategory: {
     id: 'memorySettings.openCategory',
     defaultMessage: 'Open this category',
+  },
+  exportAll: {
+    id: 'memorySettings.exportAll',
+    defaultMessage: 'Export all memories',
+  },
+  exportAllFailed: {
+    id: 'memorySettings.exportAllFailed',
+    defaultMessage: 'Could not export memories',
   },
   auditTitle: { id: 'memorySettings.auditTitle', defaultMessage: 'Memory check' },
   auditRun: { id: 'memorySettings.auditRun', defaultMessage: 'Run check' },
@@ -550,6 +559,39 @@ export default function MemorySettingsSection() {
     [entries, editingEntryId, persistEntries, intl]
   );
 
+  // One backup file for both scopes: raw category files plus the episode index,
+  // so users can snapshot memories before pruning them.
+  const handleExportAll = useCallback(async () => {
+    try {
+      const scopes: Scope[] = ['global', 'local'];
+      const inputs = await Promise.all(
+        scopes.map(async (targetScope) => {
+          const list = await window.electron.memory.list(targetScope);
+          const categories: Record<string, string> = {};
+          for (const info of list) {
+            categories[info.name] =
+              (await window.electron.memory.read(info.name, targetScope)) ?? '';
+          }
+          const episodes = await window.electron.memory.listEpisodes(targetScope);
+          return { scope: targetScope, categories, episodes };
+        })
+      );
+      const data = buildMemoryExport(inputs);
+      const blob = new Blob([JSON.stringify(data, null, 2)], {
+        type: 'application/json',
+      });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = memoryExportFileName();
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error(error);
+      toast.error(intl.formatMessage(i18n.exportAllFailed));
+    }
+  }, [intl]);
+
   const handleToggleExtension = useCallback(
     async (name: string, enabled: boolean) => {
       const extension = extensionsList.find((ext) => ext.name === name);
@@ -770,6 +812,13 @@ export default function MemorySettingsSection() {
           </div>
         )}
       </section>
+
+      <div className="flex justify-end">
+        <Button size="sm" variant="outline" onClick={() => void handleExportAll()}>
+          <Download className="h-4 w-4" />
+          {intl.formatMessage(i18n.exportAll)}
+        </Button>
+      </div>
 
       <Tabs value={scope} onValueChange={(value) => setScope(value as Scope)}>
         <TabsList>

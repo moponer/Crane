@@ -5614,5 +5614,11 @@
   },
   "memorySettings.openCategory": {
     "defaultMessage": "Open this category"
+  },
+  "memorySettings.exportAll": {
+    "defaultMessage": "Export all memories"
+  },
+  "memorySettings.exportAllFailed": {
+    "defaultMessage": "Could not export memories"
   }
 }
