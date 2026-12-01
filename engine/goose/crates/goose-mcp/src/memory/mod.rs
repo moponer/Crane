@@ -240,49 +240,6 @@ fn memory_snippet(content: &str, term: &str) -> String {
     snippet
 }
 
-const RESIDENT_MEMORY_CHAR_BUDGET: usize = 4_000;
-const RESIDENT_MEMORY_LINE_CHARS: usize = 240;
-
-fn truncate_memory_line(text: &str) -> String {
-    let total = text.chars().count();
-    let mut line = text
-        .chars()
-        .take(RESIDENT_MEMORY_LINE_CHARS)
-        .collect::<String>();
-    if total > RESIDENT_MEMORY_LINE_CHARS {
-        line.push('…');
-    }
-    line.replace('\n', " ")
-}
-
-fn format_resident_memories(
-    title: &str,
-    memories: &HashMap<String, Vec<String>>,
-    budget: usize,
-) -> String {
-    let mut categories = memories.iter().collect::<Vec<_>>();
-    categories.sort_by(|left, right| left.0.cmp(right.0));
-
-    let mut output = format!("{title}:\n");
-    for (category, entries) in categories {
-        let mut section = format!("\nCategory: {category}\n");
-        for entry in entries {
-            let line = format!("- {}\n", truncate_memory_line(entry));
-            if output.len() + section.len() + line.len() > budget {
-                output.push_str("\n- … more memories are available via memory_search\n");
-                return output;
-            }
-            section.push_str(&line);
-        }
-        output.push_str(&section);
-    }
-    if output.trim() == format!("{title}:").trim() {
-        String::new()
-    } else {
-        output
-    }
-}
-
 /// Memory MCP Server using official RMCP SDK
 #[derive(Clone)]
 pub struct MemoryServer {
@@ -338,42 +295,11 @@ impl MemoryServer {
             .unwrap_or(global_memory_dir)
         };
 
-        let mut memory_router = Self {
+        Self {
             tool_router: Self::tool_router(),
-            instructions: instructions.clone(),
+            instructions,
             global_memory_dir,
-        };
-
-        let retrieved_global_memories = memory_router.retrieve_all(true, None);
-
-        let mut updated_instructions = instructions;
-
-        let memories_follow_up_instructions = formatdoc! {r#"
-            **Here are the user's currently saved memories:**
-            Please keep this information in mind when answering future questions.
-            Do not bring up memories unless relevant.
-            Note: if the user has not saved any memories, this section will be empty.
-            Note: if the user removes a memory that was previously loaded into the system, please remove it from the system instructions.
-            "#};
-
-        updated_instructions.push_str("\n\n");
-        updated_instructions.push_str(&memories_follow_up_instructions);
-
-        if let Ok(global_memories) = retrieved_global_memories {
-            let block = format_resident_memories(
-                "Global memories",
-                &global_memories,
-                RESIDENT_MEMORY_CHAR_BUDGET,
-            );
-            if !block.is_empty() {
-                updated_instructions.push_str("\n\n");
-                updated_instructions.push_str(&block);
-            }
         }
-
-        memory_router.set_instructions(updated_instructions);
-
-        memory_router
     }
 
     // Add a setter method for instructions
@@ -1408,24 +1334,6 @@ mod tests {
         assert!(snippet.starts_with('…'));
         assert!(snippet.ends_with('…'));
         assert!(snippet.chars().count() < 160);
-    }
-
-    #[test]
-    fn test_resident_memory_block_is_budgeted() {
-        let mut memories = HashMap::new();
-        memories.insert("a".to_string(), vec!["x".repeat(500)]);
-        memories.insert("b".to_string(), vec!["short".to_string()]);
-
-        let block = format_resident_memories("Global memories", &memories, 300);
-        assert!(block.contains("Global memories:"));
-        assert!(block.contains("Category: a"));
-        assert!(block.contains("more memories are available via memory_search"));
-        assert!(block.len() < 500);
-
-        assert_eq!(
-            format_resident_memories("Global memories", &HashMap::new(), 300),
-            ""
-        );
     }
 
     #[test]

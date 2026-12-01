@@ -260,7 +260,19 @@ impl StateMachineServices {
 }
 
 fn extra_descriptor(key: &str) -> (ContextCategory, String, Option<String>) {
-    if key == "hints" {
+    if key == "global_memory" {
+        (
+            ContextCategory::Memory,
+            "Global memories".to_string(),
+            Some("global memory".to_string()),
+        )
+    } else if key == "project_memory" {
+        (
+            ContextCategory::Memory,
+            "Project memories".to_string(),
+            Some(".crane/memory".to_string()),
+        )
+    } else if key == "hints" {
         (
             ContextCategory::AdditionalInstructions,
             "Hint files".to_string(),

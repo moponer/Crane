@@ -406,6 +406,8 @@ pub enum ContextCategory {
     ExtensionInstructions,
     /// Hint files, project instructions and other prompt extras.
     AdditionalInstructions,
+    /// Resident global and project memories injected into the prompt.
+    Memory,
     TurnContext,
     ToolDefinitions,
     CompactionSummary,

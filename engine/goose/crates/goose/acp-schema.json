@@ -1579,6 +1579,11 @@
           "type": "string",
           "const": "additional_instructions",
           "description": "Hint files, project instructions and other prompt extras."
+        },
+        {
+          "type": "string",
+          "const": "memory",
+          "description": "Resident global and project memories injected into the prompt."
         }
       ]
     },

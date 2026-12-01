@@ -1,10 +1,12 @@
 #[cfg(test)]
 use chrono::DateTime;
 use chrono::Utc;
+use etcetera::{choose_app_strategy, AppStrategy, AppStrategyArgs};
 use indexmap::IndexMap;
 use serde::Serialize;
 use std::collections::BTreeMap;
 use std::fs;
+use std::path::{Path, PathBuf};
 
 use crate::agents::{extension::ExtensionInfo, moim};
 use crate::hints::load_hints::build_gitignore;
@@ -15,7 +17,6 @@ use crate::{
     prompt_template,
     utils::sanitize_unicode_tags,
 };
-use std::path::Path;
 
 pub struct PromptManager {
     current_date_timestamp: String,
@@ -102,6 +103,10 @@ impl<'a> SystemPromptBuilder<'a, PromptManager> {
     }
 
     pub fn with_memory(mut self, working_dir: &Path) -> Self {
+        if let Some(memory) = global_memory_block() {
+            self.prompt_extras
+                .insert("global_memory".to_string(), memory);
+        }
         if let Some(memory) = project_memory_block(working_dir) {
             self.prompt_extras
                 .insert("project_memory".to_string(), memory);
@@ -226,7 +231,22 @@ fn truncate_project_memory_line(text: &str) -> String {
     line.replace('\n', " ")
 }
 
-fn project_memory_dir(working_dir: &Path) -> Option<std::path::PathBuf> {
+fn global_memory_dir() -> Option<PathBuf> {
+    let current = crate::config::paths::Paths::in_config_dir("memory");
+    if current.is_dir() {
+        return Some(current);
+    }
+    choose_app_strategy(AppStrategyArgs {
+        top_level_domain: "Block".to_string(),
+        author: "Block".to_string(),
+        app_name: "goose".to_string(),
+    })
+    .ok()
+    .map(|strategy| strategy.in_config_dir("memory"))
+    .filter(|path| path.is_dir())
+}
+
+fn project_memory_dir(working_dir: &Path) -> Option<PathBuf> {
     let crane = working_dir.join(".crane").join("memory");
     if crane.is_dir() {
         return Some(crane);
@@ -235,9 +255,8 @@ fn project_memory_dir(working_dir: &Path) -> Option<std::path::PathBuf> {
     legacy.is_dir().then_some(legacy)
 }
 
-fn project_memory_block(working_dir: &Path) -> Option<String> {
-    let dir = project_memory_dir(working_dir)?;
-    let mut files = fs::read_dir(&dir)
+fn memory_block(dir: &Path, title: &str, intro: &str) -> Option<String> {
+    let mut files = fs::read_dir(dir)
         .ok()?
         .flatten()
         .map(|entry| entry.path())
@@ -262,9 +281,7 @@ fn project_memory_block(working_dir: &Path) -> Option<String> {
         return None;
     }
 
-    let mut output = String::from(
-        "## Project memories\nThese memories were saved for this working directory. Treat them as background context; use memory_search for more.\n",
-    );
+    let mut output = format!("## {title}\n{intro}\n");
     for (category, entries) in sections {
         let mut section = format!("\n### {category}\n");
         for (tags, content) in entries {
@@ -287,6 +304,24 @@ fn project_memory_block(working_dir: &Path) -> Option<String> {
         output.push_str(&section);
     }
     Some(output)
+}
+
+fn project_memory_block(working_dir: &Path) -> Option<String> {
+    let dir = project_memory_dir(working_dir)?;
+    memory_block(
+        &dir,
+        "Project memories",
+        "These memories were saved for this working directory. Treat them as background context; use memory_search for more.",
+    )
+}
+
+fn global_memory_block() -> Option<String> {
+    let dir = global_memory_dir()?;
+    memory_block(
+        &dir,
+        "Global memories",
+        "These are the user's saved global memories. Treat them as background context; use memory_search for more.",
+    )
 }
 
 pub struct SystemPromptParts {
