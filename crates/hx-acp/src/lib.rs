@@ -4,8 +4,9 @@
 //! 我们的应用起一个 `goose acp` 子进程，向它发 `initialize` / `session/new` /
 //! `session/prompt`，从 `session/update` 通知里拿流式文本与工具事件。
 //!
-//! 这一版只做**传输层**：请求/响应按 id 配对、通知按通道分发、权限请求先按
-//! 官方示例的保守策略「取消」。UI 接线与真实事件模型是下一步。
+//! 这一版只做**传输层**：请求/响应按 id 配对、通知按通道分发、权限请求
+//! 带 id 广播给 UI（`subscribe_server_requests`）并由调用方回传结果；
+//! 没有订阅方或 10 分钟内未回传时自动取消。
 //!
 //! 设计边界：
 //! - 不发明协议字段。字段名以 ACP v1 参考为准：
@@ -13,10 +14,11 @@
 //! - 一个客户端实例对应一个 goose 进程；进程生命周期由调用方持有。
 //! - stderr 不解析，原样转发给日志（goose 用它输出诊断）。
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::sync::Arc;
+use std::time::Duration;
 
 use serde_json::{json, Value};
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
@@ -87,10 +89,41 @@ pub enum Incoming {
     Response { id: u64, result: Value },
     /// `session/update` 等通知（带 method、无 id）。
     Notification { method: String, params: Value },
-    /// 服务端发起的请求（如 `session/requestPermission`，带 method 和 id）。
+    /// 服务端发起的请求（如 `session/request_permission`，带 method 和 id）。
     ServerRequest { id: u64, method: String, params: Value },
     /// 无法归类的行（保留原文，不静默丢）。
     Unknown,
+}
+
+/// 服务端发起的请求。带上 id，调用方才能回传结果。
+#[derive(Debug, Clone, PartialEq)]
+pub struct ServerRequest {
+    pub id: u64,
+    pub method: String,
+    pub params: Value,
+}
+
+/// ACP 权限请求的方法名（v1 用下划线；保留驼峰兼容旧实现）。
+pub fn is_permission_method(method: &str) -> bool {
+    method == "session/request_permission" || method == "session/requestPermission"
+}
+
+/// 构造权限响应：`option_id` 为 `None` 表示取消。
+pub fn permission_result(option_id: Option<&str>) -> Value {
+    match option_id {
+        Some(option_id) => json!({
+            "outcome": { "outcome": "selected", "optionId": option_id }
+        }),
+        None => json!({ "outcome": { "outcome": "cancelled" } }),
+    }
+}
+
+fn jsonrpc_result(id: u64, result: Value) -> Value {
+    json!({ "jsonrpc": "2.0", "id": id, "result": result })
+}
+
+fn jsonrpc_error(id: u64, code: i64, message: String) -> Value {
+    json!({ "jsonrpc": "2.0", "id": id, "error": { "code": code, "message": message } })
 }
 
 /// 把一行 NDJSON 分类。纯函数，便于单测。
@@ -121,7 +154,23 @@ pub fn classify_line(line: &str) -> Incoming {
 struct Shared {
     stdin: Mutex<ChildStdin>,
     pending: Mutex<HashMap<u64, oneshot::Sender<Result<Value, String>>>>,
+    pending_server_requests: Mutex<HashSet<u64>>,
     next_id: Mutex<u64>,
+}
+
+impl Shared {
+    async fn write_json(&self, value: &Value) -> Result<(), String> {
+        let line = value.to_string();
+        let mut stdin = self.stdin.lock().await;
+        stdin
+            .write_all(line.as_bytes())
+            .await
+            .map_err(|e| format!("ACP 写入失败: {e}"))?;
+        stdin
+            .write_all(b"\n")
+            .await
+            .map_err(|e| format!("ACP 写入失败: {e}"))
+    }
 }
 
 /// 一个 `goose acp` 连接。
@@ -130,8 +179,8 @@ pub struct AcpClient {
     shared: Arc<Shared>,
     /// `session/update` 通知的 `params`。
     updates: broadcast::Sender<Value>,
-    /// 服务端发起的请求（权限等）。
-    server_requests: broadcast::Sender<Value>,
+    /// 服务端发起的请求（权限等），带 id 供调用方回传。
+    server_requests: broadcast::Sender<ServerRequest>,
 }
 
 impl AcpClient {
@@ -171,6 +220,7 @@ impl AcpClient {
         let shared = Arc::new(Shared {
             stdin: Mutex::new(stdin),
             pending: Mutex::new(HashMap::new()),
+            pending_server_requests: Mutex::new(HashSet::new()),
             next_id: Mutex::new(0),
         });
 
@@ -199,23 +249,66 @@ impl AcpClient {
                         }
                     }
                     Incoming::ServerRequest { id, method, params } => {
-                        // 官方示例的保守策略：先取消，等 UI 接入后再让用户选。
-                        // 权限回调不是沙箱——真正的隔离由 goose 的权限模式决定。
-                        if method == "session/requestPermission" {
-                            let _ = reader_requests.send(params);
+                        // 权限请求需要有订阅方才能让用户选择；没有 UI 订阅时
+                        // 保持旧行为（立即取消），避免阻塞整轮对话。
+                        if is_permission_method(&method) {
+                            let request = ServerRequest {
+                                id,
+                                method,
+                                params,
+                            };
+                            if reader_requests.receiver_count() > 0
+                                && reader_requests.send(request).is_ok()
+                            {
+                                reader_shared
+                                    .pending_server_requests
+                                    .lock()
+                                    .await
+                                    .insert(id);
+                                // UI 在 10 分钟内没有回传时自动取消，和壳层审批超时一致。
+                                let timeout_shared = reader_shared.clone();
+                                tokio::spawn(async move {
+                                    tokio::time::sleep(Duration::from_secs(600)).await;
+                                    let mut pending =
+                                        timeout_shared.pending_server_requests.lock().await;
+                                    if pending.remove(&id) {
+                                        drop(pending);
+                                        let reply =
+                                            jsonrpc_result(id, permission_result(None));
+                                        if let Err(error) =
+                                            timeout_shared.write_json(&reply).await
+                                        {
+                                            tracing::warn!(%id, %error, "ACP: failed to cancel timed-out permission request");
+                                        }
+                                    }
+                                });
+                            } else {
+                                let reply = jsonrpc_result(id, permission_result(None));
+                                if let Err(error) = reader_shared.write_json(&reply).await {
+                                    tracing::warn!(%id, %error, "ACP: failed to cancel permission request");
+                                }
+                            }
+                        } else {
+                            tracing::warn!(%id, %method, "ACP: unhandled server request");
+                            let reply = jsonrpc_error(
+                                id,
+                                -32601,
+                                format!("Method not found: {method}"),
+                            );
+                            let _ = reader_shared.write_json(&reply).await;
                         }
-                        let reply = json!({
-                            "jsonrpc": "2.0",
-                            "id": id,
-                            "result": { "outcome": { "outcome": "cancelled" } }
-                        });
-                        let mut stdin = reader_shared.stdin.lock().await;
-                        let _ = stdin.write_all(reply.to_string().as_bytes()).await;
-                        let _ = stdin.write_all(b"\n").await;
                     }
                     Incoming::Unknown => tracing::warn!(line, "ACP: unknown line"),
                 }
             }
+
+            // 子进程退出/管道关闭：让所有等待方立即失败，而不是永久挂起。
+            let mut pending = reader_shared.pending.lock().await;
+            for (_, tx) in pending.drain() {
+                let _ = tx.send(Err("ACP 连接已关闭".to_string()));
+            }
+            drop(pending);
+            reader_shared.pending_server_requests.lock().await.clear();
         });
 
         Ok(Self {
@@ -242,12 +335,10 @@ impl AcpClient {
             "params": params,
         });
         {
-            let mut stdin = self.shared.stdin.lock().await;
-            stdin
-                .write_all(line.to_string().as_bytes())
-                .await
-                .map_err(|e| format!("ACP 写入失败: {e}"))?;
-            stdin.write_all(b"\n").await.map_err(|e| format!("ACP 写入失败: {e}"))?;
+            if let Err(error) = self.shared.write_json(&line).await {
+                self.shared.pending.lock().await.remove(&id);
+                return Err(error);
+            }
         }
         rx.await.map_err(|_| "ACP 连接已关闭".to_string())?
     }
@@ -300,11 +391,26 @@ impl AcpClient {
             .await
     }
 
+    /// 回传服务端请求（权限选择等）的结果。请求已超时或已被取消时返回错误。
+    pub async fn respond(&self, id: u64, result: Value) -> Result<(), String> {
+        if !self.shared.pending_server_requests.lock().await.remove(&id) {
+            return Err(format!("服务端请求 {id} 已结束或不存在"));
+        }
+        self.shared.write_json(&jsonrpc_result(id, result)).await
+    }
+
+    /// 回传权限选择；`option_id` 为 `None` 表示取消。
+    pub async fn respond_permission(&self, id: u64, option_id: Option<&str>) -> Result<(), String> {
+        self.respond(id, permission_result(option_id)).await
+    }
+
     pub fn subscribe_updates(&self) -> broadcast::Receiver<Value> {
         self.updates.subscribe()
     }
 
-    pub fn subscribe_server_requests(&self) -> broadcast::Receiver<Value> {
+    /// 订阅服务端请求（权限等）。收到后必须调用 [`Self::respond`] 或
+    /// [`Self::respond_permission`]；10 分钟内未回传会自动取消。
+    pub fn subscribe_server_requests(&self) -> broadcast::Receiver<ServerRequest> {
         self.server_requests.subscribe()
     }
 }
@@ -330,9 +436,28 @@ mod tests {
     #[test]
     fn classifies_server_request() {
         let got = classify_line(
-            r#"{"jsonrpc":"2.0","id":3,"method":"session/requestPermission","params":{}}"#,
+            r#"{"jsonrpc":"2.0","id":3,"method":"session/request_permission","params":{}}"#,
         );
         assert!(matches!(got, Incoming::ServerRequest { id: 3, .. }));
+    }
+
+    #[test]
+    fn recognizes_permission_methods() {
+        assert!(is_permission_method("session/request_permission"));
+        assert!(is_permission_method("session/requestPermission"));
+        assert!(!is_permission_method("session/update"));
+    }
+
+    #[test]
+    fn builds_permission_results() {
+        assert_eq!(
+            permission_result(Some("allow_once")),
+            json!({ "outcome": { "outcome": "selected", "optionId": "allow_once" } })
+        );
+        assert_eq!(
+            permission_result(None),
+            json!({ "outcome": { "outcome": "cancelled" } })
+        );
     }
 
     #[test]
