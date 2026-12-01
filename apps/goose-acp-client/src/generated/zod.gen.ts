@@ -490,7 +490,8 @@ export const zContextCategory = z.union([
     z.literal('compaction_summary'),
     z.literal('messages'),
     z.literal('system_prompt'),
-    z.literal('additional_instructions')
+    z.literal('additional_instructions'),
+    z.literal('memory')
 ]);
 
 /**

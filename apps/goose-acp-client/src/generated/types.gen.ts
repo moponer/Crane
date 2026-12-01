@@ -787,7 +787,7 @@ export type ContextSegment = {
     parts?: Array<ContextPart>;
 };
 
-export type ContextCategory = 'extension_instructions' | 'turn_context' | 'tool_definitions' | 'compaction_summary' | 'messages' | 'system_prompt' | 'additional_instructions';
+export type ContextCategory = 'extension_instructions' | 'turn_context' | 'tool_definitions' | 'compaction_summary' | 'messages' | 'system_prompt' | 'additional_instructions' | 'memory';
 
 /**
  * Parts add up to their segment's `tokenCount`, except where a segment is
