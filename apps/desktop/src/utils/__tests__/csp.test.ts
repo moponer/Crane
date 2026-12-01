@@ -152,6 +152,13 @@ describe('buildCSP', () => {
     expect(csp).toContain('connect-src');
     expect(csp).toContain("object-src 'none'");
   });
+
+  it('drops unsafe-inline when inline scripts are disabled', () => {
+    const csp = buildCSP(undefined, false);
+    expect(csp).toContain("script-src 'self';");
+    expect(csp).not.toContain("script-src 'self' 'unsafe-inline'");
+    expect(csp).not.toContain("script-src 'unsafe-inline'");
+  });
 });
 
 describe('shouldApplyRendererCsp', () => {

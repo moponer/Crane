@@ -34,7 +34,7 @@
 - **zip 解压**：限制条目数与实际解压字节数（512 MiB），防 zip 炸弹。
 - **模块子进程管道**：Supervisor 不再保留无人读取的 stdout/stderr 管道，避免模块输出阻塞。
 - **更新包大小**：更新下载增加 2 GiB 上限，超限取消流并返回错误。
-- **CSP**：增加 `script-src-attr 'none'` 与 `frame-ancestors 'none'`。
+- **CSP**：增加 `script-src-attr 'none'` 与 `frame-ancestors 'none'`。主题启动脚本已移到 `public/boot-theme.js`（外部脚本），生产构建移除 `script-src 'unsafe-inline'`；开发态保留以兼容 Vite React refresh 内联 preamble。
 - **依赖**：覆盖 `path-to-regexp` 到 8.4.0，修复 ReDoS / 顺序可选组 DoS。
 
 ## `hx-acp` 审批桥
@@ -52,11 +52,10 @@
 ## 仍待决策
 
 - `hx-module` 的 `fs/net/exec` capability 只能靠 OS 级隔离落地。
-- 沙箱策略（Windows 无隔离），建议默认 `approve` 并在设置页明示。
+- 沙箱策略：已采用方案 B（新会话默认 `approve` + 设置页明示无沙箱，`patches/goose/0013`）。
 - MCP App 代理 secret 仍在 iframe URL 查询串，属上游设计。
 - 安装包无代码签名，更新无签名/哈希校验。
-- CSP 仍保留 `script-src 'unsafe-inline'`，需要把 `index.html` 内联启动脚本改为 hash/nonce。
-- `tools/permissions/set` 无 sessionId，无法清除工具权限覆盖，需引擎协议支持。
+- `tools/permissions/set` 已支持 `default` 清除用户级覆盖（`patches/goose/0012`）；权限仍是全局 `permission.yaml`，不是会话级。
 
 ## 并发说明
 

@@ -91,16 +91,22 @@ export function shouldApplyRendererCsp(resourceType: string): boolean {
   return resourceType !== 'subFrame';
 }
 
-export function buildCSP(externalBackend?: ExternalBackendConfig): string {
+export function buildCSP(
+  externalBackend?: ExternalBackendConfig,
+  allowInlineScripts = true
+): string {
   const connectSrc = buildConnectSrc(externalBackend);
   const upgradeDirective = shouldUpgradeInsecureRequests(externalBackend)
     ? 'upgrade-insecure-requests;'
     : '';
+  const scriptSrc = allowInlineScripts
+    ? "script-src 'self' 'unsafe-inline';"
+    : "script-src 'self';";
 
   return (
     "default-src 'self';" +
     "style-src 'self' 'unsafe-inline';" +
-    "script-src 'self' 'unsafe-inline';" +
+    scriptSrc +
     "script-src-attr 'none';" +
     "img-src 'self' data: https:;" +
     `connect-src ${connectSrc};` +

@@ -2941,7 +2941,10 @@ async function appMain() {
     callback({
       responseHeaders: {
         ...details.responseHeaders,
-        'Content-Security-Policy': buildCSP(getExternalBackendForCsp(currentSettings)),
+        'Content-Security-Policy': buildCSP(
+          getExternalBackendForCsp(currentSettings),
+          Boolean(MAIN_WINDOW_VITE_DEV_SERVER_URL)
+        ),
       },
     });
   });
