@@ -658,7 +658,7 @@ export function setupAutoUpdater() {
     // Show native notification
     const notification = new Notification({
       title: 'Update Ready',
-      body: `Version ${info.version} will be installed when you quit Goose. Click to install now.`,
+      body: `Version ${info.version} will be installed when you quit Crane. Click to install now.`,
     });
     notification.show();
 

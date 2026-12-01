@@ -11,8 +11,8 @@ export const ModeSection = () => {
       await upsert('GOOSE_MODE', newMode, false);
       setCurrentMode(newMode);
     } catch (error) {
-      console.error('Error updating goose mode:', error);
-      throw new Error(`Failed to store new goose mode: ${newMode}`, { cause: error });
+      console.error('Error updating permission mode:', error);
+      throw new Error(`Failed to store new permission mode: ${newMode}`, { cause: error });
     }
   };
 
