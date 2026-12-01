@@ -2,7 +2,6 @@ import { AppEvents } from '../constants/events';
 import { ToolIconWithStatus, ToolCallStatus } from './ToolCallStatusIndicator';
 import { getToolCallIcon } from '../utils/toolIconMapping';
 import React, { useEffect, useRef, useState } from 'react';
-import { Button } from './ui/button';
 import { ToolCallArguments, ToolCallArgumentValue } from './ToolCallArguments';
 import { FileChangeCard, extractEditChange } from './ui/file-change';
 import { CommandOutput } from './ui/command-output';
@@ -347,19 +346,19 @@ function ToolCallExpandable({
 
   return (
     <div>
-      <Button
+      <button
+        type="button"
         onClick={toggleExpand}
-        className="group w-full flex justify-between items-center pr-2 transition-colors rounded-none"
-        variant="ghost"
+        className="group flex w-full items-center justify-between gap-2 rounded-none px-3 py-1 text-left text-sm transition-colors hover:bg-background-secondary/60"
       >
-        <span className="flex items-center font-sans text-sm truncate flex-1 min-w-0">{label}</span>
+        <span className="flex min-w-0 flex-1 items-center font-sans text-sm truncate">{label}</span>
         <ChevronRight
           className={cn(
-            'group-hover:opacity-100 transition-transform opacity-70',
+            'size-4 shrink-0 opacity-70 transition-transform group-hover:opacity-100',
             isExpanded && 'rotate-90'
           )}
         />
-      </Button>
+      </button>
       {isExpanded && <div>{children}</div>}
     </div>
   );
@@ -711,7 +710,7 @@ function ToolCallView({
           (typeof code === 'string' || Array.isArray(toolGraph))
         ) {
           return (
-            <div className="border-t border-border-primary">
+            <div className="mx-2 mb-2 mt-1 overflow-hidden rounded-lg bg-background-secondary">
               <CodeModeView toolGraph={toolGraph} code={code} />
             </div>
           );
@@ -719,7 +718,7 @@ function ToolCallView({
 
         if (isToolDetails) {
           return (
-            <div className="border-t border-border-primary">
+            <div className="mx-2 mb-2 mt-1 overflow-hidden rounded-lg bg-background-secondary">
               <ToolDetailsView toolCall={toolCall} isStartExpanded={isExpandToolDetails} />
             </div>
           );
@@ -729,7 +728,7 @@ function ToolCallView({
       })()}
 
       {logs && logs.length > 0 && (
-        <div className="border-t border-border-primary">
+        <div className="mx-2 mb-2 mt-1 overflow-hidden rounded-lg bg-background-secondary">
           <ToolLogsView
             logs={logs}
             working={loadingStatus === 'loading'}
@@ -741,7 +740,7 @@ function ToolCallView({
       )}
 
       {liveOutput && (
-        <div className="border-t border-border-primary">
+        <div className="mx-2 mb-2 mt-1 overflow-hidden rounded-lg bg-background-secondary">
           <LiveOutputView output={liveOutput} />
         </div>
       )}
@@ -749,7 +748,7 @@ function ToolCallView({
       {toolResults.length === 0 &&
         progressEntries.length > 0 &&
         progressEntries.map((entry, index) => (
-          <div className="p-3 border-t border-border-primary" key={index}>
+          <div className="mx-2 mb-2 mt-1 rounded-lg bg-background-secondary p-3" key={index}>
             <ProgressBar progress={entry.progress} total={entry.total} message={entry.message} />
           </div>
         ))}
@@ -758,7 +757,10 @@ function ToolCallView({
       {!isCancelledMessage && (
         <>
           {toolResults.map((result, index) => (
-            <div key={index} className={cn('border-t border-border-primary')}>
+            <div
+              key={index}
+              className="mx-2 mb-2 mt-1 overflow-hidden rounded-lg bg-background-secondary"
+            >
               <ToolResultView
                 toolCall={toolCall}
                 result={result}
@@ -774,7 +776,7 @@ function ToolCallView({
         const subagentSessionId = getSubagentSessionId(toolResponse, notifications);
         if (!subagentSessionId) return null;
         return (
-          <div className="border-t border-border-primary">
+          <div className="mx-2 mb-2 mt-1 overflow-hidden rounded-lg bg-background-secondary">
             <button
               onClick={() => {
                 window.electron.createChatWindow({
@@ -782,7 +784,7 @@ function ToolCallView({
                   viewType: 'pair',
                 });
               }}
-              className="w-full flex items-center gap-2 px-4 py-2 text-xs text-text-secondary hover:text-text-primary hover:bg-background-secondary transition-colors cursor-pointer"
+              className="w-full flex items-center gap-2 px-3 py-1.5 text-xs text-text-secondary hover:text-text-primary hover:bg-background-tertiary transition-colors cursor-pointer"
             >
               <ExternalLink className="w-3 h-3 flex-shrink-0" />
               <span>{intl.formatMessage(i18n.viewSubagentSession)}</span>
