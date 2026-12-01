@@ -293,16 +293,15 @@ export default function ToolCallWithResponse({
   const shouldShowMcpContent = !isPendingApproval;
 
   const showInlineApproval = isPendingApproval && confirmationContent && sessionId;
-  const tone = TOOL_TONES[toolTone(toolCall.name)];
 
   return (
     <>
       <div
         className={cn(
-          'w-full text-sm font-sans rounded-xl overflow-hidden shadow-sm',
-          showInlineApproval
-            ? 'border border-border-warning/70 bg-background-primary'
-            : tone.outer
+          'w-full text-sm font-sans',
+          // 折叠态保持透明：颜色只留给展开后的内容卡片。
+          showInlineApproval &&
+            'overflow-hidden rounded-xl border border-border-warning/70 bg-background-primary shadow-sm'
         )}
       >
         <ToolCallView
@@ -376,11 +375,11 @@ function ToolCallExpandable({
   }, [isForceExpand]);
 
   return (
-    <div>
+    <div className={cn(isExpanded && 'mb-1 rounded-xl bg-background-tertiary')}>
       <button
         type="button"
         onClick={toggleExpand}
-        className="group flex w-full items-center justify-between gap-2 rounded-none px-3 py-1 text-left text-sm transition-colors hover:bg-background-secondary/60"
+        className="group flex w-full items-center justify-between gap-2 rounded-lg px-3 py-1 text-left text-sm transition-colors hover:bg-background-secondary/60"
       >
         <span className="flex min-w-0 flex-1 items-center font-sans text-sm truncate">{label}</span>
         <ChevronRight
@@ -390,7 +389,7 @@ function ToolCallExpandable({
           )}
         />
       </button>
-      {isExpanded && <div>{children}</div>}
+      {isExpanded && <div className="pt-1">{children}</div>}
     </div>
   );
 }
@@ -523,32 +522,21 @@ const liveOutputToString = (notifications: NotificationEvent[] | undefined): str
 
 type ToolTone = 'info' | 'warning' | 'success' | 'neutral';
 
-const TOOL_TONES: Record<
-  ToolTone,
-  { outer: string; icon: string; border: string; tab: string }
-> = {
+const TOOL_TONES: Record<ToolTone, { icon: string; tab: string }> = {
   info: {
-    outer: 'bg-background-info/5',
     icon: 'bg-background-info/10 text-text-info',
-    border: 'border-border-info/25',
     tab: 'bg-background-info/10 text-text-info',
   },
   warning: {
-    outer: 'bg-background-warning/5',
     icon: 'bg-background-warning/10 text-text-warning',
-    border: 'border-border-warning/25',
     tab: 'bg-background-warning/10 text-text-warning',
   },
   success: {
-    outer: 'bg-background-success/5',
     icon: 'bg-background-success/10 text-text-success',
-    border: 'border-border-success/25',
     tab: 'bg-background-success/10 text-text-success',
   },
   neutral: {
-    outer: 'bg-background-secondary/40',
     icon: 'bg-background-secondary text-text-secondary',
-    border: 'border-border-primary/70',
     tab: 'bg-background-secondary text-text-primary',
   },
 };
@@ -808,7 +796,7 @@ function ToolCallView({
             .find((text) => text.trim().length > 0)
         : undefined;
     return (
-      <div className="w-full overflow-hidden rounded-lg border border-border-warning/25 bg-background-warning/5">
+      <div className="w-full overflow-hidden rounded-lg">
         <FileChangeCard
           path={editChange.path}
           before={editChange.before}
@@ -871,7 +859,7 @@ function ToolCallView({
           (typeof code === 'string' || Array.isArray(toolGraph))
         ) {
           return (
-            <div className="mx-2 mb-2 mt-1 overflow-hidden rounded-lg bg-background-secondary">
+            <div className="mx-2 mb-2 mt-1 overflow-hidden rounded-lg">
               <CodeModeView toolGraph={toolGraph} code={code} />
             </div>
           );
@@ -881,7 +869,7 @@ function ToolCallView({
       })()}
 
       {logs && logs.length > 0 && (
-        <div className="mx-2 mb-2 mt-1 overflow-hidden rounded-lg bg-background-secondary">
+        <div className="mx-2 mb-2 mt-1 overflow-hidden rounded-lg">
           <ToolLogsView
             logs={logs}
             working={loadingStatus === 'loading'}
@@ -893,7 +881,7 @@ function ToolCallView({
       )}
 
       {liveOutput && (
-        <div className="mx-2 mb-2 mt-1 overflow-hidden rounded-lg bg-background-secondary">
+        <div className="mx-2 mb-2 mt-1 overflow-hidden rounded-lg">
           <LiveOutputView output={liveOutput} />
         </div>
       )}
@@ -901,7 +889,7 @@ function ToolCallView({
       {toolResults.length === 0 &&
         progressEntries.length > 0 &&
         progressEntries.map((entry, index) => (
-          <div className="mx-2 mb-2 mt-1 rounded-lg bg-background-secondary p-3" key={index}>
+          <div className="mx-2 mb-2 mt-1 rounded-lg p-3" key={index}>
             <ProgressBar progress={entry.progress} total={entry.total} message={entry.message} />
           </div>
         ))}
@@ -920,7 +908,7 @@ function ToolCallView({
         const subagentSessionId = getSubagentSessionId(toolResponse, notifications);
         if (!subagentSessionId) return null;
         return (
-          <div className="mx-2 mb-2 mt-1 overflow-hidden rounded-lg bg-background-secondary">
+          <div className="mx-2 mb-2 mt-1 overflow-hidden rounded-lg">
             <button
               onClick={() => {
                 window.electron.createChatWindow({
@@ -982,7 +970,7 @@ function CodeModeView({ toolGraph, code }: CodeModeViewProps) {
         <pre className="font-mono text-xs text-text-tertiary whitespace-pre-wrap">{renderGraph()}</pre>
       )}
       {code && (
-        <div className="border-t border-border-primary -mx-4 mt-2">
+        <div className="-mx-4 mt-2">
           <ToolCallExpandable
             label={<span className="pl-4 font-sans text-sm">{intl.formatMessage(i18n.code)}</span>}
             isStartExpanded={false}
@@ -1096,12 +1084,7 @@ function ToolContentTabs({
   );
 
   return (
-    <div
-      className={cn(
-        'mx-2 mb-2 mt-1 overflow-hidden rounded-lg border bg-background-primary',
-        tone.border
-      )}
-    >
+    <div className="mx-2 mb-2 mt-1 overflow-hidden rounded-lg">
       <div className="flex items-center gap-1 px-2 pb-0.5 pt-1">
         {results.length > 0 && (
           <button

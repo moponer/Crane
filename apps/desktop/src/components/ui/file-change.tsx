@@ -197,12 +197,12 @@ export const FileChangeCard: React.FC<FileChangeCardProps> = ({
   const removed = rows.filter((row) => row.kind === 'del').length;
 
   return (
-    <div className={cn('w-full overflow-hidden rounded-lg bg-background-primary', className)}>
+    <div className={cn('w-full overflow-hidden rounded-lg', className)}>
       <button
         type="button"
         onClick={() => setExpanded((value) => !value)}
         aria-expanded={expanded}
-        className="flex w-full items-center gap-2 px-3 py-2 text-left transition-colors hover:bg-background-secondary"
+        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left transition-colors hover:bg-background-secondary/60"
       >
         <FileTypeIcon path={path} />
         {titlePrefix ? (
@@ -224,7 +224,7 @@ export const FileChangeCard: React.FC<FileChangeCardProps> = ({
       {error ? <p className="px-3 pb-2 text-xs text-text-danger">{error}</p> : null}
 
       {expanded ? (
-        <div className="max-h-[420px] overflow-auto rounded-md bg-background-secondary py-1">
+        <div className="max-h-[420px] overflow-auto rounded-md bg-background-tertiary py-1">
           {rows.map((row, index) => (
             <div
               key={index}
