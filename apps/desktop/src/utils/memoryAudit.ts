@@ -6,7 +6,8 @@ export type MemoryAuditIssueKind =
   | 'emptyCategory'
   | 'duplicateMemory'
   | 'shortEntry'
-  | 'duplicateEpisode';
+  | 'duplicateEpisode'
+  | 'contradiction';
 
 export interface MemoryAuditCategory {
   scope: MemoryAuditScope;
@@ -30,6 +31,107 @@ export interface MemoryAuditIssue {
 
 function normalize(text: string): string {
   return text.replace(/\s+/g, ' ').trim().toLowerCase();
+}
+
+type ClaimRelation = 'use' | 'prefer' | 'enable';
+
+interface ClaimPattern {
+  relation: ClaimRelation;
+  positive: RegExp[];
+  negative: RegExp[];
+}
+
+interface MemoryClaim {
+  id: string;
+  scope: MemoryAuditScope;
+  category: string;
+  relation: ClaimRelation;
+  value: string;
+  negative: boolean;
+  original: string;
+}
+
+const CLAIM_PATTERNS: ClaimPattern[] = [
+  {
+    relation: 'use',
+    positive: [/\b(?:uses?|using)\s+(.+)$/],
+    negative: [
+      /\b(?:does not|doesn't|do not|don't|never|no longer|stopped)\s+(?:uses?|using)\s+(.+)$/,
+      /(?:不使用|不用|不再使用|没用|没有使用)\s*(.+)$/,
+    ],
+  },
+  {
+    relation: 'prefer',
+    positive: [
+      /\b(?:prefers?|likes?|loves?)\s+(.+)$/,
+      /(?:偏好|喜欢|偏爱)\s*(.+)$/,
+    ],
+    negative: [
+      /\b(?:does not|doesn't|do not|don't|never)\s+(?:prefer|like|love)\s+(.+)$/,
+      /\b(?:dislikes?|avoids?|hates?)\s+(.+)$/,
+      /(?:不喜欢|不偏好|不偏爱|讨厌|避免)\s*(.+)$/,
+    ],
+  },
+  {
+    relation: 'enable',
+    positive: [/\b(?:enables?|enabled?)\s+(.+)$/, /(?:启用|开启)\s*(.+)$/],
+    negative: [/\b(?:disables?|disabled?)\s+(.+)$/, /(?:禁用|关闭)\s*(.+)$/],
+  },
+];
+
+function normalizeValue(value: string): string {
+  return normalize(value)
+    .replace(/^[-*]\s+/, '')
+    .replace(/[.!?。！？,，;；]+$/, '')
+    .replace(/^(?:the|a|an)\s+/, '')
+    .trim();
+}
+
+function extractClaims(
+  entry: MemoryEntry,
+  scope: MemoryAuditScope,
+  category: string
+): MemoryClaim[] {
+  const normalized = normalize(entry.content).replace(/[’]/g, "'");
+  const clauses = normalized.split(/[\n;；。]+/);
+  const claims: MemoryClaim[] = [];
+
+  for (const clause of clauses) {
+    const text = clause.replace(/^[-*]\s+/, '').trim();
+    if (text.length < 3) continue;
+
+    for (const pattern of CLAIM_PATTERNS) {
+      const negativeMatch = pattern.negative.map((regex) => text.match(regex)).find(Boolean);
+      if (negativeMatch?.[1]) {
+        claims.push({
+          id: entry.id,
+          scope,
+          category,
+          relation: pattern.relation,
+          value: normalizeValue(negativeMatch[1]),
+          negative: true,
+          original: text,
+        });
+        break;
+      }
+
+      const positiveMatch = pattern.positive.map((regex) => text.match(regex)).find(Boolean);
+      if (positiveMatch?.[1]) {
+        claims.push({
+          id: entry.id,
+          scope,
+          category,
+          relation: pattern.relation,
+          value: normalizeValue(positiveMatch[1]),
+          negative: false,
+          original: text,
+        });
+        break;
+      }
+    }
+  }
+
+  return claims;
 }
 
 /** Detect simple, explainable hygiene issues without modifying any data. */
@@ -110,6 +212,32 @@ export function auditMemories(
   }
   for (const issue of episodeBuckets.values()) {
     if (issue.count > 1) issues.push(issue);
+  }
+
+  const claimGroups = new Map<string, MemoryClaim[]>();
+  for (const group of categories) {
+    for (const entry of group.entries) {
+      for (const claim of extractClaims(entry, group.scope, group.category)) {
+        if (!claim.value) continue;
+        const key = `${claim.relation}:${claim.value}`;
+        const claims = claimGroups.get(key) ?? [];
+        claims.push(claim);
+        claimGroups.set(key, claims);
+      }
+    }
+  }
+  for (const [key, claims] of claimGroups) {
+    const positive = claims.find((claim) => !claim.negative);
+    const negative = claims.find((claim) => claim.negative);
+    if (!positive || !negative || positive.id === negative.id) continue;
+    issues.push({
+      id: `contradiction-${key}`,
+      kind: 'contradiction',
+      scope: positive.scope,
+      category: positive.category,
+      labels: [positive.original, negative.original],
+      count: 2,
+    });
   }
 
   return issues;

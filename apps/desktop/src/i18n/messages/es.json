@@ -5516,6 +5516,12 @@
   "memorySettings.searchTitle": {
     "defaultMessage": "Search memories"
   },
+  "memorySettings.auditContradiction": {
+    "defaultMessage": "Posible conflicto: «{first}» frente a «{second}»."
+  },
+  "memorySettings.auditContradictionNote": {
+    "defaultMessage": "Los conflictos solo se notifican para afirmaciones opuestas explícitas; no se adivinan formulaciones ambiguas."
+  },
   "memorySettings.auditDuplicateEpisode": {
     "defaultMessage": "{count} identical episodes found for \"{title}\"."
   },

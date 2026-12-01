@@ -140,6 +140,15 @@ const i18n = defineMessages({
     id: 'memorySettings.auditDuplicateEpisode',
     defaultMessage: '{count} identical episodes found for "{title}".',
   },
+  auditContradiction: {
+    id: 'memorySettings.auditContradiction',
+    defaultMessage: 'Potential conflict: "{first}" vs "{second}".',
+  },
+  auditContradictionNote: {
+    id: 'memorySettings.auditContradictionNote',
+    defaultMessage:
+      'Conflicts are reported only for explicit opposing claims; ambiguous wording is not guessed.',
+  },
   auditFailed: { id: 'memorySettings.auditFailed', defaultMessage: 'Memory check failed' },
 });
 
@@ -263,6 +272,11 @@ export default function MemorySettingsSection() {
           return intl.formatMessage(i18n.auditDuplicateEpisode, {
             count: issue.count,
             title: issue.labels[0] ?? '',
+          });
+        case 'contradiction':
+          return intl.formatMessage(i18n.auditContradiction, {
+            first: issue.labels[0] ?? '',
+            second: issue.labels[1] ?? '',
           });
       }
     },
@@ -492,6 +506,9 @@ export default function MemorySettingsSection() {
           </Button>
         </div>
         <p className="text-xs text-text-secondary">{intl.formatMessage(i18n.auditNote)}</p>
+        <p className="text-xs text-text-secondary">
+          {intl.formatMessage(i18n.auditContradictionNote)}
+        </p>
         {auditIssues && (
           <div className="space-y-2">
             {auditIssues.length === 0 ? (

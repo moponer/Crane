@@ -5516,6 +5516,12 @@
   "memorySettings.searchTitle": {
     "defaultMessage": "Search memories"
   },
+  "memorySettings.auditContradiction": {
+    "defaultMessage": "Olası çelişki: \"{first}\" ile \"{second}\"."
+  },
+  "memorySettings.auditContradictionNote": {
+    "defaultMessage": "Çelişkiler yalnızca açıkça zıt ifadeler için bildirilir; belirsiz ifadeler tahmin edilmez."
+  },
   "memorySettings.auditDuplicateEpisode": {
     "defaultMessage": "{count} identical episodes found for \"{title}\"."
   },

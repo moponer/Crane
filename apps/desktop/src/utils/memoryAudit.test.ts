@@ -47,6 +47,47 @@ describe('auditMemories', () => {
     ]);
   });
 
+  it('reports explicit contradictory claims', () => {
+    const issues = auditMemories(
+      [
+        {
+          scope: 'global',
+          category: 'preferences',
+          entries: [
+            entry('a', 'Uses pnpm'),
+            entry('b', 'Does not use pnpm'),
+            entry('c', '偏好浅色主题'),
+            entry('d', '不喜欢浅色主题'),
+          ],
+        },
+      ],
+      []
+    );
+    expect(issues.filter((issue) => issue.kind === 'contradiction')).toMatchObject([
+      { count: 2, labels: ['uses pnpm', 'does not use pnpm'] },
+      { count: 2, labels: ['偏好浅色主题', '不喜欢浅色主题'] },
+    ]);
+  });
+
+  it('does not guess conflicts from unrelated or merely different claims', () => {
+    const issues = auditMemories(
+      [
+        {
+          scope: 'global',
+          category: 'preferences',
+          entries: [
+            entry('a', 'uses pnpm'),
+            entry('b', 'does not use npm'),
+            entry('c', 'likes light theme'),
+            entry('d', 'prefers dark theme'),
+          ],
+        },
+      ],
+      []
+    );
+    expect(issues).toEqual([]);
+  });
+
   it('reports duplicate episodes', () => {
     const issues = auditMemories(
       [],

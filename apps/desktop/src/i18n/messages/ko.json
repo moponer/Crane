@@ -5516,6 +5516,12 @@
   "memorySettings.searchTitle": {
     "defaultMessage": "Search memories"
   },
+  "memorySettings.auditContradiction": {
+    "defaultMessage": "잠재적 충돌: \"{first}\" vs \"{second}\"."
+  },
+  "memorySettings.auditContradictionNote": {
+    "defaultMessage": "충돌은 명백히 상반되는 주장에 대해서만 보고됩니다. 모호한 표현은 추측하지 않습니다."
+  },
   "memorySettings.auditDuplicateEpisode": {
     "defaultMessage": "{count} identical episodes found for \"{title}\"."
   },

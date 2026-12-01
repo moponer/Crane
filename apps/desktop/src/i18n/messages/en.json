@@ -1383,13 +1383,13 @@
     "defaultMessage": "Global Hints (.cranehints)"
   },
   "globalHintsModal.loading": {
-    "defaultMessage": "Loading..."
+    "defaultMessage": "Loading…"
   },
   "globalHintsModal.placeholderAgents": {
-    "defaultMessage": "Enter AGENTS.md content here..."
+    "defaultMessage": "Enter AGENTS.md content here…"
   },
   "globalHintsModal.placeholderHints": {
-    "defaultMessage": "Enter global hints here..."
+    "defaultMessage": "Enter global hints here…"
   },
   "globalHintsModal.save": {
     "defaultMessage": "Save"
@@ -1398,7 +1398,7 @@
     "defaultMessage": "Saved successfully"
   },
   "globalHintsModal.saving": {
-    "defaultMessage": "Saving..."
+    "defaultMessage": "Saving…"
   },
   "globalHintsSection.configureAgents": {
     "defaultMessage": "Edit AGENTS.md"
@@ -2197,6 +2197,12 @@
   },
   "memorySettings.add": {
     "defaultMessage": "Add"
+  },
+  "memorySettings.auditContradiction": {
+    "defaultMessage": "Potential conflict: \"{first}\" vs \"{second}\"."
+  },
+  "memorySettings.auditContradictionNote": {
+    "defaultMessage": "Conflicts are reported only for explicit opposing claims; ambiguous wording is not guessed."
   },
   "memorySettings.auditDuplicateEpisode": {
     "defaultMessage": "{count} identical episodes found for \"{title}\"."

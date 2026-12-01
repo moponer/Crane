@@ -5553,6 +5553,12 @@
   "memorySettings.searchTitle": {
     "defaultMessage": "搜尋記憶"
   },
+  "memorySettings.auditContradiction": {
+    "defaultMessage": "可能存在衝突：「{first}」與「{second}」。"
+  },
+  "memorySettings.auditContradictionNote": {
+    "defaultMessage": "僅在明確對立的說法之間回報衝突；不會猜測含糊的表述。"
+  },
   "memorySettings.auditDuplicateEpisode": {
     "defaultMessage": "發現 {count} 筆與「{title}」重複的情景記憶。"
   },

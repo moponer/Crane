@@ -5553,6 +5553,12 @@
   "memorySettings.searchTitle": {
     "defaultMessage": "搜索记忆"
   },
+  "memorySettings.auditContradiction": {
+    "defaultMessage": "可能存在冲突：“{first}” 与 “{second}”。"
+  },
+  "memorySettings.auditContradictionNote": {
+    "defaultMessage": "仅在明确对立的说法之间报告冲突；不会猜测含糊的表述。"
+  },
   "memorySettings.auditDuplicateEpisode": {
     "defaultMessage": "发现 {count} 条与“{title}”重复的情景记忆。"
   },

@@ -5516,6 +5516,12 @@
   "memorySettings.searchTitle": {
     "defaultMessage": "Search memories"
   },
+  "memorySettings.auditContradiction": {
+    "defaultMessage": "संभावित विरोधाभास: \"{first}\" बनाम \"{second}\"।"
+  },
+  "memorySettings.auditContradictionNote": {
+    "defaultMessage": "विरोधाभास केवल स्पष्ट रूप से विपरीत दावों के लिए बताए जाते हैं; अस्पष्ट शब्दों का अनुमान नहीं लगाया जाता।"
+  },
   "memorySettings.auditDuplicateEpisode": {
     "defaultMessage": "{count} identical episodes found for \"{title}\"."
   },

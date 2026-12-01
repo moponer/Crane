@@ -5516,6 +5516,12 @@
   "memorySettings.searchTitle": {
     "defaultMessage": "Search memories"
   },
+  "memorySettings.auditContradiction": {
+    "defaultMessage": "潜在的な競合: 「{first}」と「{second}」。"
+  },
+  "memorySettings.auditContradictionNote": {
+    "defaultMessage": "競合は明確に対立する主張がある場合のみ報告されます。曖昧な表現は推測しません。"
+  },
   "memorySettings.auditDuplicateEpisode": {
     "defaultMessage": "{count} identical episodes found for \"{title}\"."
   },
