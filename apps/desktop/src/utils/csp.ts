@@ -101,6 +101,7 @@ export function buildCSP(externalBackend?: ExternalBackendConfig): string {
     "default-src 'self';" +
     "style-src 'self' 'unsafe-inline';" +
     "script-src 'self' 'unsafe-inline';" +
+    "script-src-attr 'none';" +
     "img-src 'self' data: https:;" +
     `connect-src ${connectSrc};` +
     "object-src 'none';" +
@@ -109,6 +110,7 @@ export function buildCSP(externalBackend?: ExternalBackendConfig): string {
     "media-src 'self' mediastream:;" +
     "form-action 'none';" +
     "base-uri 'self';" +
+    "frame-ancestors 'none';" +
     "manifest-src 'self';" +
     "worker-src 'self';" +
     upgradeDirective
