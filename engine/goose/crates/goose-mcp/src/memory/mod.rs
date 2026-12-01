@@ -99,6 +99,59 @@ pub struct RemoveSpecificMemoryParams {
     pub is_global: bool,
 }
 
+/// Which memory store a search or lookup should use.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum MemoryScope {
+    #[default]
+    All,
+    Global,
+    Local,
+}
+
+/// Parameters for the memory_search tool
+#[derive(Debug, Serialize, Deserialize, JsonSchema)]
+pub struct SearchMemoryParams {
+    /// Keywords; every term must appear in the category, tags, or content
+    pub query: String,
+    /// Search both stores (default), only global, or only local
+    #[serde(default)]
+    pub scope: MemoryScope,
+    /// Optional category filter
+    #[serde(default)]
+    pub category: Option<String>,
+    /// Maximum number of results (default 20, max 100)
+    #[serde(default)]
+    pub limit: Option<usize>,
+}
+
+/// Parameters for the memory_get tool
+#[derive(Debug, Serialize, Deserialize, JsonSchema)]
+pub struct GetMemoryParams {
+    /// Result id from memory_search, for example "local:project:0"
+    pub id: String,
+}
+
+#[derive(Debug, Serialize)]
+struct MemoryRecord {
+    id: String,
+    scope: String,
+    category: String,
+    tags: Vec<String>,
+    content: String,
+}
+
+#[derive(Debug, Serialize)]
+struct MemorySearchHit {
+    id: String,
+    scope: String,
+    category: String,
+    tags: Vec<String>,
+    content: String,
+    snippet: String,
+    score: usize,
+}
+
 /// Crane prefers `.crane/memory`; fall back to `.goose/memory` for projects
 /// created before the rename. New writes always go to `.crane/memory`.
 fn local_memory_dir(base: &Path) -> PathBuf {
@@ -111,6 +164,80 @@ fn local_memory_dir(base: &Path) -> PathBuf {
         return legacy;
     }
     crane
+}
+
+/// Parse the goose memory file format: blank-line separated blocks, optional
+/// leading `# tag1 tag2` line per block.
+fn parse_memory_entries(content: &str) -> Vec<(Vec<String>, String)> {
+    let mut entries = Vec::new();
+    for block in content.split("\n\n") {
+        if block.trim().is_empty() {
+            continue;
+        }
+        let mut lines = block.trim_start().lines();
+        let Some(first) = lines.next() else {
+            continue;
+        };
+        let (tags, content) = if let Some(stripped) = first.strip_prefix('#') {
+            (
+                stripped
+                    .split_whitespace()
+                    .map(str::to_string)
+                    .collect::<Vec<_>>(),
+                lines.collect::<Vec<_>>().join("\n").trim_end().to_string(),
+            )
+        } else {
+            (
+                Vec::new(),
+                std::iter::once(first)
+                    .chain(lines)
+                    .collect::<Vec<_>>()
+                    .join("\n")
+                    .trim_end()
+                    .to_string(),
+            )
+        };
+        if content.trim().is_empty() {
+            continue;
+        }
+        entries.push((tags, content));
+    }
+    entries
+}
+
+fn clamp_char_boundary(text: &str, mut index: usize) -> usize {
+    index = index.min(text.len());
+    while index > 0 && !text.is_char_boundary(index) {
+        index -= 1;
+    }
+    index
+}
+
+fn clamp_char_boundary_forward(text: &str, mut index: usize) -> usize {
+    index = index.min(text.len());
+    while index < text.len() && !text.is_char_boundary(index) {
+        index += 1;
+    }
+    index
+}
+
+fn memory_snippet(content: &str, term: &str) -> String {
+    let lower = content.to_lowercase();
+    let match_byte = lower.find(term).unwrap_or(0);
+    let start = clamp_char_boundary(content, match_byte.saturating_sub(60));
+    let end =
+        clamp_char_boundary_forward(content, (match_byte + term.len() + 60).min(content.len()));
+    let mut snippet = content
+        .get(start..end)
+        .unwrap_or_default()
+        .replace('\n', " ");
+    if start > 0 {
+        snippet.insert(0, '…');
+    }
+    if end < content.len() {
+        snippet.push('…');
+    }
+    snippet
 }
 
 /// Memory MCP Server using official RMCP SDK
@@ -140,6 +267,10 @@ impl MemoryServer {
              Save proactively when users share preferences, project configurations, workflow patterns,
              or recurring commands. Always confirm with the user before saving. Suggest relevant
              categories and tags, and clarify storage scope (local vs global).
+
+             Use memory_search to find relevant memories by keyword before answering; it searches
+             both local and global stores by default. Pass a result id to memory_get to read the
+             full entry.
 
              Use category "*" with retrieve_memories or remove_memory_category to access all entries.
             "#};
@@ -242,6 +373,168 @@ impl MemoryServer {
             local_memory_dir(&local_base)
         };
         Ok(base_dir.join(format!("{}.txt", category)))
+    }
+
+    fn local_memory_dir_path(&self, working_dir: Option<&PathBuf>) -> PathBuf {
+        let local_base = working_dir
+            .cloned()
+            .or_else(|| std::env::current_dir().ok())
+            .unwrap_or_else(|| PathBuf::from("."));
+        local_memory_dir(&local_base)
+    }
+
+    fn memory_dirs(
+        &self,
+        scope: MemoryScope,
+        working_dir: Option<&PathBuf>,
+    ) -> Vec<(&'static str, PathBuf)> {
+        match scope {
+            MemoryScope::All => vec![
+                ("local", self.local_memory_dir_path(working_dir)),
+                ("global", self.global_memory_dir.clone()),
+            ],
+            MemoryScope::Global => vec![("global", self.global_memory_dir.clone())],
+            MemoryScope::Local => vec![("local", self.local_memory_dir_path(working_dir))],
+        }
+    }
+
+    fn search_memories(
+        &self,
+        query: &str,
+        scope: MemoryScope,
+        category: Option<&str>,
+        limit: usize,
+        working_dir: Option<&PathBuf>,
+    ) -> io::Result<Vec<MemorySearchHit>> {
+        let terms: Vec<String> = query
+            .split_whitespace()
+            .map(|term| term.to_lowercase())
+            .filter(|term| !term.is_empty())
+            .collect();
+        if terms.is_empty() {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "memory_search query must not be empty",
+            ));
+        }
+        if let Some(category) = category {
+            self.get_memory_file(category, false, working_dir)?;
+        }
+
+        let mut hits = Vec::new();
+        for (scope_name, dir) in self.memory_dirs(scope, working_dir) {
+            if !dir.exists() {
+                continue;
+            }
+            for entry in fs::read_dir(&dir)? {
+                let entry = entry?;
+                if !entry.file_type()?.is_file() {
+                    continue;
+                }
+                let file_name = entry.file_name();
+                let Some(category_name) = file_name
+                    .to_str()
+                    .and_then(|name| name.strip_suffix(".txt"))
+                else {
+                    continue;
+                };
+                let is_global = scope_name == "global";
+                if self
+                    .get_memory_file(category_name, is_global, working_dir)
+                    .is_err()
+                {
+                    continue;
+                }
+                if category.is_some_and(|filter| filter != category_name) {
+                    continue;
+                }
+                let content = fs::read_to_string(entry.path())?;
+                for (index, (tags, text)) in parse_memory_entries(&content).into_iter().enumerate()
+                {
+                    let haystack =
+                        format!("{}\n{}\n{}", category_name, tags.join(" "), text).to_lowercase();
+                    if !terms.iter().all(|term| haystack.contains(term)) {
+                        continue;
+                    }
+                    let term_hits = terms
+                        .iter()
+                        .map(|term| haystack.matches(term).count())
+                        .sum::<usize>();
+                    let tag_hits = tags
+                        .iter()
+                        .filter(|tag| {
+                            let tag = tag.to_lowercase();
+                            terms.iter().any(|term| tag.contains(term))
+                        })
+                        .count();
+                    hits.push(MemorySearchHit {
+                        id: format!("{}:{}:{}", scope_name, category_name, index),
+                        scope: scope_name.to_string(),
+                        category: category_name.to_string(),
+                        tags,
+                        content: text.clone(),
+                        snippet: memory_snippet(&text, &terms[0]),
+                        score: term_hits + tag_hits * 2,
+                    });
+                }
+            }
+        }
+
+        hits.sort_by(|left, right| {
+            right
+                .score
+                .cmp(&left.score)
+                .then_with(|| left.scope.cmp(&right.scope))
+                .then_with(|| left.category.cmp(&right.category))
+                .then_with(|| left.id.cmp(&right.id))
+        });
+        hits.truncate(limit);
+        Ok(hits)
+    }
+
+    fn get_memory(
+        &self,
+        id: &str,
+        working_dir: Option<&PathBuf>,
+    ) -> io::Result<Option<MemoryRecord>> {
+        let mut parts = id.splitn(3, ':');
+        let scope = parts.next().unwrap_or_default();
+        let category = parts.next().unwrap_or_default();
+        let index = parts
+            .next()
+            .and_then(|value| value.parse::<usize>().ok())
+            .ok_or_else(|| {
+                io::Error::new(
+                    io::ErrorKind::InvalidInput,
+                    "memory id must look like local:<category>:<index>",
+                )
+            })?;
+        let is_global = match scope {
+            "global" => true,
+            "local" => false,
+            _ => {
+                return Err(io::Error::new(
+                    io::ErrorKind::InvalidInput,
+                    "memory id scope must be global or local",
+                ));
+            }
+        };
+
+        let path = self.get_memory_file(category, is_global, working_dir)?;
+        if !path.exists() {
+            return Ok(None);
+        }
+        let content = fs::read_to_string(path)?;
+        let Some((tags, content)) = parse_memory_entries(&content).into_iter().nth(index) else {
+            return Ok(None);
+        };
+        Ok(Some(MemoryRecord {
+            id: id.to_string(),
+            scope: scope.to_string(),
+            category: category.to_string(),
+            tags,
+            content,
+        }))
     }
 
     pub fn retrieve_all(
@@ -534,6 +827,60 @@ impl MemoryServer {
             "Removed specific memory from category: {}",
             params.category
         ))]))
+    }
+
+    /// Searches saved memories by keyword. Every term must match; no embedding.
+    #[tool(
+        name = "memory_search",
+        description = "Searches saved memories by keywords. Every term must appear in the category, tags, or content. Returns JSON results with id, scope, category, tags, snippet, and score."
+    )]
+    pub async fn memory_search(
+        &self,
+        params: Parameters<SearchMemoryParams>,
+        context: RequestContext<RoleServer>,
+    ) -> Result<CallToolResult, ErrorData> {
+        let params = params.0;
+        let working_dir = extract_working_dir_from_meta(&context.meta);
+        let limit = params.limit.unwrap_or(20).clamp(1, 100);
+        let hits = self
+            .search_memories(
+                &params.query,
+                params.scope,
+                params.category.as_deref(),
+                limit,
+                working_dir.as_ref(),
+            )
+            .map_err(memory_error)?;
+        let body = serde_json::to_string_pretty(&hits)
+            .map_err(|error| ErrorData::new(ErrorCode::INTERNAL_ERROR, error.to_string(), None))?;
+        Ok(CallToolResult::success(vec![ContentBlock::text(body)]))
+    }
+
+    /// Returns the full memory entry for an id produced by memory_search.
+    #[tool(
+        name = "memory_get",
+        description = "Returns the full memory entry for an id returned by memory_search."
+    )]
+    pub async fn memory_get(
+        &self,
+        params: Parameters<GetMemoryParams>,
+        context: RequestContext<RoleServer>,
+    ) -> Result<CallToolResult, ErrorData> {
+        let params = params.0;
+        let working_dir = extract_working_dir_from_meta(&context.meta);
+        let record = self
+            .get_memory(&params.id, working_dir.as_ref())
+            .map_err(memory_error)?;
+        let record = record.ok_or_else(|| {
+            ErrorData::new(
+                ErrorCode::INVALID_PARAMS,
+                format!("No memory found for id: {}", params.id),
+                None,
+            )
+        })?;
+        let body = serde_json::to_string_pretty(&record)
+            .map_err(|error| ErrorData::new(ErrorCode::INTERNAL_ERROR, error.to_string(), None))?;
+        Ok(CallToolResult::success(vec![ContentBlock::text(body)]))
     }
 }
 
@@ -868,6 +1215,156 @@ mod tests {
 
         assert_eq!(memories.len(), 1);
         assert!(memories["valid"].iter().any(|entry| entry == "kept"));
+    }
+
+    #[test]
+    fn test_memory_search_and_get() {
+        let temp_dir = tempdir().unwrap();
+        let working_dir = temp_dir.path().join("working");
+        let router = MemoryServer {
+            tool_router: ToolRouter::new(),
+            instructions: String::new(),
+            global_memory_dir: temp_dir.path().join("global"),
+        };
+
+        router
+            .remember(
+                "context",
+                "preferences",
+                "Uses pnpm for package management",
+                &["tooling"],
+                false,
+                Some(&working_dir),
+            )
+            .unwrap();
+        router
+            .remember(
+                "context",
+                "global_prefs",
+                "Prefers dark theme",
+                &["ui"],
+                true,
+                None,
+            )
+            .unwrap();
+
+        let hits = router
+            .search_memories("pnpm", MemoryScope::All, None, 20, Some(&working_dir))
+            .unwrap();
+        assert_eq!(hits.len(), 1);
+        assert_eq!(hits[0].scope, "local");
+        assert_eq!(hits[0].category, "preferences");
+        assert_eq!(hits[0].tags, vec!["tooling"]);
+        assert!(hits[0].content.contains("pnpm"));
+
+        let record = router
+            .get_memory(&hits[0].id, Some(&working_dir))
+            .unwrap()
+            .unwrap();
+        assert_eq!(record.content, "Uses pnpm for package management");
+        assert_eq!(record.tags, vec!["tooling"]);
+
+        let global_hits = router
+            .search_memories("dark", MemoryScope::Global, None, 20, Some(&working_dir))
+            .unwrap();
+        assert_eq!(global_hits.len(), 1);
+        assert_eq!(global_hits[0].scope, "global");
+
+        assert!(router
+            .search_memories("dark", MemoryScope::Local, None, 20, Some(&working_dir))
+            .unwrap()
+            .is_empty());
+    }
+
+    #[test]
+    fn test_memory_search_filters_and_rejects_invalid_input() {
+        let temp_dir = tempdir().unwrap();
+        let working_dir = temp_dir.path().join("working");
+        let router = MemoryServer {
+            tool_router: ToolRouter::new(),
+            instructions: String::new(),
+            global_memory_dir: temp_dir.path().join("global"),
+        };
+
+        router
+            .remember(
+                "context",
+                "preferences",
+                "Uses pnpm for package management",
+                &["tooling"],
+                false,
+                Some(&working_dir),
+            )
+            .unwrap();
+        router
+            .remember(
+                "context",
+                "notes",
+                "Tooling notes live in the wiki",
+                &["docs"],
+                false,
+                Some(&working_dir),
+            )
+            .unwrap();
+
+        let filtered = router
+            .search_memories(
+                "tooling",
+                MemoryScope::All,
+                Some("notes"),
+                20,
+                Some(&working_dir),
+            )
+            .unwrap();
+        assert_eq!(filtered.len(), 1);
+        assert_eq!(filtered[0].category, "notes");
+
+        let tag_only = router
+            .search_memories("docs", MemoryScope::All, None, 20, Some(&working_dir))
+            .unwrap();
+        assert_eq!(tag_only.len(), 1);
+
+        assert_eq!(
+            router
+                .search_memories("  ", MemoryScope::All, None, 20, Some(&working_dir))
+                .unwrap_err()
+                .kind(),
+            io::ErrorKind::InvalidInput
+        );
+        assert_eq!(
+            router
+                .search_memories(
+                    "pnpm",
+                    MemoryScope::All,
+                    Some("../escape"),
+                    20,
+                    Some(&working_dir)
+                )
+                .unwrap_err()
+                .kind(),
+            io::ErrorKind::InvalidInput
+        );
+        assert_eq!(
+            router
+                .get_memory("not-an-id", Some(&working_dir))
+                .unwrap_err()
+                .kind(),
+            io::ErrorKind::InvalidInput
+        );
+        assert!(router
+            .get_memory("local:preferences:99", Some(&working_dir))
+            .unwrap()
+            .is_none());
+    }
+
+    #[test]
+    fn test_memory_snippet_is_bounded() {
+        let long = format!("{}needle{}", "a".repeat(200), "b".repeat(200));
+        let snippet = memory_snippet(&long, "needle");
+        assert!(snippet.contains("needle"));
+        assert!(snippet.starts_with('…'));
+        assert!(snippet.ends_with('…'));
+        assert!(snippet.chars().count() < 160);
     }
 
     #[test]
