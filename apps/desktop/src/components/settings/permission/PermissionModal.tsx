@@ -80,6 +80,7 @@ export default function PermissionModal({ extensionName, onClose }: PermissionMo
   const intl = useIntl();
 
   const permissionOptions = [
+    { value: 'default', label: intl.formatMessage(i18n.defaultPermission) },
     { value: 'always_allow', label: intl.formatMessage(i18n.alwaysAllow) },
     { value: 'ask_before', label: intl.formatMessage(i18n.askBefore) },
     { value: 'never_allow', label: intl.formatMessage(i18n.neverAllow) },
@@ -94,10 +95,10 @@ export default function PermissionModal({ extensionName, onClose }: PermissionMo
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const hasChanges = useMemo(() => {
-    return Object.keys(updatedPermissions).some(
-      (toolName) =>
-        updatedPermissions[toolName] !== tools.find((tool) => tool.name === toolName)?.permission
-    );
+    return Object.keys(updatedPermissions).some((toolName) => {
+      const before = tools.find((tool) => tool.name === toolName)?.permission ?? 'default';
+      return updatedPermissions[toolName] !== before;
+    });
   }, [updatedPermissions, tools]);
 
   useEffect(() => {
@@ -236,7 +237,8 @@ export default function PermissionModal({ extensionName, onClose }: PermissionMo
                       <Button className="w-full" variant="secondary" size="lg">
                         {permissionOptions.find(
                           (option) =>
-                            option.value === (updatedPermissions[tool.name] || tool.permission)
+                            option.value ===
+                            (updatedPermissions[tool.name] ?? tool.permission ?? 'default')
                         )?.label || intl.formatMessage(i18n.defaultPermission)}
                         <ChevronDownIcon className="h-4 w-4" />
                       </Button>

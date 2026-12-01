@@ -38,6 +38,10 @@ export const getToolIcon = (toolName: string): React.ComponentType<ToolIconProps
       return Save;
     case 'retrieve_memories':
       return Brain;
+    case 'memory_search':
+      return Search;
+    case 'memory_get':
+      return Brain;
 
     // Computer Controller Extension Tools
     case 'computer_control':
