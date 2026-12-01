@@ -4469,6 +4469,9 @@
   "sessionActionsHeader.cacheHit": {
     "defaultMessage": "Cache hit"
   },
+  "sessionActionsHeader.cacheHitRate": {
+    "defaultMessage": "Cache hit rate"
+  },
   "sessionActionsHeader.cacheRead": {
     "defaultMessage": "Cache read"
   },

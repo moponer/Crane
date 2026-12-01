@@ -25,6 +25,8 @@ import { listSkillSources } from '../acp/sources';
 import SessionModeMenu from './sessions/SessionModeMenu';
 import { useNavigationContextSafe } from './Layout/NavigationContext';
 import type { Session } from '../types/session';
+import type { TokenState } from '../types/chat';
+import type { Message } from '../types/message';
 import { errorMessage } from '../utils/conversionUtils';
 import { cn } from '../utils';
 import { Button } from './ui/button';
@@ -53,6 +55,10 @@ const i18n = defineMessages({
   cacheHit: {
     id: 'sessionActionsHeader.cacheHit',
     defaultMessage: 'Cache hit',
+  },
+  cacheHitRate: {
+    id: 'sessionActionsHeader.cacheHitRate',
+    defaultMessage: 'Cache hit rate',
   },
   renameSession: {
     id: 'sessionActionsHeader.renameSession',
@@ -321,6 +327,8 @@ interface SessionActionsHeaderProps {
   session?: Session;
   onSessionChange: (updater: (session: Session) => Session) => void;
   className?: string;
+  tokenState?: TokenState;
+  messages?: Message[];
 }
 
 interface ParsedSessionJson {
@@ -536,6 +544,8 @@ export default function SessionActionsHeader({
   session,
   onSessionChange,
   className,
+  tokenState,
+  messages,
 }: SessionActionsHeaderProps) {
   const intl = useIntl();
   const navigation = useNavigationContextSafe();
@@ -826,6 +836,26 @@ export default function SessionActionsHeader({
     [handleRename]
   );
 
+  const aggregatedUsage = useMemo(() => {
+    let inputTokens = 0;
+    let outputTokens = 0;
+    let cacheReadTokens = 0;
+    let cacheWriteTokens = 0;
+    let totalTokens = 0;
+    let cost = 0;
+    for (const message of messages ?? []) {
+      const messageUsage = message.metadata?.usage;
+      if (!messageUsage) continue;
+      inputTokens += messageUsage.inputTokens ?? 0;
+      outputTokens += messageUsage.outputTokens ?? 0;
+      cacheReadTokens += messageUsage.cacheReadTokens ?? 0;
+      cacheWriteTokens += messageUsage.cacheWriteTokens ?? 0;
+      totalTokens += messageUsage.totalTokens ?? 0;
+      cost += messageUsage.cost ?? 0;
+    }
+    return { inputTokens, outputTokens, cacheReadTokens, cacheWriteTokens, totalTokens, cost };
+  }, [messages]);
+
   if (!session) {
     return null;
   }
@@ -838,21 +868,49 @@ export default function SessionActionsHeader({
   })();
   const projectInitial = projectName.charAt(0).toUpperCase() || 'C';
   const usage = session.accumulated_usage ?? session.usage;
-  const cachedTokens = usage?.cache_read_input_tokens ?? 0;
-  const inputTokens = usage?.input_tokens ?? 0;
+  const cachedTokens = Math.max(
+    aggregatedUsage.cacheReadTokens,
+    usage?.cache_read_input_tokens ?? 0,
+    tokenState?.accumulatedCacheReadTokens ?? 0
+  );
+  const inputTokens = Math.max(
+    aggregatedUsage.inputTokens,
+    usage?.input_tokens ?? 0,
+    tokenState?.accumulatedInputTokens ?? 0
+  );
+  const outputTokens = Math.max(
+    aggregatedUsage.outputTokens,
+    usage?.output_tokens ?? 0,
+    tokenState?.accumulatedOutputTokens ?? 0
+  );
+  const cacheWriteTokens = Math.max(
+    aggregatedUsage.cacheWriteTokens,
+    usage?.cache_write_input_tokens ?? 0,
+    tokenState?.accumulatedCacheWriteTokens ?? 0
+  );
+  const totalTokens = Math.max(
+    aggregatedUsage.totalTokens,
+    usage?.total_tokens ?? 0,
+    tokenState?.accumulatedTotalTokens ?? 0
+  );
+  const contextUsed = tokenState?.totalTokens ?? totalTokens;
+  const contextLimit = tokenState?.contextLimit ?? session.model_config?.context_limit ?? null;
   const cacheBase = cachedTokens + inputTokens;
   const cacheRate = cacheBase > 0 ? Math.round((cachedTokens / cacheBase) * 100) : null;
-  const totalTokens = usage?.total_tokens ?? 0;
-  const contextLimit = session.model_config?.context_limit ?? null;
   const ringPercent =
     contextLimit && contextLimit > 0
-      ? Math.min(100, (totalTokens / contextLimit) * 100)
+      ? Math.min(100, (contextUsed / contextLimit) * 100)
       : (cacheRate ?? 0);
-  const tokenLabel = new Intl.NumberFormat(intl.locale, {
-    notation: 'compact',
-    maximumFractionDigits: 1,
-  }).format(totalTokens);
-  const showUsage = totalTokens > 0 || cacheRate !== null;
+  const formatCompact = (value: number) =>
+    new Intl.NumberFormat(intl.locale, {
+      notation: 'compact',
+      maximumFractionDigits: 1,
+    }).format(value);
+  const tokenLabel = formatCompact(contextUsed);
+  const limitLabel = contextLimit ? formatCompact(contextLimit) : null;
+  const cacheRateLabel = cacheRate === null ? '—' : `${cacheRate}%`;
+  const sessionCost =
+    session.accumulated_cost ?? tokenState?.accumulatedCost ?? aggregatedUsage.cost;
   const configured = configuredExtensions ?? [];
   const mcpExtensions = configured.filter(
     (ext) => ext.type === 'stdio' || ext.type === 'streamable_http'
@@ -935,66 +993,73 @@ export default function SessionActionsHeader({
         </div>
 
         <div className="flex shrink-0 items-center gap-1">
-          {showUsage ? (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button
-                  type="button"
-                  className="no-drag flex shrink-0 items-center gap-1.5 rounded-md px-1.5 py-1 transition-colors hover:bg-background-secondary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring-info"
-                  title={intl.formatMessage(i18n.tokenUsageTitle)}
-                >
-                  <svg viewBox="0 0 20 20" className="size-4 -rotate-90" aria-hidden="true">
-                    <circle
-                      cx="10"
-                      cy="10"
-                      r="8"
-                      fill="none"
-                      stroke="var(--color-border-primary)"
-                      strokeWidth="2.5"
-                    />
-                    <circle
-                      cx="10"
-                      cy="10"
-                      r="8"
-                      fill="none"
-                      stroke="var(--color-text-info)"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                      strokeDasharray={`${(ringPercent / 100) * 50.27} 50.27`}
-                    />
-                  </svg>
-                  <span className="text-xs font-medium text-text-primary">{tokenLabel}</span>
-                </button>
-              </DropdownMenuTrigger>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                className="no-drag flex shrink-0 items-center gap-1.5 rounded-md px-1.5 py-1 transition-colors hover:bg-background-secondary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring-info"
+                title={`${intl.formatMessage(i18n.tokenUsageTitle)} · ${intl.formatMessage(
+                  i18n.cacheHit
+                )} ${cacheRateLabel}`}
+              >
+                <svg viewBox="0 0 20 20" className="size-4 -rotate-90" aria-hidden="true">
+                  <circle
+                    cx="10"
+                    cy="10"
+                    r="8"
+                    fill="none"
+                    stroke="var(--color-border-primary)"
+                    strokeWidth="2.5"
+                  />
+                  <circle
+                    cx="10"
+                    cy="10"
+                    r="8"
+                    fill="none"
+                    stroke="var(--color-text-info)"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeDasharray={`${(ringPercent / 100) * 50.27} 50.27`}
+                  />
+                </svg>
+                <span className="text-xs font-medium text-text-primary">
+                  {tokenLabel}
+                  {limitLabel ? ` / ${limitLabel}` : ''}
+                </span>
+                <span className="hidden text-[11px] text-text-tertiary sm:inline">
+                  {intl.formatMessage(i18n.cacheHit)} {cacheRateLabel}
+                </span>
+              </button>
+            </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-60 p-2">
                 <DropdownMenuLabel>{intl.formatMessage(i18n.tokenUsageTitle)}</DropdownMenuLabel>
                 {[
+                  [intl.formatMessage(i18n.cacheHitRate), cacheRateLabel],
                   [intl.formatMessage(i18n.cacheHit), cachedTokens],
-                  [intl.formatMessage(i18n.cacheWrite), usage?.cache_write_input_tokens ?? 0],
+                  [intl.formatMessage(i18n.cacheWrite), cacheWriteTokens],
                   [intl.formatMessage(i18n.inputTokens), inputTokens],
-                  [intl.formatMessage(i18n.outputTokens), usage?.output_tokens ?? 0],
-                  [intl.formatMessage(i18n.totalTokens), usage?.total_tokens ?? 0],
+                  [intl.formatMessage(i18n.outputTokens), outputTokens],
+                  [intl.formatMessage(i18n.totalTokens), totalTokens],
                 ].map(([label, value]) => (
                   <div key={label} className="flex items-center justify-between px-2 py-1 text-xs">
                     <span className="text-text-secondary">{label}</span>
                     <span className="font-mono text-text-primary">
-                      {Number(value ?? 0).toLocaleString()}
+                      {typeof value === 'number' ? value.toLocaleString() : value}
                     </span>
                   </div>
                 ))}
-                {session?.accumulated_cost ? (
+                {sessionCost ? (
                   <div className="flex items-center justify-between border-t border-border-primary px-2 py-1 text-xs">
                     <span className="text-text-secondary">
                       {intl.formatMessage(i18n.sessionCost)}
                     </span>
                     <span className="font-mono text-text-primary">
-                      {session.accumulated_cost.toFixed(4)}
+                      {Number(sessionCost).toFixed(4)}
                     </span>
                   </div>
                 ) : null}
               </DropdownMenuContent>
             </DropdownMenu>
-          ) : null}
           <DropdownMenu open={contextOpen} onOpenChange={(open) => void handleContextOpen(open)}>
             <DropdownMenuTrigger asChild>
               <button

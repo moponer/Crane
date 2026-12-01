@@ -5668,5 +5668,8 @@
   },
   "extensionList.builtinDescription.chatrecall": {
     "defaultMessage": "पिछले काम को याद करने के लिए पुरानी बातचीत खोजें।"
+  },
+  "sessionActionsHeader.cacheHitRate": {
+    "defaultMessage": "कैश हिट दर"
   }
 }

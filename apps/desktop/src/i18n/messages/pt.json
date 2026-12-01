@@ -5668,5 +5668,8 @@
   },
   "extensionList.builtinDescription.chatrecall": {
     "defaultMessage": "Pesquise conversas anteriores para recordar trabalhos passados."
+  },
+  "sessionActionsHeader.cacheHitRate": {
+    "defaultMessage": "Taxa de acerto de cache"
   }
 }

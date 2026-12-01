@@ -463,7 +463,12 @@ export default function BaseChat({
       <MainPanelLayout backgroundColor={'bg-background-primary'} removeTopPadding={true}>
         {/* Chat container with sticky recipe header */}
         <div className="flex flex-col flex-1 min-h-0 relative">
-          <SessionActionsHeader session={session} onSessionChange={updateSession} />
+          <SessionActionsHeader
+            session={session}
+            onSessionChange={updateSession}
+            tokenState={tokenState}
+            messages={messages}
+          />
           <PreviewPanel />
 
           <ScrollArea

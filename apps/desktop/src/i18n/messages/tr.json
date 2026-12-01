@@ -5668,5 +5668,8 @@
   },
   "extensionList.builtinDescription.chatrecall": {
     "defaultMessage": "Önceki işleri hatırlamak için geçmiş konuşmalarda arama yapın."
+  },
+  "sessionActionsHeader.cacheHitRate": {
+    "defaultMessage": "Önbellek isabet oranı"
   }
 }

@@ -5668,5 +5668,8 @@
   },
   "extensionList.builtinDescription.chatrecall": {
     "defaultMessage": "이전 작업을 기억하려면 지난 대화를 검색하세요."
+  },
+  "sessionActionsHeader.cacheHitRate": {
+    "defaultMessage": "캐시 적중률"
   }
 }

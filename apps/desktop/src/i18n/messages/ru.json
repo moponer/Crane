@@ -5668,5 +5668,8 @@
   },
   "extensionList.builtinDescription.chatrecall": {
     "defaultMessage": "Ищите в прошлых беседах, чтобы вспомнить прежнюю работу."
+  },
+  "sessionActionsHeader.cacheHitRate": {
+    "defaultMessage": "Доля попаданий в кэш"
   }
 }

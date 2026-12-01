@@ -5668,5 +5668,8 @@
   },
   "extensionList.builtinDescription.chatrecall": {
     "defaultMessage": "Tìm kiếm các cuộc trò chuyện trước đây để nhớ lại công việc cũ."
+  },
+  "sessionActionsHeader.cacheHitRate": {
+    "defaultMessage": "Tỷ lệ trúng bộ nhớ đệm"
   }
 }

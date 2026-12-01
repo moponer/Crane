@@ -5705,5 +5705,8 @@
   },
   "extensionList.builtinDescription.chatrecall": {
     "defaultMessage": "搜索过去的对话，回忆之前做过的工作。"
+  },
+  "sessionActionsHeader.cacheHitRate": {
+    "defaultMessage": "缓存命中率"
   }
 }

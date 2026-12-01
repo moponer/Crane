@@ -5668,5 +5668,8 @@
   },
   "extensionList.builtinDescription.chatrecall": {
     "defaultMessage": "Cari percakapan sebelumnya untuk mengingat pekerjaan terdahulu."
+  },
+  "sessionActionsHeader.cacheHitRate": {
+    "defaultMessage": "Rasio cache hit"
   }
 }
