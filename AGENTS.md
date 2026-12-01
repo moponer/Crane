@@ -62,6 +62,15 @@ pnpm --dir apps/desktop run engine:check
 - 界面文案英文源 + i18n 编译产物；面向用户的新文案走 `defineMessages`，不要裸字符串。
 - 组件名里保留 `Goose*`（`GooseLogo`、`GooseMessage` 等）是历史包袱，重命名要单独立项。
 
+## 5.1 前端功能入口（改动前先定位）
+
+- 截图：默认热键 `CommandOrControl+Shift+A`，默认值在 `src/utils/settings.ts`；
+  主进程与覆盖层在 `src/screenshot/`，渲染层在 `src/components/screenshot/`。
+- 权限规则：设置 → Chat → 权限规则（`PermissionRulesModal`）。工具权限写全局
+  `permission.yaml`，不是会话级；`tools/permissions/set` 的 `default` 表示清除覆盖。
+- 记忆：设置 → Memory；引擎侧常驻注入在 `engine/goose/crates/goose/src/agents/prompt_manager.rs`。
+- 上下文透视（Xray）：`src/components/context_xray/`，分类文案与颜色在 `categories.ts`。
+
 ## 6. 引擎与底座
 
 - goose 源码在 `engine/goose`（上游 v1.61.1 + Crane 补丁），**已纳入仓库**；改引擎直接改这里。
