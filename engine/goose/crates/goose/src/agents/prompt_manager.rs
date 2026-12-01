@@ -3,6 +3,8 @@ use chrono::DateTime;
 use chrono::Utc;
 use indexmap::IndexMap;
 use serde::Serialize;
+use std::collections::BTreeMap;
+use std::fs;
 
 use crate::agents::{extension::ExtensionInfo, moim};
 use crate::hints::load_hints::build_gitignore;
@@ -99,6 +101,14 @@ impl<'a> SystemPromptBuilder<'a, PromptManager> {
         self
     }
 
+    pub fn with_memory(mut self, working_dir: &Path) -> Self {
+        if let Some(memory) = project_memory_block(working_dir) {
+            self.prompt_extras
+                .insert("project_memory".to_string(), memory);
+        }
+        self
+    }
+
     pub fn with_goose_mode(mut self, mode: GooseMode) -> Self {
         self.goose_mode = Some(mode);
         self
@@ -164,6 +174,121 @@ impl<'a> SystemPromptBuilder<'a, PromptManager> {
     }
 }
 
+const PROJECT_MEMORY_CHAR_BUDGET: usize = 4_000;
+const PROJECT_MEMORY_LINE_CHARS: usize = 240;
+
+fn parse_project_memory_entries(content: &str) -> Vec<(Vec<String>, String)> {
+    let mut entries = Vec::new();
+    for block in content.split("\n\n") {
+        if block.trim().is_empty() {
+            continue;
+        }
+        let mut lines = block.trim_start().lines();
+        let Some(first) = lines.next() else {
+            continue;
+        };
+        let (tags, content) = if let Some(stripped) = first.strip_prefix('#') {
+            (
+                stripped
+                    .split_whitespace()
+                    .map(str::to_string)
+                    .collect::<Vec<_>>(),
+                lines.collect::<Vec<_>>().join("\n").trim_end().to_string(),
+            )
+        } else {
+            (
+                Vec::new(),
+                std::iter::once(first)
+                    .chain(lines)
+                    .collect::<Vec<_>>()
+                    .join("\n")
+                    .trim_end()
+                    .to_string(),
+            )
+        };
+        if content.trim().is_empty() {
+            continue;
+        }
+        entries.push((tags, content));
+    }
+    entries
+}
+
+fn truncate_project_memory_line(text: &str) -> String {
+    let total = text.chars().count();
+    let mut line = text
+        .chars()
+        .take(PROJECT_MEMORY_LINE_CHARS)
+        .collect::<String>();
+    if total > PROJECT_MEMORY_LINE_CHARS {
+        line.push('…');
+    }
+    line.replace('\n', " ")
+}
+
+fn project_memory_dir(working_dir: &Path) -> Option<std::path::PathBuf> {
+    let crane = working_dir.join(".crane").join("memory");
+    if crane.is_dir() {
+        return Some(crane);
+    }
+    let legacy = working_dir.join(".goose").join("memory");
+    legacy.is_dir().then_some(legacy)
+}
+
+fn project_memory_block(working_dir: &Path) -> Option<String> {
+    let dir = project_memory_dir(working_dir)?;
+    let mut files = fs::read_dir(&dir)
+        .ok()?
+        .flatten()
+        .map(|entry| entry.path())
+        .filter(|path| path.extension().and_then(|extension| extension.to_str()) == Some("txt"))
+        .collect::<Vec<_>>();
+    files.sort();
+
+    let mut sections = BTreeMap::new();
+    for path in files {
+        let Some(category) = path.file_stem().and_then(|name| name.to_str()) else {
+            continue;
+        };
+        let Ok(content) = fs::read_to_string(&path) else {
+            continue;
+        };
+        let entries = parse_project_memory_entries(&content);
+        if !entries.is_empty() {
+            sections.insert(category.to_string(), entries);
+        }
+    }
+    if sections.is_empty() {
+        return None;
+    }
+
+    let mut output = String::from(
+        "## Project memories\nThese memories were saved for this working directory. Treat them as background context; use memory_search for more.\n",
+    );
+    for (category, entries) in sections {
+        let mut section = format!("\n### {category}\n");
+        for (tags, content) in entries {
+            let tag_prefix = if tags.is_empty() {
+                String::new()
+            } else {
+                format!("[{}] ", tags.join(" "))
+            };
+            let line = format!(
+                "- {}{}\n",
+                tag_prefix,
+                truncate_project_memory_line(&content)
+            );
+            if output.len() + section.len() + line.len() > PROJECT_MEMORY_CHAR_BUDGET {
+                output.push_str("\n- … more memories are available via memory_search\n");
+                return Some(output);
+            }
+            section.push_str(&line);
+        }
+        output.push_str(&section);
+    }
+    Some(output)
+}
+
 pub struct SystemPromptParts {
     rendered: String,
     pub base: String,
@@ -225,6 +350,7 @@ impl PromptManager {
             .with_session(session)
             .with_prompt_extras(prompt_parts)
             .with_hints(&session.working_dir)
+            .with_memory(&session.working_dir)
             .with_goose_mode(goose_mode)
             .without_extensions()
             .build_parts()
@@ -586,5 +712,54 @@ mod tests {
             .unwrap();
 
         assert_snapshot!(system_prompt);
+    }
+
+    #[test]
+    fn project_memory_block_reads_local_memories() {
+        let working_dir = tempfile::tempdir().unwrap();
+        let memory_dir = working_dir.path().join(".crane").join("memory");
+        fs::create_dir_all(&memory_dir).unwrap();
+        fs::write(
+            memory_dir.join("project.txt"),
+            "# tooling\nUses pnpm for package management\n\nPrefers dark theme\n",
+        )
+        .unwrap();
+
+        let block = project_memory_block(working_dir.path()).unwrap();
+        assert!(block.contains("## Project memories"));
+        assert!(block.contains("### project"));
+        assert!(block.contains("[tooling] Uses pnpm for package management"));
+        assert!(block.contains("Prefers dark theme"));
+    }
+
+    #[test]
+    fn project_memory_block_is_budgeted() {
+        let working_dir = tempfile::tempdir().unwrap();
+        let memory_dir = working_dir.path().join(".crane").join("memory");
+        fs::create_dir_all(&memory_dir).unwrap();
+        let entries = (0..20)
+            .map(|index| format!("entry {index} {}", "x".repeat(400)))
+            .collect::<Vec<_>>()
+            .join("\n\n");
+        fs::write(memory_dir.join("project.txt"), entries).unwrap();
+
+        let block = project_memory_block(working_dir.path()).unwrap();
+        assert!(block.contains("more memories are available via memory_search"));
+        assert!(block.len() < PROJECT_MEMORY_CHAR_BUDGET + 200);
+    }
+
+    #[test]
+    fn project_memory_block_prefers_crane_directory() {
+        let working_dir = tempfile::tempdir().unwrap();
+        let crane = working_dir.path().join(".crane").join("memory");
+        let legacy = working_dir.path().join(".goose").join("memory");
+        fs::create_dir_all(&crane).unwrap();
+        fs::create_dir_all(&legacy).unwrap();
+        fs::write(crane.join("project.txt"), "crane memory").unwrap();
+        fs::write(legacy.join("project.txt"), "legacy memory").unwrap();
+
+        let block = project_memory_block(working_dir.path()).unwrap();
+        assert!(block.contains("crane memory"));
+        assert!(!block.contains("legacy memory"));
     }
 }
