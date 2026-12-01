@@ -559,7 +559,7 @@ export default function BaseChat({
         ) : (
           <ChatInputCard
             className={cn(
-              'relative z-30 mx-4 mb-6',
+              'relative z-30 mx-4 mb-6 shrink-0',
               !disableAnimation && 'animate-[fadein_400ms_ease-in_forwards]'
             )}
           >

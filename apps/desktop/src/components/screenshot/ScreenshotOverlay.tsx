@@ -97,7 +97,7 @@ function readThemeColors(): ThemeColors {
   const styles = getComputedStyle(document.documentElement);
   const read = (name: string, fallback: string) => styles.getPropertyValue(name).trim() || fallback;
   return {
-    mask: 'rgba(0, 0, 0, 0.38)',
+    mask: 'rgba(0, 0, 0, 0.2)',
     border: read('--color-background-info', '#2383e2'),
     handleFill: read('--color-background-primary', '#ffffff'),
     handleStroke: read('--color-background-info', '#2383e2'),

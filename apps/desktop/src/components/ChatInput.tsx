@@ -1586,8 +1586,10 @@ export default function ChatInput({
           className="border-b border-border-primary"
         />
       )}
-      {/* Input row with inline action buttons wrapped in form */}
-      <form onSubmit={onFormSubmit} className="relative">
+      {/* Attachments sit above the text, like the reference composer. */}
+      <div className="flex flex-col-reverse">
+        {/* Input row with inline action buttons wrapped in form */}
+        <form onSubmit={onFormSubmit} className="relative">
         <div className="relative">
           <textarea
             data-testid="chat-input"
@@ -1639,7 +1641,7 @@ export default function ChatInput({
 
       {/* Combined files and images preview */}
       {(pastedImages.length > 0 || allDroppedFiles.length > 0) && (
-        <div className="flex flex-wrap gap-2 p-4 mt-2 border-t border-border-primary">
+        <div className="flex flex-wrap gap-2 px-3 pb-2">
           {/* Render pasted images first */}
           {pastedImages.map((img) => (
             <div key={img.id} className="relative group w-20 h-20">
@@ -1737,6 +1739,8 @@ export default function ChatInput({
           ))}
         </div>
       )}
+
+      </div>
 
       {/* Bottom action bar. Single flat row; no dividers. Left side: model
           + working dir. Right side (after spacer): context indicator,
