@@ -5662,5 +5662,11 @@
   },
   "settings.screenshot.hideWindow.description": {
     "defaultMessage": "Ẩn cửa sổ Crane trước khi chụp rồi khôi phục lại sau đó"
+  },
+  "extensionList.builtinDescription.memory": {
+    "defaultMessage": "Dạy Crane sở thích của bạn trong quá trình sử dụng."
+  },
+  "extensionList.builtinDescription.chatrecall": {
+    "defaultMessage": "Tìm kiếm các cuộc trò chuyện trước đây để nhớ lại công việc cũ."
   }
 }

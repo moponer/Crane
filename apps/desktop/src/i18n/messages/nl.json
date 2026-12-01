@@ -5662,5 +5662,11 @@
   },
   "settings.screenshot.hideWindow.description": {
     "defaultMessage": "Verberg Crane-vensters voor het maken van een schermafbeelding en herstel ze daarna"
+  },
+  "extensionList.builtinDescription.memory": {
+    "defaultMessage": "Leer Crane gaandeweg je voorkeuren."
+  },
+  "extensionList.builtinDescription.chatrecall": {
+    "defaultMessage": "Doorzoek eerdere gesprekken om eerder werk terug te vinden."
   }
 }

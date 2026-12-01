@@ -5662,5 +5662,11 @@
   },
   "settings.screenshot.hideWindow.description": {
     "defaultMessage": "Oculta las ventanas de Crane antes de capturar y restáuralas después"
+  },
+  "extensionList.builtinDescription.memory": {
+    "defaultMessage": "Enséñale a Crane tus preferencias sobre la marcha."
+  },
+  "extensionList.builtinDescription.chatrecall": {
+    "defaultMessage": "Busca conversaciones anteriores para recordar trabajo previo."
   }
 }

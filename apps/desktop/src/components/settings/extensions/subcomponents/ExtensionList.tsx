@@ -26,6 +26,17 @@ const i18n = defineMessages({
   },
 });
 
+const builtinDescriptionMessages = defineMessages({
+  memory: {
+    id: 'extensionList.builtinDescription.memory',
+    defaultMessage: 'Teach Crane your preferences as you go.',
+  },
+  chatrecall: {
+    id: 'extensionList.builtinDescription.chatrecall',
+    defaultMessage: 'Search past conversations to recall earlier work.',
+  },
+});
+
 interface ExtensionListProps {
   extensions: FixedExtensionEntry[];
   onToggle: (extension: FixedExtensionEntry) => Promise<boolean | void> | void;
@@ -43,21 +54,21 @@ export default function ExtensionList({
   disableConfiguration: _disableConfiguration,
   searchTerm,
 }: ExtensionListProps) {
+  const intl = useIntl();
+
   const matchesSearch = (extension: FixedExtensionEntry): boolean => {
     if (!searchTerm) return true;
 
     const searchLower = searchTerm.toLowerCase();
     const title = getFriendlyTitle(extension).toLowerCase();
     const name = extension.name.toLowerCase();
-    const subtitle = getSubtitle(extension);
+    const subtitle = getSubtitle(extension, intl);
     const description = subtitle.description?.toLowerCase() || '';
 
     return (
       title.includes(searchLower) || name.includes(searchLower) || description.includes(searchLower)
     );
   };
-
-  const intl = useIntl();
 
   // Separate enabled and disabled extensions, then filter by search term
   const enabledExtensions = extensions.filter((ext) => ext.enabled && matchesSearch(ext));
@@ -139,14 +150,25 @@ function normalizeExtensionName(name: string): string {
   return name.toLowerCase().replace(/\s+/g, '');
 }
 
-export function getSubtitle(config: ExtensionConfig) {
+export function getSubtitle(
+  config: ExtensionConfig,
+  intl?: ReturnType<typeof useIntl>
+) {
   switch (config.type) {
     case 'builtin': {
       const extensionData = builtInExtensionsData.find(
         (ext) => normalizeExtensionName(ext.name) === normalizeExtensionName(config.name)
       );
+      const normalizedName = normalizeExtensionName(config.name);
+      const descriptionMessage =
+        intl && Object.prototype.hasOwnProperty.call(builtinDescriptionMessages, normalizedName)
+          ? builtinDescriptionMessages[normalizedName as keyof typeof builtinDescriptionMessages]
+          : undefined;
       return {
-        description: extensionData?.description || config.description || 'Built-in extension',
+        description:
+          descriptionMessage && intl
+            ? intl.formatMessage(descriptionMessage)
+            : extensionData?.description || config.description || 'Built-in extension',
         command: null,
       };
     }

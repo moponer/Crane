@@ -67,7 +67,7 @@ export default function ExtensionItem({
   }, [extension.enabled, isToggling]);
 
   const renderSubtitle = () => {
-    const { description, command } = getSubtitle(extension);
+    const { description, command } = getSubtitle(extension, intl);
     return (
       <>
         {description && <span>{description}</span>}

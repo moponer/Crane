@@ -1199,6 +1199,12 @@
   "extensionList.builtInExtension": {
     "defaultMessage": "Built-in extension"
   },
+  "extensionList.builtinDescription.chatrecall": {
+    "defaultMessage": "Search past conversations to recall earlier work."
+  },
+  "extensionList.builtinDescription.memory": {
+    "defaultMessage": "Teach Crane your preferences as you go."
+  },
   "extensionList.defaultExtensions": {
     "defaultMessage": "Default Extensions ({count})"
   },

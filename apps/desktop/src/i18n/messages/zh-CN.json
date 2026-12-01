@@ -5699,5 +5699,11 @@
   },
   "settings.screenshot.hideWindow.description": {
     "defaultMessage": "截图前隐藏 Crane 窗口，完成后自动恢复"
+  },
+  "extensionList.builtinDescription.memory": {
+    "defaultMessage": "在使用过程中让 Crane 逐渐了解你的偏好。"
+  },
+  "extensionList.builtinDescription.chatrecall": {
+    "defaultMessage": "搜索过去的对话，回忆之前做过的工作。"
   }
 }

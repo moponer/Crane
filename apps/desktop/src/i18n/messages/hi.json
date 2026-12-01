@@ -5662,5 +5662,11 @@
   },
   "settings.screenshot.hideWindow.description": {
     "defaultMessage": "स्क्रीनशॉट लेने से पहले Crane विंडो छिपाएँ, फिर बाद में बहाल करें"
+  },
+  "extensionList.builtinDescription.memory": {
+    "defaultMessage": "Crane को चलते-चलते अपनी पसंद सिखाएँ।"
+  },
+  "extensionList.builtinDescription.chatrecall": {
+    "defaultMessage": "पिछले काम को याद करने के लिए पुरानी बातचीत खोजें।"
   }
 }

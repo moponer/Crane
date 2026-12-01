@@ -5662,5 +5662,11 @@
   },
   "settings.screenshot.hideWindow.description": {
     "defaultMessage": "Crane-Fenster vor dem Screenshot ausblenden und danach wiederherstellen"
+  },
+  "extensionList.builtinDescription.memory": {
+    "defaultMessage": "Bringe Crane nach und nach deine Vorlieben bei."
+  },
+  "extensionList.builtinDescription.chatrecall": {
+    "defaultMessage": "Durchsuche frühere Unterhaltungen, um an frühere Arbeit zu erinnern."
   }
 }

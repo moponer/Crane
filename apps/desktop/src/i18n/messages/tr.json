@@ -5662,5 +5662,11 @@
   },
   "settings.screenshot.hideWindow.description": {
     "defaultMessage": "Ekran görüntüsü almadan önce Crane pencerelerini gizle, sonra geri yükle"
+  },
+  "extensionList.builtinDescription.memory": {
+    "defaultMessage": "Kullanırken Crane'e tercihlerinizi öğretin."
+  },
+  "extensionList.builtinDescription.chatrecall": {
+    "defaultMessage": "Önceki işleri hatırlamak için geçmiş konuşmalarda arama yapın."
   }
 }

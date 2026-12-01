@@ -5662,5 +5662,11 @@
   },
   "settings.screenshot.hideWindow.description": {
     "defaultMessage": "Sembunyikan tetingkap Crane sebelum menangkap, kemudian pulihkan selepas itu"
+  },
+  "extensionList.builtinDescription.memory": {
+    "defaultMessage": "Ajar Crane pilihan anda dari semasa ke semasa."
+  },
+  "extensionList.builtinDescription.chatrecall": {
+    "defaultMessage": "Cari perbualan lalu untuk mengingati kerja terdahulu."
   }
 }
