@@ -41,7 +41,7 @@ function destination(name) {
 }
 
 function allPresent() {
-  return binaries.every((name) => fs.existsSync(source(name)));
+  return binaries.every((name) => fs.existsSync(destination(name)));
 }
 
 function build() {
@@ -73,6 +73,7 @@ function copy() {
 
 if (ifMissing && allPresent()) {
   console.log('[hx-modules] binaries already present, skipping build');
+  process.exit(0);
 } else if (skipBuild) {
   console.log('[hx-modules] SKIP_HX_MODULE_BUILD=1, reusing existing binaries');
 } else {

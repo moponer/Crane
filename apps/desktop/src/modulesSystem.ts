@@ -23,11 +23,14 @@ export interface ModulesPathInfo {
   modulesDir: string;
 }
 
-/** hx 二进制的存放目录：开发态在 next/target/release，打包态在 resources/bin。 */
+/** hx 二进制的存放目录：开发态优先 target/release，其次 src/bin；打包态 resources/bin。 */
 function hxToolDir(): string {
   if (!app.isPackaged) {
     // 开发态 cwd 是 apps/desktop（electron-forge start 的工作目录）。
-    return path.join(process.cwd(), '..', '..', 'target', 'release');
+    const releaseDir = path.join(process.cwd(), '..', '..', 'target', 'release');
+    const binDir = path.join(process.cwd(), 'src', 'bin');
+    const exe = process.platform === 'win32' ? '.exe' : '';
+    return existsSync(path.join(releaseDir, `hx-mod${exe}`)) ? releaseDir : binDir;
   }
   return path.join(process.resourcesPath, 'bin');
 }
