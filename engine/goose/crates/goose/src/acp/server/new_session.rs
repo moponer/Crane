@@ -36,6 +36,12 @@ struct NewSessionMetaFields {
     tags: Vec<(String, String)>,
 }
 
+/// 新会话的权限模式：显式配置优先；未配置时默认人工确认，
+/// 因为 Windows 上还没有 OS 级沙箱。
+fn initial_goose_mode(config: &Config) -> GooseMode {
+    config.get_goose_mode().unwrap_or(GooseMode::Approve)
+}
+
 impl AcpConnection {
     pub(super) async fn handle_new_session(
         &self,
@@ -51,8 +57,7 @@ impl AcpConnection {
         validate_absolute_cwd(&args.cwd)?;
         let config = Config::global();
         let session_type = session_type_from_meta(args.meta.as_ref())?;
-        // 默认要求人工确认：当前 Windows 没有 OS 级沙箱，首次使用不应直接全自动。
-        let current_mode: GooseMode = config.get_goose_mode().unwrap_or(GooseMode::Approve);
+        let current_mode = initial_goose_mode(config);
         let recipe = self.resolve_recipe_from_meta(args.meta.as_ref()).await?;
         let meta = new_session_meta_fields(args.meta.as_ref(), recipe.as_ref())?;
         let session_name = recipe_title(recipe.as_ref())
@@ -361,5 +366,25 @@ mod tests {
             session_type_from_meta(Some(&meta)).unwrap(),
             SessionType::User
         );
+    }
+
+    #[test]
+    fn missing_goose_mode_defaults_to_approve() {
+        let _guard = env_lock::lock_env([("GOOSE_MODE", None::<&str>)]);
+        let config_file = tempfile::NamedTempFile::new().unwrap();
+        let secrets_file = tempfile::NamedTempFile::new().unwrap();
+        let config =
+            Config::new_with_file_secrets(config_file.path(), secrets_file.path()).unwrap();
+        assert_eq!(initial_goose_mode(&config), GooseMode::Approve);
+    }
+
+    #[test]
+    fn explicit_goose_mode_wins() {
+        let _guard = env_lock::lock_env([("GOOSE_MODE", Some("auto"))]);
+        let config_file = tempfile::NamedTempFile::new().unwrap();
+        let secrets_file = tempfile::NamedTempFile::new().unwrap();
+        let config =
+            Config::new_with_file_secrets(config_file.path(), secrets_file.path()).unwrap();
+        assert_eq!(initial_goose_mode(&config), GooseMode::Auto);
     }
 }
