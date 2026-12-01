@@ -16,7 +16,8 @@
       "acp initialize": "agentInfo crane 1.61.1, protocolVersion 1, mcpCapabilities.http=true"
     },
     "tracked": true,
-    "build_cwd": "engine/goose"
+    "build_cwd": "engine/goose",
+    "full_patch": "patches/goose/full-v1.61.1.patch"
   },
   "goose-acp": {
     "asset": "goose-acp-x86_64-pc-windows-msvc.zip",
