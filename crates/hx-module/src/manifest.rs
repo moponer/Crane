@@ -7,9 +7,11 @@
 //! - `mcp`：外部现成 MCP server，宿主作为适配器托管。
 //!
 //! 校验只做「能安全启动」的最低限度：id/version 合法、process/mcp 有入口、
-//! 工具名干净且不重复。能力声明在这里只是数据，执行侧另行校验。
+//! 工具名干净且不重复。能力声明在这里只做**形状校验**（不允许空项/通配/相对路径），
+//! 真正的运行时隔离需要 OS 级沙箱，尚未落地。
 
 use std::collections::BTreeMap;
+use std::path::{Component, Path};
 
 use serde::{Deserialize, Serialize};
 
@@ -134,6 +136,73 @@ impl ModuleManifest {
                 return Err(format!("tool '{tool}' 重复声明"));
             }
         }
+        self.validate_capabilities()?;
+        Ok(())
+    }
+
+    fn validate_capabilities(&self) -> Result<(), String> {
+        let mut seen = std::collections::BTreeSet::new();
+        for entry in &self.capabilities.fs {
+            if entry.trim().is_empty() {
+                return Err("capabilities.fs 不能包含空项".into());
+            }
+            if !seen.insert(entry.clone()) {
+                return Err(format!("capabilities.fs '{entry}' 重复声明"));
+            }
+            if entry == "workspace" {
+                continue;
+            }
+            let path = Path::new(entry);
+            if entry.contains('*')
+                || path
+                    .components()
+                    .any(|component| component == Component::ParentDir)
+            {
+                return Err(format!(
+                    "capabilities.fs '{entry}' 不合法：不允许通配或 .."
+                ));
+            }
+            if !path.is_absolute() {
+                return Err(format!(
+                    "capabilities.fs '{entry}' 必须是 workspace 或绝对路径"
+                ));
+            }
+        }
+
+        let mut seen = std::collections::BTreeSet::new();
+        for host in &self.capabilities.net {
+            if host.trim().is_empty() || host.contains('*') {
+                return Err(format!("capabilities.net '{host}' 不合法：必须写具体主机"));
+            }
+            if host
+                .chars()
+                .any(|c| c.is_whitespace() || c == '/' || c == '\\')
+            {
+                return Err(format!(
+                    "capabilities.net '{host}' 不合法：不能包含空白或路径"
+                ));
+            }
+            if !seen.insert(host.clone()) {
+                return Err(format!("capabilities.net '{host}' 重复声明"));
+            }
+        }
+
+        let mut seen = std::collections::BTreeSet::new();
+        for program in &self.capabilities.exec {
+            if program.trim().is_empty() || program.contains('*') {
+                return Err(format!(
+                    "capabilities.exec '{program}' 不合法：必须写具体程序名"
+                ));
+            }
+            if program.contains('/') || program.contains('\\') {
+                return Err(format!(
+                    "capabilities.exec '{program}' 不合法：只能写程序名，不能带路径"
+                ));
+            }
+            if !seen.insert(program.clone()) {
+                return Err(format!("capabilities.exec '{program}' 重复声明"));
+            }
+        }
         Ok(())
     }
 
@@ -236,6 +305,32 @@ mod tests {
     fn rejects_duplicate_tools() {
         let mut m = base(ModuleKind::Native);
         m.contributes.tools = vec!["read".into(), "read".into()];
+        assert!(m.validate().unwrap_err().contains("重复"));
+    }
+
+    #[test]
+    fn validates_capability_shapes() {
+        let mut m = base(ModuleKind::Native);
+        m.capabilities.fs = vec![
+            "workspace".into(),
+            std::env::temp_dir().to_string_lossy().into_owned(),
+        ];
+        m.capabilities.net = vec!["api.example.com:443".into()];
+        m.capabilities.exec = vec!["pandoc".into()];
+        assert!(m.validate().is_ok());
+
+        m.capabilities.net = vec!["*".into()];
+        assert!(m.validate().unwrap_err().contains("net"));
+
+        m.capabilities.net = vec!["api.example.com".into()];
+        m.capabilities.fs = vec!["relative/dir".into()];
+        assert!(m.validate().unwrap_err().contains("fs"));
+
+        m.capabilities.fs = vec!["workspace".into()];
+        m.capabilities.exec = vec!["C:\\bin\\pandoc.exe".into()];
+        assert!(m.validate().unwrap_err().contains("exec"));
+
+        m.capabilities.exec = vec!["pandoc".into(), "pandoc".into()];
         assert!(m.validate().unwrap_err().contains("重复"));
     }
 }
