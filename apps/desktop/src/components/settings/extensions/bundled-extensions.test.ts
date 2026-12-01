@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { pruneDeprecatedBundledExtensions, syncBundledExtensions } from './bundled-extensions';
 import type { FixedExtensionEntry } from '../../ConfigContext';
 
-vi.mock('./bundled-extensions.json', () => ({
+vi.mock('../../../bundled-extensions.json', () => ({
   default: [
     {
       id: 'developer',

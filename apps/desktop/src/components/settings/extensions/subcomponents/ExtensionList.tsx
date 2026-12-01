@@ -1,5 +1,5 @@
 import ExtensionItem from './ExtensionItem';
-import builtInExtensionsData from '../../../../built-in-extensions.json';
+import builtInExtensionsData from '../../../../bundled-extensions.json';
 import type { ExtensionConfig } from '../../../../types/extensions';
 import { FixedExtensionEntry } from '../../../ConfigContext';
 import { combineCmdAndArgs } from '../utils';

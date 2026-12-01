@@ -1,6 +1,6 @@
 import type { ExtensionConfig } from '../../../types/extensions';
 import { FixedExtensionEntry } from '../../ConfigContext';
-import bundledExtensionsData from './bundled-extensions.json';
+import bundledExtensionsData from '../../../bundled-extensions.json';
 import deprecatedBundledExtensionsData from './deprecated-bundled-extensions.json';
 import { nameToKey } from './utils';
 

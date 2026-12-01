@@ -7,8 +7,7 @@
     "enabled": true,
     "type": "builtin",
     "env_keys": [],
-    "timeout": 300,
-    "bundled": true
+    "timeout": 300
   },
   {
     "id": "computercontroller",
@@ -18,19 +17,17 @@
     "enabled": false,
     "type": "builtin",
     "env_keys": [],
-    "timeout": 300,
-    "bundled": true
+    "timeout": 300
   },
   {
     "id": "autovisualiser",
     "name": "autovisualiser",
     "display_name": "Auto Visualiser",
-    "description": "Data visualization and UI generation tools",
+    "description": "Automatically see your data with this UI generation extension.",
     "enabled": false,
     "type": "builtin",
     "env_keys": [],
-    "timeout": 300,
-    "bundled": true
+    "timeout": 300
   },
   {
     "id": "memory",
@@ -40,8 +37,7 @@
     "enabled": false,
     "type": "builtin",
     "env_keys": [],
-    "timeout": 300,
-    "bundled": true
+    "timeout": 300
   },
   {
     "id": "tutorial",
@@ -50,8 +46,7 @@
     "description": "Access interactive tutorials and guides",
     "enabled": false,
     "type": "builtin",
-    "env_keys": [],
-    "bundled": true
+    "env_keys": []
   },
   {
     "id": "chatrecall",
@@ -61,7 +56,6 @@
     "enabled": false,
     "type": "builtin",
     "env_keys": [],
-    "timeout": 300,
-    "bundled": true
+    "timeout": 300
   }
 ]
