@@ -245,3 +245,36 @@ test('Theme tokens render in dark and aura', async ({ goosePage }) => {
     await page.click('[data-testid="light-mode-button"]', { timeout: 3000 }).catch(() => {});
   }
 });
+
+test('Screenshot overlay prewarms, shows a frame, and exits on Escape', async ({ goosePage }) => {
+  const page = goosePage;
+  await page.waitForFunction(() => document.getElementById('root')?.children.length, {
+    timeout: 45000,
+  });
+  // Prewarm runs 1.5s after app ready.
+  await page.waitForTimeout(4000);
+
+  const browser = page.context().browser();
+  const overlayPages =
+    browser
+      ?.contexts()
+      .flatMap((context) => context.pages())
+      .filter((candidate) => candidate.url().includes('#/screenshot')) ?? [];
+  expect(overlayPages.length).toBeGreaterThan(0);
+
+  await page.getByRole('button', { name: '截图' }).click();
+  await page.waitForTimeout(1200);
+
+  const overlay = overlayPages[0];
+  const payload = await overlay.evaluate(() => window.electron.screenshot.getPayload());
+  expect(payload).not.toBeNull();
+  await overlay.waitForSelector('canvas', { timeout: 15000 });
+  await overlay.screenshot({ path: 'test-results/crane-smoke/12-screenshot-overlay.png' });
+
+  await overlay.keyboard.press('Escape');
+  await page.waitForTimeout(600);
+  const payloadAfterEscape = await overlay.evaluate(() =>
+    window.electron.screenshot.getPayload()
+  );
+  expect(payloadAfterEscape).toBeNull();
+});
