@@ -3,6 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../ui/dialo
 import { FixedExtensionEntry, useConfig } from '../../ConfigContext';
 import { ChevronRight } from 'lucide-react';
 import PermissionModal from './PermissionModal';
+import { getLocalizedBuiltinDescription } from '../extensions/subcomponents/ExtensionList';
 import { Button } from '../../ui/button';
 import { defineMessages, useIntl } from '../../../i18n';
 
@@ -145,7 +146,15 @@ export default function PermissionRulesModal({ isOpen, onClose }: PermissionRule
                     <RuleItem
                       key={extension.name}
                       title={extension.name}
-                      description={'description' in extension ? extension.description || '' : ''}
+                      description={
+                        'description' in extension
+                          ? getLocalizedBuiltinDescription(
+                              extension.name,
+                              extension.description || '',
+                              intl
+                            )
+                          : ''
+                      }
                     />
                   ))}
                 </div>

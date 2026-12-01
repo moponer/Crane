@@ -150,6 +150,19 @@ function normalizeExtensionName(name: string): string {
   return name.toLowerCase().replace(/\s+/g, '');
 }
 
+/** Localized description for known bundled extensions; falls back to the stored text. */
+export function getLocalizedBuiltinDescription(
+  name: string,
+  fallback: string,
+  intl: ReturnType<typeof useIntl>
+): string {
+  const normalized = normalizeExtensionName(name);
+  const descriptor = Object.prototype.hasOwnProperty.call(builtinDescriptionMessages, normalized)
+    ? builtinDescriptionMessages[normalized as keyof typeof builtinDescriptionMessages]
+    : undefined;
+  return descriptor ? intl.formatMessage(descriptor) : fallback;
+}
+
 export function getSubtitle(
   config: ExtensionConfig,
   intl?: ReturnType<typeof useIntl>
@@ -159,16 +172,11 @@ export function getSubtitle(
       const extensionData = builtInExtensionsData.find(
         (ext) => normalizeExtensionName(ext.name) === normalizeExtensionName(config.name)
       );
-      const normalizedName = normalizeExtensionName(config.name);
-      const descriptionMessage =
-        intl && Object.prototype.hasOwnProperty.call(builtinDescriptionMessages, normalizedName)
-          ? builtinDescriptionMessages[normalizedName as keyof typeof builtinDescriptionMessages]
-          : undefined;
+      const fallback = extensionData?.description || config.description || 'Built-in extension';
       return {
-        description:
-          descriptionMessage && intl
-            ? intl.formatMessage(descriptionMessage)
-            : extensionData?.description || config.description || 'Built-in extension',
+        description: intl
+          ? getLocalizedBuiltinDescription(config.name, fallback, intl)
+          : fallback,
         command: null,
       };
     }

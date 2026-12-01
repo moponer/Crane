@@ -36,7 +36,7 @@ export const ModeSection = () => {
 
   return (
     <div className="space-y-3">
-      <p className="rounded-md border border-border-warning bg-background-warning px-3 py-2 text-xs text-text-warning">
+      <p className="rounded-md border border-border-warning/40 bg-background-warning/10 px-3 py-2 text-xs text-text-warning">
         {intl.formatMessage(i18n.noSandboxWarning)}
       </p>
       <div className="space-y-1">

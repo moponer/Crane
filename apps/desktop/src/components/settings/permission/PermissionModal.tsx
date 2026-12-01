@@ -233,8 +233,8 @@ export default function PermissionModal({ extensionName, onClose }: PermissionMo
                     </p>
                   </div>
                   <DropdownMenu>
-                    <DropdownMenuTrigger className="col-span-4">
-                      <Button className="w-full" variant="secondary" size="lg">
+                    <DropdownMenuTrigger asChild>
+                      <Button className="col-span-4 w-full" variant="secondary" size="lg">
                         {permissionOptions.find(
                           (option) =>
                             option.value ===
