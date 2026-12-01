@@ -2612,9 +2612,6 @@
   "modulesView.sourceLocal": {
     "defaultMessage": "Local directory"
   },
-  "modulesView.sourcePlaceholder": {
-    "defaultMessage": "owner/repo · https://…/module.zip · C:\\path\\to\\module"
-  },
   "modulesView.sourceUrl": {
     "defaultMessage": "URL"
   },
@@ -5644,7 +5641,7 @@
   },
   "memorySettings.entryAdded": {
     "defaultMessage": "Memory added"
-  },
+  },
   "modeSection.noSandboxWarning": {
     "defaultMessage": "Crane은 사용자 권한으로 도구를 실행하며 OS 수준 샌드박스가 없습니다. 승인하기 전에 명령을 검토하세요."
   },
@@ -5704,5 +5701,29 @@
   },
   "todoPanel.pending": {
     "defaultMessage": "대기 중"
+  },
+  "modulesView.githubPlaceholder": {
+    "defaultMessage": "owner/repo"
+  },
+  "modulesView.urlPlaceholder": {
+    "defaultMessage": "https://…/module.zip"
+  },
+  "modulesView.zipPlaceholder": {
+    "defaultMessage": "C:\\path\\to\\module.zip"
+  },
+  "modulesView.localPlaceholder": {
+    "defaultMessage": "C:\\path\\to\\module"
+  },
+  "modulesView.assetPlaceholder": {
+    "defaultMessage": "릴리스 에셋, 예: *windows*.zip"
+  },
+  "modulesView.openFolder": {
+    "defaultMessage": "폴더 열기"
+  },
+  "modulesView.bridgeMissing": {
+    "defaultMessage": "모듈 브리지를 찾을 수 없습니다. `pnpm --dir apps/desktop run modules:build`를 실행한 뒤 Crane을 다시 시작하세요. 예상 경로: {path}"
+  },
+  "modulesView.cliMissing": {
+    "defaultMessage": "모듈 CLI를 찾을 수 없어 설치와 전환이 실패합니다. `pnpm --dir apps/desktop run modules:build`를 실행한 뒤 Crane을 다시 시작하세요. 예상 경로: {path}"
   }
 }

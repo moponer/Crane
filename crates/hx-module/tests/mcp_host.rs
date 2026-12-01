@@ -73,6 +73,35 @@ fn initialize_and_list_tools() {
 }
 
 #[test]
+fn only_declared_tools_are_exposed() {
+    let tmp = tempfile::tempdir().unwrap();
+    let dir = tmp.path().join("echo");
+    fs::create_dir_all(&dir).unwrap();
+    let manifest = json!({
+        "id": "echo",
+        "name": "回声",
+        "version": "0.1.0",
+        "kind": "process",
+        "entry": {
+            "command": env!("CARGO_BIN_EXE_hx-echo-module"),
+            "args": []
+        },
+        "contributes": { "tools": ["echo"] }
+    });
+    fs::write(
+        dir.join("module.json"),
+        serde_json::to_string_pretty(&manifest).unwrap(),
+    )
+    .unwrap();
+
+    let registry = ModuleRegistry::scan(tmp.path());
+    let mut host = Host::new(registry);
+    host.connect_enabled();
+    let names: Vec<&str> = host.tools().iter().map(|tool| tool.name.as_str()).collect();
+    assert_eq!(names, vec!["echo.echo"]);
+}
+
+#[test]
 fn call_tool_through_mcp() {
     let (_tmp, mut host, _) = host_with_echo();
     let response = call(

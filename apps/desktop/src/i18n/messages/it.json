@@ -2612,9 +2612,6 @@
   "modulesView.sourceLocal": {
     "defaultMessage": "Local directory"
   },
-  "modulesView.sourcePlaceholder": {
-    "defaultMessage": "owner/repo · https://…/module.zip · C:\\path\\to\\module"
-  },
   "modulesView.sourceUrl": {
     "defaultMessage": "URL"
   },
@@ -5644,7 +5641,7 @@
   },
   "memorySettings.entryAdded": {
     "defaultMessage": "Memory added"
-  },
+  },
   "modeSection.noSandboxWarning": {
     "defaultMessage": "Crane esegue gli strumenti con i tuoi permessi utente e non dispone di una sandbox a livello di sistema operativo. Controlla i comandi prima di approvarli."
   },
@@ -5704,5 +5701,29 @@
   },
   "todoPanel.pending": {
     "defaultMessage": "in sospeso"
+  },
+  "modulesView.githubPlaceholder": {
+    "defaultMessage": "owner/repo"
+  },
+  "modulesView.urlPlaceholder": {
+    "defaultMessage": "https://…/module.zip"
+  },
+  "modulesView.zipPlaceholder": {
+    "defaultMessage": "C:\\path\\to\\module.zip"
+  },
+  "modulesView.localPlaceholder": {
+    "defaultMessage": "C:\\path\\to\\module"
+  },
+  "modulesView.assetPlaceholder": {
+    "defaultMessage": "Asset della release, ad es. *windows*.zip"
+  },
+  "modulesView.openFolder": {
+    "defaultMessage": "Apri cartella"
+  },
+  "modulesView.bridgeMissing": {
+    "defaultMessage": "Il bridge dei moduli non è presente. Esegui `pnpm --dir apps/desktop run modules:build` e riavvia Crane. Atteso: {path}"
+  },
+  "modulesView.cliMissing": {
+    "defaultMessage": "La CLI dei moduli non è presente, quindi installazioni e attivazioni falliranno. Esegui `pnpm --dir apps/desktop run modules:build` e riavvia Crane. Atteso: {path}"
   }
 }

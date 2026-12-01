@@ -2612,9 +2612,6 @@
   "modulesView.sourceLocal": {
     "defaultMessage": "Local directory"
   },
-  "modulesView.sourcePlaceholder": {
-    "defaultMessage": "owner/repo · https://…/module.zip · C:\\path\\to\\module"
-  },
   "modulesView.sourceUrl": {
     "defaultMessage": "URL"
   },
@@ -5644,7 +5641,7 @@
   },
   "memorySettings.entryAdded": {
     "defaultMessage": "Memory added"
-  },
+  },
   "modeSection.noSandboxWarning": {
     "defaultMessage": "Crane उपकरणों को आपकी उपयोगकर्ता अनुमतियों के साथ चलाता है और इसमें OS-स्तरीय सैंडबॉक्स नहीं है। स्वीकृत करने से पहले कमांड की समीक्षा करें।"
   },
@@ -5704,5 +5701,29 @@
   },
   "todoPanel.pending": {
     "defaultMessage": "लंबित"
+  },
+  "modulesView.githubPlaceholder": {
+    "defaultMessage": "owner/repo"
+  },
+  "modulesView.urlPlaceholder": {
+    "defaultMessage": "https://…/module.zip"
+  },
+  "modulesView.zipPlaceholder": {
+    "defaultMessage": "C:\\path\\to\\module.zip"
+  },
+  "modulesView.localPlaceholder": {
+    "defaultMessage": "C:\\path\\to\\module"
+  },
+  "modulesView.assetPlaceholder": {
+    "defaultMessage": "रिलीज़ एसेट, जैसे *windows*.zip"
+  },
+  "modulesView.openFolder": {
+    "defaultMessage": "फ़ोल्डर खोलें"
+  },
+  "modulesView.bridgeMissing": {
+    "defaultMessage": "मॉड्यूल ब्रिज मौजूद नहीं है। `pnpm --dir apps/desktop run modules:build` चलाएँ और Crane को पुनः आरंभ करें। अपेक्षित: {path}"
+  },
+  "modulesView.cliMissing": {
+    "defaultMessage": "मॉड्यूल CLI मौजूद नहीं है, इसलिए इंस्टॉल और टॉगल विफल होंगे। `pnpm --dir apps/desktop run modules:build` चलाएँ और Crane को पुनः आरंभ करें। अपेक्षित: {path}"
   }
 }

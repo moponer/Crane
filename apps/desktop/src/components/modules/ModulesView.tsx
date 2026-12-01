@@ -2,7 +2,7 @@
 // hx-module 注册表目录），变更走 hx-mod CLI，桥接（hx-mcp-bridge）由引擎拉起。
 
 import { useCallback, useEffect, useState } from 'react';
-import { Boxes, Download, Loader2, RefreshCw, Trash2 } from 'lucide-react';
+import { Boxes, Download, FolderOpen, Loader2, RefreshCw, Trash2 } from 'lucide-react';
 import { FeaturePage } from '../ui/feature-page';
 import { ListRow } from '../ui/list-row';
 import { Badge, type BadgeTone } from '../ui/badge';
@@ -47,9 +47,27 @@ const i18n = defineMessages({
   sourceUrl: { id: 'modulesView.sourceUrl', defaultMessage: 'URL' },
   sourceZip: { id: 'modulesView.sourceZip', defaultMessage: 'Local zip' },
   sourceLocal: { id: 'modulesView.sourceLocal', defaultMessage: 'Local directory' },
-  sourcePlaceholder: {
-    id: 'modulesView.sourcePlaceholder',
-    defaultMessage: 'owner/repo · https://…/module.zip · C:\\path\\to\\module',
+  githubPlaceholder: { id: 'modulesView.githubPlaceholder', defaultMessage: 'owner/repo' },
+  urlPlaceholder: {
+    id: 'modulesView.urlPlaceholder',
+    defaultMessage: 'https://…/module.zip',
+  },
+  zipPlaceholder: { id: 'modulesView.zipPlaceholder', defaultMessage: 'C:\\path\\to\\module.zip' },
+  localPlaceholder: { id: 'modulesView.localPlaceholder', defaultMessage: 'C:\\path\\to\\module' },
+  assetPlaceholder: {
+    id: 'modulesView.assetPlaceholder',
+    defaultMessage: 'Release asset, e.g. *windows*.zip',
+  },
+  openFolder: { id: 'modulesView.openFolder', defaultMessage: 'Open folder' },
+  bridgeMissing: {
+    id: 'modulesView.bridgeMissing',
+    defaultMessage:
+      'The module bridge is missing. Run `pnpm --dir apps/desktop run modules:build`, then restart Crane. Expected: {path}',
+  },
+  cliMissing: {
+    id: 'modulesView.cliMissing',
+    defaultMessage:
+      'The module CLI is missing, so installs and toggles will fail. Run `pnpm --dir apps/desktop run modules:build` and restart Crane. Expected: {path}',
   },
   installFailed: { id: 'modulesView.installFailed', defaultMessage: 'Install failed' },
   loadFailed: { id: 'modulesView.loadFailed', defaultMessage: 'Failed to load modules' },
@@ -68,6 +86,11 @@ interface ModuleRow {
   kind: string;
   description: string;
   tools: string[];
+  views: string[];
+  commands: string[];
+  capabilities: { fs?: string[]; net?: string[]; exec?: string[] };
+  autostart: boolean;
+  lazy: boolean;
   enabled: boolean;
   installed: boolean;
   crashed: boolean;
@@ -77,7 +100,9 @@ interface ModuleRow {
 
 interface ModulesPayload {
   bridgePath: string;
+  bridgeAvailable: boolean;
   modCliPath: string;
+  modCliAvailable: boolean;
   modulesDir: string;
   modules: ModuleRow[];
 }
@@ -91,6 +116,12 @@ export default function ModulesView() {
   const [installOpen, setInstallOpen] = useState(false);
   const [installSource, setInstallSource] = useState<'github' | 'url' | 'zip' | 'local'>('github');
   const [installValue, setInstallValue] = useState('');
+  const [installAsset, setInstallAsset] = useState(() => {
+    const platform = window.electron?.platform;
+    if (platform === 'darwin') return '*macos*.zip';
+    if (platform === 'linux') return '*linux*.zip';
+    return '*windows*.zip';
+  });
   const [installing, setInstalling] = useState(false);
   const [installError, setInstallError] = useState('');
   const [notice, setNotice] = useState('');
@@ -154,6 +185,7 @@ export default function ModulesView() {
       const result = await window.electron.modules.install({
         source: installSource,
         value: installValue.trim(),
+        asset: installSource === 'github' ? installAsset.trim() || undefined : undefined,
       });
       if (result.ok) {
         setInstallValue('');
@@ -227,10 +259,12 @@ export default function ModulesView() {
               </>
             }
             subtitle={[
+              row.description,
               row.id,
               `v${row.version}`,
               intl.formatMessage(i18n.toolsCount, { count: row.tools?.length ?? 0 }),
               row.tools?.length ? row.tools.slice(0, 5).join(', ') : '',
+              row.crashed && row.crashReason?.reason ? row.crashReason.reason : '',
             ]
               .filter(Boolean)
               .join(' · ')}
@@ -278,6 +312,13 @@ export default function ModulesView() {
           >
             <RefreshCw className="size-4" />
           </Button>
+          <Button
+            variant="outline"
+            onClick={() => void window.electron.modules.openFolder()}
+            aria-label={intl.formatMessage(i18n.openFolder)}
+          >
+            <FolderOpen className="size-4" />
+          </Button>
           <Button onClick={() => setInstallOpen((v) => !v)}>
             <Download className="size-4" />
             {intl.formatMessage(i18n.install)}
@@ -285,6 +326,16 @@ export default function ModulesView() {
         </>
       }
     >
+      {payload && !payload.bridgeAvailable ? (
+        <div className="mb-3 rounded-md border border-border-warning/40 bg-background-warning/10 px-3 py-2 text-xs text-text-warning">
+          {intl.formatMessage(i18n.bridgeMissing, { path: payload.bridgePath })}
+        </div>
+      ) : null}
+      {payload && !payload.modCliAvailable ? (
+        <div className="mb-3 rounded-md border border-border-warning/40 bg-background-warning/10 px-3 py-2 text-xs text-text-warning">
+          {intl.formatMessage(i18n.cliMissing, { path: payload.modCliPath })}
+        </div>
+      ) : null}
       {notice ? (
         <div className="mb-3 rounded-md bg-background-tertiary px-3 py-2 text-xs text-text-secondary">
           {notice}
@@ -321,7 +372,15 @@ export default function ModulesView() {
             <Input
               value={installValue}
               onChange={(e) => setInstallValue(e.target.value)}
-              placeholder={intl.formatMessage(i18n.sourcePlaceholder)}
+              placeholder={intl.formatMessage(
+                installSource === 'github'
+                  ? i18n.githubPlaceholder
+                  : installSource === 'url'
+                    ? i18n.urlPlaceholder
+                    : installSource === 'zip'
+                      ? i18n.zipPlaceholder
+                      : i18n.localPlaceholder
+              )}
               aria-label={intl.formatMessage(i18n.install)}
             />
             <Button onClick={() => void install()} disabled={installing || !installValue.trim()}>
@@ -332,6 +391,14 @@ export default function ModulesView() {
               )}
             </Button>
           </div>
+          {installSource === 'github' ? (
+            <Input
+              value={installAsset}
+              onChange={(e) => setInstallAsset(e.target.value)}
+              placeholder={intl.formatMessage(i18n.assetPlaceholder)}
+              aria-label={intl.formatMessage(i18n.assetPlaceholder)}
+            />
+          ) : null}
           {installError ? <ErrorState inline message={installError} /> : null}
         </div>
       ) : null}

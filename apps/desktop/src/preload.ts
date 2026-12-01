@@ -162,11 +162,13 @@ type ElectronAPI = {
   modules: {
     list: () => Promise<Record<string, unknown>>;
     debugLog: (message: string) => Promise<boolean>;
+    openFolder: () => Promise<string>;
     setEnabled: (id: string, on: boolean) => Promise<{ ok: boolean; output: string }>;
     uninstall: (id: string) => Promise<{ ok: boolean; output: string }>;
     install: (payload: {
       source: 'github' | 'url' | 'zip' | 'local';
       value: string;
+      asset?: string;
       sha256?: string;
     }) => Promise<{ ok: boolean; output: string }>;
   };
@@ -374,11 +376,13 @@ const electronAPI: ElectronAPI = {
   modules: {
     list: () => ipcRenderer.invoke('modules:list'),
     debugLog: (message: string) => ipcRenderer.invoke('modules:debug-log', message),
+    openFolder: () => ipcRenderer.invoke('modules:open-folder'),
     setEnabled: (id: string, on: boolean) => ipcRenderer.invoke('modules:set-enabled', id, on),
     uninstall: (id: string) => ipcRenderer.invoke('modules:uninstall', id),
     install: (payload: {
       source: 'github' | 'url' | 'zip' | 'local';
       value: string;
+      asset?: string;
       sha256?: string;
     }) => ipcRenderer.invoke('modules:install', payload),
   },

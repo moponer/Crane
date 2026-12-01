@@ -2612,9 +2612,6 @@
   "modulesView.sourceLocal": {
     "defaultMessage": "Local directory"
   },
-  "modulesView.sourcePlaceholder": {
-    "defaultMessage": "owner/repo · https://…/module.zip · C:\\path\\to\\module"
-  },
   "modulesView.sourceUrl": {
     "defaultMessage": "URL"
   },
@@ -5644,7 +5641,7 @@
   },
   "memorySettings.entryAdded": {
     "defaultMessage": "Memory added"
-  },
+  },
   "modeSection.noSandboxWarning": {
     "defaultMessage": "Crane запускает инструменты с правами вашего пользователя и не имеет песочницы на уровне ОС. Проверяйте команды перед подтверждением."
   },
@@ -5704,5 +5701,29 @@
   },
   "todoPanel.pending": {
     "defaultMessage": "ожидает"
+  },
+  "modulesView.githubPlaceholder": {
+    "defaultMessage": "owner/repo"
+  },
+  "modulesView.urlPlaceholder": {
+    "defaultMessage": "https://…/module.zip"
+  },
+  "modulesView.zipPlaceholder": {
+    "defaultMessage": "C:\\path\\to\\module.zip"
+  },
+  "modulesView.localPlaceholder": {
+    "defaultMessage": "C:\\path\\to\\module"
+  },
+  "modulesView.assetPlaceholder": {
+    "defaultMessage": "Ассет релиза, например *windows*.zip"
+  },
+  "modulesView.openFolder": {
+    "defaultMessage": "Открыть папку"
+  },
+  "modulesView.bridgeMissing": {
+    "defaultMessage": "Мост модулей отсутствует. Запустите `pnpm --dir apps/desktop run modules:build` и перезапустите Crane. Ожидается: {path}"
+  },
+  "modulesView.cliMissing": {
+    "defaultMessage": "CLI модулей отсутствует, поэтому установка и переключение не будут работать. Запустите `pnpm --dir apps/desktop run modules:build` и перезапустите Crane. Ожидается: {path}"
   }
 }

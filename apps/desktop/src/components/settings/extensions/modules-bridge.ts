@@ -42,12 +42,15 @@ export async function ensureModulesBridge(
   try {
     const info = (await window.electron.modules.list()) as {
       bridgePath: string;
+      bridgeAvailable?: boolean;
       modulesDir: string;
     };
-    dbg(`list ok: bridge=${info.bridgePath} dir=${info.modulesDir}`);
-    // 二进制缺失（如打包缺资源）时静默跳过，模块页会展示路径错误。
-    if (!info.bridgePath) {
-      dbg('bridgePath 为空，跳过注册');
+    dbg(`list ok: bridge=${info.bridgePath} available=${info.bridgeAvailable} dir=${info.modulesDir}`);
+    // 二进制缺失（如打包缺资源）时不要注册扩展，并把历史条目清掉；
+    // 模块页会展示构建/打包指引。
+    if (!info.bridgePath || info.bridgeAvailable === false) {
+      dbg('hx-mcp-bridge 缺失，跳过注册并清理旧条目');
+      await retireModulesBridge(existingExtensions, removeExtensionFn);
       return;
     }
 

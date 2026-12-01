@@ -70,25 +70,35 @@ impl Host {
     /// 连接所有「已启用且非 native」的模块，收集工具。
     /// 单个模块失败只记录，不影响其他模块。
     pub fn connect_enabled(&mut self) {
-        let targets: Vec<(String, crate::manifest::Entry, String)> = self
+        let targets: Vec<(String, crate::manifest::Entry, String, Vec<String>)> = self
             .registry
             .list()
             .into_iter()
             .filter(|m| self.registry.is_enabled(&m.manifest.id))
             .filter(|m| m.manifest.kind != ModuleKind::Native)
             .filter_map(|m| {
-                m.manifest
-                    .entry
-                    .clone()
-                    .map(|entry| (m.manifest.id.clone(), entry, m.manifest.version.clone()))
+                m.manifest.entry.clone().map(|entry| {
+                    (
+                        m.manifest.id.clone(),
+                        entry,
+                        m.manifest.version.clone(),
+                        m.manifest.contributes.tools.clone(),
+                    )
+                })
             })
             .collect();
-        for (id, entry, version) in targets {
-            self.connect_one(&id, &entry, &version);
+        for (id, entry, version, allowed) in targets {
+            self.connect_one(&id, &entry, &version, &allowed);
         }
     }
 
-    fn connect_one(&mut self, id: &str, entry: &crate::manifest::Entry, version: &str) {
+    fn connect_one(
+        &mut self,
+        id: &str,
+        entry: &crate::manifest::Entry,
+        version: &str,
+        allowed: &[String],
+    ) {
         self.spawned_at.insert(id.to_string(), Instant::now());
         let mut client = match ModuleClient::spawn(entry) {
             Ok(client) => client,
@@ -100,7 +110,18 @@ impl Host {
         match client.initialize() {
             Ok(info) => {
                 self.tools.retain(|tool| tool.module != id);
+                let allowed: HashSet<&str> = allowed.iter().map(String::as_str).collect();
                 for tool in info.tools {
+                    // 清单里的 contributes.tools 是模块对外暴露的唯一契约：
+                    // 模块进程自己多报的工具不暴露给 agent。
+                    if !allowed.contains(tool.name.as_str()) {
+                        tracing::warn!(
+                            module = id,
+                            tool = %tool.name,
+                            "module reported a tool that is not declared in contributes.tools"
+                        );
+                        continue;
+                    }
                     self.tools.push(HostTool {
                         name: format!("{id}.{}", tool.name),
                         module: id.to_string(),
@@ -130,7 +151,7 @@ impl Host {
     pub fn refresh(&mut self) {
         self.registry = ModuleRegistry::scan(self.registry.root().to_path_buf());
         // 先把「需要的模块」收集成值，避免在迭代注册表的同时可变借用 self。
-        let wanted: Vec<(String, Option<crate::manifest::Entry>, String)> = self
+        let wanted: Vec<(String, Option<crate::manifest::Entry>, String, Vec<String>)> = self
             .registry
             .list()
             .into_iter()
@@ -141,11 +162,12 @@ impl Host {
                     m.manifest.id.clone(),
                     m.manifest.entry.clone(),
                     m.manifest.version.clone(),
+                    m.manifest.contributes.tools.clone(),
                 )
             })
             .collect();
         let mut wanted_ids: HashSet<String> = HashSet::new();
-        for (id, entry, version) in wanted {
+        for (id, entry, version, allowed) in wanted {
             wanted_ids.insert(id.clone());
             let stale = self
                 .connected_version
@@ -157,7 +179,7 @@ impl Host {
             }
             if !self.clients.contains_key(&id) {
                 if let Some(entry) = entry {
-                    self.connect_one(&id, &entry, &version);
+                    self.connect_one(&id, &entry, &version, &allowed);
                 }
             }
         }
@@ -259,13 +281,16 @@ impl Host {
             self.quick_exits.remove(module);
         }
         // 原位重启
-        let target = self
-            .registry
-            .get(module)
-            .map(|m| (m.manifest.entry.clone(), m.manifest.version.clone()));
-        if let Some((Some(entry), version)) = target {
+        let target = self.registry.get(module).map(|m| {
+            (
+                m.manifest.entry.clone(),
+                m.manifest.version.clone(),
+                m.manifest.contributes.tools.clone(),
+            )
+        });
+        if let Some((Some(entry), version, allowed)) = target {
             tracing::warn!(module, "module exited, restarting");
-            self.connect_one(module, &entry, &version);
+            self.connect_one(module, &entry, &version, &allowed);
         }
         if self.clients.contains_key(module) {
             Ok(())

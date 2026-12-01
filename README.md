@@ -15,7 +15,8 @@ Crane 是一个**本地优先的 Windows 桌面 AI 助手**：Electron 界面 + 
 - **内置截图**：全局热键框选或单击整窗、矩形/箭头/画笔/文字/马赛克、撤销、复制到剪贴板或保存
 - **更新**：托盘「检查更新」读取 GitHub Releases 并打开下载页（不自动安装未签名包）
 - **记忆**：项目提示（`.cranehints`）、技能（`.agents/skills`、`.crane/skills`）、长期记忆与历史会话
-- **模块系统**：`hx-module` 模块清单/生命周期，`hx-mcp-bridge` 把模块工具聚合为一个 MCP 端点
+- **模块系统**：`hx-module` 模块清单/生命周期，`hx-mcp-bridge` 把模块工具聚合为一个 MCP 端点。
+  模块页的启停/安装/卸载走 `hx-mod`，启用模块后其 `contributes.tools` 才会暴露给 agent。
 - **日常使用**：多窗口、消息队列、定时计划、技能、主题（light / dark / aura）、17 种界面语言
 - **Live Voice**：实时语音对话（需所选提供商支持）
 - **本地模型（可选）**：通过 Ollama 或 OpenAI 兼容的本地服务接入；不内置推理引擎，云端模型仍是主路径
@@ -120,6 +121,9 @@ pnpm --dir apps/desktop run start-gui
 
 # 从源码编译引擎（首次或改过 engine/goose 后）
 pnpm --dir apps/desktop run engine:build
+
+# 编译模块系统二进制（hx-mod / hx-mcp-bridge；start-gui 缺文件时会自动补）
+pnpm --dir apps/desktop run modules:build
 
 # 校验引擎产物与 goose.lock.json 的 sha256
 pnpm --dir apps/desktop run engine:check

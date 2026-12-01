@@ -8,9 +8,10 @@
 //! - 变更类操作（启停/安装/卸载）spawn `hx-mod` CLI，逻辑单一来源在 Rust 侧。
 //! - 桥进程本身由 goose 引擎作为 stdio MCP server 拉起（见 ensureModulesBridge）。
 
-import { app, ipcMain } from 'electron';
+import { app, ipcMain, shell } from 'electron';
 import path from 'node:path';
 import fs from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 
@@ -45,6 +46,16 @@ export function hxPathInfo(): ModulesPathInfo {
   };
 }
 
+/** 路径存在性单独暴露，渲染层据此显示“缺少二进制”，而不是盲目注册扩展。 */
+export function hxPathAvailability() {
+  const info = hxPathInfo();
+  return {
+    ...info,
+    bridgeAvailable: existsSync(info.bridgePath),
+    modCliAvailable: existsSync(info.modCliPath),
+  };
+}
+
 async function readJsonSafe(file: string): Promise<Record<string, unknown>> {
   try {
     return JSON.parse(await fs.readFile(file, 'utf8')) as Record<string, unknown>;
@@ -73,7 +84,7 @@ async function runHxMod(args: string[]): Promise<{ ok: boolean; output: string }
 
 /** 列出模块：清单 + 启用状态 + 安装台账 + 崩溃标记，一次读完。 */
 async function listModules(): Promise<Record<string, unknown>> {
-  const info = hxPathInfo();
+  const info = hxPathAvailability();
   await fs.mkdir(info.modulesDir, { recursive: true });
   const state = await readJsonSafe(path.join(info.modulesDir, 'state.json'));
   const installed = await readJsonSafe(path.join(info.modulesDir, 'installed.json'));
@@ -101,6 +112,11 @@ async function listModules(): Promise<Record<string, unknown>> {
       kind: manifest['kind'] ?? '',
       description: manifest['description'] ?? '',
       tools: contributes['tools'] ?? [],
+      views: contributes['views'] ?? [],
+      commands: contributes['commands'] ?? [],
+      capabilities: manifest['capabilities'] ?? {},
+      autostart: manifest['autostart'] ?? false,
+      lazy: manifest['lazy'] ?? false,
       enabled: enabledMap[id] ?? true,
       installed: Boolean(ledger[id]),
       crashed: Boolean(crashed[id]),
@@ -114,6 +130,11 @@ async function listModules(): Promise<Record<string, unknown>> {
 
 export function registerModulesIpc(): void {
   ipcMain.handle('modules:list', () => listModules());
+  ipcMain.handle('modules:open-folder', async () => {
+    const { modulesDir } = hxPathInfo();
+    await fs.mkdir(modulesDir, { recursive: true });
+    return shell.openPath(modulesDir);
+  });
   // 渲染层诊断通道：把模块桥注册过程的关键事件打到主进程 stdout（进 GUI 日志）。
   ipcMain.handle('modules:debug-log', (_event, message: string) => {
     console.error('[modules-bridge]', message);
@@ -125,12 +146,31 @@ export function registerModulesIpc(): void {
   ipcMain.handle('modules:uninstall', (_event, id: string) => runHxMod(['uninstall', id]));
   ipcMain.handle(
     'modules:install',
-    (_event, payload: { source: 'github' | 'url' | 'zip' | 'local'; value: string; sha256?: string }) => {
-      const { source, value, sha256 } = payload ?? { source: '', value: '' };
+    (
+      _event,
+      payload: {
+        source: 'github' | 'url' | 'zip' | 'local';
+        value: string;
+        asset?: string;
+        sha256?: string;
+      }
+    ) => {
+      const { source, value, asset, sha256 } = payload ?? { source: '', value: '' };
       if (!value) return Promise.resolve({ ok: false, output: '缺少安装来源' });
+      const defaultAsset =
+        process.platform === 'darwin'
+          ? '*macos*.zip'
+          : process.platform === 'linux'
+            ? '*linux*.zip'
+            : '*windows*.zip';
       switch (source) {
         case 'github':
-          return runHxMod(['install-github', value, ...(sha256 ? [sha256] : [])]);
+          return runHxMod([
+            'install-github',
+            value,
+            asset?.trim() || defaultAsset,
+            ...(sha256 ? [sha256] : []),
+          ]);
         case 'url':
           return runHxMod(['install-url', value, ...(sha256 ? [sha256] : [])]);
         case 'zip':

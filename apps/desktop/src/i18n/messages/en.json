@@ -2882,6 +2882,15 @@
   "modelsSection.switchModel": {
     "defaultMessage": "Switch model"
   },
+  "modulesView.assetPlaceholder": {
+    "defaultMessage": "Release asset, e.g. *windows*.zip"
+  },
+  "modulesView.bridgeMissing": {
+    "defaultMessage": "The module bridge is missing. Run `pnpm --dir apps/desktop run modules:build`, then restart Crane. Expected: {path}"
+  },
+  "modulesView.cliMissing": {
+    "defaultMessage": "The module CLI is missing, so installs and toggles will fail. Run `pnpm --dir apps/desktop run modules:build` and restart Crane. Expected: {path}"
+  },
   "modulesView.crashedAutoDisabled": {
     "defaultMessage": "Crashed · auto-disabled"
   },
@@ -2897,6 +2906,9 @@
   "modulesView.emptyDescription": {
     "defaultMessage": "Install a module to add tools. Install sources: a GitHub release asset, a URL, or a local zip/directory."
   },
+  "modulesView.githubPlaceholder": {
+    "defaultMessage": "owner/repo"
+  },
   "modulesView.install": {
     "defaultMessage": "Install"
   },
@@ -2909,6 +2921,12 @@
   "modulesView.loadFailed": {
     "defaultMessage": "Failed to load modules"
   },
+  "modulesView.localPlaceholder": {
+    "defaultMessage": "C:\\path\\to\\module"
+  },
+  "modulesView.openFolder": {
+    "defaultMessage": "Open folder"
+  },
   "modulesView.refresh": {
     "defaultMessage": "Refresh"
   },
@@ -2920,9 +2938,6 @@
   },
   "modulesView.sourceLocal": {
     "defaultMessage": "Local directory"
-  },
-  "modulesView.sourcePlaceholder": {
-    "defaultMessage": "owner/repo · https://…/module.zip · C:\\path\\to\\module"
   },
   "modulesView.sourceUrl": {
     "defaultMessage": "URL"
@@ -2947,6 +2962,12 @@
   },
   "modulesView.uninstallConfirm": {
     "defaultMessage": "Uninstall module {id}?"
+  },
+  "modulesView.urlPlaceholder": {
+    "defaultMessage": "https://…/module.zip"
+  },
+  "modulesView.zipPlaceholder": {
+    "defaultMessage": "C:\\path\\to\\module.zip"
   },
   "navigation.itemApps": {
     "defaultMessage": "Apps"

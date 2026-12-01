@@ -2612,9 +2612,6 @@
   "modulesView.sourceLocal": {
     "defaultMessage": "Local directory"
   },
-  "modulesView.sourcePlaceholder": {
-    "defaultMessage": "owner/repo · https://…/module.zip · C:\\path\\to\\module"
-  },
   "modulesView.sourceUrl": {
     "defaultMessage": "URL"
   },
@@ -5644,7 +5641,7 @@
   },
   "memorySettings.entryAdded": {
     "defaultMessage": "Memory added"
-  },
+  },
   "modeSection.noSandboxWarning": {
     "defaultMessage": "Crane exécute les outils avec vos permissions utilisateur et ne dispose pas de bac à sable au niveau du système. Vérifiez les commandes avant de les approuver."
   },
@@ -5704,5 +5701,29 @@
   },
   "todoPanel.pending": {
     "defaultMessage": "en attente"
+  },
+  "modulesView.githubPlaceholder": {
+    "defaultMessage": "owner/repo"
+  },
+  "modulesView.urlPlaceholder": {
+    "defaultMessage": "https://…/module.zip"
+  },
+  "modulesView.zipPlaceholder": {
+    "defaultMessage": "C:\\path\\to\\module.zip"
+  },
+  "modulesView.localPlaceholder": {
+    "defaultMessage": "C:\\path\\to\\module"
+  },
+  "modulesView.assetPlaceholder": {
+    "defaultMessage": "Asset de la release, par ex. *windows*.zip"
+  },
+  "modulesView.openFolder": {
+    "defaultMessage": "Ouvrir le dossier"
+  },
+  "modulesView.bridgeMissing": {
+    "defaultMessage": "Le pont de modules est absent. Exécutez `pnpm --dir apps/desktop run modules:build`, puis redémarrez Crane. Attendu : {path}"
+  },
+  "modulesView.cliMissing": {
+    "defaultMessage": "La CLI de modules est absente : les installations et les bascules échoueront. Exécutez `pnpm --dir apps/desktop run modules:build` et redémarrez Crane. Attendu : {path}"
   }
 }

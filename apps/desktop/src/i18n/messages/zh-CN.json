@@ -2626,10 +2626,6 @@
     "id": "modulesView.sourceLocal",
     "defaultMessage": "本地目录"
   },
-  "modulesView.sourcePlaceholder": {
-    "id": "modulesView.sourcePlaceholder",
-    "defaultMessage": "owner/repo · https://…/module.zip · C:\\path\to\\module"
-  },
   "modulesView.sourceUrl": {
     "id": "modulesView.sourceUrl",
     "defaultMessage": "URL"
@@ -5681,7 +5677,7 @@
   },
   "memorySettings.entryAdded": {
     "defaultMessage": "记忆已添加"
-  },
+  },
   "modeSection.noSandboxWarning": {
     "defaultMessage": "Crane 以当前用户权限运行工具，没有操作系统级沙箱。批准前请先检查命令。"
   },
@@ -5741,5 +5737,29 @@
   },
   "todoPanel.pending": {
     "defaultMessage": "待处理"
+  },
+  "modulesView.githubPlaceholder": {
+    "defaultMessage": "owner/repo"
+  },
+  "modulesView.urlPlaceholder": {
+    "defaultMessage": "https://…/module.zip"
+  },
+  "modulesView.zipPlaceholder": {
+    "defaultMessage": "C:\\path\\to\\module.zip"
+  },
+  "modulesView.localPlaceholder": {
+    "defaultMessage": "C:\\path\\to\\module"
+  },
+  "modulesView.assetPlaceholder": {
+    "defaultMessage": "发布附件，例如 *windows*.zip"
+  },
+  "modulesView.openFolder": {
+    "defaultMessage": "打开文件夹"
+  },
+  "modulesView.bridgeMissing": {
+    "defaultMessage": "模块桥缺失。请运行 `pnpm --dir apps/desktop run modules:build` 后重启 Crane。期望路径：{path}"
+  },
+  "modulesView.cliMissing": {
+    "defaultMessage": "模块 CLI 缺失，安装和启停会失败。请运行 `pnpm --dir apps/desktop run modules:build` 后重启 Crane。期望路径：{path}"
   }
 }

@@ -6,6 +6,11 @@
 //! hx-mod <模块目录> enable  <id>
 //! hx-mod <模块目录> disable <id>
 //! hx-mod <模块目录> run     <id> [秒数]
+//! hx-mod <模块目录> install-local  <目录>
+//! hx-mod <模块目录> install-zip    <zip 文件>
+//! hx-mod <模块目录> install-url    <url> [sha256]
+//! hx-mod <模块目录> install-github <owner/repo> <资产通配> [sha256]
+//! hx-mod <模块目录> uninstall <id>
 //! ```
 
 use std::time::Duration;
@@ -15,7 +20,9 @@ use hx_module::{ModuleRegistry, Supervisor};
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.len() < 2 {
-        eprintln!("用法: hx-mod <模块目录> list|enable|disable|run ...");
+        eprintln!(
+            "用法: hx-mod <模块目录> list|enable|disable|run|install-local|install-zip|install-url|install-github|uninstall ..."
+        );
         std::process::exit(2);
     }
     let dir = &args[0];
