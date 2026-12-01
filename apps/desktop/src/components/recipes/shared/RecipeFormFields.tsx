@@ -248,7 +248,7 @@ export function RecipeFormFields({ form }: RecipeFormFieldsProps) {
               htmlFor="recipe-title"
               className="block text-sm font-medium text-text-primary mb-2"
             >
-              {intl.formatMessage(i18n.titleLabel)} <span className="text-red-500">*</span>
+              {intl.formatMessage(i18n.titleLabel)} <span className="text-text-danger">*</span>
             </label>
             <input
               id="recipe-title"
@@ -256,14 +256,14 @@ export function RecipeFormFields({ form }: RecipeFormFieldsProps) {
               value={field.state.value}
               onChange={(e) => field.handleChange(e.target.value)}
               onBlur={field.handleBlur}
-              className={`w-full p-3 border rounded-lg bg-background-primary text-text-primary focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                field.state.meta.errors.length > 0 ? 'border-red-500' : 'border-border-primary'
+              className={`w-full p-3 border rounded-lg bg-background-primary text-text-primary focus:outline-none focus:ring-2 focus:ring-ring-info ${
+                field.state.meta.errors.length > 0 ? 'border-border-danger' : 'border-border-primary'
               }`}
               placeholder={intl.formatMessage(i18n.titlePlaceholder)}
               data-testid="title-input"
             />
             {field.state.meta.errors.length > 0 && (
-              <p className="text-red-500 text-sm mt-1">{field.state.meta.errors[0]}</p>
+              <p className="text-text-danger text-sm mt-1">{field.state.meta.errors[0]}</p>
             )}
           </div>
         )}
@@ -277,7 +277,7 @@ export function RecipeFormFields({ form }: RecipeFormFieldsProps) {
               htmlFor="recipe-description"
               className="block text-sm font-medium text-text-primary mb-2"
             >
-              {intl.formatMessage(i18n.descriptionLabel)} <span className="text-red-500">*</span>
+              {intl.formatMessage(i18n.descriptionLabel)} <span className="text-text-danger">*</span>
             </label>
             <input
               id="recipe-description"
@@ -285,14 +285,14 @@ export function RecipeFormFields({ form }: RecipeFormFieldsProps) {
               value={field.state.value}
               onChange={(e) => field.handleChange(e.target.value)}
               onBlur={field.handleBlur}
-              className={`w-full p-3 border rounded-lg bg-background-primary text-text-primary focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                field.state.meta.errors.length > 0 ? 'border-red-500' : 'border-border-primary'
+              className={`w-full p-3 border rounded-lg bg-background-primary text-text-primary focus:outline-none focus:ring-2 focus:ring-ring-info ${
+                field.state.meta.errors.length > 0 ? 'border-border-danger' : 'border-border-primary'
               }`}
               placeholder={intl.formatMessage(i18n.descriptionPlaceholder)}
               data-testid="description-input"
             />
             {field.state.meta.errors.length > 0 && (
-              <p className="text-red-500 text-sm mt-1">{field.state.meta.errors[0]}</p>
+              <p className="text-text-danger text-sm mt-1">{field.state.meta.errors[0]}</p>
             )}
           </div>
         )}
@@ -307,7 +307,7 @@ export function RecipeFormFields({ form }: RecipeFormFieldsProps) {
                 htmlFor="recipe-instructions"
                 className="block text-sm font-medium text-text-primary"
               >
-                {intl.formatMessage(i18n.instructionsLabel)} <span className="text-red-500">*</span>
+                {intl.formatMessage(i18n.instructionsLabel)} <span className="text-text-danger">*</span>
               </label>
               <Button
                 type="button"
@@ -327,8 +327,8 @@ export function RecipeFormFields({ form }: RecipeFormFieldsProps) {
                 field.handleBlur();
                 updateParametersFromFields();
               }}
-              className={`w-full p-3 border rounded-lg bg-background-primary text-text-primary focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none font-mono text-sm ${
-                field.state.meta.errors.length > 0 ? 'border-red-500' : 'border-border-primary'
+              className={`w-full p-3 border rounded-lg bg-background-primary text-text-primary focus:outline-none focus:ring-2 focus:ring-ring-info resize-none font-mono text-sm ${
+                field.state.meta.errors.length > 0 ? 'border-border-danger' : 'border-border-primary'
               }`}
               placeholder={intl.formatMessage(i18n.instructionsPlaceholder)}
               rows={8}
@@ -338,7 +338,7 @@ export function RecipeFormFields({ form }: RecipeFormFieldsProps) {
               {intl.formatMessage(i18n.templateVarHint)}
             </p>
             {field.state.meta.errors.length > 0 && (
-              <p className="text-red-500 text-sm mt-1">{field.state.meta.errors[0]}</p>
+              <p className="text-text-danger text-sm mt-1">{field.state.meta.errors[0]}</p>
             )}
 
             {/* Instructions Editor Modal */}
@@ -377,7 +377,7 @@ export function RecipeFormFields({ form }: RecipeFormFieldsProps) {
                 field.handleBlur();
                 updateParametersFromFields();
               }}
-              className="w-full p-3 border border-border-primary rounded-lg bg-background-primary text-text-primary focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+              className="w-full p-3 border border-border-primary rounded-lg bg-background-primary text-text-primary focus:outline-none focus:ring-2 focus:ring-ring-info resize-none"
               placeholder={intl.formatMessage(i18n.promptPlaceholder)}
               rows={3}
               data-testid="prompt-input"
@@ -489,13 +489,13 @@ export function RecipeFormFields({ form }: RecipeFormFieldsProps) {
                       onChange={(e) => setNewParameterName(e.target.value)}
                       onKeyDown={handleKeyDown}
                       placeholder={intl.formatMessage(i18n.parameterNamePlaceholder)}
-                      className="flex-1 px-3 py-2 border border-border-primary rounded-lg bg-background-primary text-text-primary focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                      className="flex-1 px-3 py-2 border border-border-primary rounded-lg bg-background-primary text-text-primary focus:outline-none focus:ring-2 focus:ring-ring-info text-sm"
                     />
                     <button
                       type="button"
                       onClick={handleAddParameter}
                       disabled={!newParameterName.trim()}
-                      className="px-4 py-2 bg-blue-500 text-white rounded-lg text-sm hover:bg-blue-600 transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed"
+                      className="px-4 py-2 bg-background-info text-text-on-overlay rounded-lg text-sm hover:brightness-110 transition-colors disabled:bg-background-disabled disabled:cursor-not-allowed"
                     >
                       {intl.formatMessage(i18n.addParameter)}
                     </button>
@@ -589,7 +589,7 @@ export function RecipeFormFields({ form }: RecipeFormFieldsProps) {
                   <div
                     className={`border rounded-lg p-3 bg-background-secondary ${
                       field.state.meta.errors.length > 0
-                        ? 'border-red-500'
+                        ? 'border-border-danger'
                         : 'border-border-primary'
                     }`}
                   >
@@ -600,7 +600,7 @@ export function RecipeFormFields({ form }: RecipeFormFieldsProps) {
                 )}
 
                 {field.state.meta.errors.length > 0 && (
-                  <p className="text-red-500 text-sm mt-1">{field.state.meta.errors[0]}</p>
+                  <p className="text-text-danger text-sm mt-1">{field.state.meta.errors[0]}</p>
                 )}
 
                 {/* JSON Schema Editor Modal */}

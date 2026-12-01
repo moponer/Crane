@@ -296,9 +296,9 @@ export default function ImportRecipeForm({ isOpen, onClose, onSuccess }: ImportR
                               onChange={(e) => handleDeeplinkChange(e.target.value, field)}
                               onBlur={field.handleBlur}
                               disabled={isDisabled}
-                              className={`w-full p-3 border rounded-lg bg-background-primary text-text-primary focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none ${
+                              className={`w-full p-3 border rounded-lg bg-background-primary text-text-primary focus:outline-none focus:ring-2 focus:ring-ring-info resize-none ${
                                 field.state.meta.errors.length > 0
-                                  ? 'border-red-500'
+                                  ? 'border-border-danger'
                                   : 'border-border-primary'
                               } ${isDisabled ? 'cursor-not-allowed bg-gray-40 text-gray-300' : ''}`}
                               placeholder={intl.formatMessage(i18n.deeplinkPlaceholder)}
@@ -311,7 +311,7 @@ export default function ImportRecipeForm({ isOpen, onClose, onSuccess }: ImportR
                               {intl.formatMessage(i18n.deeplinkHint)}
                             </p>
                             {field.state.meta.errors.length > 0 && (
-                              <p className="text-red-500 text-sm mt-1">
+                              <p className="text-text-danger text-sm mt-1">
                                 {typeof field.state.meta.errors[0] === 'string'
                                   ? field.state.meta.errors[0]
                                   : field.state.meta.errors[0]?.message ||
@@ -357,7 +357,7 @@ export default function ImportRecipeForm({ isOpen, onClose, onSuccess }: ImportR
                                   handleRecipeUploadChange(e.target.files?.[0]);
                                 }}
                                 onBlur={field.handleBlur}
-                                className={`file:pt-1 ${field.state.meta.errors.length > 0 ? 'border-red-500' : ''} ${
+                                className={`file:pt-1 ${field.state.meta.errors.length > 0 ? 'border-border-danger' : ''} ${
                                   isDisabled ? 'cursor-not-allowed' : ''
                                 }`}
                               />
@@ -371,14 +371,14 @@ export default function ImportRecipeForm({ isOpen, onClose, onSuccess }: ImportR
                               <button
                                 type="button"
                                 onClick={() => setShowSchemaModal(true)}
-                                className="text-xs text-blue-500 hover:text-blue-700 underline"
+                                className="text-xs text-text-info hover:text-blue-700 underline"
                                 disabled={isDisabled}
                               >
                                 {intl.formatMessage(i18n.example)}
                               </button>
                             </div>
                             {field.state.meta.errors.length > 0 && (
-                              <p className="text-red-500 text-sm mt-1">
+                              <p className="text-text-danger text-sm mt-1">
                                 {typeof field.state.meta.errors[0] === 'string'
                                   ? field.state.meta.errors[0]
                                   : field.state.meta.errors[0]?.message ||
@@ -445,7 +445,7 @@ export default function ImportRecipeForm({ isOpen, onClose, onSuccess }: ImportR
                 <button
                   type="button"
                   onClick={() => navigator.clipboard.writeText(workflowExample)}
-                  className="text-xs text-blue-500 hover:text-blue-700 underline"
+                  className="text-xs text-text-info hover:text-blue-700 underline"
                 >
                   {intl.formatMessage(i18n.copyExample)}
                 </button>

@@ -267,7 +267,7 @@ export default function DefaultProviderSetupForm({
         <div key={parameter.name}>
           <label className="block text-sm font-medium text-text-primary mb-1">
             {getFieldLabel(parameter)}
-            {parameter.required && <span className="text-red-500 ml-1">*</span>}
+            {parameter.required && <span className="text-text-danger ml-1">*</span>}
           </label>
           <Input
             type="text"
@@ -284,13 +284,13 @@ export default function DefaultProviderSetupForm({
             placeholder={getPlaceholder(parameter)}
             className={`w-full h-14 px-4 font-regular rounded-lg shadow-none ${
               validationErrors[parameter.name]
-                ? 'border-2 border-red-500'
+                ? 'border-2 border-border-danger'
                 : 'border border-border-primary hover:border-border-primary'
             } bg-background-primary text-lg placeholder:text-text-secondary font-regular text-text-primary`}
             required={parameter.required}
           />
           {validationErrors[parameter.name] && (
-            <p className="text-red-500 text-sm mt-1">{validationErrors[parameter.name]}</p>
+            <p className="text-text-danger text-sm mt-1">{validationErrors[parameter.name]}</p>
           )}
         </div>
       );
@@ -316,7 +316,7 @@ export default function DefaultProviderSetupForm({
   return (
     <div className="mt-4 space-y-4">
       {aboveFoldParameters.length === 0 && belowFoldParameters.length === 0 ? (
-        <div className="text-center text-gray-500">
+        <div className="text-center text-text-secondary">
           {intl.formatMessage(i18n.noConfigParameters)}
         </div>
       ) : (

@@ -102,7 +102,7 @@ const HelpText = () => {
           link: (
             <Button
               variant="link"
-              className="text-blue-500 hover:text-blue-600 p-0 h-auto"
+              className="text-text-info hover:opacity-80 p-0 h-auto"
               onClick={() =>
                 window.open(
                   'https://github.com/moponer/Crane/blob/main/README.md',
@@ -124,7 +124,7 @@ const ErrorDisplay = ({ error }: { error: Error }) => {
 
   return (
     <div className="text-sm text-text-secondary">
-      <div className="text-red-600">
+      <div className="text-text-danger">
         {intl.formatMessage(i18n.errorReading, { error: errorMessage(error) })}
       </div>
     </div>
@@ -137,7 +137,7 @@ const FileInfo = ({ filePath, found }: { filePath: string; found: boolean }) => 
   return (
     <div className="text-sm font-medium mb-2">
       {found ? (
-        <div className="text-green-600">
+        <div className="text-text-success">
           <Check className="w-4 h-4 inline-block" />{' '}
           {intl.formatMessage(i18n.fileFound, { filePath })}
         </div>
@@ -215,7 +215,7 @@ export const GoosehintsModal = ({ directory, setIsGoosehintsModalOpen }: Goosehi
                 <FileInfo filePath={goosehintsFilePath} found={goosehintsFileFound} />
                 <textarea
                   value={goosehintsFile}
-                  className="w-full h-80 border rounded-md p-2 text-sm resize-none bg-background-primary text-text-primary border-border-primary focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full h-80 border rounded-md p-2 text-sm resize-none bg-background-primary text-text-primary border-border-primary focus:outline-none focus:ring-2 focus:ring-ring-info"
                   onChange={(event) => setGoosehintsFile(event.target.value)}
                   placeholder={intl.formatMessage(i18n.placeholder)}
                 />
@@ -226,7 +226,7 @@ export const GoosehintsModal = ({ directory, setIsGoosehintsModalOpen }: Goosehi
 
         <DialogFooter>
           {saveSuccess && (
-            <span className="text-green-600 text-sm flex items-center gap-1 mr-auto">
+            <span className="text-text-success text-sm flex items-center gap-1 mr-auto">
               <Check className="w-4 h-4" />
               {intl.formatMessage(i18n.savedSuccessfully)}
             </span>

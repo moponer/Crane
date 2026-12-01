@@ -308,9 +308,9 @@ export default function UpdateSection() {
       case 'success':
         return <CheckCircle className="w-4 h-4 text-green-500" />;
       case 'error':
-        return <AlertCircle className="w-4 h-4 text-red-500" />;
+        return <AlertCircle className="w-4 h-4 text-text-danger" />;
       case 'ready':
-        return <CheckCircle className="w-4 h-4 text-blue-500" />;
+        return <CheckCircle className="w-4 h-4 text-text-info" />;
       default:
         return updateInfo.isUpdateAvailable ? <Download className="w-4 h-4" /> : null;
     }
@@ -384,9 +384,9 @@ export default function UpdateSection() {
               <span>{intl.formatMessage(i18n.downloadingUpdate)}</span>
               <span>{progress}%</span>
             </div>
-            <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 overflow-hidden">
+            <div className="w-full bg-background-tertiary rounded-full h-2 overflow-hidden">
               <div
-                className="bg-blue-500 h-2 rounded-full transition-[width] duration-150 ease-out"
+                className="bg-background-info h-2 rounded-full transition-[width] duration-150 ease-out"
                 style={{ width: `${Math.max(progress, 0)}%`, minWidth: progress > 0 ? '8px' : '0' }}
               />
             </div>

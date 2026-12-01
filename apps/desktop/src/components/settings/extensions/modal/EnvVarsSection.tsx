@@ -150,7 +150,7 @@ export default function EnvVarsSection({
                 placeholder={intl.formatMessage(i18n.variableName)}
                 className={cn(
                   'w-full text-text-primary border-border-primary hover:border-border-primary',
-                  isFieldInvalid(index, 'key') && 'border-red-500 focus:border-red-500'
+                  isFieldInvalid(index, 'key') && 'border-border-danger focus:border-border-danger'
                 )}
               />
             </div>
@@ -170,7 +170,7 @@ export default function EnvVarsSection({
                   envVar.value === '••••••••' && !envVar.isEdited
                     ? 'text-text-secondary opacity-60 cursor-not-allowed hover:border-border-primary'
                     : 'text-text-primary hover:border-border-primary',
-                  isFieldInvalid(index, 'value') && 'border-red-500 focus:border-red-500'
+                  isFieldInvalid(index, 'value') && 'border-border-danger focus:border-border-danger'
                 )}
               />
             </div>
@@ -180,7 +180,7 @@ export default function EnvVarsSection({
                 variant="ghost"
                 className="group p-2 h-auto text-iconSubtle hover:bg-transparent"
               >
-                <Edit className="h-3 w-3 text-gray-400 group-hover:text-white group-hover:drop-shadow-sm transition-all" />
+                <Edit className="h-3 w-3 text-gray-400 group-hover:text-text-on-overlay group-hover:drop-shadow-sm transition-all" />
               </Button>
             )}
             {(envVar.value !== '••••••••' || envVar.isEdited) && (
@@ -191,7 +191,7 @@ export default function EnvVarsSection({
               variant="ghost"
               className="group p-2 h-auto text-iconSubtle hover:bg-transparent"
             >
-              <X className="h-3 w-3 text-gray-400 group-hover:text-white group-hover:drop-shadow-sm transition-all" />
+              <X className="h-3 w-3 text-gray-400 group-hover:text-text-on-overlay group-hover:drop-shadow-sm transition-all" />
             </Button>
           </React.Fragment>
         ))}
@@ -206,7 +206,7 @@ export default function EnvVarsSection({
           placeholder={intl.formatMessage(i18n.variableName)}
           className={cn(
             'w-full text-text-primary border-border-primary hover:border-border-primary',
-            invalidFields.key && 'border-red-500 focus:border-red-500'
+            invalidFields.key && 'border-border-danger focus:border-border-danger'
           )}
         />
         <Input
@@ -218,7 +218,7 @@ export default function EnvVarsSection({
           placeholder={intl.formatMessage(i18n.value)}
           className={cn(
             'w-full text-text-primary border-border-primary hover:border-border-primary',
-            invalidFields.value && 'border-red-500 focus:border-red-500'
+            invalidFields.value && 'border-border-danger focus:border-border-danger'
           )}
         />
         <div className="col-span-2">
@@ -231,7 +231,7 @@ export default function EnvVarsSection({
           </Button>
         </div>
       </div>
-      {validationError && <div className="mt-2 text-red-500 text-sm">{validationError}</div>}
+      {validationError && <div className="mt-2 text-text-danger text-sm">{validationError}</div>}
     </div>
   );
 }

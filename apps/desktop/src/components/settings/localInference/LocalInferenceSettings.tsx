@@ -124,7 +124,7 @@ const VisionBadge = ({
 
   if (isDownloaded) {
     return (
-      <span className="inline-flex items-center gap-1 text-xs text-green-400 bg-green-500/10 px-2 py-0.5 rounded">
+      <span className="inline-flex items-center gap-1 text-xs text-text-success bg-background-success/10 px-2 py-0.5 rounded">
         <Eye className="w-3 h-3" />
         {intl.formatMessage(i18n.vision)}
       </span>
@@ -135,7 +135,7 @@ const VisionBadge = ({
     const percent =
       mmproj && mmproj.progressPercent != null ? Math.round(mmproj.progressPercent) : null;
     return (
-      <span className="inline-flex items-center gap-1 text-xs text-yellow-400 bg-yellow-500/10 px-2 py-0.5 rounded">
+      <span className="inline-flex items-center gap-1 text-xs text-text-warning bg-background-warning/10 px-2 py-0.5 rounded">
         <Eye className="w-3 h-3" />
         {intl.formatMessage(i18n.visionEncoderDownloading)}
         {percent != null && ` ${percent}%`}
@@ -409,9 +409,9 @@ export const LocalInferenceSettings = () => {
                   </div>
                   {progress.status === 'downloading' && (
                     <div className="space-y-1">
-                      <div className="w-full bg-gray-700 rounded-full h-2">
+                      <div className="w-full bg-background-tertiary rounded-full h-2">
                         <div
-                          className="bg-blue-500 h-2 rounded-full transition-all duration-300"
+                          className="bg-background-info h-2 rounded-full transition-all duration-300"
                           style={{ width: `${progress.progressPercent}%` }}
                         />
                       </div>
@@ -515,13 +515,13 @@ export const LocalInferenceSettings = () => {
                         {formatBytes(model.sizeBytes)}
                       </span>
                       {model.isLoaded && (
-                        <span className="inline-flex items-center gap-1 text-xs text-green-400 bg-green-500/10 px-2 py-0.5 rounded">
+                        <span className="inline-flex items-center gap-1 text-xs text-text-success bg-background-success/10 px-2 py-0.5 rounded">
                           <Cpu className="w-3 h-3" />
                           {intl.formatMessage(i18n.loadedInMemory)}
                         </span>
                       )}
                       {model.recommended && (
-                        <span className="text-xs bg-blue-500 text-white px-2 py-0.5 rounded">
+                        <span className="text-xs bg-background-info text-text-on-overlay px-2 py-0.5 rounded">
                           {intl.formatMessage(i18n.recommended)}
                         </span>
                       )}

@@ -227,7 +227,7 @@ const EditSessionModal = React.memo<EditSessionModalProps>(
                 type="text"
                 value={description}
                 onChange={handleInputChange}
-                className="w-full p-3 border border-border-primary rounded-lg bg-background-primary text-text-primary focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full p-3 border border-border-primary rounded-lg bg-background-primary text-text-primary focus:outline-none focus:ring-2 focus:ring-ring-info"
                 placeholder={intl.formatMessage(i18n.editSessionPlaceholder)}
                 autoFocus
                 maxLength={200}
@@ -755,37 +755,37 @@ const SessionListView: React.FC<SessionListViewProps> = React.memo(({ onSelectSe
         <div className="flex justify-end gap-1 opacity-0 group-hover:opacity-100 has-data-[state=open]:opacity-100 transition-opacity">
           <button
             onClick={handleOpenInNewWindowClick}
-            className="p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer"
+            className="p-2 rounded hover:bg-gray-100 dark:hover:bg-background-tertiary cursor-pointer"
             title={intl.formatMessage(i18n.openInNewWindow)}
           >
             <ExternalLink className="w-3 h-3 text-text-secondary hover:text-text-primary" />
           </button>
           <button
             onClick={handleEditClick}
-            className="p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer"
+            className="p-2 rounded hover:bg-gray-100 dark:hover:bg-background-tertiary cursor-pointer"
             title={intl.formatMessage(i18n.editSessionName)}
           >
             <Edit2 className="w-3 h-3 text-text-secondary hover:text-text-primary" />
           </button>
           <button
             onClick={handleDuplicateClick}
-            className="p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer"
+            className="p-2 rounded hover:bg-gray-100 dark:hover:bg-background-tertiary cursor-pointer"
             title={intl.formatMessage(i18n.duplicateSession)}
           >
             <Copy className="w-3 h-3 text-text-secondary hover:text-text-primary" />
           </button>
           <button
             onClick={handleDeleteClick}
-            className="p-2 rounded hover:bg-red-50 dark:hover:bg-red-900/20 cursor-pointer transition-colors"
+            className="p-2 rounded hover:bg-red-50 dark:hover:bg-background-danger/10 cursor-pointer transition-colors"
             title={intl.formatMessage(i18n.deleteSession)}
           >
-            <Trash2 className="w-3 h-3 text-red-500 hover:text-red-600" />
+            <Trash2 className="w-3 h-3 text-text-danger hover:text-text-danger" />
           </button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
                 onClick={(e) => e.stopPropagation()}
-                className="p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer"
+                className="p-2 rounded hover:bg-gray-100 dark:hover:bg-background-tertiary cursor-pointer"
                 title={intl.formatMessage(i18n.exportSession)}
               >
                 <Download className="w-3 h-3 text-text-secondary hover:text-text-primary" />
@@ -850,7 +850,7 @@ const SessionListView: React.FC<SessionListViewProps> = React.memo(({ onSelectSe
     if (error) {
       return (
         <div className="flex flex-col items-center justify-center h-full text-text-secondary">
-          <AlertCircle className="h-12 w-12 text-red-500 mb-4" />
+          <AlertCircle className="h-12 w-12 text-text-danger mb-4" />
           <p className="text-lg mb-2">{intl.formatMessage(i18n.errorLoading)}</p>
           <p className="text-sm text-center mb-4">{error}</p>
           <Button onClick={() => loadSessions(debouncedSearchTerm)} variant="default">

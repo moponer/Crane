@@ -1616,14 +1616,14 @@ export default function ChatInput({
               <span className="flex items-center gap-2">
                 {isRecording && (
                   <span className="flex items-center gap-1 text-text-secondary">
-                    <span className="inline-block w-2 h-2 bg-red-500 rounded-full animate-pulse" />
+                    <span className="inline-block w-2 h-2 bg-background-danger rounded-full animate-pulse" />
                     Listening
                   </span>
                 )}
                 {isRecording && isTranscribing && <span className="text-text-secondary">•</span>}
                 {isTranscribing && (
-                  <span className="flex items-center gap-1 text-blue-500">
-                    <span className="inline-block w-2 h-2 bg-blue-500 rounded-full animate-pulse" />
+                  <span className="flex items-center gap-1 text-text-info">
+                    <span className="inline-block w-2 h-2 bg-background-info rounded-full animate-pulse" />
                     Transcribing
                   </span>
                 )}
@@ -1643,7 +1643,7 @@ export default function ChatInput({
                 <img
                   src={img.dataUrl}
                   alt={`Pasted image ${img.id}`}
-                  className={`w-full h-full object-cover rounded border ${img.error ? 'border-red-500' : 'border-border-primary'}`}
+                  className={`w-full h-full object-cover rounded border ${img.error ? 'border-border-danger' : 'border-border-primary'}`}
                 />
               )}
               {img.isLoading && (
@@ -1684,7 +1684,7 @@ export default function ChatInput({
                     <img
                       src={file.dataUrl}
                       alt={file.name}
-                      className={`w-full h-full object-cover rounded border ${file.error ? 'border-red-500' : 'border-border-primary'}`}
+                      className={`w-full h-full object-cover rounded border ${file.error ? 'border-border-danger' : 'border-border-primary'}`}
                     />
                   )}
                   {file.isLoading && (
@@ -1882,7 +1882,7 @@ export default function ChatInput({
                 className={cn(
                   'transition-colors',
                   isRecording
-                    ? 'text-red-500 hover:text-red-600'
+                    ? 'text-text-danger hover:text-text-danger'
                     : 'text-text-primary/70 hover:text-text-primary',
                   isTranscribing && 'animate-pulse',
                   !isEnabled && 'opacity-50 cursor-not-allowed'
@@ -1930,7 +1930,7 @@ export default function ChatInput({
                   aria-label={intl.formatMessage(i18n.send)}
                   onClick={onFormSubmit}
                   className={cn(
-                    'bg-background-info text-white shadow-xs',
+                    'bg-background-info text-text-on-overlay shadow-xs',
                     isSubmitButtonDisabled
                       ? 'opacity-60 cursor-not-allowed'
                       : 'hover:bg-background-info/90 hover:cursor-pointer'

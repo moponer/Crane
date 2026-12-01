@@ -220,7 +220,7 @@ const ParameterInputModal: React.FC<ParameterInputModalProps> = ({
                     className="block text-md font-medium text-text-primary mb-2"
                   >
                     {param.description || param.key}
-                    {needsUserValue(param) && <span className="text-red-500 ml-1">*</span>}
+                    {needsUserValue(param) && <span className="text-text-danger ml-1">*</span>}
                   </label>
 
                   {param.input_type === 'select' && param.options ? (
@@ -230,7 +230,7 @@ const ParameterInputModal: React.FC<ParameterInputModalProps> = ({
                       onChange={(e) => handleChange(param.key, e.target.value)}
                       className={`w-full p-3 border rounded-lg bg-background-secondary text-text-primary focus:outline-none focus:ring-2 ${
                         validationErrors[param.key]
-                          ? 'border-red-500 focus:ring-red-500'
+                          ? 'border-border-danger focus:ring-ring-danger'
                           : 'border-border-primary focus:ring-border-secondary'
                       }`}
                     >
@@ -248,7 +248,7 @@ const ParameterInputModal: React.FC<ParameterInputModalProps> = ({
                       onChange={(e) => handleChange(param.key, e.target.value)}
                       className={`w-full p-3 border rounded-lg bg-background-secondary text-text-primary focus:outline-none focus:ring-2 ${
                         validationErrors[param.key]
-                          ? 'border-red-500 focus:ring-red-500'
+                          ? 'border-border-danger focus:ring-ring-danger'
                           : 'border-border-primary focus:ring-border-secondary'
                       }`}
                     >
@@ -264,7 +264,7 @@ const ParameterInputModal: React.FC<ParameterInputModalProps> = ({
                       onChange={(e) => handleChange(param.key, e.target.value)}
                       className={`w-full p-3 border rounded-lg bg-background-secondary text-text-primary focus:outline-none focus:ring-2 ${
                         validationErrors[param.key]
-                          ? 'border-red-500 focus:ring-red-500'
+                          ? 'border-border-danger focus:ring-ring-danger'
                           : 'border-border-primary focus:ring-border-secondary'
                       }`}
                       placeholder={
@@ -274,7 +274,7 @@ const ParameterInputModal: React.FC<ParameterInputModalProps> = ({
                   )}
 
                   {validationErrors[param.key] && (
-                    <p className="text-red-500 text-sm mt-1">{validationErrors[param.key]}</p>
+                    <p className="text-text-danger text-sm mt-1">{validationErrors[param.key]}</p>
                   )}
                 </div>
               ))}

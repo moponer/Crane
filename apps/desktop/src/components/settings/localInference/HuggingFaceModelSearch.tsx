@@ -322,9 +322,9 @@ export const HuggingFaceModelSearch = ({
                           key={variant.downloadId}
                           className={`flex items-center justify-between py-2 px-2 rounded ${
                             isDownloaded
-                              ? 'bg-green-500/5 border border-green-500/20'
+                              ? 'bg-background-success/5 border border-border-success/40'
                               : isRecommended
-                                ? 'bg-blue-500/5 border border-blue-500/20'
+                                ? 'bg-background-info/5 border border-border-info/40'
                                 : 'hover:bg-background-secondary'
                           }`}
                         >
@@ -340,7 +340,7 @@ export const HuggingFaceModelSearch = ({
                                 {formatBytes(variant.sizeBytes)}
                               </span>
                               {isRecommended && !isDownloaded && (
-                                <span className="inline-flex items-center gap-1 text-xs bg-blue-500 text-white px-1.5 py-0.5 rounded">
+                                <span className="inline-flex items-center gap-1 text-xs bg-background-info text-text-on-overlay px-1.5 py-0.5 rounded">
                                   <Star className="w-3 h-3" />
                                   {intl.formatMessage(i18n.recommended)}
                                 </span>
@@ -350,13 +350,13 @@ export const HuggingFaceModelSearch = ({
                               <span className="text-xs text-text-secondary">{variant.description}</span>
                             )}
                             {!isSupported && variant.unsupportedReason && (
-                              <span className="inline-flex items-center gap-1 text-xs text-amber-500">
+                              <span className="inline-flex items-center gap-1 text-xs text-text-warning">
                                 <AlertTriangle className="w-3 h-3" />
                                 {variant.unsupportedReason}
                               </span>
                             )}
                             {tooLarge && !isDownloaded && (
-                              <span className="inline-flex items-center gap-1 text-xs text-amber-500">
+                              <span className="inline-flex items-center gap-1 text-xs text-text-warning">
                                 <AlertTriangle className="w-3 h-3" />
                                 {intl.formatMessage(i18n.tooLarge, {
                                   size: formatBytes(variant.sizeBytes),
