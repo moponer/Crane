@@ -382,6 +382,7 @@ impl PromptInjectionScanner {
             .filter(|m| {
                 crate::conversation::effective_role(m) == crate::conversation::EffectiveRole::User
                     && !m.is_turn_context()
+                    && !m.is_subdir_hints()
             })
             .take(limit)
             .map(|m| {

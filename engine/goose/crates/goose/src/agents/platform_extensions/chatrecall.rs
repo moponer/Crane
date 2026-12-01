@@ -52,7 +52,7 @@ fn format_agent_visible_excerpt(conversation: &Conversation) -> Option<(usize, S
     let messages: Vec<_> = conversation
         .agent_visible_messages()
         .into_iter()
-        .filter(|message| !message.is_turn_context())
+        .filter(|message| !message.is_turn_context() && !message.is_subdir_hints())
         .collect();
     let total = messages.len();
     if total == 0 {

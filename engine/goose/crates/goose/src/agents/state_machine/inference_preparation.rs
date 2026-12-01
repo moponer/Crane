@@ -57,8 +57,14 @@ impl InferenceRequestPreparer<Session> for GooseInferenceRequestPreparer<'_> {
         }
         let tools =
             crate::agents::reply_parts::prepare_inference_tools(input.tools, code_execution_mode);
+        // Subdirectory hints ride as a trailing message instead of prompt
+        // extras so new hint directories never invalidate the prefix cache.
+        let (prompt_parts, hint_parts) =
+            crate::agents::state_machine::ops_subdirectory_hints::split_subdir_hint_parts(
+                input.prompt_parts,
+            );
         let system_prompt =
-            PromptManager::new().build_system_prompt(session, input.prompt_parts, goose_mode)?;
+            PromptManager::new().build_system_prompt(session, prompt_parts, goose_mode)?;
         let turn = messages_since_kickoff(conversation)?;
         let turn_start = turn
             .first()
@@ -71,15 +77,18 @@ impl InferenceRequestPreparer<Session> for GooseInferenceRequestPreparer<'_> {
             .find(|message| message.is_turn_context())
             .map(Message::as_concat_text);
         let context_limit = Some(self.context_limit);
-        let additional_messages = crate::agents::moim::turn_context_event(
+        let turn_context_event = crate::agents::moim::turn_context_event(
             &session.working_dir,
             context_limit,
             input.moim_parts,
             turn_start,
         )
-        .filter(|event| Some(event.as_concat_text()) != last)
-        .into_iter()
-        .collect();
+        .filter(|event| Some(event.as_concat_text()) != last);
+        let additional_messages =
+            crate::agents::state_machine::ops_subdirectory_hints::subdir_hints_event(&hint_parts)
+                .into_iter()
+                .chain(turn_context_event)
+                .collect();
         Ok(PreparedInferenceRequest {
             system_prompt,
             tools,

@@ -1962,16 +1962,16 @@ fn messages_to_prompt(messages: &[Message], handoff_memo: Option<String>) -> Vec
 }
 
 fn last_user_message_index(messages: &[Message]) -> Option<usize> {
-    messages
-        .iter()
-        .rposition(|m| m.role == Role::User && m.is_agent_visible() && !m.is_turn_context())
+    messages.iter().rposition(|m| {
+        m.role == Role::User && m.is_agent_visible() && !m.is_turn_context() && !m.is_subdir_hints()
+    })
 }
 
 fn has_handoff_context(messages: &[Message]) -> bool {
     last_user_message_index(messages).is_some_and(|last_user_index| {
         messages[..last_user_index]
             .iter()
-            .any(|m| m.is_agent_visible() && !m.is_turn_context())
+            .any(|m| m.is_agent_visible() && !m.is_turn_context() && !m.is_subdir_hints())
     })
 }
 

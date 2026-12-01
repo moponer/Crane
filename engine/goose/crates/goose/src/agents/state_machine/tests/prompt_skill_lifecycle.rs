@@ -27,8 +27,12 @@ async fn prompt_and_skill_lifecycle() -> Result<()> {
     api.on("result: 1").reply("nested work complete");
     pipeline.run(["work in nested"]).await?;
     let calls = api.calls();
-    assert!(!calls[calls.len() - 2].system_contains("NESTED_PROJECT_INSTRUCTION"));
-    assert!(calls[calls.len() - 1].system_contains("NESTED_PROJECT_INSTRUCTION"));
+    assert!(!calls[calls.len() - 2].input_contains("NESTED_PROJECT_INSTRUCTION"));
+    // Subdirectory hints ride as a trailing message instead of system-prompt
+    // extras, so discovering a new hint directory never invalidates the
+    // request prefix.
+    assert!(!calls[calls.len() - 1].system_contains("NESTED_PROJECT_INSTRUCTION"));
+    assert!(calls[calls.len() - 1].input_contains("NESTED_PROJECT_INSTRUCTION"));
 
     api.on("Please summarize the conversation history")
         .reply("summary");
@@ -37,7 +41,10 @@ async fn prompt_and_skill_lifecycle() -> Result<()> {
     pipeline.run(["after compaction"]).await?;
     let after_compaction = api.calls().pop().unwrap();
     assert!(after_compaction.system_contains("ROOT_PROJECT_INSTRUCTION"));
+    // Compaction summarizes the hint message away with the rest of the
+    // turn's tool traffic.
     assert!(!after_compaction.system_contains("NESTED_PROJECT_INSTRUCTION"));
+    assert!(!after_compaction.input_contains("NESTED_PROJECT_INSTRUCTION"));
 
     let skill_dir = pipeline.working_dir().join(".agents/skills/review");
     std::fs::create_dir_all(&skill_dir)?;

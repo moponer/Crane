@@ -202,7 +202,9 @@ impl AdversaryInspector {
         messages
             .iter()
             .rev()
-            .filter(|m| m.role == rmcp::model::Role::User && !m.is_turn_context())
+            .filter(|m| {
+                m.role == rmcp::model::Role::User && !m.is_turn_context() && !m.is_subdir_hints()
+            })
             .filter_map(|m| {
                 let text: String = m
                     .content
@@ -228,7 +230,10 @@ impl AdversaryInspector {
 
     fn extract_original_task(messages: &[Message]) -> String {
         for msg in messages {
-            if msg.role == rmcp::model::Role::User && !msg.is_turn_context() {
+            if msg.role == rmcp::model::Role::User
+                && !msg.is_turn_context()
+                && !msg.is_subdir_hints()
+            {
                 let text: String = msg
                     .content
                     .iter()

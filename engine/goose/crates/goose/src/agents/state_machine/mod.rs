@@ -21,7 +21,7 @@ mod ops_skills;
 mod ops_status;
 mod ops_stop_hook;
 mod ops_subagent;
-mod ops_subdirectory_hints;
+pub(crate) mod ops_subdirectory_hints;
 mod ops_thinking_recovery;
 mod ops_tool_pair_compaction;
 mod ops_toolcalling;

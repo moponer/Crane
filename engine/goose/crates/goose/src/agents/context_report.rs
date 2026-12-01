@@ -154,9 +154,13 @@ impl StateMachineServices {
         }
         let tools =
             crate::agents::reply_parts::prepare_inference_tools(input.tools, code_execution_active);
+        let (prompt_parts, hint_parts) =
+            crate::agents::state_machine::ops_subdirectory_hints::split_subdir_hint_parts(
+                input.prompt_parts,
+            );
         let prompt = PromptManager::new().build_system_prompt_parts(
             &session,
-            input.prompt_parts,
+            prompt_parts,
             session.goose_mode,
         )?;
         let turn_context = crate::agents::moim::turn_context_event(
@@ -173,8 +177,13 @@ impl StateMachineServices {
         }
 
         let mut messages = next_request_messages(&persisted);
-        // The prompt that will follow is unknown, but the turn-context event
-        // appended after it is not.
+        // The prompt that will follow is unknown, but the events appended
+        // after it are not.
+        if let Some(hint_event) =
+            crate::agents::state_machine::ops_subdirectory_hints::subdir_hints_event(&hint_parts)
+        {
+            messages.push(hint_event);
+        }
         messages.extend(turn_context);
         let messages = Conversation::new_unvalidated(messages);
         let request_messages = merge_consecutive_messages_for_request(messages.messages().clone());
@@ -413,6 +422,7 @@ fn message_text(message: &Message) -> String {
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 enum MessageKind {
+    SubdirHints,
     TurnContext,
     CompactionSummary,
     User,
@@ -423,7 +433,9 @@ enum MessageKind {
 
 impl MessageKind {
     fn classify(message: &Message) -> Self {
-        if message.is_turn_context() {
+        if message.is_subdir_hints() {
+            MessageKind::SubdirHints
+        } else if message.is_turn_context() {
             MessageKind::TurnContext
         } else if crate::context_mgmt::is_compaction_summary(message) {
             MessageKind::CompactionSummary
@@ -448,6 +460,7 @@ impl MessageKind {
 
     fn category(self) -> ContextCategory {
         match self {
+            MessageKind::SubdirHints => ContextCategory::AdditionalInstructions,
             MessageKind::TurnContext => ContextCategory::TurnContext,
             MessageKind::CompactionSummary => ContextCategory::CompactionSummary,
             _ => ContextCategory::Messages,
@@ -456,6 +469,7 @@ impl MessageKind {
 
     fn label(self) -> &'static str {
         match self {
+            MessageKind::SubdirHints => "Subdirectory hints",
             MessageKind::TurnContext => "Turn context",
             MessageKind::CompactionSummary => "Conversation summary",
             MessageKind::User => "User messages",

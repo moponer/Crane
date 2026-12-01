@@ -48,18 +48,21 @@
   extras key 去重；新增 3 个单测。块结构变化见补丁 0014。
 - 预期：本仓库系统提示词 14,481 → ~8,200 tokens（估算）。
 
-## 3. 子目录 hints 移到消息尾部（P1，缓存正确性）
+## 3. 子目录 hints 移到消息尾部（P1，缓存正确性）✅ 已实施（补丁 0015）
 
 - 现状：子目录 hints 在 system prompt extras 里（`ops_subdirectory_hints.rs:20-40`），
   每新增一段，其后所有内容（含全部历史）缓存失效。
-- 改法（两步走，先 2 后 3，2 落地后 3 的收益变小但仍值得）：
-  - 方案 A：`prompt_parts` 改为产出尾部消息（参照 turn-context 的做法，
-    `inference_preparation.rs:74-82`），作为 agent-only user message 追加在请求末尾；
-    历史里的旧块不再被改写，前缀天然稳定。
-  - 需同步改 `context_report.rs` 的分类（`extra_descriptor` 的 `subdir_hints:*` 分支移到
-    MessageKind 分类）与 Xray 前端文案。
-- 风险：注入在尾部会降低模型对 hints 的遵从度（离当前推理点更近其实更好，属可接受）；
-  需要一条端到端测试确认 hints 出现在请求且在 system prompt 中不再出现。
+- **实施**：`MessageMetadata` 新增 `subdir_hints` 标记；`inference_preparation.rs`
+  把 `subdir_hints:*` parts 从 system prompt 拆出，渲染为尾部 agent-only user 消息
+  （排在 turn-context 之前）；去重来源改为会话历史中的 hint 消息；8 处
+  turn-context 排除站点同步覆盖；Xray 新增 SubdirHints 消息分类
+  （归入 AdditionalInstructions，前端无需改动）。
+- 效果：**发现新 hint 目录从机制上不再改写 system prompt**，前缀缓存只在
+  hints 文件本身被编辑时（R3，每请求重读所致）才失效。
+- 已知等价行为：compaction 后 hint 消息随历史一起被摘要（旧设计同样如此），
+  再次触碰目录时重新发射。
+- 测试：`prompt_skill_lifecycle` 断言更新为「hint 出现在请求 input、不出现在
+  system prompt」；新增 6 个单元测试；全量 lib 对照基线无新增失败。
 
 ## 4. 记忆预算单位修正（P2，一小时）✅ 已实施（补丁 0014）
 

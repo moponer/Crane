@@ -25,6 +25,26 @@ pub fn get_context_filenames() -> Vec<String> {
         })
 }
 
+pub const SUBDIR_HINTS_HEADING_PREFIX: &str = "### Subdirectory Hints (";
+
+/// Formats one hint block for a directory. The heading is shared with
+/// [`parse_subdir_hint_dirs`] so emitted coverage can be read back from the
+/// conversation.
+pub fn format_subdir_hint_block(directory: &Path, content: &str) -> String {
+    format!("{SUBDIR_HINTS_HEADING_PREFIX}{})\n{}", directory.display(), content)
+}
+
+/// Reads back the directories covered by previously emitted hint blocks.
+pub fn parse_subdir_hint_dirs(text: &str) -> Vec<PathBuf> {
+    text.lines()
+        .filter_map(|line| {
+            line.strip_prefix(SUBDIR_HINTS_HEADING_PREFIX)
+                .and_then(|rest| rest.strip_suffix(')'))
+                .map(PathBuf::from)
+        })
+        .collect()
+}
+
 #[derive(Default)]
 pub struct SubdirectoryHintTracker {
     loaded_dirs: HashSet<PathBuf>,
@@ -125,11 +145,7 @@ impl SubdirectoryHintTracker {
                     let key = format!("subdir_hints:{}", hint_dir.display());
                     results.push((
                         key,
-                        format!(
-                            "### Subdirectory Hints ({})\n{}",
-                            hint_dir.display(),
-                            content
-                        ),
+                        format_subdir_hint_block(&hint_dir, &content),
                     ));
                 }
             }
@@ -954,6 +970,29 @@ End of hints"#;
         tracker.record_tool_arguments(&Some(args), &project_root);
 
         assert!(tracker.load_new_hints(&project_root).is_empty());
+    }
+
+    #[test]
+    fn subdir_hint_block_dir_roundtrip() {
+        let block = format_subdir_hint_block(Path::new(r"C:\wd\common"), "shared hints");
+        assert!(block.starts_with("### Subdirectory Hints (C:\\wd\\common)\n"));
+        assert_eq!(
+            parse_subdir_hint_dirs(&block),
+            vec![PathBuf::from(r"C:\wd\common")]
+        );
+        // Multiple blocks in one message all read back.
+        let joined = format!(
+            "{}\n\n{}",
+            block,
+            format_subdir_hint_block(Path::new(r"C:\wd\sub"), "more hints")
+        );
+        assert_eq!(
+            parse_subdir_hint_dirs(&joined),
+            vec![
+                PathBuf::from(r"C:\wd\common"),
+                PathBuf::from(r"C:\wd\sub"),
+            ]
+        );
     }
 
     #[test]

@@ -130,6 +130,7 @@ fn original_kickoff_index(conversation: &Conversation) -> Option<usize> {
             && !message.is_tool_response()
             && !message.metadata.steer
             && !message.is_turn_context()
+            && !message.is_subdir_hints()
     };
     messages
         .iter()
@@ -151,6 +152,7 @@ fn turn_goal(messages: &[Message]) -> (String, bool) {
                 && message.role == Role::User
                 && !message.is_tool_response()
                 && !message.is_turn_context()
+                && !message.is_subdir_hints()
                 && message.is_agent_visible()
         })
         .flat_map(|(_, message)| &message.content)

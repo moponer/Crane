@@ -157,6 +157,13 @@ impl<'a> ChatHistorySearch<'a> {
                 END,
                 0
             ) = 0
+            AND COALESCE(
+                CASE
+                    WHEN json_valid(m.metadata_json)
+                    THEN json_extract(m.metadata_json, '$.subdirHints')
+                END,
+                0
+            ) = 0
             AND EXISTS (
                 SELECT 1 FROM json_each(m.content_json) AS content
                 WHERE json_extract(content.value, '$.type') = 'text'
@@ -284,6 +291,13 @@ impl<'a> ChatHistorySearch<'a> {
                     CASE
                         WHEN json_valid(m.metadata_json)
                         THEN json_extract(m.metadata_json, '$.turnContext')
+                    END,
+                    0
+                ) = 0
+                AND COALESCE(
+                    CASE
+                        WHEN json_valid(m.metadata_json)
+                        THEN json_extract(m.metadata_json, '$.subdirHints')
                     END,
                     0
                 ) = 0
