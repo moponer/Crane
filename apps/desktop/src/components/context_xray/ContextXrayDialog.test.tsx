@@ -49,6 +49,8 @@ function renderDialog() {
     onOpenChange: vi.fn(),
     sessionId: 'session-1',
     totalTokens: 1_750,
+    autoCompactThreshold: null as number | null,
+    autoCompactTokenLimit: null as number | null,
     onCompact: vi.fn(),
     compactDisabled: false,
   };
@@ -103,6 +105,27 @@ describe('ContextXrayDialog', () => {
     expect(screen.queryByText('1.8k')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
     await waitFor(() => expect(screen.getByText('1.8k')).toBeInTheDocument());
+  });
+
+  it('shows remaining headroom and the auto-compaction point', async () => {
+    getContextReport.mockResolvedValue(report);
+    const { rerender } = renderDialog();
+
+    await waitFor(() => expect(screen.getByText('1.8k')).toBeInTheDocument());
+    expect(screen.getByText('Remaining')).toBeInTheDocument();
+    expect(screen.getByText('198k tokens · 99% of the window')).toBeInTheDocument();
+    // Default 0.8 threshold when no override is provided.
+    expect(screen.getByText('Auto-compact at 160k tokens')).toBeInTheDocument();
+    expect(screen.getByText('158k tokens before auto-compaction')).toBeInTheDocument();
+
+    rerender({ autoCompactThreshold: 0.5, autoCompactTokenLimit: 150_000 });
+    expect(screen.getByText('Auto-compact at 100k tokens')).toBeInTheDocument();
+    expect(screen.getByText('98k tokens before auto-compaction')).toBeInTheDocument();
+
+    // A configured token limit below the percentage threshold wins.
+    rerender({ autoCompactThreshold: 0.9, autoCompactTokenLimit: 50_000 });
+    expect(screen.getByText('Auto-compact at 50k tokens')).toBeInTheDocument();
+    expect(screen.getByText('48k tokens before auto-compaction')).toBeInTheDocument();
   });
 
   it('drops the previous report when the session changes', async () => {

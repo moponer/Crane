@@ -22,7 +22,7 @@
 
 | 层 | 现状 | 缺口 |
 |---|---|---|
-| 短期 | 自动压缩、手动 `/compact`、Context Xray 齐全；阈值 0、Compact 联动、provider 自管隐藏已修 | Xray 无 memory 分类；无 `GOOSE_CONTEXT_LIMIT` 设置；压缩点无分隔标记 |
+| 短期 | 自动压缩、手动 `/compact`、Context Xray 齐全；阈值 0、Compact 联动、provider 自管隐藏已修；Xray 已显示剩余词元与自动压缩阈值 | Xray 无 memory 分类；无 `GOOSE_CONTEXT_LIMIT` 设置；压缩点无分隔标记 |
 | 长期 | goose `memory` 扩展与 `chatrecall` 编进引擎（`chat-recall` 在 build features），`.crane/memory` 与全局 `%APPDATA%\Crane\crane\config\memory` 已随补丁 0008 落地，产物哈希与 lock 一致 | 两者默认关闭；无管理 UI；本地记忆不注入系统提示；无去重/冲突/过期；chatrecall 无入口 |
 | 经验 | 工作流 / 技能 / 提示词可用，`.cranehints` / `.crane/skills` 已支持，项目提示目录跟随当前会话，会话可保存为工作流，全局提示 / AGENTS.md 已可编辑 | 暂无 P1 缺口 |
 
@@ -126,7 +126,7 @@
 - 引擎补丁：系统提示注入 global + 当前项目画像常驻块（带 token 预算与来源标签）。
 - `memory_search` / `memory_get` 工具：对齐 MCP `server-memory` 的工具语义（实体/关系/观察或简化事实），零 embedding，关键词 + 三因子排序。
 - 自动总结回写（stop hook / 定时 recipe 调 `remember_memory`），默认关闭、显式开启。
-- Xray 增加 memory 分类与压缩阈值/剩余 token；压缩点加消息分隔标记；`GOOSE_CONTEXT_LIMIT` 设置项。
+- Xray 剩余词元与自动压缩阈值已完成：阈值 = `min(上下文上限 × GOOSE_AUTO_COMPACT_THRESHOLD（默认 0.8）, GOOSE_AUTO_COMPACT_TOKEN_LIMIT）`，前端只做展示推断；仍需 memory 分类、压缩点消息分隔标记、`GOOSE_CONTEXT_LIMIT` 设置项。
 - 记忆体检：基础版已完成重复/空分类/过短条目/明确正反断言冲突/过期检测；过期依赖 `.crane-memory-meta.json` 旁路索引，记录首次见到条目的时间，默认 30 天，可在设置页调整，不改动 goose 记忆文件。
 
 ### P3 — 可选高阶后端（不在默认链路）

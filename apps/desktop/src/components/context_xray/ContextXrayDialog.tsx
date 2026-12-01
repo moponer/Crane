@@ -53,6 +53,22 @@ const i18n = defineMessages({
     defaultMessage:
       'Past the auto-compaction threshold: the conversation is compacted before the next request is sent.',
   },
+  remaining: {
+    id: 'contextXray.remaining',
+    defaultMessage: 'Remaining',
+  },
+  remainingValue: {
+    id: 'contextXray.remainingValue',
+    defaultMessage: '{tokens} tokens · {percent} of the window',
+  },
+  autoCompactAt: {
+    id: 'contextXray.autoCompactAt',
+    defaultMessage: 'Auto-compact at {tokens} tokens',
+  },
+  beforeAutoCompact: {
+    id: 'contextXray.beforeAutoCompact',
+    defaultMessage: '{tokens} tokens before auto-compaction',
+  },
 });
 
 function ReportSkeleton() {
@@ -78,6 +94,8 @@ interface ContextXrayDialogProps {
   sessionId: string;
   /** Live session total; a change while open means a turn finished, so the report is refetched. */
   totalTokens: number;
+  autoCompactThreshold?: number | null;
+  autoCompactTokenLimit?: number | null;
   onCompact: () => void;
   compactDisabled: boolean;
 }
@@ -87,6 +105,8 @@ export function ContextXrayDialog({
   onOpenChange,
   sessionId,
   totalTokens,
+  autoCompactThreshold,
+  autoCompactTokenLimit,
   onCompact,
   compactDisabled,
 }: ContextXrayDialogProps) {
@@ -131,6 +151,26 @@ export function ContextXrayDialog({
   };
 
   const contextLimit = report?.model.contextLimit ?? 0;
+  const usedTokens = report?.totalTokens ?? 0;
+  const remainingTokens = Math.max(0, contextLimit - usedTokens);
+  const thresholdPercent =
+    typeof autoCompactThreshold === 'number' &&
+    autoCompactThreshold > 0 &&
+    autoCompactThreshold <= 1
+      ? autoCompactThreshold
+      : 0.8;
+  const thresholdCandidates: number[] = [];
+  if (contextLimit > 0) thresholdCandidates.push(contextLimit * thresholdPercent);
+  if (
+    typeof autoCompactTokenLimit === 'number' &&
+    Number.isFinite(autoCompactTokenLimit) &&
+    autoCompactTokenLimit > 0
+  ) {
+    thresholdCandidates.push(autoCompactTokenLimit);
+  }
+  const autoCompactAt = thresholdCandidates.length > 0 ? Math.min(...thresholdCandidates) : 0;
+  const beforeAutoCompact =
+    autoCompactAt > 0 ? Math.max(0, autoCompactAt - usedTokens) : null;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -193,6 +233,33 @@ export function ContextXrayDialog({
                       percent: formatPercent(report.totalTokens, contextLimit),
                     })}
                   </div>
+                </div>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <div className="rounded-md border border-border-primary p-2.5">
+                    <div className="text-xs text-text-secondary">
+                      {intl.formatMessage(i18n.remaining)}
+                    </div>
+                    <div className="mt-1 text-sm font-medium text-text-primary">
+                      {intl.formatMessage(i18n.remainingValue, {
+                        tokens: formatTokenCount(remainingTokens),
+                        percent: formatPercent(remainingTokens, contextLimit),
+                      })}
+                    </div>
+                  </div>
+                  {beforeAutoCompact !== null && (
+                    <div className="rounded-md border border-border-primary p-2.5">
+                      <div className="text-xs text-text-secondary">
+                        {intl.formatMessage(i18n.autoCompactAt, {
+                          tokens: formatTokenCount(autoCompactAt),
+                        })}
+                      </div>
+                      <div className="mt-1 text-sm font-medium text-text-primary">
+                        {intl.formatMessage(i18n.beforeAutoCompact, {
+                          tokens: formatTokenCount(beforeAutoCompact),
+                        })}
+                      </div>
+                    </div>
+                  )}
                 </div>
                 {report.autoCompactionPending && (
                   <p className="text-sm text-orange-500">

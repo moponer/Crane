@@ -311,6 +311,37 @@ export default function ChatInput({
     };
   }, [readConfig]);
 
+  // Auto-compaction settings are owned by the engine; surface them in the context
+  // inspector so the remaining headroom before an automatic compaction is visible.
+  const [autoCompactThreshold, setAutoCompactThreshold] = useState<number | null>(null);
+  const [autoCompactTokenLimit, setAutoCompactTokenLimit] = useState<number | null>(null);
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      readConfig('GOOSE_AUTO_COMPACT_THRESHOLD', false),
+      readConfig('GOOSE_AUTO_COMPACT_TOKEN_LIMIT', false),
+    ])
+      .then(([threshold, tokenLimit]) => {
+        if (!active) return;
+        const parsedThreshold = Number(threshold);
+        setAutoCompactThreshold(
+          Number.isFinite(parsedThreshold) && parsedThreshold > 0 && parsedThreshold <= 1
+            ? parsedThreshold
+            : null
+        );
+        const parsedLimit = Number(tokenLimit);
+        setAutoCompactTokenLimit(
+          Number.isFinite(parsedLimit) && parsedLimit > 0 ? parsedLimit : null
+        );
+      })
+      .catch(() => {
+        /* keep the engine defaults */
+      });
+    return () => {
+      active = false;
+    };
+  }, [readConfig]);
+
   // Queue functionality - ephemeral, only exists in memory for this chat instance
   const [queuedMessages, setQueuedMessages] = useState<QueuedMessage[]>([]);
   const queuePausedRef = useRef(false);
@@ -1929,6 +1960,8 @@ export default function ChatInput({
             totalTokens={totalTokens || 0}
             onCompact={() => handleSubmit({ msg: MANUAL_COMPACT_TRIGGER, images: [] })}
             compactDisabled={!totalTokens || isLoading || !slashCommandsEnabled}
+            autoCompactThreshold={autoCompactThreshold}
+            autoCompactTokenLimit={autoCompactTokenLimit}
           />
         )}
         <MentionPopover
