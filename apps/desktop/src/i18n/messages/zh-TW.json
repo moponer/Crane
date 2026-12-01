@@ -5571,17 +5571,23 @@
   "memorySettings.auditEmptyCategory": {
     "defaultMessage": "分類「{category}」為空。"
   },
+  "memorySettings.auditExpiryDays": {
+    "defaultMessage": "過期天數"
+  },
   "memorySettings.auditFailed": {
     "defaultMessage": "記憶體檢查失敗"
   },
   "memorySettings.auditNote": {
-    "defaultMessage": "記憶檔案不記錄時間，因此暫不檢查過期。"
+    "defaultMessage": "過期以首次記錄時間判斷，資料保存在旁路檔案中，不會修改 goose 記憶檔案。"
   },
   "memorySettings.auditRun": {
     "defaultMessage": "執行體檢"
   },
   "memorySettings.auditShortEntry": {
     "defaultMessage": "分類「{category}」有 {count} 筆過短的記憶。"
+  },
+  "memorySettings.auditStaleMemory": {
+    "defaultMessage": "分類「{category}」中有 {count} 筆記錄超過 {days} 天。"
   },
   "memorySettings.auditTitle": {
     "defaultMessage": "記憶體檢查"

@@ -59,6 +59,7 @@ export interface Settings {
   recentModels: RecentModel[];
   showThinking: ShowThinking;
   autoSaveEpisodes: boolean;
+  memoryExpiryDays: number;
 }
 
 export type SettingKey = keyof Settings;
@@ -102,6 +103,7 @@ export const defaultSettings: Settings = {
   recentModels: [],
   showThinking: 'collapsed',
   autoSaveEpisodes: false,
+  memoryExpiryDays: 30,
 };
 
 export function getKeyboardShortcuts(settings: Settings): KeyboardShortcuts {

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { auditMemories } from './memoryAudit';
 import type { MemoryEpisode } from './memoryEpisodes';
 import type { MemoryEntry } from './memoryFiles';
+import { memoryEntryKey, type MemoryMetaFile } from './memoryMeta';
 
 const entry = (id: string, content: string): MemoryEntry => ({ id, content, tags: [] });
 const episode = (id: string, title: string, summary: string): MemoryEpisode => ({
@@ -86,6 +87,29 @@ describe('auditMemories', () => {
       []
     );
     expect(issues).toEqual([]);
+  });
+
+  it('reports entries older than the expiry window', () => {
+    const now = new Date('2026-12-01T00:00:00.000Z');
+    const oldEntry = entry('old', 'uses pnpm');
+    const meta: MemoryMetaFile = {
+      version: 1,
+      entries: {
+        [memoryEntryKey('preferences', oldEntry)]: {
+          createdAt: '2026-10-01T00:00:00.000Z',
+          lastSeenAt: '2026-10-01T00:00:00.000Z',
+        },
+      },
+    };
+    const categories = [{ scope: 'global' as const, category: 'preferences', entries: [oldEntry] }];
+
+    expect(auditMemories(categories, [], { meta: { global: meta }, now })).toMatchObject([
+      { kind: 'staleMemory', category: 'preferences', count: 1, labels: ['preferences'] },
+    ]);
+    expect(
+      auditMemories(categories, [], { meta: { global: meta }, now, expiryDays: 90 })
+    ).toEqual([]);
+    expect(auditMemories(categories, [], { now })).toEqual([]);
   });
 
   it('reports duplicate episodes', () => {

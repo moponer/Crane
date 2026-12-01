@@ -5534,17 +5534,23 @@
   "memorySettings.auditEmptyCategory": {
     "defaultMessage": "Category \"{category}\" is empty."
   },
+  "memorySettings.auditExpiryDays": {
+    "defaultMessage": "Stale after (days)"
+  },
   "memorySettings.auditFailed": {
     "defaultMessage": "Memory check failed"
   },
   "memorySettings.auditNote": {
-    "defaultMessage": "Expiry is not checked because memory files do not store timestamps."
+    "defaultMessage": "Expiry uses first-seen time from a sidecar file; goose memory files are not changed."
   },
   "memorySettings.auditRun": {
     "defaultMessage": "Run check"
   },
   "memorySettings.auditShortEntry": {
     "defaultMessage": "Category \"{category}\" has {count} very short entries."
+  },
+  "memorySettings.auditStaleMemory": {
+    "defaultMessage": "Category \"{category}\" has {count} entries older than {days} days."
   },
   "memorySettings.auditTitle": {
     "defaultMessage": "Memory check"

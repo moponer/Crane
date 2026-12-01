@@ -4,6 +4,7 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { getCraneConfigRoot, MemoryAccess } from './memoryAccess';
 import { parseMemoryFile } from './utils/memoryFiles';
+import { MEMORY_META_FILE, memoryEntryKey } from './utils/memoryMeta';
 
 describe('getCraneConfigRoot', () => {
   it('uses Crane/Crane/crane on Windows', () => {
@@ -74,6 +75,32 @@ describe('MemoryAccess', () => {
     await expect(access.readCategory('..\\evil', 'global')).rejects.toThrow(
       'Memory path escaped its directory'
     );
+  });
+
+  it('stores first-seen metadata in a sidecar file without changing memory files', async () => {
+    const dir = path.join(configRoot, 'config', 'memory');
+    await fs.mkdir(dir, { recursive: true });
+    const raw = '# pref\nuses pnpm\n';
+    await fs.writeFile(path.join(dir, 'preferences.txt'), raw, 'utf8');
+
+    const meta = await access.ensureMeta('global');
+    const key = memoryEntryKey('preferences', { content: 'uses pnpm', tags: ['pref'] });
+    expect(meta.entries[key]).toMatchObject({
+      createdAt: expect.any(String),
+      lastSeenAt: expect.any(String),
+    });
+    expect(await fs.readFile(path.join(dir, MEMORY_META_FILE), 'utf8')).toContain(key);
+    expect(await fs.readFile(path.join(dir, 'preferences.txt'), 'utf8')).toBe(raw);
+    expect((await access.ensureMeta('global')).entries[key].createdAt).toBe(meta.entries[key].createdAt);
+  });
+
+  it('stores local metadata under .crane/memory', async () => {
+    expect(await access.writeCategory('notes', 'local', 'hello world\n', workingDirectory)).toBe(
+      true
+    );
+    await access.ensureMeta('local', workingDirectory);
+    const filePath = path.join(workingDirectory, '.crane', 'memory', MEMORY_META_FILE);
+    expect(await fs.readFile(filePath, 'utf8')).toContain('"version": 1');
   });
 
   it('adds, lists and deletes local episodes in JSONL', async () => {

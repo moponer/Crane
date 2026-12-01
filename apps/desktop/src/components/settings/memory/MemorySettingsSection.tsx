@@ -122,7 +122,16 @@ const i18n = defineMessages({
   },
   auditNote: {
     id: 'memorySettings.auditNote',
-    defaultMessage: 'Expiry is not checked because memory files do not store timestamps.',
+    defaultMessage:
+      'Expiry uses first-seen time from a sidecar file; goose memory files are not changed.',
+  },
+  auditExpiryDays: {
+    id: 'memorySettings.auditExpiryDays',
+    defaultMessage: 'Stale after (days)',
+  },
+  auditStaleMemory: {
+    id: 'memorySettings.auditStaleMemory',
+    defaultMessage: 'Category "{category}" has {count} entries older than {days} days.',
   },
   auditEmptyCategory: {
     id: 'memorySettings.auditEmptyCategory',
@@ -167,12 +176,22 @@ export default function MemorySettingsSection() {
   const [searchResults, setSearchResults] = useState<MemorySearchResult[]>([]);
   const [auditIssues, setAuditIssues] = useState<MemoryAuditIssue[] | null>(null);
   const [auditing, setAuditing] = useState(false);
+  const [expiryDays, setExpiryDays] = useState(30);
+  const [expiryDaysInput, setExpiryDaysInput] = useState('30');
 
   useEffect(() => {
     void (async () => {
       try {
-        const value = await window.electron.getSetting('autoSaveEpisodes');
-        setAutoSaveEpisodes(value === true);
+        const [autoSave, expiry] = await Promise.all([
+          window.electron.getSetting('autoSaveEpisodes'),
+          window.electron.getSetting('memoryExpiryDays'),
+        ]);
+        setAutoSaveEpisodes(autoSave === true);
+        if (typeof expiry === 'number' && Number.isFinite(expiry)) {
+          const days = Math.min(365, Math.max(1, Math.floor(expiry)));
+          setExpiryDays(days);
+          setExpiryDaysInput(String(days));
+        }
       } catch (error) {
         console.error(error);
       }
@@ -191,6 +210,19 @@ export default function MemorySettingsSection() {
     },
     [intl]
   );
+
+  const handleExpiryDaysBlur = useCallback(async () => {
+    const parsed = Number.parseInt(expiryDaysInput, 10);
+    const days = Math.min(365, Math.max(1, Number.isFinite(parsed) ? parsed : 30));
+    setExpiryDays(days);
+    setExpiryDaysInput(String(days));
+    try {
+      await window.electron.setSetting('memoryExpiryDays', days);
+    } catch (error) {
+      console.error(error);
+      toast.error(intl.formatMessage(i18n.auditFailed));
+    }
+  }, [expiryDaysInput, intl]);
 
   const loadSearchData = useCallback(async () => {
     const [globalCategories, localCategories, globalEpisodes, localEpisodes] = await Promise.all([
@@ -243,15 +275,24 @@ export default function MemorySettingsSection() {
   const handleAudit = useCallback(async () => {
     setAuditing(true);
     try {
-      const data = await loadSearchData();
-      setAuditIssues(auditMemories(data.categories, data.episodes));
+      const [data, globalMeta, localMeta] = await Promise.all([
+        loadSearchData(),
+        window.electron.memory.ensureMeta('global'),
+        window.electron.memory.ensureMeta('local'),
+      ]);
+      setAuditIssues(
+        auditMemories(data.categories, data.episodes, {
+          meta: { global: globalMeta, local: localMeta },
+          expiryDays,
+        })
+      );
     } catch (error) {
       console.error(error);
       toast.error(intl.formatMessage(i18n.auditFailed));
     } finally {
       setAuditing(false);
     }
-  }, [loadSearchData, intl]);
+  }, [loadSearchData, expiryDays, intl]);
 
   const describeIssue = useCallback(
     (issue: MemoryAuditIssue) => {
@@ -278,9 +319,15 @@ export default function MemorySettingsSection() {
             first: issue.labels[0] ?? '',
             second: issue.labels[1] ?? '',
           });
+        case 'staleMemory':
+          return intl.formatMessage(i18n.auditStaleMemory, {
+            category: issue.labels[0] ?? '',
+            count: issue.count,
+            days: expiryDays,
+          });
       }
     },
-    [intl]
+    [expiryDays, intl]
   );
 
   const loadCategories = useCallback(async () => {
@@ -515,6 +562,21 @@ export default function MemorySettingsSection() {
         <p className="text-xs text-text-secondary">
           {intl.formatMessage(i18n.auditContradictionNote)}
         </p>
+        <div className="flex items-center gap-2">
+          <label htmlFor="memory-expiry-days" className="text-xs text-text-secondary">
+            {intl.formatMessage(i18n.auditExpiryDays)}
+          </label>
+          <Input
+            id="memory-expiry-days"
+            type="number"
+            min={1}
+            max={365}
+            value={expiryDaysInput}
+            onChange={(event) => setExpiryDaysInput(event.target.value)}
+            onBlur={() => void handleExpiryDaysBlur()}
+            className="w-20"
+          />
+        </div>
         {auditIssues && (
           <div className="space-y-2">
             {auditIssues.length === 0 ? (

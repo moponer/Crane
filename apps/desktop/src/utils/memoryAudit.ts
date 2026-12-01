@@ -1,5 +1,10 @@
 import type { MemoryEpisode } from './memoryEpisodes';
 import type { MemoryEntry } from './memoryFiles';
+import {
+  memoryEntryKey,
+  DEFAULT_MEMORY_EXPIRY_DAYS,
+  type MemoryMetaFile,
+} from './memoryMeta';
 
 export type MemoryAuditScope = 'global' | 'local';
 export type MemoryAuditIssueKind =
@@ -7,7 +12,8 @@ export type MemoryAuditIssueKind =
   | 'duplicateMemory'
   | 'shortEntry'
   | 'duplicateEpisode'
-  | 'contradiction';
+  | 'contradiction'
+  | 'staleMemory';
 
 export interface MemoryAuditCategory {
   scope: MemoryAuditScope;
@@ -27,6 +33,12 @@ export interface MemoryAuditIssue {
   category?: string;
   labels: string[];
   count: number;
+}
+
+export interface MemoryAuditOptions {
+  meta?: Partial<Record<MemoryAuditScope, MemoryMetaFile>>;
+  now?: Date;
+  expiryDays?: number;
 }
 
 function normalize(text: string): string {
@@ -137,7 +149,8 @@ function extractClaims(
 /** Detect simple, explainable hygiene issues without modifying any data. */
 export function auditMemories(
   categories: MemoryAuditCategory[],
-  episodeGroups: MemoryAuditEpisodeGroup[]
+  episodeGroups: MemoryAuditEpisodeGroup[],
+  options: MemoryAuditOptions = {}
 ): MemoryAuditIssue[] {
   const issues: MemoryAuditIssue[] = [];
 
@@ -238,6 +251,31 @@ export function auditMemories(
       labels: [positive.original, negative.original],
       count: 2,
     });
+  }
+
+  if (options.meta) {
+    const expiryDays = Math.max(1, Math.floor(options.expiryDays ?? DEFAULT_MEMORY_EXPIRY_DAYS));
+    const nowMs = (options.now ?? new Date()).getTime();
+    const thresholdMs = expiryDays * 24 * 60 * 60 * 1000;
+    for (const group of categories) {
+      const meta = options.meta[group.scope];
+      if (!meta) continue;
+      const stale = group.entries.filter((entry) => {
+        const record = meta.entries[memoryEntryKey(group.category, entry)];
+        if (!record) return false;
+        const createdAt = Date.parse(record.createdAt);
+        return Number.isFinite(createdAt) && nowMs - createdAt >= thresholdMs;
+      });
+      if (stale.length === 0) continue;
+      issues.push({
+        id: `stale-${group.scope}-${group.category}`,
+        kind: 'staleMemory',
+        scope: group.scope,
+        category: group.category,
+        labels: [group.category],
+        count: stale.length,
+      });
+    }
   }
 
   return issues;

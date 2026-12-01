@@ -2601,6 +2601,14 @@ ipcMain.handle('memory:delete', async (event, category: string, scope: unknown) 
   return memoryAccess.deleteCategory(category, resolvedScope, workingDir);
 });
 
+ipcMain.handle('memory:ensureMeta', async (event, scope: unknown) => {
+  const senderWindow = requireRegularRendererWindow(event);
+  const resolvedScope = parseMemoryScope(scope);
+  const workingDir =
+    resolvedScope === 'local' ? resolveMemoryWorkingDirectory(senderWindow.id) : null;
+  return memoryAccess.ensureMeta(resolvedScope, workingDir);
+});
+
 function isValidEpisode(value: unknown): value is MemoryEpisode {
   if (typeof value !== 'object' || value === null) return false;
   const episode = value as Partial<MemoryEpisode>;

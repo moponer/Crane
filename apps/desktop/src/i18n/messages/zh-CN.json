@@ -5571,17 +5571,23 @@
   "memorySettings.auditEmptyCategory": {
     "defaultMessage": "分类“{category}”为空。"
   },
+  "memorySettings.auditExpiryDays": {
+    "defaultMessage": "过期天数"
+  },
   "memorySettings.auditFailed": {
     "defaultMessage": "记忆体检失败"
   },
   "memorySettings.auditNote": {
-    "defaultMessage": "记忆文件不记录时间，因此暂不检查过期。"
+    "defaultMessage": "过期按首次记录时间判断，数据保存在旁路文件中，不会修改 goose 记忆文件。"
   },
   "memorySettings.auditRun": {
     "defaultMessage": "运行体检"
   },
   "memorySettings.auditShortEntry": {
     "defaultMessage": "分类“{category}”有 {count} 条过短的记忆。"
+  },
+  "memorySettings.auditStaleMemory": {
+    "defaultMessage": "分类“{category}”中有 {count} 条记录超过 {days} 天。"
   },
   "memorySettings.auditTitle": {
     "defaultMessage": "记忆体检"

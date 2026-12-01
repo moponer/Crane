@@ -6,6 +6,14 @@ import {
   serializeEpisodes,
   type MemoryEpisode,
 } from './utils/memoryEpisodes';
+import { parseMemoryFile } from './utils/memoryFiles';
+import {
+  MEMORY_META_FILE,
+  ensureMemoryMeta,
+  parseMemoryMeta,
+  serializeMemoryMeta,
+  type MemoryMetaFile,
+} from './utils/memoryMeta';
 
 export type MemoryScope = 'global' | 'local';
 
@@ -154,6 +162,80 @@ export class MemoryAccess {
       console.error('[MemoryAccess] Failed to delete memory category', error);
       return false;
     }
+  }
+
+  private metaPath(
+    scope: MemoryScope,
+    workingDirectory?: string | null
+  ): { base: string; filePath: string } {
+    const base = baseDir(this.config.configRoot, scope, workingDirectory);
+    const filePath = path.join(base, MEMORY_META_FILE);
+    assertInside(base, filePath);
+    return { base, filePath };
+  }
+
+  private async assertMetaRegularOrMissing(filePath: string): Promise<void> {
+    try {
+      const stat = await fs.lstat(filePath);
+      if (!stat.isFile() || stat.isSymbolicLink()) {
+        throw new Error('Memory metadata path is not a regular file');
+      }
+    } catch (error) {
+      if (!isMissingFile(error)) throw error;
+    }
+  }
+
+  async readMeta(
+    scope: MemoryScope,
+    workingDirectory?: string | null
+  ): Promise<MemoryMetaFile> {
+    const { filePath } = this.metaPath(scope, workingDirectory);
+    await this.assertMetaRegularOrMissing(filePath);
+    try {
+      return parseMemoryMeta(await fs.readFile(filePath, 'utf8'));
+    } catch (error) {
+      if (isMissingFile(error)) return parseMemoryMeta(null);
+      throw error;
+    }
+  }
+
+  async writeMeta(
+    scope: MemoryScope,
+    meta: MemoryMetaFile,
+    workingDirectory?: string | null
+  ): Promise<boolean> {
+    const { base, filePath } = this.metaPath(scope, workingDirectory);
+    try {
+      await this.assertMetaRegularOrMissing(filePath);
+      await fs.mkdir(base, { recursive: true });
+      await fs.writeFile(filePath, serializeMemoryMeta(meta), 'utf8');
+      return true;
+    } catch (error) {
+      console.error('[MemoryAccess] Failed to write memory metadata', error);
+      return false;
+    }
+  }
+
+  /** Record first-seen time for existing entries in a sidecar file. */
+  async ensureMeta(
+    scope: MemoryScope,
+    workingDirectory?: string | null
+  ): Promise<MemoryMetaFile> {
+    const categories = await this.listCategories(scope, workingDirectory);
+    const groups = await Promise.all(
+      categories.map(async (category) => ({
+        category: category.name,
+        entries: parseMemoryFile(
+          (await this.readCategory(category.name, scope, workingDirectory)) ?? ''
+        ),
+      }))
+    );
+    const current = await this.readMeta(scope, workingDirectory);
+    const ensured = ensureMemoryMeta(current, groups, new Date());
+    if (ensured.changed) {
+      await this.writeMeta(scope, ensured.meta, workingDirectory);
+    }
+    return ensured.meta;
   }
 
   private episodesPath(
