@@ -39,12 +39,19 @@ interface ScreenshotControllerOptions {
   getAppUrl: () => URL;
   /** Base `additionalArguments` payload shared by every window (app config etc.). */
   getBaseAdditionalArguments: () => Record<string, unknown>;
+  /** Current UI locale (BCP 47), for native dialogs. */
+  getLocale: () => string;
 }
 
 let options: ScreenshotControllerOptions | null = null;
 let overlays: BrowserWindow[] = [];
 let payloadByWindowId = new Map<number, ScreenshotDisplayPayload>();
 let captureInFlight = false;
+
+/** Native dialogs follow the UI language; the rest of the app covers more locales. */
+function t(zh: string, en: string): string {
+  return (options?.getLocale() ?? 'en').toLowerCase().startsWith('zh') ? zh : en;
+}
 
 /** True when this window is one of our screenshot overlays. */
 export function isScreenshotWindow(window: BrowserWindow): boolean {
@@ -146,9 +153,9 @@ function registerIpc(): void {
       const parent =
         BrowserWindow.fromWebContents(event.sender) ?? BrowserWindow.getFocusedWindow();
       const saveOptions: SaveDialogOptions = {
-        title: 'Save screenshot',
+        title: t('保存截图', 'Save screenshot'),
         defaultPath: path.join(app.getPath('pictures'), `Screenshot_${stamp}.png`),
-        filters: [{ name: 'PNG image', extensions: ['png'] }],
+        filters: [{ name: t('PNG 图片', 'PNG image'), extensions: ['png'] }],
       };
       const result = parent
         ? await dialog.showSaveDialog(parent, saveOptions)
@@ -199,10 +206,16 @@ export async function startScreenshotCapture(): Promise<void> {
     if (status === 'denied' || status === 'restricted') {
       const result = await dialog.showMessageBox({
         type: 'warning',
-        title: 'Screen Recording Permission',
-        message: 'Crane needs screen recording permission to take screenshots.',
-        detail: 'Grant the permission in System Settings → Privacy & Security → Screen Recording, then try again.',
-        buttons: ['Open System Settings', 'Cancel'],
+        title: t('屏幕录制权限', 'Screen Recording Permission'),
+        message: t(
+          'Crane 需要屏幕录制权限才能截图。',
+          'Crane needs screen recording permission to take screenshots.'
+        ),
+        detail: t(
+          '请在系统设置 → 隐私与安全性 → 屏幕录制中授权，然后重试。',
+          'Grant the permission in System Settings → Privacy & Security → Screen Recording, then try again.'
+        ),
+        buttons: [t('打开系统设置', 'Open System Settings'), t('取消', 'Cancel')],
         defaultId: 0,
         cancelId: 1,
       });

@@ -2956,6 +2956,7 @@ async function appMain() {
       ...appConfig,
       GOOSE_LOCALE: getConfiguredGooseLocale(),
     }),
+    getLocale: () => getConfiguredGooseLocale(),
   });
 
   session.defaultSession.webRequest.onBeforeSendHeaders((details, callback) => {
