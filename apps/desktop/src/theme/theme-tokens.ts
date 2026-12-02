@@ -93,8 +93,9 @@ type ColorTokens = Pick<ThemeTokens, ColorTokenKey>;
 // ---------------------------------------------------------------------------
 // Light theme — colors & shadows
 // ---------------------------------------------------------------------------
-// Crane light palette — warm paper neutrals, ink text, Notion blue accent
-// (source: design/prototype.html tokens, originally from the legacy tokens.css).
+// Crane light palette — warm paper neutrals, ink text, TypeScript blue accent
+// (#3178c6, TS logo brand blue; source: design/prototype.html tokens, originally
+// from the legacy tokens.css).
 const lightColorTokens: ColorTokens = {
   // Backgrounds — Notion 浅色：白纸内容 + 暖纸栏架
   '--color-background-primary': '#ffffff',
@@ -102,7 +103,7 @@ const lightColorTokens: ColorTokens = {
   '--color-background-tertiary': '#efefed',
   '--color-background-inverse': '#37352f',
   '--color-background-ghost': 'transparent',
-  '--color-background-info': '#0ea5e9',
+  '--color-background-info': '#3178c6',
   '--color-background-danger': '#e03e3e',
   '--color-background-success': '#0f7b6c',
   '--color-background-warning': '#d9730d',
@@ -114,7 +115,7 @@ const lightColorTokens: ColorTokens = {
   '--color-text-tertiary': '#9b9a97',
   '--color-text-inverse': '#ffffff',
   '--color-text-ghost': '#9b9a97',
-  '--color-text-info': '#0ea5e9',
+  '--color-text-info': '#3178c6',
   '--color-text-danger': '#e03e3e',
   '--color-text-success': '#0f7b6c',
   '--color-text-warning': '#d9730d',
@@ -126,7 +127,7 @@ const lightColorTokens: ColorTokens = {
   '--color-border-tertiary': '#c9c9c7',
   '--color-border-inverse': '#37352f',
   '--color-border-ghost': 'transparent',
-  '--color-border-info': '#0ea5e9',
+  '--color-border-info': '#3178c6',
   '--color-border-danger': '#e03e3e',
   '--color-border-success': '#0f7b6c',
   '--color-border-warning': '#d9730d',
@@ -136,7 +137,7 @@ const lightColorTokens: ColorTokens = {
   '--color-ring-primary': '#dedede',
   '--color-ring-secondary': '#c9c9c7',
   '--color-ring-inverse': '#ffffff',
-  '--color-ring-info': '#0ea5e9',
+  '--color-ring-info': '#3178c6',
   '--color-ring-danger': '#e03e3e',
   '--color-ring-success': '#0f7b6c',
   '--color-ring-warning': '#d9730d',
@@ -152,7 +153,8 @@ const lightColorTokens: ColorTokens = {
 // Dark theme — colors & shadows
 // ---------------------------------------------------------------------------
 // Crane dark palette — ink-black surfaces (chrome darker than content),
-// warm gray text, lighter Notion blue accent (same source as the light palette).
+// warm gray text, emerald accent (#34d399; 浅色用 TS 品牌蓝，深色底上蓝色
+// 不够好看，按用户要求改为绿色强调).
 const darkColorTokens: ColorTokens = {
   // Backgrounds — Notion 深色：内容 #191919，栏架略亮 #202020
   '--color-background-primary': '#191919',
@@ -160,7 +162,7 @@ const darkColorTokens: ColorTokens = {
   '--color-background-tertiary': '#2f2f2f',
   '--color-background-inverse': '#e6e6e5',
   '--color-background-ghost': 'transparent',
-  '--color-background-info': '#38bdf8',
+  '--color-background-info': '#34d399',
   '--color-background-danger': '#ff7369',
   '--color-background-success': '#5aa974',
   '--color-background-warning': '#cfae44',
@@ -172,7 +174,7 @@ const darkColorTokens: ColorTokens = {
   '--color-text-tertiary': '#6f6f6f',
   '--color-text-inverse': '#191919',
   '--color-text-ghost': '#6f6f6f',
-  '--color-text-info': '#38bdf8',
+  '--color-text-info': '#34d399',
   '--color-text-danger': '#ff7369',
   '--color-text-success': '#5aa974',
   '--color-text-warning': '#cfae44',
@@ -184,7 +186,7 @@ const darkColorTokens: ColorTokens = {
   '--color-border-tertiary': '#444444',
   '--color-border-inverse': '#e6e6e5',
   '--color-border-ghost': 'transparent',
-  '--color-border-info': '#38bdf8',
+  '--color-border-info': '#34d399',
   '--color-border-danger': '#ff7369',
   '--color-border-success': '#5aa974',
   '--color-border-warning': '#cfae44',
@@ -194,7 +196,7 @@ const darkColorTokens: ColorTokens = {
   '--color-ring-primary': '#373737',
   '--color-ring-secondary': '#2a2a2a',
   '--color-ring-inverse': '#191919',
-  '--color-ring-info': '#38bdf8',
+  '--color-ring-info': '#34d399',
   '--color-ring-danger': '#ff7369',
   '--color-ring-success': '#5aa974',
   '--color-ring-warning': '#cfae44',
@@ -260,11 +262,18 @@ export function buildMcpHostStyles(themeId: ThemeId = 'light'): McpUiHostStyles 
 }
 
 /**
- * Resolve the current theme id from localStorage / system preference.
- * Best-effort pre-paint resolution; the authoritative preference lives in the
- * Electron settings store and is applied by ThemeContext once loaded.
+ * Resolve the current theme id for the pre-paint token pass.
+ * 优先走同步 IPC 读 settings.json（与 boot-theme.js / ThemeContext 同源），
+ * 避免 localStorage 里残留的旧主题键与 Electron 设置不一致时，
+ * 首帧 token 与最终主题不同、界面出现深浅跳变。
  */
 export function getResolvedTheme(): ThemeId {
+  try {
+    const bootTheme = window.appConfig?.get?.('BOOT_THEME');
+    if (bootTheme === 'light' || bootTheme === 'dark') return bootTheme;
+  } catch {
+    // fall through to local heuristics
+  }
   const useSystem = localStorage.getItem('use_system_theme') !== 'false';
   if (useSystem) {
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
