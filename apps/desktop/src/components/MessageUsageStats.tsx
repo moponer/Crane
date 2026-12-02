@@ -288,7 +288,7 @@ export default function MessageUsageStats({
           )}
 
           {isCompaction && (
-            <div className={cn(section, 'text-amber-300/90')}>
+            <div className={cn(section, 'text-text-warning/90')}>
               {intl.formatMessage(i18n.compaction)}
             </div>
           )}

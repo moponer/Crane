@@ -942,7 +942,7 @@ export default function McpAppRenderer({
   const renderContent = () => {
     if (isError) {
       return (
-        <div className="p-4 text-red-700 dark:text-red-300">
+        <div className="p-4 text-text-danger">
           Failed to load MCP app: {state.message}
         </div>
       );
@@ -1074,7 +1074,7 @@ export default function McpAppRenderer({
     isInline && 'group/mcp-app relative overflow-hidden',
     isInline && !isError && 'mt-6 mb-2',
     isInline && !isError && meta.prefersBorder && 'border border-border-primary rounded-lg',
-    isError && 'border border-red-500 rounded-lg bg-red-50 dark:bg-red-900/20'
+    isError && 'border border-border-danger rounded-lg bg-background-danger/10'
   );
 
   const containerStyle: React.CSSProperties = {

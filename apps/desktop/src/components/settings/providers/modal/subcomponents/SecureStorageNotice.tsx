@@ -26,7 +26,7 @@ export function SecureStorageNotice({
   const intl = useIntl();
   const displayMessage = message ?? intl.formatMessage(i18n.defaultMessage);
   return (
-    <div className={`flex items-center mt-2 text-gray-600 dark:text-gray-300 ${className}`}>
+    <div className={`flex items-center mt-2 text-text-secondary ${className}`}>
       <Lock className="w-5 h-5" />
       <span className="text-sm font-light ml-2">{displayMessage}</span>
     </div>

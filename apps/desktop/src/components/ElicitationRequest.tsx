@@ -140,7 +140,7 @@ export default function ElicitationRequest({
       <div className="goose-message-content bg-background-secondary rounded-2xl px-4 py-2 text-text-primary">
         <div className="flex items-center gap-2">
           <svg
-            className="w-5 h-5 text-gray-500"
+            className="w-5 h-5 text-text-secondary"
             xmlns="http://www.w3.org/2000/svg"
             fill="none"
             viewBox="0 0 24 24"
@@ -189,7 +189,7 @@ export default function ElicitationRequest({
           <span>{message || intl.formatMessage(i18n.defaultMessage)}</span>
         </div>
       </div>
-      <div className="goose-message-content bg-background-primary border border-border-primary dark:border-gray-700 rounded-b-2xl px-4 py-3">
+      <div className="goose-message-content bg-background-primary border border-border-primary rounded-b-2xl px-4 py-3">
         {hasSchemaFields ? (
           <JsonSchemaForm
             schema={schema}
@@ -205,12 +205,12 @@ export default function ElicitationRequest({
           </div>
         )}
         {submitError && (
-          <div role="alert" className="mt-3 text-sm text-red-500">
+          <div role="alert" className="mt-3 text-sm text-text-danger">
             {submitError}
           </div>
         )}
         <div
-          className={`mt-3 pt-3 border-t border-border-primary flex items-center gap-2 text-sm ${isUrgent ? 'text-red-500' : 'text-text-secondary'}`}
+          className={`mt-3 pt-3 border-t border-border-primary flex items-center gap-2 text-sm ${isUrgent ? 'text-text-danger' : 'text-text-secondary'}`}
         >
           <svg
             className="w-4 h-4 animate-pulse"

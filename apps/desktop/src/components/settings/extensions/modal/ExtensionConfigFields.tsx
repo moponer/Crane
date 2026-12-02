@@ -59,10 +59,10 @@ export default function ExtensionConfigFields({
               value={full_cmd}
               onChange={(e) => onChange('cmd', e.target.value)}
               placeholder={intl.formatMessage(i18n.commandPlaceholder)}
-              className={`w-full ${!submitAttempted || isValid ? 'border-border-primary' : 'border-red-500'} text-text-primary`}
+              className={`w-full ${!submitAttempted || isValid ? 'border-border-primary' : 'border-border-danger'} text-text-primary`}
             />
             {submitAttempted && !isValid && (
-              <div className="absolute text-xs text-red-500 mt-1">
+              <div className="absolute text-xs text-text-danger mt-1">
                 {intl.formatMessage(i18n.commandRequired)}
               </div>
             )}
@@ -81,10 +81,10 @@ export default function ExtensionConfigFields({
             value={endpoint}
             onChange={(e) => onChange('endpoint', e.target.value)}
             placeholder={intl.formatMessage(i18n.endpointPlaceholder)}
-            className={`w-full ${!submitAttempted || isValid ? 'border-border-primary' : 'border-red-500'} text-text-primary`}
+            className={`w-full ${!submitAttempted || isValid ? 'border-border-primary' : 'border-border-danger'} text-text-primary`}
           />
           {submitAttempted && !isValid && (
-            <div className="absolute text-xs text-red-500 mt-1">
+            <div className="absolute text-xs text-text-danger mt-1">
               {intl.formatMessage(i18n.endpointRequired)}
             </div>
           )}

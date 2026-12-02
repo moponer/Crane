@@ -507,7 +507,7 @@ export default function CreateEditRecipeModal({
                   href="https://github.com/moponer/Crane/blob/main/README.md"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-blue-500 hover:text-blue-600 hover:underline"
+                  className="inline-flex items-center gap-1 text-text-info hover:opacity-80 hover:underline"
                 >
                   {intl.formatMessage(i18n.learnMore)}
                   <ExternalLink className="w-3 h-3" />
@@ -546,7 +546,7 @@ export default function CreateEditRecipeModal({
                   className="ml-4 p-2 hover:bg-background-primary rounded-lg transition-colors flex items-center disabled:opacity-50 disabled:hover:bg-transparent"
                 >
                   {copied ? (
-                    <Check className="w-4 h-4 text-green-500" />
+                    <Check className="w-4 h-4 text-text-success" />
                   ) : (
                     <Copy className="w-4 h-4 text-iconSubtle" />
                   )}

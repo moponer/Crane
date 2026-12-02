@@ -418,7 +418,7 @@ const ScheduleDetailView: React.FC<ScheduleDetailViewProps> = ({ scheduleId, onN
                         </div>
                       )}
                       {scheduleDetails.paused && (
-                        <div className="text-sm text-orange-500 dark:text-orange-400 font-semibold flex items-center">
+                        <div className="text-sm text-text-warning font-semibold flex items-center">
                           <Pause className="w-3 h-3 mr-1" />
                           {intl.formatMessage(i18n.paused)}
                         </div>
@@ -492,7 +492,7 @@ const ScheduleDetailView: React.FC<ScheduleDetailViewProps> = ({ scheduleId, onN
                     className={`w-full md:w-auto flex items-center gap-2 ${
                       scheduleDetails.paused
                         ? 'text-text-success border-border-success hover:bg-background-hover'
-                        : 'text-orange-600 dark:text-orange-400 border-orange-300 dark:border-orange-600 hover:bg-orange-50 dark:hover:bg-orange-900/20'
+                        : 'text-text-warning border-border-warning hover:bg-background-warning/10'
                     }`}
                     disabled={isActionLoading}
                   >
@@ -542,7 +542,7 @@ const ScheduleDetailView: React.FC<ScheduleDetailViewProps> = ({ scheduleId, onN
             )}
 
             {scheduleDetails?.paused && (
-              <p className="text-sm text-orange-600 dark:text-orange-400 mt-2">
+              <p className="text-sm text-text-warning mt-2">
                 {intl.formatMessage(i18n.pausedWarning)}
               </p>
             )}

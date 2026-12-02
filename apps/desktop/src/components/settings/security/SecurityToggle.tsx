@@ -324,7 +324,7 @@ export const SecurityToggle = () => {
             {intl.formatMessage(i18n.promptInjectionDescription)}
           </p>
           {isPromptOverridden && (
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            <p className="text-xs text-text-secondary mt-1">
               {intl.formatMessage(i18n.overrideNotice)}
             </p>
           )}
@@ -397,11 +397,11 @@ export const SecurityToggle = () => {
                 </p>
                 {isCommandClassifierOverridden && (
                   <>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                    <p className="text-xs text-text-secondary mt-1">
                       {intl.formatMessage(i18n.overrideNotice)}
                     </p>
                     {commandClassifierOverrideValue && (
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                      <p className="text-xs text-text-secondary mt-1">
                         {intl.formatMessage(i18n.warpNotice)}
                       </p>
                     )}
@@ -423,7 +423,7 @@ export const SecurityToggle = () => {
             {hasCommandModel ? (
               effectiveEnabled &&
               effectiveCommandClassifierEnabled && (
-                <div className="text-sm text-gray-700 dark:text-gray-300 mt-2">
+                <div className="text-sm text-text-primary mt-2">
                   ✓ {intl.formatMessage(i18n.commandClassifierActive)}
                 </div>
               )

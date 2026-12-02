@@ -79,10 +79,10 @@ export default function ExtensionInfoFields({
               value={name}
               onChange={(e) => onChange('name', e.target.value)}
               placeholder={intl.formatMessage(i18n.extensionNamePlaceholder)}
-              className={`${!submitAttempted || isNameValid() ? 'border-border-primary' : 'border-red-500'} text-text-primary focus:border-border-primary`}
+              className={`${!submitAttempted || isNameValid() ? 'border-border-primary' : 'border-border-danger'} text-text-primary focus:border-border-primary`}
             />
             {submitAttempted && !isNameValid() && (
-              <div className="absolute text-xs text-red-500 mt-1">
+              <div className="absolute text-xs text-text-danger mt-1">
                 {intl.formatMessage(i18n.nameRequired)}
               </div>
             )}

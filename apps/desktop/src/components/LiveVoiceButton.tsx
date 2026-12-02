@@ -122,8 +122,8 @@ export function LiveVoiceButton({
               data-phase={phase}
               className={cn(
                 'transition-colors',
-                canStop && 'text-red-500 hover:text-red-600 cursor-pointer',
-                phase === 'error' && 'text-red-500 hover:text-red-600 cursor-pointer',
+                canStop && 'text-text-danger hover:opacity-80 cursor-pointer',
+                phase === 'error' && 'text-text-danger hover:opacity-80 cursor-pointer',
                 phase === 'idle' && eligible && 'text-text-primary/70 cursor-pointer',
                 disabled && 'text-text-secondary opacity-50'
               )}

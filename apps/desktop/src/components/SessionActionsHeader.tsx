@@ -408,7 +408,7 @@ function JsonPrimitiveValue({
       return (
         <button
           type="button"
-          className="min-w-0 rounded-sm text-left text-blue-600 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring-info dark:text-blue-300 break-all"
+          className="min-w-0 rounded-sm text-left text-text-info underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring-info break-all"
           onClick={() => onOpenText({ path, value })}
           title={path}
         >

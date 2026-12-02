@@ -170,14 +170,14 @@ export default function RecipeActivityEditor({
             onChange={(e) => setNewActivity(e.target.value)}
             onKeyPress={(e) => e.key === 'Enter' && handleAddActivity()}
             onBlur={onBlur}
-            className="flex-1 px-3 py-2 border border-border-primary rounded-lg bg-background-primary text-text-primary focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+            className="flex-1 px-3 py-2 border border-border-primary rounded-lg bg-background-primary text-text-primary focus:outline-none focus:ring-2 focus:ring-ring-info text-sm"
             placeholder={intl.formatMessage(i18n.addNewActivityPlaceholder)}
           />
           <button
             type="button"
             onClick={handleAddActivity}
             disabled={!newActivity.trim()}
-            className="px-4 py-2 bg-blue-500 text-white rounded-lg text-sm hover:bg-blue-600 transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed"
+            className="px-4 py-2 bg-background-info text-text-inverse rounded-lg text-sm hover:opacity-90 transition-colors disabled:bg-background-disabled disabled:cursor-not-allowed"
           >
             {intl.formatMessage(i18n.addActivity)}
           </button>

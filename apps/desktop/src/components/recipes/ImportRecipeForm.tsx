@@ -300,13 +300,13 @@ export default function ImportRecipeForm({ isOpen, onClose, onSuccess }: ImportR
                                 field.state.meta.errors.length > 0
                                   ? 'border-border-danger'
                                   : 'border-border-primary'
-                              } ${isDisabled ? 'cursor-not-allowed bg-gray-40 text-gray-300' : ''}`}
+                              } ${isDisabled ? 'cursor-not-allowed bg-background-disabled text-text-disabled' : ''}`}
                               placeholder={intl.formatMessage(i18n.deeplinkPlaceholder)}
                               rows={3}
                               autoFocus={!isDisabled}
                             />
                             <p
-                              className={`text-xs mt-1 ${isDisabled ? 'text-gray-300' : 'text-text-secondary'}`}
+                              className={`text-xs mt-1 ${isDisabled ? 'text-text-disabled' : 'text-text-secondary'}`}
                             >
                               {intl.formatMessage(i18n.deeplinkHint)}
                             </p>
@@ -364,14 +364,14 @@ export default function ImportRecipeForm({ isOpen, onClose, onSuccess }: ImportR
                             </div>
                             <div className="flex items-center justify-between">
                               <p
-                                className={`text-xs mt-1 ${isDisabled ? 'text-gray-300' : 'text-text-secondary'}`}
+                                className={`text-xs mt-1 ${isDisabled ? 'text-text-disabled' : 'text-text-secondary'}`}
                               >
                                 {intl.formatMessage(i18n.recipeFileHint)}
                               </p>
                               <button
                                 type="button"
                                 onClick={() => setShowSchemaModal(true)}
-                                className="text-xs text-text-info hover:text-blue-700 underline"
+                                className="text-xs text-text-info hover:opacity-80 underline"
                                 disabled={isDisabled}
                               >
                                 {intl.formatMessage(i18n.example)}
@@ -434,7 +434,7 @@ export default function ImportRecipeForm({ isOpen, onClose, onSuccess }: ImportR
                 ✕
               </button>
             </div>
-            <p className="mt-4 text-blue-700 text-sm">
+            <p className="mt-4 text-text-info text-sm">
               {intl.formatMessage(i18n.schemaDescription)}
             </p>
             <div className="flex-1 overflow-auto">
@@ -445,7 +445,7 @@ export default function ImportRecipeForm({ isOpen, onClose, onSuccess }: ImportR
                 <button
                   type="button"
                   onClick={() => navigator.clipboard.writeText(workflowExample)}
-                  className="text-xs text-text-info hover:text-blue-700 underline"
+                  className="text-xs text-text-info hover:opacity-80 underline"
                 >
                   {intl.formatMessage(i18n.copyExample)}
                 </button>

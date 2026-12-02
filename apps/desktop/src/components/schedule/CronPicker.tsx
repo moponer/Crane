@@ -186,7 +186,7 @@ export const CronPicker: React.FC<CronPickerProps> = ({ schedule, onChange, isVa
     customCron,
   ]);
 
-  const selectClassName = 'px-2 py-1 border rounded bg-white dark:bg-gray-800 dark:border-gray-600';
+  const selectClassName = 'px-2 py-1 border rounded bg-background-primary border-border-primary';
 
   return (
     <div className="space-y-4">
@@ -381,7 +381,7 @@ export const CronPicker: React.FC<CronPickerProps> = ({ schedule, onChange, isVa
         )}
       </div>
 
-      <div className={`text-xs mt-2 ${hasCronError ? 'text-text-danger' : 'text-gray-500'}`}>
+      <div className={`text-xs mt-2 ${hasCronError ? 'text-text-danger' : 'text-text-secondary'}`}>
         {readableCron}
       </div>
     </div>

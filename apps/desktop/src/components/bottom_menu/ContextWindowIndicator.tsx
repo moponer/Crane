@@ -16,8 +16,8 @@ const i18n = defineMessages({
 
 const getTextColor = (percentage: number): string => {
   if (percentage <= 75) return 'text-text-primary/70';
-  if (percentage <= 90) return 'text-orange-500';
-  return 'text-red-500';
+  if (percentage <= 90) return 'text-text-warning';
+  return 'text-text-danger';
 };
 
 export function ContextWindowIndicator({

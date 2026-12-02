@@ -306,7 +306,7 @@ export default function UpdateSection() {
       case 'installing':
         return <Loader2 className="w-4 h-4 animate-spin" />;
       case 'success':
-        return <CheckCircle className="w-4 h-4 text-green-500" />;
+        return <CheckCircle className="w-4 h-4 text-text-success" />;
       case 'error':
         return <AlertCircle className="w-4 h-4 text-text-danger" />;
       case 'ready':
@@ -396,7 +396,7 @@ export default function UpdateSection() {
         {updateInfo.isUpdateAvailable && updateStatus === 'idle' && (
           <div className="text-xs text-text-secondary mt-4 space-y-1">
             {autoDownloadEffectivelyDisabled ? (
-              <p className="text-xs text-amber-600">
+              <p className="text-xs text-text-warning">
                 {intl.formatMessage(i18n.autoDownloadDisabledNote)}
               </p>
             ) : (
@@ -408,7 +408,7 @@ export default function UpdateSection() {
 
       <div className="mt-6 pt-4 border-t border-borderSubtle">
         {autoDownloadForcedByEnv ? (
-          <p className="text-xs text-amber-600">
+          <p className="text-xs text-text-warning">
             {intl.formatMessage(i18n.autoDownloadDisabledByEnv)}
           </p>
         ) : (

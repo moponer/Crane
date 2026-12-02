@@ -1659,7 +1659,7 @@ export default function ChatInput({
               )}
               {img.error && !img.isLoading && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center bg-black bg-opacity-75 rounded p-1 text-center">
-                  <p className="text-red-400 text-[10px] leading-tight break-all">
+                  <p className="text-text-danger text-[10px] leading-tight break-all">
                     {img.error.substring(0, 50)}
                   </p>
                 </div>
@@ -1700,7 +1700,7 @@ export default function ChatInput({
                   )}
                   {file.error && !file.isLoading && (
                     <div className="absolute inset-0 flex flex-col items-center justify-center bg-black bg-opacity-75 rounded p-1 text-center">
-                      <p className="text-red-400 text-[10px] leading-tight break-all">
+                      <p className="text-text-danger text-[10px] leading-tight break-all">
                         {file.error.substring(0, 30)}
                       </p>
                     </div>

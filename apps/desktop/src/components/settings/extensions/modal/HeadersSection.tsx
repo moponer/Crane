@@ -168,7 +168,7 @@ export default function HeadersSection({
               variant="ghost"
               className="group p-2 h-auto text-iconSubtle hover:bg-transparent"
             >
-              <X className="h-3 w-3 text-gray-400 group-hover:text-text-on-overlay group-hover:drop-shadow-sm transition-all" />
+              <X className="h-3 w-3 text-text-secondary group-hover:text-text-on-overlay group-hover:drop-shadow-sm transition-all" />
             </Button>
           </React.Fragment>
         ))}

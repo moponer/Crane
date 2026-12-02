@@ -140,12 +140,12 @@ Use {{parameter_name}} syntax for any user-provided values.`;
             <textarea
               value={localValue}
               onChange={(e) => setLocalValue(e.target.value)}
-              className={`w-full h-full min-h-[500px] p-3 border rounded-lg bg-background-primary text-text-primary focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none font-mono text-sm ${
-                error ? 'border-red-500' : 'border-border-primary'
+              className={`w-full h-full min-h-[500px] p-3 border rounded-lg bg-background-primary text-text-primary focus:outline-none focus:ring-2 focus:ring-ring-info resize-none font-mono text-sm ${
+                error ? 'border-border-danger' : 'border-border-primary'
               }`}
               placeholder={intl.formatMessage(i18n.placeholder)}
             />
-            {error && <p className="text-red-500 text-sm mt-2">{error}</p>}
+            {error && <p className="text-text-danger text-sm mt-2">{error}</p>}
           </div>
         </div>
 

@@ -164,8 +164,8 @@ export default function ProviderSelector({
             onClick={handleLocalModelClick}
             className={`p-4 border rounded-xl transition-all duration-200 cursor-pointer group ${
               selectedPath === LOCAL_MODEL
-                ? 'border-blue-400 bg-background-secondary'
-                : 'border-border-secondary bg-background-secondary hover:border-blue-400'
+                ? 'border-border-info bg-background-secondary'
+                : 'border-border-secondary bg-background-secondary hover:border-border-info'
             }`}
           >
             <HardDrive size={20} className="text-text-secondary mb-2" />
@@ -182,8 +182,8 @@ export default function ProviderSelector({
           onClick={handleOwnProviderClick}
           className={`p-4 border rounded-xl transition-all duration-200 cursor-pointer group ${
             selectedPath === OWN_PROVIDER
-              ? 'border-blue-400 bg-background-secondary'
-              : 'border-border-secondary bg-background-secondary hover:border-blue-400'
+              ? 'border-border-info bg-background-secondary'
+              : 'border-border-secondary bg-background-secondary hover:border-border-info'
           }`}
         >
           <Key size={20} className="text-text-secondary mb-2" />

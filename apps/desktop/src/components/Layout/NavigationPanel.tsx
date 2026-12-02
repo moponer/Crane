@@ -290,7 +290,7 @@ const SessionRow: React.FC<SessionRowProps> = ({
           />
           {isLiveVoiceActive && (
             <AudioLines
-              className="w-3.5 h-3.5 flex-shrink-0 text-blue-500"
+              className="w-3.5 h-3.5 flex-shrink-0 text-text-info"
               aria-label={intl.formatMessage(i18n.returnToActiveLiveVoice)}
             />
           )}

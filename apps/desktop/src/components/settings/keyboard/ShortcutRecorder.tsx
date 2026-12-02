@@ -169,7 +169,7 @@ export function ShortcutRecorder({
               recording
                 ? 'bg-background-primary ring-1'
                 : conflict
-                  ? 'bg-background-secondary border-yellow-600/50'
+                  ? 'bg-background-secondary border-border-warning/50'
                   : 'bg-background-secondary border-border-primary cursor-pointer'
             }
             focus:outline-none focus:ring-1
@@ -181,11 +181,11 @@ export function ShortcutRecorder({
               {intl.formatMessage(i18n.pressShortcut)}
             </span>
           ) : displayShortcut ? (
-            <span className={conflict ? 'text-yellow-600' : 'text-text-primary'}>
+            <span className={conflict ? 'text-text-warning' : 'text-text-primary'}>
               {displayShortcut}
             </span>
           ) : capturedShortcut ? (
-            <span className={conflict ? 'text-yellow-600' : 'text-text-primary'}>
+            <span className={conflict ? 'text-text-warning' : 'text-text-primary'}>
               {formatShortcut(capturedShortcut)}
             </span>
           ) : (
@@ -208,7 +208,7 @@ export function ShortcutRecorder({
         </Button>
       </div>
       {conflict && (
-        <div className="text-xs text-yellow-600 flex items-center gap-1">
+        <div className="text-xs text-text-warning flex items-center gap-1">
           <span>⚠️</span>
           <span>
             {intl.formatMessage(i18n.conflictWarning, {

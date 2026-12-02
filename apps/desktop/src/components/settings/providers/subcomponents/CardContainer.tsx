@@ -42,7 +42,7 @@ export default function CardContainer({
       className={`relative h-full p-[2px] overflow-hidden rounded-[9px] group/card
                  ${
                    grayedOut
-                     ? 'bg-background-secondary hover:bg-gray-700'
+                     ? 'bg-background-secondary hover:bg-background-tertiary'
                      : 'bg-background-secondary hover:bg-transparent hover:duration-300'
                  }`}
       onClick={!grayedOut ? onClick : undefined}

@@ -165,8 +165,8 @@ export default function JsonSchemaEditor({
                 setLocalValue(e.target.value);
                 setLocalError('');
               }}
-              className={`w-full h-full min-h-[400px] p-3 border rounded-lg bg-background-primary text-text-primary focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none font-mono text-sm ${
-                localError || error ? 'border-red-500' : 'border-border-primary'
+              className={`w-full h-full min-h-[400px] p-3 border rounded-lg bg-background-primary text-text-primary focus:outline-none focus:ring-2 focus:ring-ring-info resize-none font-mono text-sm ${
+                localError || error ? 'border-border-danger' : 'border-border-primary'
               }`}
               placeholder={`{
   "type": "object",
@@ -180,7 +180,7 @@ export default function JsonSchemaEditor({
 }`}
             />
             {(localError || error) && (
-              <p className="text-red-500 text-sm mt-2">{localError || error}</p>
+              <p className="text-text-danger text-sm mt-2">{localError || error}</p>
             )}
           </div>
         </div>

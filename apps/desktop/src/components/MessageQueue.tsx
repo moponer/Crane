@@ -385,7 +385,7 @@ export const MessageQueue: React.FC<MessageQueueProps> = ({
                   draggedItem === message.id
                     ? 'bg-background-info/20 border-border-info opacity-60 scale-105 shadow-lg rotate-2'
                     : dragOverItem === message.id
-                      ? 'bg-green-100/80 border-green-400 shadow-lg dark:bg-green-950/50 dark:border-green-600 scale-102'
+                      ? 'bg-background-success/20 border-border-success shadow-lg scale-102'
                       : hoveredMessage === message.id
                         ? 'bg-background-tertiary/90 border-border-primary shadow-md scale-101'
                         : 'bg-background-tertiary/60 hover:bg-background-tertiary/80 border-border-primary/60 hover:border-border-primary dark:border-border-primary/60 dark:hover:border-border-primary'
@@ -533,7 +533,7 @@ export const MessageQueue: React.FC<MessageQueueProps> = ({
 
               {/* Drop indicator with enhanced visuals */}
               {dragOverItem === message.id && draggedItem !== message.id && (
-                <div className="absolute inset-0 border-2 border-green-400 rounded-xl pointer-events-none animate-pulse bg-green-100/20 dark:bg-green-900/20" />
+                <div className="absolute inset-0 border-2 border-border-success rounded-xl pointer-events-none animate-pulse bg-background-success/20" />
               )}
 
               {/* Next up indicator */}

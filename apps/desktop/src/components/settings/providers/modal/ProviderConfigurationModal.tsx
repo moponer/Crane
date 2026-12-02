@@ -365,7 +365,7 @@ export default function ProviderConfigurationModal({
     if (showDeleteConfirmation) {
       return (
         <AlertTriangle
-          className={isActiveProvider ? 'text-yellow-500' : 'text-red-500'}
+          className={isActiveProvider ? 'text-text-warning' : 'text-text-danger'}
           size={24}
         />
       );

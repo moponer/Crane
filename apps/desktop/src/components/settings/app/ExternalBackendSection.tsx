@@ -226,10 +226,10 @@ export default function ExternalBackendSection() {
                   onChange={(e) => handleUrlChange(e.target.value)}
                   onBlur={handleUrlBlur}
                   disabled={isSaving}
-                  className={urlError ? 'border-red-500' : ''}
+                  className={urlError ? 'border-border-danger' : ''}
                 />
                 {urlError && (
-                  <p className="text-xs text-red-500 flex items-center gap-1">
+                  <p className="text-xs text-text-danger flex items-center gap-1">
                     <AlertCircle size={12} />
                     {urlError}
                   </p>
@@ -294,8 +294,8 @@ export default function ExternalBackendSection() {
                 </p>
               </div>
 
-              <div className="bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 rounded-md p-3">
-                <p className="text-xs text-amber-800 dark:text-amber-200">
+              <div className="bg-background-warning/10 border border-border-warning/50 rounded-md p-3">
+                <p className="text-xs text-text-warning">
                   <strong>{intl.formatMessage(i18n.noteLabel)}</strong> {intl.formatMessage(i18n.restartNote)}
                 </p>
               </div>

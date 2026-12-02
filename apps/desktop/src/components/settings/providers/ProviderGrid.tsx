@@ -77,10 +77,10 @@ const CustomProviderCard = memo(function CustomProviderCard({ onClick }: { onCli
       header={null}
       body={
         <div className="flex flex-col items-center justify-center min-h-[200px]">
-          <Plus className="w-8 h-8 text-gray-400 mb-2" />
-          <div className="text-sm text-gray-600 dark:text-gray-400 text-center">
+          <Plus className="w-8 h-8 text-text-secondary mb-2" />
+          <div className="text-sm text-text-secondary text-center">
             <div className="font-medium">{intl.formatMessage(i18n.addProvider)}</div>
-            <div className="text-xs text-gray-500 mt-1">
+            <div className="text-xs text-text-secondary mt-1">
               {intl.formatMessage(i18n.fromTemplateOrManual)}
             </div>
           </div>

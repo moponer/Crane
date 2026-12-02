@@ -143,8 +143,8 @@ const ParameterInput: React.FC<ParameterInputProps> = ({
                 className="flex items-center gap-1"
                 title={intl.formatMessage(i18n.unusedWarningTitle)}
               >
-                <AlertTriangle className="w-4 h-4 text-orange-500" />
-                <span className="text-xs text-orange-500 font-normal">
+                <AlertTriangle className="w-4 h-4 text-text-warning" />
+                <span className="text-xs text-text-warning font-normal">
                   {intl.formatMessage(i18n.unused)}
                 </span>
               </div>
@@ -158,7 +158,7 @@ const ParameterInput: React.FC<ParameterInputProps> = ({
             e.stopPropagation();
             onDelete(key);
           }}
-          className="p-1 text-red-500 hover:text-red-700 hover:bg-red-50 rounded transition-colors"
+          className="p-1 text-text-danger hover:opacity-80 hover:bg-background-danger/10 rounded transition-colors"
           title={intl.formatMessage(i18n.deleteParameter, { key })}
         >
           <Trash2 className="w-4 h-4" />

@@ -136,9 +136,9 @@ export default function AcpReadinessPanel({
           {isChecking ? (
             <LoaderCircle className="h-4 w-4 animate-spin" />
           ) : status.is_available ? (
-            <CheckCircle2 className="h-4 w-4 text-green-600" />
+            <CheckCircle2 className="h-4 w-4 text-text-success" />
           ) : (
-            <CircleAlert className="h-4 w-4 text-yellow-600" />
+            <CircleAlert className="h-4 w-4 text-text-warning" />
           )}
           {isChecking
             ? intl.formatMessage(i18n.checking)
@@ -153,13 +153,13 @@ export default function AcpReadinessPanel({
           </div>
         )}
         {readinessError && (
-          <div className="space-y-1 text-sm text-red-600 break-words">
+          <div className="space-y-1 text-sm text-text-danger break-words">
             <div>{readinessError}</div>
             <div>{intl.formatMessage(i18n.authenticationHelp)}</div>
           </div>
         )}
         {connectionChecked && !readinessError && status.last_refresh_error && (
-          <div className="text-sm text-yellow-600 break-words">{status.last_refresh_error}</div>
+          <div className="text-sm text-text-warning break-words">{status.last_refresh_error}</div>
         )}
       </div>
 

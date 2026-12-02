@@ -49,7 +49,7 @@ export const SystemNotificationInline: React.FC<SystemNotificationInlineProps> =
     ? intl.formatMessage(i18n.autoCompacting, { threshold: match[1] })
     : notification.msg;
 
-  return <div className="text-xs text-gray-400 py-2 text-left">{text}</div>;
+  return <div className="text-xs text-text-secondary py-2 text-left">{text}</div>;
 };
 
 export function getInlineSystemNotification(

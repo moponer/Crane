@@ -755,28 +755,28 @@ const SessionListView: React.FC<SessionListViewProps> = React.memo(({ onSelectSe
         <div className="flex justify-end gap-1 opacity-0 group-hover:opacity-100 has-data-[state=open]:opacity-100 transition-opacity">
           <button
             onClick={handleOpenInNewWindowClick}
-            className="p-2 rounded hover:bg-gray-100 dark:hover:bg-background-tertiary cursor-pointer"
+            className="p-2 rounded hover:bg-background-secondary cursor-pointer"
             title={intl.formatMessage(i18n.openInNewWindow)}
           >
             <ExternalLink className="w-3 h-3 text-text-secondary hover:text-text-primary" />
           </button>
           <button
             onClick={handleEditClick}
-            className="p-2 rounded hover:bg-gray-100 dark:hover:bg-background-tertiary cursor-pointer"
+            className="p-2 rounded hover:bg-background-secondary cursor-pointer"
             title={intl.formatMessage(i18n.editSessionName)}
           >
             <Edit2 className="w-3 h-3 text-text-secondary hover:text-text-primary" />
           </button>
           <button
             onClick={handleDuplicateClick}
-            className="p-2 rounded hover:bg-gray-100 dark:hover:bg-background-tertiary cursor-pointer"
+            className="p-2 rounded hover:bg-background-secondary cursor-pointer"
             title={intl.formatMessage(i18n.duplicateSession)}
           >
             <Copy className="w-3 h-3 text-text-secondary hover:text-text-primary" />
           </button>
           <button
             onClick={handleDeleteClick}
-            className="p-2 rounded hover:bg-red-50 dark:hover:bg-background-danger/10 cursor-pointer transition-colors"
+            className="p-2 rounded hover:bg-background-danger/10 cursor-pointer transition-colors"
             title={intl.formatMessage(i18n.deleteSession)}
           >
             <Trash2 className="w-3 h-3 text-text-danger hover:text-text-danger" />
@@ -785,7 +785,7 @@ const SessionListView: React.FC<SessionListViewProps> = React.memo(({ onSelectSe
             <DropdownMenuTrigger asChild>
               <button
                 onClick={(e) => e.stopPropagation()}
-                className="p-2 rounded hover:bg-gray-100 dark:hover:bg-background-tertiary cursor-pointer"
+                className="p-2 rounded hover:bg-background-secondary cursor-pointer"
                 title={intl.formatMessage(i18n.exportSession)}
               >
                 <Download className="w-3 h-3 text-text-secondary hover:text-text-primary" />

@@ -213,7 +213,7 @@ export const GlobalHintsModal = ({
               <textarea
                 value={content}
                 aria-label={intl.formatMessage(file === 'hints' ? i18n.hintsLabel : i18n.agentsLabel)}
-                className="w-full h-80 border rounded-md p-2 text-sm resize-none bg-background-primary text-text-primary border-border-primary focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full h-80 border rounded-md p-2 text-sm resize-none bg-background-primary text-text-primary border-border-primary focus:outline-none focus:ring-2 focus:ring-ring-info"
                 onChange={(event) => setContent(event.target.value)}
                 placeholder={intl.formatMessage(placeholder)}
                 data-testid="global-hints-editor"
@@ -224,7 +224,7 @@ export const GlobalHintsModal = ({
 
         <DialogFooter>
           {saveSuccess && (
-            <span className="text-green-600 text-sm flex items-center gap-1 mr-auto" role="status" aria-live="polite">
+            <span className="text-text-success text-sm flex items-center gap-1 mr-auto" role="status" aria-live="polite">
               <Check className="w-4 h-4" />
               {intl.formatMessage(i18n.savedSuccessfully)}
             </span>

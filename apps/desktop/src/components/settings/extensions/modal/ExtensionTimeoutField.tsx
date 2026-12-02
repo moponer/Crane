@@ -45,10 +45,10 @@ export default function ExtensionTimeoutField({
         <Input
           value={timeout}
           onChange={(e) => onChange('timeout', e.target.value)}
-          className={`${!submitAttempted || isTimeoutValid() ? 'border-border-primary' : 'border-red-500'} text-text-primary focus:border-border-primary`}
+          className={`${!submitAttempted || isTimeoutValid() ? 'border-border-primary' : 'border-border-danger'} text-text-primary focus:border-border-primary`}
         />
         {submitAttempted && !isTimeoutValid() && (
-          <div className="absolute text-xs text-red-500 mt-1">Timeout </div>
+          <div className="absolute text-xs text-text-danger mt-1">Timeout </div>
         )}
       </div>
     </div>

@@ -177,7 +177,7 @@ export const RecipeModelSelector = ({
   return (
     <div className="space-y-4">
       {fetchError && (
-        <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
+        <div className="p-3 bg-background-danger/10 border border-border-danger/50 rounded-lg text-sm text-text-danger">
           {fetchError}
         </div>
       )}

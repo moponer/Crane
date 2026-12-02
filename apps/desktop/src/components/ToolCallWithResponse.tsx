@@ -1097,6 +1097,20 @@ function ToolContentTabs({
   const [tab, setTab] = useState<'output' | 'details'>(
     results.length > 0 ? 'output' : 'details'
   );
+  const userPickedTabRef = useRef(false);
+
+  // While streaming, results can arrive after mount; until the user has picked
+  // a tab explicitly, follow the initial rule (output wins once it exists).
+  useEffect(() => {
+    if (!userPickedTabRef.current && results.length > 0) {
+      setTab('output');
+    }
+  }, [results.length]);
+
+  const selectTab = (next: 'output' | 'details') => {
+    userPickedTabRef.current = true;
+    setTab(next);
+  };
 
   return (
     <div className="mx-2 mb-2 mt-1 overflow-hidden rounded-lg">
@@ -1104,7 +1118,7 @@ function ToolContentTabs({
         {results.length > 0 && (
           <button
             type="button"
-            onClick={() => setTab('output')}
+            onClick={() => selectTab('output')}
             className={cn(
               'rounded-md px-2 py-0.5 text-xs transition-colors',
               tab === 'output'
@@ -1118,7 +1132,7 @@ function ToolContentTabs({
         {hasDetails && (
           <button
             type="button"
-            onClick={() => setTab('details')}
+            onClick={() => selectTab('details')}
             className={cn(
               'rounded-md px-2 py-0.5 text-xs transition-colors',
               tab === 'details'

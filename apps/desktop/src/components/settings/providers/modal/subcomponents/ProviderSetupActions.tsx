@@ -78,7 +78,7 @@ export default function ProviderSetupActions({
     if (isActiveProvider) {
       return (
         <div className="w-full">
-          <div className="w-full px-6 py-4 bg-background-warning/20 border-t border-yellow-500/30">
+          <div className="w-full px-6 py-4 bg-background-warning/20 border-t border-border-warning/30">
             <p className="text-text-warning text-sm mb-2 flex items-start">
               <AlertTriangle className="h-4 w-4 mr-2 mt-0.5 flex-shrink-0" />
               <span>
@@ -101,7 +101,7 @@ export default function ProviderSetupActions({
     return (
       <div className="w-full">
         <div className="w-full px-6 py-4 bg-background-danger/10 border-t border-border-danger/40">
-          <p className="text-red-400 text-sm mb-2">
+          <p className="text-text-danger text-sm mb-2">
             {intl.formatMessage(i18n.confirmDeleteMessage, { providerName })}
           </p>
         </div>

@@ -57,9 +57,9 @@ export default function OnboardingSuccess({ providerName, onFinish }: Onboarding
         <div className="flex flex-col items-center justify-center h-full p-4">
           <div className="max-w-md w-full mx-auto text-center">
             <div className="mb-6">
-              <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-green-500/10 mb-4">
+              <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-background-success/10 mb-4">
                 <svg
-                  className="w-6 h-6 text-green-500"
+                  className="w-6 h-6 text-text-success"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -88,7 +88,7 @@ export default function OnboardingSuccess({ providerName, onFinish }: Onboarding
                 {intl.formatMessage(i18n.privacyDescription)}{' '}
                 <button
                   onClick={() => setShowPrivacyInfo(true)}
-                  className="text-blue-600 dark:text-blue-400 hover:underline"
+                  className="text-text-info hover:underline"
                 >
                   {intl.formatMessage(i18n.learnMore)}
                 </button>
