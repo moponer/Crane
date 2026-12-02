@@ -21,7 +21,7 @@
         justify-content: center;
         gap: 22px;
         background: #f7f7f5;
-        color: #2b3138;
+        color: #37352f;
         transition: opacity 0.18s ease-out;
       }
       #boot-splash .boot-mark {
@@ -85,8 +85,18 @@
         pointer-events: none;
       }
       .dark #boot-splash {
-        background: #191919;
-        color: #e6e6e6;
+        background: #202020;
+        color: #e6e6e5;
+      }
+      .dark #boot-splash .boot-mark img {
+        filter: invert(1);
+      }
+      [data-theme='aura'] #boot-splash {
+        background: #1a1921;
+        color: #edecee;
+      }
+      [data-theme='aura'] #boot-splash .boot-mark img {
+        filter: invert(1);
       }
     </style>
   </head>
