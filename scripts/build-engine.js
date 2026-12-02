@@ -40,20 +40,25 @@ function fail(message) {
 
 function sha256(filePath) {
   const hash = crypto.createHash('sha256');
-  hash.update(fs.readFileSync(filePath));
-  return hash.digest('hex');
+  const stream = fs.createReadStream(filePath);
+  return new Promise((resolve, reject) => {
+    stream.on('error', reject);
+    stream.on('data', (chunk) => hash.update(chunk));
+    stream.on('end', () => resolve(hash.digest('hex')));
+  });
 }
 
-function copyBinary(source, destination) {
+async function copyBinary(source, destination) {
   fs.mkdirSync(path.dirname(destination), { recursive: true });
   fs.copyFileSync(source, destination);
   return {
     filePath: destination,
     size: fs.statSync(destination).size,
-    sha256: sha256(destination),
+    sha256: await sha256(destination),
   };
 }
 
+async function main() {
 if (!fs.existsSync(lockPath)) fail(`missing ${lockPath}`);
 const lock = JSON.parse(fs.readFileSync(lockPath, 'utf8'));
 const version = lock.version;
@@ -73,7 +78,7 @@ const vendorDest = path.join(root, 'vendor', 'goose', version, 'goose-package', 
 if (checkOnly) {
   const target = fs.existsSync(vendorDest) ? vendorDest : fs.existsSync(srcDest) ? srcDest : null;
   if (!target) fail('no built engine binary found; run node scripts/build-engine.js first');
-  const actual = sha256(target);
+  const actual = await sha256(target);
   const expected = lock.engine.sha256;
   console.log(`[engine] ${path.relative(root, target)}`);
   console.log(`[engine] sha256 ${actual}`);
@@ -137,12 +142,12 @@ if (!fs.existsSync(sourceBinary)) {
 
 const srcInfo =
   path.resolve(sourceBinary) === path.resolve(srcDest)
-    ? { filePath: srcDest, size: fs.statSync(srcDest).size, sha256: sha256(srcDest) }
-    : copyBinary(sourceBinary, srcDest);
+    ? { filePath: srcDest, size: fs.statSync(srcDest).size, sha256: await sha256(srcDest) }
+    : await copyBinary(sourceBinary, srcDest);
 const vendorInfo =
   path.resolve(sourceBinary) === path.resolve(vendorDest)
-    ? { filePath: vendorDest, size: fs.statSync(vendorDest).size, sha256: sha256(vendorDest) }
-    : copyBinary(sourceBinary, vendorDest);
+    ? { filePath: vendorDest, size: fs.statSync(vendorDest).size, sha256: await sha256(vendorDest) }
+    : await copyBinary(sourceBinary, vendorDest);
 console.log(`[engine] source ${path.relative(root, srcInfo.filePath)}`);
 console.log(`[engine] copied ${path.relative(root, srcDest)}`);
 console.log(`[engine] copied ${path.relative(root, vendorDest)}`);
@@ -160,3 +165,6 @@ if (lock.engine.sha256 && vendorInfo.sha256 !== lock.engine.sha256) {
     console.warn('[engine] after verifying the build, run with --update-lock');
   }
 }
+}
+
+main().catch((error) => fail(error && error.message ? error.message : String(error)));

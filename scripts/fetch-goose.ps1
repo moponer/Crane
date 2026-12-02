@@ -24,7 +24,11 @@ $dir = Join-Path $root "vendor\goose\$Version"
 $exe = Join-Path $dir "goose-acp.exe"
 
 if (Test-Path $exe) {
-    "goose-acp $Version 已存在：$exe"
+    $actual = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()
+    if ($actual -ne $Sha256.ToLower()) {
+        throw "已存在的 goose-acp $Version sha256 不匹配：期望 $Sha256，实际 $actual（文件可能损坏或被替换，请手动确认后删除重下）"
+    }
+    "goose-acp $Version 已存在且校验通过：$exe"
     exit 0
 }
 
