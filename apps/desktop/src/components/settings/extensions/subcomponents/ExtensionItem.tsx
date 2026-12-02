@@ -1,11 +1,29 @@
 import { useState, useEffect } from 'react';
 import kebabCase from 'lodash/kebabCase';
+import {
+  BarChart3,
+  Blocks,
+  Bot,
+  Calendar,
+  ClipboardList,
+  FileCode2,
+  FileSearch,
+  GraduationCap,
+  ListTodo,
+  MonitorSmartphone,
+  PackageOpen,
+  Sparkles,
+  StickyNote,
+  Wand2,
+  type LucideIcon,
+} from 'lucide-react';
 import { Switch } from '../../../ui/switch';
 import { Gear } from '../../../icons';
 import { FixedExtensionEntry } from '../../../ConfigContext';
 import { getSubtitle, getFriendlyTitle } from './ExtensionList';
 import { Card, CardHeader, CardTitle, CardContent, CardAction } from '../../../ui/card';
 import { defineMessages, useIntl } from '../../../../i18n';
+import { cn } from '../../../../utils';
 
 const i18n = defineMessages({
   configureExtension: {
@@ -17,6 +35,37 @@ const i18n = defineMessages({
     defaultMessage: 'Toggle {name} extension On or Off',
   },
 });
+
+/**
+ * 内置扩展的全色底图标：按扩展名映射到 lucide 图标 + 品牌感色块。
+ * key 与 ExtensionList 的 normalizeExtensionName 一致（小写去空格）。
+ * 未命中的扩展回退为品牌蓝的通用积木图标。
+ */
+const BUILTIN_ICONS: Record<string, { icon: LucideIcon; className: string }> = {
+  analyze: { icon: FileSearch, className: 'bg-background-info' },
+  apps: { icon: PackageOpen, className: 'bg-[#8b5cf6]' },
+  autovisualiser: { icon: Wand2, className: 'bg-[#d946ef]' },
+  chatrecall: { icon: Sparkles, className: 'bg-[#f59e0b]' },
+  code_execution: { icon: FileCode2, className: 'bg-[#0891b2]' },
+  computercontroller: { icon: MonitorSmartphone, className: 'bg-[#65a30d]' },
+  developer: { icon: FileCode2, className: 'bg-background-info' },
+  extensionmanager: { icon: Blocks, className: 'bg-[#64748b]' },
+  hxmodules: { icon: Blocks, className: 'bg-[#475569]' },
+  memory: { icon: StickyNote, className: 'bg-[#e11d48]' },
+  scheduler: { icon: Calendar, className: 'bg-[#7c3aed]' },
+  summon: { icon: Bot, className: 'bg-[#059669]' },
+  summarize: { icon: BarChart3, className: 'bg-[#ca8a04]' },
+  todo: { icon: ListTodo, className: 'bg-[#2563eb]' },
+  tom: { icon: ClipboardList, className: 'bg-[#db2777]' },
+  tutorial: { icon: GraduationCap, className: 'bg-[#ea580c]' },
+};
+
+const FALLBACK_ICON = { icon: Blocks, className: 'bg-background-info' };
+
+function getExtensionIcon(extension: FixedExtensionEntry) {
+  const normalized = extension.name.toLowerCase().replace(/\s+/g, '');
+  return BUILTIN_ICONS[normalized] ?? FALLBACK_ICON;
+}
 
 interface ExtensionItemProps {
   extension: FixedExtensionEntry;
@@ -32,6 +81,7 @@ export default function ExtensionItem({
   isStatic,
 }: ExtensionItemProps) {
   const intl = useIntl();
+  const { icon: Icon, className: iconTileClass } = getExtensionIcon(extension);
   // Add local state to track the visual toggle state
   const [visuallyEnabled, setVisuallyEnabled] = useState(extension.enabled);
   // Track if we're in the process of toggling
@@ -71,8 +121,12 @@ export default function ExtensionItem({
     return (
       <>
         {description && <span>{description}</span>}
-        {description && command && <br />}
-        {command && <span className="font-mono text-xs">{command}</span>}
+        {/* 启动命令等长路径不再平铺在卡片上；完整配置可点齿轮查看。 */}
+        {command && (
+          <span className="sr-only" title={command}>
+            {command}
+          </span>
+        )}
       </>
     );
   };
@@ -87,11 +141,19 @@ export default function ExtensionItem({
   return (
     <Card
       id={`extension-${kebabCase(extension.name)}`}
-      className="transition-all duration-200 min-h-[120px] overflow-hidden"
+      className="transition-all duration-200 overflow-hidden"
     >
       <CardHeader>
-        <CardTitle className="text-sm font-medium text-text-primary">
-          {getFriendlyTitle(extension)}
+        <CardTitle className="flex min-w-0 items-center gap-2.5 text-sm font-medium text-text-primary">
+          <span
+            className={cn(
+              'grid size-7 shrink-0 place-items-center rounded-lg text-text-inverse',
+              iconTileClass
+            )}
+          >
+            <Icon className="size-4" strokeWidth={2} />
+          </span>
+          <span className="truncate">{getFriendlyTitle(extension)}</span>
         </CardTitle>
 
         <CardAction>

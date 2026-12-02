@@ -26,14 +26,69 @@ const i18n = defineMessages({
   },
 });
 
+// 内置 / platform 扩展的本地化描述。key 是 normalizeExtensionName(name)，
+// 即小写去空格（"Extension Manager" → "extensionmanager"）。未命中时回退
+// 引擎或 bundled-extensions.json 里的原文（英文）。
 const builtinDescriptionMessages = defineMessages({
-  memory: {
-    id: 'extensionList.builtinDescription.memory',
-    defaultMessage: 'Teach Crane your preferences as you go.',
+  analyze: {
+    id: 'extensionList.builtinDescription.analyze',
+    defaultMessage: 'Analyze code structure with tree-sitter: directory overviews, file details, symbol call graphs',
+  },
+  apps: {
+    id: 'extensionList.builtinDescription.apps',
+    defaultMessage: 'Create and manage custom Crane apps through chat. Apps are HTML/CSS/JavaScript and run in sandboxed windows.',
   },
   chatrecall: {
     id: 'extensionList.builtinDescription.chatrecall',
     defaultMessage: 'Search past conversations to recall earlier work.',
+  },
+  code_execution: {
+    id: 'extensionList.builtinDescription.code_execution',
+    defaultMessage: 'Crane makes extension calls through code execution, saving tokens',
+  },
+  computercontroller: {
+    id: 'extensionList.builtinDescription.computercontroller',
+    defaultMessage: 'General computer control tools that don’t require you to be a developer or engineer.',
+  },
+  autovisualiser: {
+    id: 'extensionList.builtinDescription.autovisualiser',
+    defaultMessage: 'Automatically see your data with this UI generation extension.',
+  },
+  developer: {
+    id: 'extensionList.builtinDescription.developer',
+    defaultMessage: 'Write and edit files, and execute shell commands',
+  },
+  extensionmanager: {
+    id: 'extensionList.builtinDescription.extensionmanager',
+    defaultMessage: 'Enable extension management tools for discovering, enabling, and disabling extensions',
+  },
+  memory: {
+    id: 'extensionList.builtinDescription.memory',
+    defaultMessage: 'Teach Crane your preferences as you go.',
+  },
+  scheduler: {
+    id: 'extensionList.builtinDescription.scheduler',
+    defaultMessage: 'Create and manage scheduled recipe execution',
+  },
+  summon: {
+    id: 'extensionList.builtinDescription.summon',
+    defaultMessage: 'Load knowledge and delegate tasks to subagents',
+  },
+  summarize: {
+    id: 'extensionList.builtinDescription.summarize',
+    defaultMessage: 'Load files/directories and get an LLM summary in a single call',
+  },
+  todo: {
+    id: 'extensionList.builtinDescription.todo',
+    defaultMessage: 'Enable a todo list for Crane so it can keep track of what it is doing',
+  },
+  tom: {
+    id: 'extensionList.builtinDescription.tom',
+    defaultMessage: 'Inject custom context into every turn via GOOSE_MOIM_MESSAGE_TEXT and GOOSE_MOIM_MESSAGE_FILE environment variables',
+  },
+  tutorial: {
+    id: 'extensionList.builtinDescription.tutorial',
+    defaultMessage: 'Access interactive tutorials and guides',
   },
 });
 
@@ -187,10 +242,15 @@ export function getSubtitle(
       };
     }
 
-    default:
+    default: {
+      // platform 扩展（Analyze / Apps / Developer 等）的描述来自引擎的英文原文，
+      // 同样尝试内置映射本地化；未命中则原样显示。
+      const raw = config.description || null;
       return {
-        description: config.description || null,
+        description:
+          raw && intl ? getLocalizedBuiltinDescription(config.name, raw, intl) : raw,
         command: 'cmd' in config ? combineCmdAndArgs(config.cmd, config.args ?? []) : null,
       };
+    }
   }
 }

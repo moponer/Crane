@@ -39,9 +39,11 @@ const providerLogos: Record<string, string> = {
 
 interface ProviderLogoProps {
   providerName: string;
+  /** 紧凑尺寸（卡片行内）：28px 圆底，替代弹窗用的 48px。 */
+  compact?: boolean;
 }
 
-export default function ProviderLogo({ providerName }: ProviderLogoProps) {
+export default function ProviderLogo({ providerName, compact = false }: ProviderLogoProps) {
   const intl = useIntl();
   // Convert provider name to lowercase and fetch the logo
   const logoKey = providerName.toLowerCase();
@@ -51,14 +53,20 @@ export default function ProviderLogo({ providerName }: ProviderLogoProps) {
   const isXai = logoKey === 'xai';
   const imageStyle = isXai ? { filter: 'invert(1)', opacity: 0.9 } : {};
 
-  // Use smaller size for xAI logo to fit better in circle
+  const circleClass = compact ? 'size-7' : 'w-12 h-12';
   const imageClassName = isXai
-    ? 'w-8 h-8 object-contain' // Smaller size for xAI
-    : 'w-16 h-16 object-contain'; // Default size for others
+    ? compact
+      ? 'w-5 h-5 object-contain'
+      : 'w-8 h-8 object-contain' // Smaller size for xAI
+    : compact
+      ? 'w-6 h-6 object-contain'
+      : 'w-16 h-16 object-contain'; // Default size for others
 
   return (
-    <div className="flex justify-center mb-2">
-      <div className="w-12 h-12 bg-black rounded-full overflow-hidden flex items-center justify-center">
+    <div className={`shrink-0 ${compact ? '' : 'flex justify-center mb-2'}`}>
+      <div
+        className={`${circleClass} bg-black rounded-full overflow-hidden flex items-center justify-center`}
+      >
         <img
           src={logo}
           alt={intl.formatMessage(i18n.logoAlt, { providerName })}

@@ -1,10 +1,12 @@
 import { memo } from 'react';
 import { GreenCheckButton } from './buttons/CardButtons';
 import { ConfiguredProviderTooltipMessage, ProviderDescription } from './utils/StringUtils';
+import ProviderLogo from '../modal/subcomponents/ProviderLogo';
 import { useIntl } from '../../../../i18n';
 
 interface CardHeaderProps {
   name: string;
+  providerName: string;
   description: string;
   isConfigured: boolean;
 }
@@ -18,27 +20,38 @@ CardTitle.displayName = 'CardTitle';
 // Properly type ProviderNameAndStatus props
 interface ProviderNameAndStatusProps {
   name: string;
+  providerName: string;
   isConfigured: boolean;
 }
 
-const ProviderNameAndStatus = memo(({ name, isConfigured }: ProviderNameAndStatusProps) => {
-  const intl = useIntl();
-  return (
-    <div className="flex items-center justify-between w-full">
-      <CardTitle name={name} />
+const ProviderNameAndStatus = memo(
+  ({ name, providerName, isConfigured }: ProviderNameAndStatusProps) => {
+    const intl = useIntl();
+    return (
+      <div className="flex items-center justify-between w-full">
+        <div className="flex min-w-0 items-center gap-2">
+          <ProviderLogo providerName={providerName} compact />
+          <CardTitle name={name} />
+        </div>
 
-      {/* Configured state: Green check */}
-      {isConfigured && <GreenCheckButton tooltip={ConfiguredProviderTooltipMessage(intl, name)} />}
-    </div>
-  );
-});
+        {/* Configured state: Green check */}
+        {isConfigured && <GreenCheckButton tooltip={ConfiguredProviderTooltipMessage(intl, name)} />}
+      </div>
+    );
+  }
+);
 ProviderNameAndStatus.displayName = 'ProviderNameAndStatus';
 
 // Add a container div to the CardHeader
-const CardHeader = memo(function CardHeader({ name, description, isConfigured }: CardHeaderProps) {
+const CardHeader = memo(function CardHeader({
+  name,
+  providerName,
+  description,
+  isConfigured,
+}: CardHeaderProps) {
   return (
     <>
-      <ProviderNameAndStatus name={name} isConfigured={isConfigured} />
+      <ProviderNameAndStatus name={name} providerName={providerName} isConfigured={isConfigured} />
       <ProviderDescription description={description} />
     </>
   );

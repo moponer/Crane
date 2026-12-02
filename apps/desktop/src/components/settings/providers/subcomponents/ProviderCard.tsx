@@ -51,6 +51,7 @@ export const ProviderCard = function ProviderCard({
       header={
         <CardHeader
           name={metadata.display_name || provider.name || intl.formatMessage(i18n.unknownProvider)}
+          providerName={provider.name}
           description={description}
           isConfigured={provider.is_configured}
         />
