@@ -1570,7 +1570,8 @@ export default function ChatInput({
         style={{ display: 'none' }}
         accept="*/*"
       />
-      {/* Message Queue Display */}
+      {/* Message Queue Display — 浮在输入卡上方的独立层，而不是嵌在卡片
+          里的内嵌块（浅色主题下嵌在内部像“藏在后面”的卡片）。 */}
       {queuedMessages.length > 0 && (
         <MessageQueue
           queuedMessages={queuedMessages}
@@ -1583,7 +1584,7 @@ export default function ChatInput({
           editingMessageIdRef={editingMessageIdRef}
           sendingMessageIds={sendNowInFlightMessageIds}
           isPaused={queuePausedRef.current}
-          className="border-b border-border-primary"
+          className="absolute bottom-full left-2 right-2 mb-2 z-30 rounded-xl border border-border-primary bg-background-primary shadow-lg overflow-hidden"
         />
       )}
       {/* Attachments sit above the text, like the reference composer. */}
@@ -1747,7 +1748,7 @@ export default function ChatInput({
           extensions, diagnostics, attach, mic, send. When the bar is narrow
           (e.g. on a small window), the secondary controls drop out so the
           model selector + send button always stay visible. */}
-      <div ref={bottomBarRef} className="flex flex-row items-center gap-2 px-3 pt-1.5 pb-3 relative">
+      <div ref={bottomBarRef} className="flex flex-row items-center gap-2 px-3 pt-1.5 pb-1.5 relative">
         {/* Left: model selector */}
         <Tooltip>
           <div>

@@ -567,7 +567,9 @@ export default function BaseChat({
             <TodoPanel messages={messages} />
             <ChatInputCard
               className={cn(
-                'relative z-30 mx-4 mb-6 shrink-0',
+                // 底边距收紧：卡内还有工具栏自身留白，外层只留 8px，
+                // 工具栏到窗口底边约 15px，视觉上钉住。
+                'relative z-30 mx-4 mb-2 shrink-0',
                 !disableAnimation && 'animate-[fadein_400ms_ease-in_forwards]'
               )}
             >
