@@ -1393,7 +1393,9 @@ const createChat = async (
   try {
     mainWindowState = windowStateKeeper({
       defaultWidth: 1280,
-      defaultHeight: 800,
+      // 默认高度从 800 提高到 960：1280×800 偏扁，主界面（标题栏 + 会话区 +
+      // 输入框）在默认窗口下纵向空间局促；宽度保持不变。
+      defaultHeight: 960,
     });
 
     mainWindow = new BrowserWindow({
