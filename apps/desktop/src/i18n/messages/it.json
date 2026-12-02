@@ -5791,5 +5791,32 @@
   },
   "providerDescription.genericCompatible": {
     "defaultMessage": "A model service available through an OpenAI-compatible API."
+  },
+  "slashCommandDescription.clear": {
+    "defaultMessage": "Clear the conversation history"
+  },
+  "slashCommandDescription.compact": {
+    "defaultMessage": "Compact the conversation history"
+  },
+  "slashCommandDescription.doctor": {
+    "defaultMessage": "Check that your Goose setup is working"
+  },
+  "slashCommandDescription.goal": {
+    "defaultMessage": "Set a goal the agent must satisfy before finishing, or clear with /goal off"
+  },
+  "slashCommandDescription.grind": {
+    "defaultMessage": "Set a goal the agent pursues relentlessly until max_turns, or clear with /grind off"
+  },
+  "slashCommandDescription.prompt": {
+    "defaultMessage": "Execute a prompt or show its info with --info"
+  },
+  "slashCommandDescription.prompts": {
+    "defaultMessage": "List available prompts, optionally filtered by extension"
+  },
+  "slashCommandDescription.skills": {
+    "defaultMessage": "List installed skills and other available sources"
+  },
+  "slashCommandDescription.status": {
+    "defaultMessage": "Show session status: session ID, model, provider, mode, and token usage"
   }
 }

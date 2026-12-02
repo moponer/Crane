@@ -5827,5 +5827,32 @@
   },
   "providerDescription.genericCompatible": {
     "defaultMessage": "通过 OpenAI 兼容接口接入的模型服务。"
+  },
+  "slashCommandDescription.clear": {
+    "defaultMessage": "清空對話歷史"
+  },
+  "slashCommandDescription.compact": {
+    "defaultMessage": "壓縮對話歷史"
+  },
+  "slashCommandDescription.doctor": {
+    "defaultMessage": "檢查 Goose 設定是否正常"
+  },
+  "slashCommandDescription.goal": {
+    "defaultMessage": "設定一個目標，agent 完成前必須滿足；用 /goal off 清除"
+  },
+  "slashCommandDescription.grind": {
+    "defaultMessage": "設定一個目標，agent 會持續追求直到 max_turns；用 /grind off 清除"
+  },
+  "slashCommandDescription.prompt": {
+    "defaultMessage": "執行提示詞，或用 --info 查看詳情"
+  },
+  "slashCommandDescription.prompts": {
+    "defaultMessage": "列出可用的提示詞，可依擴充功能篩選"
+  },
+  "slashCommandDescription.skills": {
+    "defaultMessage": "列出已安裝的技能和其他可用來源"
+  },
+  "slashCommandDescription.status": {
+    "defaultMessage": "查看會話狀態：會話 ID、模型、供應商、模式和 token 用量"
   }
 }

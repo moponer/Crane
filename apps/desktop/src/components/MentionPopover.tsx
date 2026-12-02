@@ -11,6 +11,7 @@ import { ItemIcon } from './ItemIcon';
 import { getInitialWorkingDir } from '../utils/workingDir';
 import { defineMessages, useIntl } from '../i18n';
 import { listAgentMentionItems, listSlashCommandItems } from '../acp/autocomplete';
+import { formatBuiltinCommandDescription } from '../utils/slashCommandDescriptions';
 
 const i18n = defineMessages({
   scanningFiles: {
@@ -650,7 +651,11 @@ const MentionPopover = forwardRef<
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="text-sm truncate text-text-primary">{item.name}</div>
-                      <div className="text-xs truncate text-text-secondary">{item.extra}</div>
+                      <div className="text-xs truncate text-text-secondary">
+                        {item.itemType === 'Builtin'
+                          ? formatBuiltinCommandDescription(item.name, item.extra, intl)
+                          : item.extra}
+                      </div>
                     </div>
                   </div>
                 ))}

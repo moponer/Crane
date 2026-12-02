@@ -1051,7 +1051,7 @@ pre:has(> code.bg-inline-code) {
   -webkit-app-region: drag;
 }
 
-/* 新对话 hero：入场 + 字标高光来回扫过 */
+/* 新对话 hero：入场 */
 .hero-enter {
   animation: hero-enter 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -1064,20 +1064,7 @@ pre:has(> code.bg-inline-code) {
   font-weight: 600;
   letter-spacing: 0.2em;
   padding-left: 0.2em;
-  background-image: linear-gradient(
-    100deg,
-    var(--color-text-primary) 0%,
-    var(--color-text-primary) 35%,
-    var(--color-text-info) 50%,
-    var(--color-text-primary) 65%,
-    var(--color-text-primary) 100%
-  );
-  background-size: 250% 100%;
-  background-position: 100% 0;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: hero-sheen 4.2s ease-in-out 0.5s infinite alternate;
+  color: var(--color-text-primary);
 }
 @keyframes hero-enter {
   from {
@@ -1097,14 +1084,6 @@ pre:has(> code.bg-inline-code) {
   to {
     opacity: 1;
     transform: none;
-  }
-}
-@keyframes hero-sheen {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: 0 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
