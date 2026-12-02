@@ -51,6 +51,11 @@ export function reconnectAcpAfterSystemResume(): void {
   recoverConnection(true);
 }
 
+/** Force the renderer ACP client to reopen against the current backend URL. */
+export function reconnectAcp(): void {
+  recoverConnection(true);
+}
+
 export function isAcpRecovering(): boolean {
   return recovering;
 }

@@ -159,6 +159,7 @@ type ElectronAPI = {
   setSetting: <K extends SettingKey>(key: K, value: Settings[K]) => Promise<void>;
   getSecretKey: () => Promise<string | null>;
   getAcpUrl: () => Promise<string | null>;
+  restartBackend: () => Promise<{ ok: boolean; error?: string }>;
   modules: {
     list: () => Promise<Record<string, unknown>>;
     debugLog: (message: string) => Promise<boolean>;
@@ -396,6 +397,7 @@ const electronAPI: ElectronAPI = {
   },
   getSecretKey: () => ipcRenderer.invoke('get-secret-key'),
   getAcpUrl: () => ipcRenderer.invoke('get-acp-url'),
+  restartBackend: () => ipcRenderer.invoke('restart-backend'),
   modules: {
     list: () => ipcRenderer.invoke('modules:list'),
     debugLog: (message: string) => ipcRenderer.invoke('modules:debug-log', message),

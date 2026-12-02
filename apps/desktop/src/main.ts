@@ -2688,6 +2688,88 @@ function resolveMemoryWorkingDirectory(windowId: number): string | null {
   return sessionMemoryDirectories.get(windowId) ?? desktopFileAccess.getWorkingDirectory(windowId);
 }
 
+/**
+ * Restart the local Crane engine for one window after it exited or never became
+ * ready. External backends are not managed here.
+ */
+async function restartLocalBackendForWindow(
+  windowId: number
+): Promise<{ ok: boolean; error?: string }> {
+  const settings = getSettings();
+  if (settings.externalGoosed?.enabled) {
+    return { ok: false, error: 'External backend is managed outside Crane' };
+  }
+
+  const existing = gooseServeLeases.get(windowId);
+  if (existing && !existing.exited) {
+    return { ok: true };
+  }
+  if (existing) {
+    await gooseServeLeases.cleanupLease(existing);
+  }
+
+  const workingDir =
+    sessionMemoryDirectories.get(windowId) ??
+    desktopFileAccess.getWorkingDirectory(windowId) ??
+    app.getPath('home');
+  const localCertificateTrust = trustBackendCertificate('127.0.0.1', null);
+
+  try {
+    const loginShellPath = await getLoginShellPath(log);
+    const result = await startGooseServe({
+      serverSecret: GENERATED_SECRET,
+      dir: workingDir,
+      tls: true,
+      env: {
+        GOOSE_PATH_ROOT: appConfig.GOOSE_PATH_ROOT as string | undefined,
+      },
+      loginShellPath,
+      isPackaged: app.isPackaged,
+      resourcesPath: app.isPackaged ? process.resourcesPath : undefined,
+      logger: log,
+      diagnosticsDir: STARTUP_LOGS_DIR,
+      readinessFetch: net.fetch as unknown as typeof globalThis.fetch,
+    });
+
+    if (!result.certFingerprint) {
+      await result.cleanup();
+      throw new Error('Crane engine started with TLS but did not return a certificate fingerprint');
+    }
+    const fingerprint = normalizeFingerprint(result.certFingerprint);
+    if (
+      localCertificateTrust.trust.fingerprint &&
+      localCertificateTrust.trust.fingerprint !== fingerprint
+    ) {
+      await result.cleanup();
+      throw new Error('Crane engine TLS certificate fingerprint did not match readiness probe');
+    }
+    localCertificateTrust.trust.fingerprint = fingerprint;
+
+    const cleanup = result.cleanup;
+    result.cleanup = async () => {
+      try {
+        await cleanup();
+      } finally {
+        localCertificateTrust.release();
+      }
+    };
+
+    const lease = gooseServeLeases.create(result, GENERATED_SECRET);
+    gooseServeLeases.attachWindow(windowId, lease);
+    return { ok: true };
+  } catch (error) {
+    localCertificateTrust.release();
+    log.error('Failed to restart Crane engine', error);
+    return { ok: false, error: errorMessage(error) };
+  }
+}
+
+ipcMain.handle('restart-backend', async (event) => {
+  const senderWindow = requireRegularRendererWindow(event);
+  return restartLocalBackendForWindow(senderWindow.id);
+});
+
+
 function parseMemoryScope(value: unknown): MemoryScope {
   return value === 'local' ? 'local' : 'global';
 }

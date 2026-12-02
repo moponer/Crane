@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 import { useConfig } from '../ConfigContext';
 import { useModelAndProvider } from '../ModelAndProviderContext';
 import { acpListProviderDetails, acpReadDefaults, acpSaveDefaults } from '../../acp/providers';
+import { reconnectAcp } from '../../acp/acpConnection';
 import { Goose } from '../icons';
 import { Button } from '../ui/button';
 import ProviderSelector from './ProviderSelector';
@@ -54,6 +55,7 @@ export default function OnboardingGuard({ children }: OnboardingGuardProps) {
   const [isCheckingProvider, setIsCheckingProvider] = useState(true);
   const [hasProvider, setHasProvider] = useState(false);
   const [checkProviderError, setCheckProviderError] = useState(false);
+  const [isRetrying, setIsRetrying] = useState(false);
   const [hasSelection, setHasSelection] = useState(false);
   const [configuredProvider, setConfiguredProvider] = useState<string | null>(null);
   const [configuredProviderDisplayName, setConfiguredProviderDisplayName] = useState<string | null>(
@@ -104,6 +106,20 @@ export default function OnboardingGuard({ children }: OnboardingGuardProps) {
     checkProvider();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const retryBackend = async () => {
+    setIsRetrying(true);
+    try {
+      const result = await window.electron.restartBackend();
+      if (!result.ok && result.error) {
+        console.warn('Failed to restart Crane backend:', result.error);
+      }
+      reconnectAcp();
+      await checkProvider();
+    } finally {
+      setIsRetrying(false);
+    }
+  };
 
   useEffect(() => {
     if (
@@ -163,7 +179,9 @@ export default function OnboardingGuard({ children }: OnboardingGuardProps) {
           <p className="text-text-secondary mb-6">
             {intl.formatMessage(i18n.checkProviderErrorDescription)}
           </p>
-          <Button onClick={() => checkProvider()}>{intl.formatMessage(i18n.retry)}</Button>
+          <Button onClick={() => void retryBackend()} disabled={isRetrying}>
+            {intl.formatMessage(i18n.retry)}
+          </Button>
         </div>
       </div>
     );
