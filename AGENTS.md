@@ -57,6 +57,8 @@ pnpm --dir apps/desktop run engine:check
 - **主题令牌唯一来源**：`apps/desktop/src/theme/theme-tokens.ts`（light / dark / aura 三套）。
   不要在组件里写死色值；语义 token 已经注册在 `styles/main.css` 的 `@theme inline` 里，
   直接用 `bg-background-info`、`text-text-primary` 这类工具类。
+- **字体**：正文 Inter（`src/assets/fonts/InterVariable.ttf`），代码 IBM Plex Mono；
+  中文按系统回退微软雅黑 / PingFang / Noto Sans CJK。不要在组件里另写字体栈。
 - 浅色主题是 Notion 纸墨风：白纸内容区 + 暖灰栏架 + Notion 蓝（`#2383e2`）作主色；
   别把状态绿（`--color-*-success: #0f7b6c`）当主色调。
 - 界面文案英文源 + i18n 编译产物；面向用户的新文案走 `defineMessages`，不要裸字符串。

@@ -36,7 +36,8 @@ const baseTokens: Pick<ThemeTokens, BaseTokenKey> = {
   // Typography — families (Crane: bundled Inter for Latin, system CJK fallback)
   '--font-sans':
     '"Inter", "Segoe UI Variable", "Segoe UI", "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", -apple-system, system-ui, sans-serif',
-  '--font-mono': '"Cascadia Mono", Consolas, ui-monospace, monospace',
+  '--font-mono':
+    '"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
 
   // Typography — weights
   '--font-weight-normal': '400',

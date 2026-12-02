@@ -6,7 +6,13 @@ const isLinuxVulkanBuild = process.env.GOOSE_DESKTOP_LINUX_VARIANT === 'vulkan';
 
 let cfg = {
   asar: true,
-  extraResource: ['src/bin', 'src/images', 'src/app-update.yml', 'src/assets/fonts/INTER-LICENSE.txt'],
+  extraResource: [
+    'src/bin',
+    'src/images',
+    'src/app-update.yml',
+    'src/assets/fonts/INTER-LICENSE.txt',
+    'src/assets/fonts/IBM-PLEX-LICENSE.txt',
+  ],
   icon: 'src/images/icon',
   // Windows specific configuration
   win32: {
