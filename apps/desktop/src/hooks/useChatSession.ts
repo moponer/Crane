@@ -227,13 +227,13 @@ export function useChatSession({
   useEffect(() => {
     void (async () => {
       try {
-        const directory = await getEffectiveWorkingDir();
+        const directory = await getEffectiveWorkingDir(session?.working_dir ?? undefined);
         if (directory) await window.electron.memory.registerSessionDirectory(directory);
       } catch (error) {
         console.warn('Failed to register session memory directory:', error);
       }
     })();
-  }, [sessionId]);
+  }, [sessionId, session?.working_dir]);
 
   const handleSubmit = useCallback(
     async (input: UserInput) => {

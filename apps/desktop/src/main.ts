@@ -2665,6 +2665,14 @@ ipcMain.handle('memory:registerSessionDirectory', async (event, directory: unkno
   const normalized = path.resolve(directory);
   if (!fsSync.existsSync(normalized) || !fsSync.statSync(normalized).isDirectory()) return false;
 
+  // 最近打开过的目录也视为已授权：同一窗口可能打开来自不同项目的会话，
+  // 窗口绑定目录不一定是该会话的 workingDir。
+  const recent = loadRecentDirs().map((dir) => path.resolve(dir));
+  if (recent.includes(normalized)) {
+    sessionMemoryDirectories.set(senderWindow.id, normalized);
+    return true;
+  }
+
   const bound = desktopFileAccess.getWorkingDirectory(senderWindow.id);
   if (bound && path.resolve(bound) === normalized) {
     sessionMemoryDirectories.set(senderWindow.id, normalized);
