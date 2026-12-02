@@ -198,7 +198,9 @@ export const DirSwitcher: React.FC<DirSwitcherProps> = ({
               >
                 <FolderDot className="mr-1" size={16} />
                 <div className="max-w-[200px] truncate">
-                  {workingDir.replace(/\/+$/, '').split('/').pop() || workingDir}
+                  {/* 只显示最终目录名；Windows 反斜杠路径也要切开（原实现只按 / 分割，
+                      导致 G:\a\b\c 整段显示）。完整路径由 tooltip 提供。 */}
+                  {workingDir.replace(/[\\/]+$/, '').split(/[\\/]/).pop() || workingDir}
                 </div>
               </button>
             </DropdownMenuTrigger>

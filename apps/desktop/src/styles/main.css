@@ -1041,6 +1041,13 @@ pre:has(> code.bg-inline-code) {
   -webkit-app-region: drag;
 }
 
+/* 收敛 Chromium 默认 focus outline：Windows 上其颜色跟随系统强调色
+   （如橙色），与主题冲突。键盘焦点指示由各组件自己的 focus-visible
+   ring（box-shadow 实现）负责，不受此规则影响。 */
+:focus {
+  outline: none;
+}
+
 /* 新对话 hero：入场 */
 .hero-enter {
   animation: hero-enter 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -1052,8 +1059,8 @@ pre:has(> code.bg-inline-code) {
   font-family: "Bahnschrift", "DIN Alternate", "Segoe UI Variable Display", "Segoe UI",
     "Microsoft YaHei UI", sans-serif;
   font-weight: 600;
-  letter-spacing: 0.2em;
-  padding-left: 0.2em;
+  letter-spacing: 0.15em;
+  padding-left: 0.15em;
   color: var(--color-text-primary);
 }
 @keyframes hero-enter {

@@ -227,13 +227,19 @@ export default function Hub({
   return (
     <div className="relative flex h-full min-h-0 items-center justify-center px-6">
       <div className="w-full max-w-3xl">
-        <div className="hero-enter mb-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-3">
-          <CraneAnimated size={96} className="hero-mark dark:invert" />
-          <span className="hero-wordmark text-6xl leading-none">
+        {/* hero 组合：鸟形图标与字标按 ~1.3:1 的视觉高度配比（64 vs 48px 字号），
+            gap 收紧到 12px 让 lockup 成为一体；问候语贴近下方输入框（它是输入的引导语），
+            而不是悬在字标与卡片之间。
+            -translate-y-1：鸟身在精灵帧内偏下（光学中心低于帧中心 ~1.5px），
+            而大写字母的视觉中心在行盒中心上方 ~5px，两相叠加鸟比字母低 ~4px，
+            上移一档做光学对齐。 */}
+        <div className="hero-enter mb-7 flex flex-wrap items-center justify-center gap-x-3 gap-y-3">
+          <CraneAnimated size={64} className="hero-mark dark:invert -translate-y-1" />
+          <span className="hero-wordmark text-5xl leading-none">
             CRANE
           </span>
         </div>
-        <p className="mb-10 text-center text-sm text-text-secondary">
+        <p className="mb-6 text-center text-base text-text-secondary">
           {greeting} · {intl.formatMessage(i18n.subtitle)}
         </p>
 

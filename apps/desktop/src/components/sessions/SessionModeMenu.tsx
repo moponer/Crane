@@ -41,10 +41,11 @@ interface SessionModeMenuProps {
   className?: string;
 }
 
+// 权限级别用颜色区分：自主执行（绿）→ 智能审批（橙）→ 每次询问（红）。
 const MODE_OPTIONS = [
-  { id: 'auto', label: i18n.auto, hint: i18n.autoHint, icon: Bot },
-  { id: 'approve', label: i18n.approve, hint: i18n.approveHint, icon: Hand },
-  { id: 'smart_approve', label: i18n.smart, hint: i18n.smartHint, icon: ShieldCheck },
+  { id: 'auto', label: i18n.auto, hint: i18n.autoHint, icon: Bot, iconClass: 'text-text-success' },
+  { id: 'approve', label: i18n.approve, hint: i18n.approveHint, icon: Hand, iconClass: 'text-text-danger' },
+  { id: 'smart_approve', label: i18n.smart, hint: i18n.smartHint, icon: ShieldCheck, iconClass: 'text-text-warning' },
 ] as const;
 
 /**
@@ -108,7 +109,11 @@ export default function SessionModeMenu({
             className
           )}
         >
-          {current ? <CurrentIcon className="size-3" /> : <ShieldCheck className="size-3" />}
+          {current ? (
+            <CurrentIcon className={cn('size-3', current.iconClass)} />
+          ) : (
+            <ShieldCheck className="size-3" />
+          )}
           <span>{current ? intl.formatMessage(current.label) : mode}</span>
         </button>
       </DropdownMenuTrigger>
@@ -121,7 +126,7 @@ export default function SessionModeMenu({
               onSelect={() => void handleSelect(option.id)}
               className="items-start gap-2"
             >
-              <Icon className="mt-0.5 size-4 shrink-0" />
+              <Icon className={cn('mt-0.5 size-4 shrink-0', option.iconClass)} />
               <span className="min-w-0 flex-1">
                 <span className="block text-sm text-text-primary">
                   {intl.formatMessage(option.label)}

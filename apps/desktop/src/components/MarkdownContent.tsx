@@ -291,13 +291,6 @@ const CodeBlock = memo(function CodeBlock({
   // Memoize the SyntaxHighlighter component to prevent re-rendering
   // Only re-render if language or children change
   const memoizedSyntaxHighlighter = useMemo(() => {
-    // For very large code blocks, consider truncating or lazy loading
-    const isLargeCodeBlock = children.length > 10000; // 10KB threshold
-
-    if (isLargeCodeBlock) {
-      console.log(`Large code block detected (${children.length} chars), consider optimization`);
-    }
-
     // Untagged blocks fall through Prism with language 'text' and render
     // monochrome. Route diff patches to a colored diff view and other plain
     // text to a terminal-style log view instead.
@@ -501,9 +494,9 @@ const MarkdownContent = memo(function MarkdownContent({
         prose-th:border-0 prose-th:border-b prose-th:border-border-primary prose-th:p-2
         prose-thead:bg-transparent
         prose-tr:border-b prose-tr:border-border-primary
-        prose-h1:text-base prose-h1:font-semibold prose-h1:mb-2 prose-h1:mt-4 prose-h1:font-sans
-        prose-h2:text-base prose-h2:font-semibold prose-h2:mb-2 prose-h2:mt-4 prose-h2:font-sans
-        prose-h3:text-sm prose-h3:font-semibold prose-h3:mb-1 prose-h3:mt-3 prose-h3:font-sans
+        prose-h1:text-2xl prose-h1:font-semibold prose-h1:mb-2 prose-h1:mt-5 prose-h1:font-sans
+        prose-h2:text-xl prose-h2:font-semibold prose-h2:mb-2 prose-h2:mt-4 prose-h2:font-sans
+        prose-h3:text-base prose-h3:font-semibold prose-h3:mb-1 prose-h3:mt-3 prose-h3:font-sans
         prose-p:mt-0 prose-p:mb-2 prose-p:font-sans
         prose-ol:my-2 prose-ol:font-sans
         prose-ul:mt-0 prose-ul:mb-3 prose-ul:font-sans

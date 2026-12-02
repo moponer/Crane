@@ -740,7 +740,11 @@ const SessionListView: React.FC<SessionListViewProps> = React.memo(({ onSelectSe
             </div>
             <div className="flex items-center text-text-secondary text-xs">
               <Folder className="w-3 h-3 mr-1 flex-shrink-0" />
-              <span className="truncate">{session.workingDir}</span>
+              {/* 只显示最终目录名，完整路径放 tooltip（卡片上方已有路径语境）。 */}
+              <span className="truncate" title={session.workingDir}>
+                {(session.workingDir ?? '').replace(/[\\/]+$/, '').split(/[\\/]/).pop() ||
+                  session.workingDir}
+              </span>
             </div>
           </div>
         </div>
