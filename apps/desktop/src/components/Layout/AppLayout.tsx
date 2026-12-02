@@ -3,27 +3,17 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import { motion } from 'framer-motion';
 import { PanelLeft } from 'lucide-react';
-import { defineMessages, useIntl } from '../../i18n';
+import { useIntl } from '../../i18n';
 import { Button } from '../ui/button';
 import ChatSessionsContainer from '../ChatSessionsContainer';
 import { useChatContext } from '../../contexts/ChatContext';
-import { NavigationProvider, useNavigationContext } from './NavigationContext';
+import { useNavigationContext } from './NavigationContext';
 import { Navigation, NavigationRail } from './NavigationPanel';
+import { navToggleMessages } from './TitleBar';
 import { Z_INDEX } from './constants';
 import { cn } from '../../utils';
 import { UserInput } from '../../types/message';
 import type { LiveVoiceController } from '../../liveVoice/useLiveVoice';
-
-const i18n = defineMessages({
-  openNavigation: {
-    id: 'appLayout.openNavigation',
-    defaultMessage: 'Open navigation',
-  },
-  collapseNavigation: {
-    id: 'appLayout.collapseNavigation',
-    defaultMessage: 'Collapse navigation',
-  },
-});
 
 interface AppLayoutContentProps {
   activeSessions: Array<{
@@ -118,26 +108,30 @@ const AppLayoutContent: React.FC<AppLayoutContentProps> = ({ activeSessions, liv
   const headerPadding = needsTrafficLightInset ? 'pl-[96px]' : 'pl-4';
   const headerTop = needsTrafficLightInset ? 'top-[14px]' : 'top-[11px]';
   const navToggleTitle = intl.formatMessage(
-    isNavExpanded ? i18n.collapseNavigation : i18n.openNavigation
+    isNavExpanded ? navToggleMessages.collapseNavigation : navToggleMessages.openNavigation
   );
 
   return (
     <div className="flex flex-1 w-full h-full relative animate-fade-in bg-background-secondary flex-row">
-      <div
-        style={{ zIndex: Z_INDEX.HEADER }}
-        className={cn('absolute flex items-center gap-1', headerPadding, headerTop, 'ml-1.5')}
-      >
-        <Button
-          onClick={() => setIsNavExpanded(!isNavExpanded)}
-          className="no-drag hover:!bg-background-tertiary"
-          variant="ghost"
-          size="xs"
-          title={navToggleTitle}
-          aria-label={navToggleTitle}
+      {/* macOS：原生红绿灯占位，折叠按钮保留在左上角悬浮；
+          Windows/Linux：折叠按钮已移入 TitleBar 右上角（窗口控制左侧）。 */}
+      {safeIsMacOS && (
+        <div
+          style={{ zIndex: Z_INDEX.HEADER }}
+          className={cn('absolute flex items-center gap-1', headerPadding, headerTop, 'ml-1.5')}
         >
-          <PanelLeft className="w-5 h-5" />
-        </Button>
-      </div>
+          <Button
+            onClick={() => setIsNavExpanded(!isNavExpanded)}
+            className="no-drag hover:!bg-background-tertiary"
+            variant="ghost"
+            size="xs"
+            title={navToggleTitle}
+            aria-label={navToggleTitle}
+          >
+            <PanelLeft className="w-5 h-5" />
+          </Button>
+        </div>
+      )}
 
       {/* Main content with navigation. Shared white canvas; the sidebar is a
           rounded outlined card floating on it with breathing room. */}
@@ -194,10 +188,8 @@ interface AppLayoutProps {
   liveVoice: LiveVoiceController;
 }
 
-export const AppLayout: React.FC<AppLayoutProps> = ({ activeSessions, liveVoice }) => {
-  return (
-    <NavigationProvider>
-      <AppLayoutContent activeSessions={activeSessions} liveVoice={liveVoice} />
-    </NavigationProvider>
-  );
-};
+// NavigationProvider 由 App.tsx 提供（TitleBar 也要用导航状态），
+// 这里只消费：useNavigationContext 必须在 Provider 内使用。
+export const AppLayout: React.FC<AppLayoutProps> = ({ activeSessions, liveVoice }) => (
+  <AppLayoutContent activeSessions={activeSessions} liveVoice={liveVoice} />
+);

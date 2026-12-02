@@ -32,6 +32,8 @@ import SessionsView from './components/sessions/SessionsView';
 import SchedulesView from './components/schedule/SchedulesView';
 import ProviderSettings from './components/settings/providers/ProviderSettingsPage';
 import { AppLayout } from './components/Layout/AppLayout';
+// NavigationProvider 提升到这里：Windows/Linux 的 TitleBar（右上角导航折叠按钮）也要用导航状态。
+import { NavigationProvider } from './components/Layout/NavigationContext';
 import { ChatProvider, DEFAULT_CHAT_TITLE } from './contexts/ChatContext';
 import LauncherView from './components/LauncherView';
 
@@ -648,13 +650,14 @@ export function AppInner() {
       <ExtensionInstallModal addExtension={addExtension} setView={setView} />
       <RecipeConsentModalContainer />
       <RecipeParamsModalContainer />
-      <div className="relative w-screen h-screen overflow-hidden bg-background-secondary flex flex-col">
-        {(window?.electron?.platform || '') === 'darwin' ? (
-          <div className="titlebar-drag-region" />
-        ) : (
-          <TitleBar />
-        )}
-        <div className="relative w-full flex-1 min-h-0">
+      <NavigationProvider>
+        <div className="relative w-screen h-screen overflow-hidden bg-background-secondary flex flex-col">
+          {(window?.electron?.platform || '') === 'darwin' ? (
+            <div className="titlebar-drag-region" />
+          ) : (
+            <TitleBar />
+          )}
+          <div className="relative w-full flex-1 min-h-0">
           <Routes>
             <Route path="launcher" element={<LauncherView />} />
             <Route path="configure-providers" element={<ConfigureProvidersRoute />} />
@@ -700,8 +703,9 @@ export function AppInner() {
               <Route path="permission" element={<PermissionRoute />} />
             </Route>
           </Routes>
+          </div>
         </div>
-      </div>
+      </NavigationProvider>
     </>
   );
 }
