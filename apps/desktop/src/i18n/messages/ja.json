@@ -5725,5 +5725,29 @@
   },
   "modulesView.cliMissing": {
     "defaultMessage": "モジュール CLI が見つからないため、インストールと切り替えは失敗します。`pnpm --dir apps/desktop run modules:build` を実行して Crane を再起動してください。想定パス: {path}"
+  },
+  "audioRecorder.dictationNotEnabled": {
+    "defaultMessage": "音声入力が有効になっていません"
+  },
+  "fileDrop.getFilePathFailed": {
+    "defaultMessage": "ファイルパスを取得できませんでした"
+  },
+  "chat.editMessage.failed": {
+    "defaultMessage": "メッセージを編集できませんでした"
+  },
+  "permissionRulesModal.retry": {
+    "defaultMessage": "再試行"
+  },
+  "chat.sendMessage.failed": {
+    "defaultMessage": "メッセージを送信できませんでした"
+  },
+  "fileDrop.loadImageFailed": {
+    "defaultMessage": "画像を読み込めませんでした"
+  },
+  "fileDrop.compressImageFailed": {
+    "defaultMessage": "画像を圧縮できませんでした"
+  },
+  "permissionRulesModal.loadError": {
+    "defaultMessage": "拡張機能を読み込めませんでした。"
   }
 }

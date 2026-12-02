@@ -5725,5 +5725,29 @@
   },
   "modulesView.cliMissing": {
     "defaultMessage": "모듈 CLI를 찾을 수 없어 설치와 전환이 실패합니다. `pnpm --dir apps/desktop run modules:build`를 실행한 뒤 Crane을 다시 시작하세요. 예상 경로: {path}"
+  },
+  "audioRecorder.dictationNotEnabled": {
+    "defaultMessage": "음성 받아쓰기가 활성화되어 있지 않습니다"
+  },
+  "fileDrop.getFilePathFailed": {
+    "defaultMessage": "파일 경로를 가져오지 못했습니다"
+  },
+  "chat.editMessage.failed": {
+    "defaultMessage": "메시지를 편집하지 못했습니다"
+  },
+  "permissionRulesModal.retry": {
+    "defaultMessage": "다시 시도"
+  },
+  "chat.sendMessage.failed": {
+    "defaultMessage": "메시지를 보내지 못했습니다"
+  },
+  "fileDrop.loadImageFailed": {
+    "defaultMessage": "이미지를 불러오지 못했습니다"
+  },
+  "fileDrop.compressImageFailed": {
+    "defaultMessage": "이미지를 압축하지 못했습니다"
+  },
+  "permissionRulesModal.loadError": {
+    "defaultMessage": "확장을 로드하지 못했습니다."
   }
 }

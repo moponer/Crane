@@ -51,7 +51,7 @@ export const ListRow: React.FC<ListRowProps> = ({
       className={cn(
         'group flex items-start gap-3 rounded-lg px-3 py-2.5 outline-none transition-colors',
         interactive && 'cursor-pointer hover:bg-background-secondary',
-        'focus-visible:ring-2 focus-visible:ring-info/30',
+        'focus-visible:ring-2 focus-visible:ring-ring-info/30',
         className
       )}
     >

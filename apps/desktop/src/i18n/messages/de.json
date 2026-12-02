@@ -5725,5 +5725,29 @@
   },
   "modulesView.cliMissing": {
     "defaultMessage": "Die Modul-CLI fehlt, daher schlagen Installationen und Umschalten fehl. Führe `pnpm --dir apps/desktop run modules:build` aus und starte Crane neu. Erwartet: {path}"
+  },
+  "audioRecorder.dictationNotEnabled": {
+    "defaultMessage": "Sprachdiktat ist nicht aktiviert"
+  },
+  "fileDrop.getFilePathFailed": {
+    "defaultMessage": "Dateipfad konnte nicht ermittelt werden"
+  },
+  "chat.editMessage.failed": {
+    "defaultMessage": "Nachricht konnte nicht bearbeitet werden"
+  },
+  "permissionRulesModal.retry": {
+    "defaultMessage": "Erneut versuchen"
+  },
+  "chat.sendMessage.failed": {
+    "defaultMessage": "Nachricht konnte nicht gesendet werden"
+  },
+  "fileDrop.loadImageFailed": {
+    "defaultMessage": "Bild konnte nicht geladen werden"
+  },
+  "fileDrop.compressImageFailed": {
+    "defaultMessage": "Bild konnte nicht komprimiert werden"
+  },
+  "permissionRulesModal.loadError": {
+    "defaultMessage": "Erweiterungen konnten nicht geladen werden."
   }
 }

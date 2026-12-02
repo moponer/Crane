@@ -60,6 +60,14 @@ const i18n = defineMessages({
     id: 'chat.notification.taskComplete.body',
     defaultMessage: 'Click here to bring Crane back into focus.',
   },
+  sendMessageFailed: {
+    id: 'chat.sendMessage.failed',
+    defaultMessage: "Couldn't send message",
+  },
+  editMessageFailed: {
+    id: 'chat.editMessage.failed',
+    defaultMessage: 'Failed to edit message',
+  },
 });
 
 export function useChatSession({
@@ -120,7 +128,7 @@ export function useChatSession({
     async (outcome: PromptOutcome): Promise<void> => {
       if (outcome.status === 'failed') {
         if (outcome.message) {
-          toastError({ title: "Couldn't send message", msg: outcome.message });
+          toastError({ title: intl.formatMessage(i18n.sendMessageFailed), msg: outcome.message });
         }
       } else {
         try {
@@ -385,12 +393,12 @@ export function useChatSession({
         const errorMsg = errorMessage(error);
         console.error('Failed to edit message:', error);
         toastError({
-          title: 'Failed to edit message',
+          title: intl.formatMessage(i18n.editMessageFailed),
           msg: errorMsg,
         });
       }
     },
-    [getCurrentSnapshot, onFinish, sessionId]
+    [getCurrentSnapshot, intl, onFinish, sessionId]
   );
 
   const updateSession = useCallback(

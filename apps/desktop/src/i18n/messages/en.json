@@ -80,6 +80,9 @@
   "appsView.title": {
     "defaultMessage": "Apps"
   },
+  "audioRecorder.dictationNotEnabled": {
+    "defaultMessage": "Voice dictation is not enabled"
+  },
   "authSettings.activeProviderWarning": {
     "defaultMessage": "This is the active provider. New requests may fail until you configure another credential."
   },
@@ -200,11 +203,17 @@
   "cardButtons.launch": {
     "defaultMessage": "Launch"
   },
+  "chat.editMessage.failed": {
+    "defaultMessage": "Failed to edit message"
+  },
   "chat.notification.taskComplete.body": {
     "defaultMessage": "Click here to bring Crane back into focus."
   },
   "chat.notification.taskComplete.title": {
     "defaultMessage": "Crane finished the task."
+  },
+  "chat.sendMessage.failed": {
+    "defaultMessage": "Couldn't send message"
   },
   "chatInput.attachFile": {
     "defaultMessage": "Attach file"
@@ -1336,6 +1345,15 @@
   },
   "externalBackendSection.workingDirPlaceholder": {
     "defaultMessage": "/home/crane/workspace"
+  },
+  "fileDrop.compressImageFailed": {
+    "defaultMessage": "Failed to compress image"
+  },
+  "fileDrop.getFilePathFailed": {
+    "defaultMessage": "Failed to get file path"
+  },
+  "fileDrop.loadImageFailed": {
+    "defaultMessage": "Failed to load image"
   },
   "fileDrop.remoteAttachmentUnsupported": {
     "defaultMessage": "Only images can be attached when connected to an external backend"
@@ -3208,6 +3226,12 @@
   },
   "permissionRulesModal.extensionRules": {
     "defaultMessage": "Extension rules"
+  },
+  "permissionRulesModal.loadError": {
+    "defaultMessage": "Failed to load extensions."
+  },
+  "permissionRulesModal.retry": {
+    "defaultMessage": "Retry"
   },
   "permissionRulesModal.title": {
     "defaultMessage": "Permission Rules"

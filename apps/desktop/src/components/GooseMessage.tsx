@@ -233,7 +233,7 @@ function GooseMessage({
 
         {outputTokenLimitReached && (
           <div className="mt-2 flex items-start gap-1.5 text-xs text-text-secondary">
-            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-yellow-600 dark:text-yellow-400" />
+            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-text-warning" />
             <span>{outputTokenLimitNotice}</span>
           </div>
         )}

@@ -5725,5 +5725,29 @@
   },
   "modulesView.cliMissing": {
     "defaultMessage": "De module-CLI ontbreekt, dus installaties en schakelaars mislukken. Voer `pnpm --dir apps/desktop run modules:build` uit en herstart Crane. Verwacht: {path}"
+  },
+  "audioRecorder.dictationNotEnabled": {
+    "defaultMessage": "Spraakdictatie is niet ingeschakeld"
+  },
+  "fileDrop.getFilePathFailed": {
+    "defaultMessage": "Bestandspad kon niet worden opgehaald"
+  },
+  "chat.editMessage.failed": {
+    "defaultMessage": "Bericht kon niet worden bewerkt"
+  },
+  "permissionRulesModal.retry": {
+    "defaultMessage": "Opnieuw proberen"
+  },
+  "chat.sendMessage.failed": {
+    "defaultMessage": "Bericht kon niet worden verzonden"
+  },
+  "fileDrop.loadImageFailed": {
+    "defaultMessage": "Afbeelding kon niet worden geladen"
+  },
+  "fileDrop.compressImageFailed": {
+    "defaultMessage": "Afbeelding kon niet worden gecomprimeerd"
+  },
+  "permissionRulesModal.loadError": {
+    "defaultMessage": "Extensies konden niet worden geladen."
   }
 }

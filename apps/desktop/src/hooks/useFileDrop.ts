@@ -8,6 +8,18 @@ const i18n = defineMessages({
     id: 'fileDrop.remoteAttachmentUnsupported',
     defaultMessage: 'Only images can be attached when connected to an external backend',
   },
+  compressImageFailed: {
+    id: 'fileDrop.compressImageFailed',
+    defaultMessage: 'Failed to compress image',
+  },
+  loadImageFailed: {
+    id: 'fileDrop.loadImageFailed',
+    defaultMessage: 'Failed to load image',
+  },
+  getFilePathFailed: {
+    id: 'fileDrop.getFilePathFailed',
+    defaultMessage: 'Failed to get file path',
+  },
 });
 
 export interface DroppedFile {
@@ -93,7 +105,7 @@ export const useFileDrop = () => {
             type: file.type,
             isImage: false,
             isLoading: false,
-            error: `Failed to get file path: ${errorMessage(error, 'Unknown error')}`,
+            error: `${intl.formatMessage(i18n.getFilePathFailed)}: ${errorMessage(error, 'Unknown error')}`,
           };
         }
 
@@ -120,7 +132,11 @@ export const useFileDrop = () => {
               setDroppedFiles((prev) =>
                 prev.map((f) =>
                   f.id === droppedFile.id
-                    ? { ...f, error: 'Failed to compress image', isLoading: false }
+                    ? {
+                        ...f,
+                        error: intl.formatMessage(i18n.compressImageFailed),
+                        isLoading: false,
+                      }
                     : f
                 )
               );
@@ -133,7 +149,7 @@ export const useFileDrop = () => {
             setDroppedFiles((prev) =>
               prev.map((f) =>
                 f.id === droppedFile.id
-                  ? { ...f, error: 'Failed to load image', isLoading: false }
+                  ? { ...f, error: intl.formatMessage(i18n.loadImageFailed), isLoading: false }
                   : f
               )
             );
@@ -150,7 +166,7 @@ export const useFileDrop = () => {
 
       setDroppedFiles((prev) => [...prev, ...droppedFileObjects]);
     }
-  }, []);
+  }, [intl]);
 
   const handleDrop = useCallback(
     (e: React.DragEvent<HTMLDivElement>) => {

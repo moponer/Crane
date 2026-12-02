@@ -5725,5 +5725,29 @@
   },
   "modulesView.cliMissing": {
     "defaultMessage": "Modül CLI’si eksik; kurulumlar ve geçişler başarısız olur. `pnpm --dir apps/desktop run modules:build` komutunu çalıştırıp Crane’i yeniden başlatın. Beklenen: {path}"
+  },
+  "audioRecorder.dictationNotEnabled": {
+    "defaultMessage": "Sesli dikte etkin değil"
+  },
+  "fileDrop.getFilePathFailed": {
+    "defaultMessage": "Dosya yolu alınamadı"
+  },
+  "chat.editMessage.failed": {
+    "defaultMessage": "Mesaj düzenlenemedi"
+  },
+  "permissionRulesModal.retry": {
+    "defaultMessage": "Tekrar dene"
+  },
+  "chat.sendMessage.failed": {
+    "defaultMessage": "Mesaj gönderilemedi"
+  },
+  "fileDrop.loadImageFailed": {
+    "defaultMessage": "Görsel yüklenemedi"
+  },
+  "fileDrop.compressImageFailed": {
+    "defaultMessage": "Görsel sıkıştırılamadı"
+  },
+  "permissionRulesModal.loadError": {
+    "defaultMessage": "Uzantılar yüklenemedi."
   }
 }

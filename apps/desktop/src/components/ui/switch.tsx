@@ -15,7 +15,7 @@ export const Switch = React.forwardRef<
   <SwitchPrimitives.Root
     className={cn(
       'peer inline-flex h-[18px] w-[30px] shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors',
-      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info/30 focus-visible:ring-offset-2 focus-visible:ring-offset-background-primary',
+      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring-info/30 focus-visible:ring-offset-2 focus-visible:ring-offset-background-primary',
       'data-[state=checked]:bg-background-info data-[state=unchecked]:bg-background-tertiary',
       'disabled:cursor-not-allowed disabled:opacity-50',
       className

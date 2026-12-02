@@ -21,6 +21,14 @@ const i18n = defineMessages({
     id: 'permissionRulesModal.extensionRules',
     defaultMessage: 'Extension rules',
   },
+  loadError: {
+    id: 'permissionRulesModal.loadError',
+    defaultMessage: 'Failed to load extensions.',
+  },
+  retry: {
+    id: 'permissionRulesModal.retry',
+    defaultMessage: 'Retry',
+  },
 });
 
 function RuleItem({ title, description }: { title: string; description: string }) {
@@ -38,11 +46,11 @@ function RuleItem({ title, description }: { title: string; description: string }
         variant="secondary"
         size="lg"
       >
-        <div>
-          <h3 className="font-semibold text-text-primary">{title}</h3>
-          <p className="text-xs text-text-secondary mt-1">{description}</p>
-        </div>
-        <ChevronRight className="w-4 h-4 text-iconStandard" />
+        <span>
+          <span className="block font-semibold text-text-primary">{title}</span>
+          <span className="block text-xs text-text-secondary mt-1">{description}</span>
+        </span>
+        <ChevronRight className="w-4 h-4 text-text-secondary" />
       </Button>
       {isModalOpen && <PermissionModal onClose={handleModalClose} extensionName={title} />}
     </>
@@ -67,41 +75,47 @@ export default function PermissionRulesModal({ isOpen, onClose }: PermissionRule
   const intl = useIntl();
   const { getExtensions } = useConfig();
   const [extensions, setExtensions] = useState<FixedExtensionEntry[]>([]);
+  const [loadError, setLoadError] = useState(false);
 
   const fetchExtensions = useCallback(async () => {
-    const extensionsList = await getExtensions(true); // Force refresh
-    // Filter out disabled extensions
-    const enabledExtensions = extensionsList.filter((extension) => extension.enabled);
-    enabledExtensions.push({
-      name: 'platform',
-      type: 'builtin',
-      description: 'platform',
-      enabled: true,
-    });
-    // Sort extensions by name to maintain consistent order
-    const sortedExtensions = [...enabledExtensions].sort((a, b) => {
-      // First sort by builtin
-      if (a.type === 'builtin' && b.type !== 'builtin') return -1;
-      if (a.type !== 'builtin' && b.type === 'builtin') return 1;
+    try {
+      const extensionsList = await getExtensions(true); // Force refresh
+      // Filter out disabled extensions
+      const enabledExtensions = extensionsList.filter((extension) => extension.enabled);
+      enabledExtensions.push({
+        name: 'platform',
+        type: 'builtin',
+        description: 'platform',
+        enabled: true,
+      });
+      // Sort extensions by name to maintain consistent order
+      const sortedExtensions = [...enabledExtensions].sort((a, b) => {
+        // First sort by builtin
+        if (a.type === 'builtin' && b.type !== 'builtin') return -1;
+        if (a.type !== 'builtin' && b.type === 'builtin') return 1;
 
-      // Then sort by bundled (handle null/undefined cases)
-      const aBundled = 'bundled' in a && a.bundled === true;
-      const bBundled = 'bundled' in b && b.bundled === true;
-      if (aBundled && !bBundled) return -1;
-      if (!aBundled && bBundled) return 1;
+        // Then sort by bundled (handle null/undefined cases)
+        const aBundled = 'bundled' in a && a.bundled === true;
+        const bBundled = 'bundled' in b && b.bundled === true;
+        if (aBundled && !bBundled) return -1;
+        if (!aBundled && bBundled) return 1;
 
-      // Finally sort alphabetically within each group
-      return a.name.localeCompare(b.name);
-    });
-    setExtensions(sortedExtensions);
+        // Finally sort alphabetically within each group
+        return a.name.localeCompare(b.name);
+      });
+      setExtensions(sortedExtensions);
+      setLoadError(false);
+    } catch (error) {
+      console.error('Failed to load extensions for permission rules:', error);
+      setLoadError(true);
+    }
   }, [getExtensions]);
 
   useEffect(() => {
     if (isOpen) {
-      fetchExtensions();
+      void fetchExtensions();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen]);
+  }, [isOpen, fetchExtensions]);
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -137,6 +151,21 @@ export default function PermissionRulesModal({ isOpen, onClose }: PermissionRule
 
         <div className="flex-1 overflow-y-auto px-8 pb-8 min-h-0">
           <div className="space-y-4">
+            {loadError && (
+              <div className="flex items-center gap-3">
+                <p className="text-sm text-text-secondary">
+                  {intl.formatMessage(i18n.loadError)}
+                </p>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => void fetchExtensions()}
+                >
+                  {intl.formatMessage(i18n.retry)}
+                </Button>
+              </div>
+            )}
             {/* Extension Rules Section */}
             <RulesSection
               title={intl.formatMessage(i18n.extensionRules)}

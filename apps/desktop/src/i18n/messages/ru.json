@@ -5725,5 +5725,29 @@
   },
   "modulesView.cliMissing": {
     "defaultMessage": "CLI модулей отсутствует, поэтому установка и переключение не будут работать. Запустите `pnpm --dir apps/desktop run modules:build` и перезапустите Crane. Ожидается: {path}"
+  },
+  "audioRecorder.dictationNotEnabled": {
+    "defaultMessage": "Голосовой ввод не включён"
+  },
+  "fileDrop.getFilePathFailed": {
+    "defaultMessage": "Не удалось получить путь к файлу"
+  },
+  "chat.editMessage.failed": {
+    "defaultMessage": "Не удалось изменить сообщение"
+  },
+  "permissionRulesModal.retry": {
+    "defaultMessage": "Повторить"
+  },
+  "chat.sendMessage.failed": {
+    "defaultMessage": "Не удалось отправить сообщение"
+  },
+  "fileDrop.loadImageFailed": {
+    "defaultMessage": "Не удалось загрузить изображение"
+  },
+  "fileDrop.compressImageFailed": {
+    "defaultMessage": "Не удалось сжать изображение"
+  },
+  "permissionRulesModal.loadError": {
+    "defaultMessage": "Не удалось загрузить расширения."
   }
 }

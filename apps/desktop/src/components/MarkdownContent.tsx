@@ -395,7 +395,7 @@ const MarkdownCode = memo(
               new CustomEvent('crane:preview-file', { detail: { path: trimmed, base } })
             );
           }}
-          className="break-all whitespace-pre-wrap bg-inline-code font-mono text-info underline decoration-info/40 underline-offset-2 hover:decoration-info"
+          className="break-all whitespace-pre-wrap bg-inline-code font-mono text-text-info underline decoration-text-info/40 underline-offset-2 hover:decoration-text-info"
         >
           {children}
         </button>
@@ -490,7 +490,7 @@ const MarkdownContent = memo(function MarkdownContent({
       className={`w-full overflow-x-hidden prose prose-sm text-start text-text-primary dark:prose-invert max-w-full word-break font-sans
         prose-pre:p-0 prose-pre:m-0 !p-0
         prose-code:break-all prose-code:whitespace-pre-wrap prose-code:font-mono
-        prose-a:break-all prose-a:overflow-wrap-anywhere prose-a:text-info prose-a:decoration-info/50
+        prose-a:break-all prose-a:overflow-wrap-anywhere prose-a:text-text-info prose-a:decoration-text-info/50
         prose-table:table prose-table:w-full
         prose-blockquote:text-inherit
         prose-td:border-0 prose-td:p-2

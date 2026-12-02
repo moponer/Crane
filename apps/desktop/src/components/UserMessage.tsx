@@ -241,7 +241,7 @@ function UserMessage({ message, onMessageUpdate }: UserMessageProps) {
               value={editContent}
               onChange={handleContentChange}
               onKeyDown={handleKeyDown}
-              className="w-full resize-none bg-transparent text-text-primary placeholder:text-text-secondary border rounded-lg focus:outline-none focus:ring-2 focus:ring-info/30 focus:border-info/60 transition-all duration-200 text-base leading-relaxed"
+              className="w-full resize-none bg-transparent text-text-primary placeholder:text-text-secondary border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring-info/30 focus:border-border-info/60 transition-all duration-200 text-base leading-relaxed"
               style={{
                 minHeight: '120px',
                 maxHeight: '300px',
@@ -269,7 +269,7 @@ function UserMessage({ message, onMessageUpdate }: UserMessageProps) {
                         <ImagePreview src={dataUrl} />
                         <button
                           onClick={() => handleRemoveImage(index)}
-                          className="absolute -top-1.5 -right-1.5 bg-text-primary text-background-primary rounded-full p-0.5 transition-opacity hover:cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info/30"
+                          className="absolute -top-1.5 -right-1.5 bg-text-primary text-background-primary rounded-full p-0.5 transition-opacity hover:cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring-info/30"
                           aria-label={intl.formatMessage(i18n.removeImageFromEdit)}
                         >
                           <Close className="h-3 w-3" />
@@ -362,7 +362,7 @@ function UserMessage({ message, onMessageUpdate }: UserMessageProps) {
                             handleEditClick();
                           }
                         }}
-                        className="flex items-center gap-1 whitespace-nowrap text-xs text-text-secondary hover:cursor-pointer hover:text-text-primary transition-all duration-200 opacity-0 group-hover:opacity-100 -translate-y-4 group-hover:translate-y-0 focus:outline-none focus:ring-2 focus:ring-info/30 rounded"
+                        className="flex items-center gap-1 whitespace-nowrap text-xs text-text-secondary hover:cursor-pointer hover:text-text-primary transition-all duration-200 opacity-0 group-hover:opacity-100 -translate-y-4 group-hover:translate-y-0 focus:outline-none focus:ring-2 focus:ring-ring-info/30 rounded"
                         aria-label={intl.formatMessage(i18n.editMessageAriaLabel, {
                           preview: `${textContent.substring(0, 50)}${textContent.length > 50 ? '...' : ''}`,
                         })}

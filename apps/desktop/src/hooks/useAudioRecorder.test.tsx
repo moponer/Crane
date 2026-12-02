@@ -20,6 +20,7 @@ vi.mock('../acp/dictation', () => ({
 }));
 
 import { useAudioRecorder } from './useAudioRecorder';
+import { IntlTestWrapper } from '../i18n/test-utils';
 
 type Deferred<T> = {
   promise: Promise<T>;
@@ -86,11 +87,13 @@ class MockAudioWorkletNode {
 }
 
 const renderRecorder = async () => {
-  const hook = renderHook(() =>
-    useAudioRecorder({
-      onError: mocks.onError,
-      onTranscription: mocks.onTranscription,
-    })
+  const hook = renderHook(
+    () =>
+      useAudioRecorder({
+        onError: mocks.onError,
+        onTranscription: mocks.onTranscription,
+      }),
+    { wrapper: IntlTestWrapper }
   );
   await waitFor(() => expect(hook.result.current.isEnabled).toBe(true));
   return hook;

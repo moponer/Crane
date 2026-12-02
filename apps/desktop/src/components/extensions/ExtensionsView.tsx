@@ -52,7 +52,7 @@ export type ExtensionsViewOptions = {
 };
 
 /** Transient focus ring on a card the user was navigated to; tokens only, no inline styles. */
-const HIGHLIGHT_CLASSES = ['ring-2', 'ring-info/40'];
+const HIGHLIGHT_CLASSES = ['ring-2', 'ring-ring-info/40'];
 
 export default function ExtensionsView({
   viewOptions,

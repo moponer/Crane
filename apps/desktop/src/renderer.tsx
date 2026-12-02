@@ -45,7 +45,9 @@ function handleIntlError(err: { code: string; message?: string }) {
       >
         <Suspense fallback={SuspenseLoader()}>
           {isScreenshotRoute ? (
-            <ScreenshotOverlay />
+            <ErrorBoundary>
+              <ScreenshotOverlay />
+            </ErrorBoundary>
           ) : (
             <ConfigProvider>
               <ErrorBoundary>

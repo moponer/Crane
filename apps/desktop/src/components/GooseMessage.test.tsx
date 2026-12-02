@@ -85,12 +85,15 @@ describe('GooseMessage', () => {
     );
   }
 
-  it('renders a recipe final output call as a plain line with its usage', () => {
+  it('renders a recipe final output call as a plain line without usage', () => {
     renderFinalOutputTurn(successfulFinalOutput);
 
     expect(screen.getByText('Returned structured result')).toBeInTheDocument();
     expect(screen.queryByText(/final output/i)).not.toBeInTheDocument();
-    expect(screen.getByText('1.5k tok')).toBeInTheDocument();
+    // Usage stats were intentionally removed from tool-call-only messages
+    // (936c5c4): command/tool turns do not need token usage inline.
+    expect(screen.queryByText('1.5k tok')).not.toBeInTheDocument();
+    expect(screen.queryByText('1.2k tok')).not.toBeInTheDocument();
   });
 
   it('renders a final output call saved under the old tool name', () => {

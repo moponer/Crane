@@ -5725,5 +5725,29 @@
   },
   "modulesView.cliMissing": {
     "defaultMessage": "CLI modul tidak ada, sehingga pemasangan dan pengaktifan akan gagal. Jalankan `pnpm --dir apps/desktop run modules:build` dan mulai ulang Crane. Diharapkan: {path}"
+  },
+  "audioRecorder.dictationNotEnabled": {
+    "defaultMessage": "Diksuara suara tidak diaktifkan"
+  },
+  "fileDrop.getFilePathFailed": {
+    "defaultMessage": "Gagal mendapatkan jalur file"
+  },
+  "chat.editMessage.failed": {
+    "defaultMessage": "Gagal mengedit pesan"
+  },
+  "permissionRulesModal.retry": {
+    "defaultMessage": "Coba lagi"
+  },
+  "chat.sendMessage.failed": {
+    "defaultMessage": "Gagal mengirim pesan"
+  },
+  "fileDrop.loadImageFailed": {
+    "defaultMessage": "Gagal memuat gambar"
+  },
+  "fileDrop.compressImageFailed": {
+    "defaultMessage": "Gagal mengompresi gambar"
+  },
+  "permissionRulesModal.loadError": {
+    "defaultMessage": "Gagal memuat ekstensi."
   }
 }

@@ -5725,5 +5725,29 @@
   },
   "modulesView.cliMissing": {
     "defaultMessage": "Thiếu CLI mô-đun nên cài đặt và bật/tắt sẽ thất bại. Chạy `pnpm --dir apps/desktop run modules:build` rồi khởi động lại Crane. Mong đợi: {path}"
+  },
+  "audioRecorder.dictationNotEnabled": {
+    "defaultMessage": "Nhập lời nói bằng giọng nói chưa được bật"
+  },
+  "fileDrop.getFilePathFailed": {
+    "defaultMessage": "Không thể lấy đường dẫn tệp"
+  },
+  "chat.editMessage.failed": {
+    "defaultMessage": "Không thể chỉnh sửa tin nhắn"
+  },
+  "permissionRulesModal.retry": {
+    "defaultMessage": "Thử lại"
+  },
+  "chat.sendMessage.failed": {
+    "defaultMessage": "Không thể gửi tin nhắn"
+  },
+  "fileDrop.loadImageFailed": {
+    "defaultMessage": "Không thể tải ảnh"
+  },
+  "fileDrop.compressImageFailed": {
+    "defaultMessage": "Không thể nén ảnh"
+  },
+  "permissionRulesModal.loadError": {
+    "defaultMessage": "Không thể tải tiện ích mở rộng."
   }
 }

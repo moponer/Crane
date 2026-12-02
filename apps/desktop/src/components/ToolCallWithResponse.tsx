@@ -153,7 +153,9 @@ function getSubagentSessionId(
 ): string | null {
   const result = toolResponse?.toolResult as ToolResultWithMeta | undefined;
   const sessionId =
-    result?.status === 'success' ? result?.value?._meta?.subagent_session_id : undefined;
+    result?.status === 'success' && typeof result.value?._meta?.subagent_session_id === 'string'
+      ? result.value._meta.subagent_session_id
+      : undefined;
   if (typeof sessionId === 'string') return sessionId;
 
   // Fallback: extract from subagent notifications (e.g. when delegate was cancelled mid-stream)
@@ -181,11 +183,15 @@ function getToolResultContent(toolResult: Record<string, unknown>): ContentBlock
   if (toolResult.status !== 'success') {
     return [];
   }
-  const value = toolResult.value as ToolResultValue;
-  return value.content.filter((item) => {
-    const annotations = (item as { annotations?: { audience?: string[] } }).annotations;
-    return !annotations?.audience || annotations.audience.includes('user');
-  });
+  const value = toolResult.value as ToolResultValue | undefined;
+  // Guard the engine-serialized shape: a malformed payload must not crash the
+  // whole chat view (there is only one app-level ErrorBoundary).
+  return Array.isArray(value?.content)
+    ? value.content.filter((item) => {
+        const annotations = (item as { annotations?: { audience?: string[] } }).annotations;
+        return !annotations?.audience || annotations.audience.includes('user');
+      })
+    : [];
 }
 
 interface McpAppWrapperProps {
@@ -277,17 +283,27 @@ export default function ToolCallWithResponse({
   const intl = useIntl();
   // Handle both the wrapped ToolResult format and the unwrapped format
   // The server serializes ToolResult<T> as { status: "success", value: T } or { status: "error", error: string }
-  const toolCallData = toolRequest.toolCall as Record<string, unknown>;
-  const toolCall =
+  const toolCallData = toolRequest.toolCall as Record<string, unknown> | undefined;
+  const unwrapped =
     toolCallData?.status === 'success'
-      ? (toolCallData.value as { name: string; arguments: Record<string, unknown> })
-      : (toolCallData as { name: string; arguments: Record<string, unknown> });
+      ? (toolCallData.value as Record<string, unknown> | undefined)
+      : toolCallData;
+  const toolCall: { name: string; arguments: Record<string, unknown> } | undefined =
+    unwrapped && typeof unwrapped.name === 'string'
+      ? {
+          name: unwrapped.name,
+          arguments:
+            typeof unwrapped.arguments === 'object' && unwrapped.arguments !== null
+              ? (unwrapped.arguments as Record<string, unknown>)
+              : {},
+        }
+      : undefined;
 
-  if (!toolCall || !toolCall.name) {
+  if (!toolCall) {
     return null;
   }
 
-  const resultWithMeta = toolResponse?.toolResult as ToolResultWithMeta;
+  const resultWithMeta = toolResponse?.toolResult as ToolResultWithMeta | undefined;
   const hasMcpAppResourceURI = Boolean(resultWithMeta?.value?._meta?.ui?.resourceUri);
 
   const shouldShowMcpContent = !isPendingApproval;
@@ -505,7 +521,16 @@ const logToString = (logMessage: NotificationEvent) => {
 
 const notificationToProgress = (notification: NotificationEvent): Progress => {
   const message = notification.message as { method: string; params: unknown };
-  return message.params as Progress;
+  const params = message.params as Partial<Progress> | undefined;
+  if (typeof params?.progress !== 'number' || typeof params.progressToken !== 'string') {
+    return { progress: 0, progressToken: '' };
+  }
+  return {
+    progress: params.progress,
+    progressToken: params.progressToken,
+    ...(typeof params.total === 'number' && { total: params.total }),
+    ...(typeof params.message === 'string' && { message: params.message }),
+  };
 };
 
 const liveOutputToString = (notifications: NotificationEvent[] | undefined): string =>
@@ -644,16 +669,6 @@ function ToolCallView({
     : toolResult?.status === 'error' || toolResultValue?.isError
       ? 'error'
       : 'success';
-
-  // Tool call timing tracking
-  const [startTime, setStartTime] = useState<number | null>(null);
-
-  // Track when tool call starts (when there's no response yet)
-  useEffect(() => {
-    if (!toolResponse && startTime === null) {
-      setStartTime(Date.now());
-    }
-  }, [toolResponse, startTime]);
 
   const toolResults = toolResult ? getToolResultContent(toolResult) : [];
   const liveOutput = toolResponse ? '' : liveOutputToString(notifications);
@@ -1143,7 +1158,7 @@ function SubagentLogEntry({ log }: { log: string }) {
   return (
     <div className="font-sans text-sm text-text-tertiary">
       <span className="flex items-center gap-1.5">
-        <span className="inline-block w-1.5 h-1.5 rounded-full bg-blue-400 flex-shrink-0" />
+        <span className="inline-block w-1.5 h-1.5 rounded-full bg-background-info flex-shrink-0" />
         <span className="font-medium text-text-secondary">{toolName}</span>
         {extensionName && <span className="text-text-tertiary opacity-60">· {extensionName}</span>}
       </span>

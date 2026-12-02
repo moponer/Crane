@@ -262,7 +262,7 @@ export function ContextXrayDialog({
                   )}
                 </div>
                 {report.autoCompactionPending && (
-                  <p className="text-sm text-orange-500">
+                  <p className="text-sm text-text-warning">
                     {intl.formatMessage(i18n.autoCompactionPending)}
                   </p>
                 )}

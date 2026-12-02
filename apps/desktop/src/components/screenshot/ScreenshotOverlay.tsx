@@ -160,6 +160,9 @@ export default function ScreenshotOverlay() {
   const hoverSeqRef = useRef(0);
   const payloadSeqRef = useRef(0);
   const readySentRef = useRef(false);
+  // One-shot guard for the cursor-window preselect; applyPayload resets it so a
+  // reused (prewarmed) overlay window re-runs the preselect for every capture.
+  const autoSelectedRef = useRef(false);
   const themeColors = useMemo(() => readThemeColors(), []);
 
   const applyPayload = useCallback((nextPayload: ScreenshotDisplayPayload | null) => {
@@ -174,6 +177,9 @@ export default function ScreenshotOverlay() {
     setHoverWindow(null);
     imageRef.current = null;
     readySentRef.current = false;
+    // Prewarmed overlay windows are reused across captures, so the one-shot
+    // auto-select guard must reset for each new frame.
+    autoSelectedRef.current = false;
 
     if (!nextPayload) {
       setPayload(null);
@@ -216,7 +222,6 @@ export default function ScreenshotOverlay() {
 
   // Preselect the window under the cursor so the common case (grab a window)
   // does not require dragging a region first. Manual selection still works.
-  const autoSelectedRef = useRef(false);
   useEffect(() => {
     if (!payload || autoSelectedRef.current) return;
     autoSelectedRef.current = true;

@@ -172,7 +172,7 @@ export default function PermissionModal({ extensionName, onClose }: PermissionMo
       <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <SlidersHorizontal className="text-iconStandard" size={24} />
+            <SlidersHorizontal className="text-text-secondary" size={24} />
             {extensionName}
           </DialogTitle>
         </DialogHeader>

@@ -5725,5 +5725,29 @@
   },
   "modulesView.cliMissing": {
     "defaultMessage": "मॉड्यूल CLI मौजूद नहीं है, इसलिए इंस्टॉल और टॉगल विफल होंगे। `pnpm --dir apps/desktop run modules:build` चलाएँ और Crane को पुनः आरंभ करें। अपेक्षित: {path}"
+  },
+  "audioRecorder.dictationNotEnabled": {
+    "defaultMessage": "वॉइस डिक्टेशन सक्षम नहीं है"
+  },
+  "fileDrop.getFilePathFailed": {
+    "defaultMessage": "फ़ाइल पथ नहीं मिल सका"
+  },
+  "chat.editMessage.failed": {
+    "defaultMessage": "संदेश संपादित नहीं हो सका"
+  },
+  "permissionRulesModal.retry": {
+    "defaultMessage": "पुनः प्रयास करें"
+  },
+  "chat.sendMessage.failed": {
+    "defaultMessage": "संदेश नहीं भेजा जा सका"
+  },
+  "fileDrop.loadImageFailed": {
+    "defaultMessage": "छवि लोड नहीं हो सकी"
+  },
+  "fileDrop.compressImageFailed": {
+    "defaultMessage": "छवि कंप्रेस नहीं हो सकी"
+  },
+  "permissionRulesModal.loadError": {
+    "defaultMessage": "एक्सटेंशन लोड नहीं हो सके।"
   }
 }

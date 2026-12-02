@@ -5761,5 +5761,29 @@
   },
   "modulesView.cliMissing": {
     "defaultMessage": "模組 CLI 缺失，安裝與啟停會失敗。請執行 `pnpm --dir apps/desktop run modules:build` 後重新啟動 Crane。預期路徑：{path}"
+  },
+  "audioRecorder.dictationNotEnabled": {
+    "defaultMessage": "語音輸入未啟用"
+  },
+  "fileDrop.getFilePathFailed": {
+    "defaultMessage": "取得檔案路徑失敗"
+  },
+  "chat.editMessage.failed": {
+    "defaultMessage": "編輯訊息失敗"
+  },
+  "permissionRulesModal.retry": {
+    "defaultMessage": "重試"
+  },
+  "chat.sendMessage.failed": {
+    "defaultMessage": "傳送訊息失敗"
+  },
+  "fileDrop.loadImageFailed": {
+    "defaultMessage": "載入圖片失敗"
+  },
+  "fileDrop.compressImageFailed": {
+    "defaultMessage": "壓縮圖片失敗"
+  },
+  "permissionRulesModal.loadError": {
+    "defaultMessage": "載入擴充功能失敗。"
   }
 }

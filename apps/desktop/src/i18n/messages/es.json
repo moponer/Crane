@@ -5725,5 +5725,29 @@
   },
   "modulesView.cliMissing": {
     "defaultMessage": "Falta la CLI de módulos, por lo que las instalaciones y los cambios fallarán. Ejecuta `pnpm --dir apps/desktop run modules:build` y reinicia Crane. Se esperaba: {path}"
+  },
+  "audioRecorder.dictationNotEnabled": {
+    "defaultMessage": "El dictado por voz no está activado"
+  },
+  "fileDrop.getFilePathFailed": {
+    "defaultMessage": "No se pudo obtener la ruta del archivo"
+  },
+  "chat.editMessage.failed": {
+    "defaultMessage": "No se pudo editar el mensaje"
+  },
+  "permissionRulesModal.retry": {
+    "defaultMessage": "Reintentar"
+  },
+  "chat.sendMessage.failed": {
+    "defaultMessage": "No se pudo enviar el mensaje"
+  },
+  "fileDrop.loadImageFailed": {
+    "defaultMessage": "No se pudo cargar la imagen"
+  },
+  "fileDrop.compressImageFailed": {
+    "defaultMessage": "No se pudo comprimir la imagen"
+  },
+  "permissionRulesModal.loadError": {
+    "defaultMessage": "No se pudieron cargar las extensiones."
   }
 }

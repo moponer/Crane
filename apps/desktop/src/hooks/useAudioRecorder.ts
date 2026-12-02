@@ -3,6 +3,14 @@ import { getDictationConfig, transcribeDictation } from '../acp/dictation';
 import { useConfig } from '../components/ConfigContext';
 import type { DictationProvider } from '../types/dictation';
 import { errorMessage } from '../utils/conversionUtils';
+import { defineMessages, useIntl } from '../i18n';
+
+const i18n = defineMessages({
+  dictationNotEnabled: {
+    id: 'audioRecorder.dictationNotEnabled',
+    defaultMessage: 'Voice dictation is not enabled',
+  },
+});
 
 interface UseAudioRecorderOptions {
   onTranscription: (text: string) => void;
@@ -106,6 +114,7 @@ function blobToBase64(blob: Blob): Promise<string> {
 }
 
 export const useAudioRecorder = ({ onTranscription, onError }: UseAudioRecorderOptions) => {
+  const intl = useIntl();
   const [isRecording, setIsRecording] = useState(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
   const [isEnabled, setIsEnabled] = useState(false);
@@ -277,7 +286,7 @@ export const useAudioRecorder = ({ onTranscription, onError }: UseAudioRecorderO
 
   const startRecording = useCallback(async () => {
     if (!isEnabled) {
-      onErrorRef.current('Voice dictation is not enabled');
+      onErrorRef.current(intl.formatMessage(i18n.dictationNotEnabled));
       return;
     }
 
@@ -365,7 +374,7 @@ export const useAudioRecorder = ({ onTranscription, onError }: UseAudioRecorderO
         onErrorRef.current(errorMessage(error));
       }
     }
-  }, [cancelActiveGeneration, handleSamples, isActiveGeneration, isEnabled, read, resetSpeech]);
+  }, [cancelActiveGeneration, handleSamples, isActiveGeneration, intl, isEnabled, read, resetSpeech]);
 
   useEffect(() => {
     mountedRef.current = true;

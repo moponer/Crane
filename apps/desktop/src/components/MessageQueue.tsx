@@ -257,7 +257,7 @@ export const MessageQueue: React.FC<MessageQueueProps> = ({
                   onStopAndSend(nextMessage.id);
                 }}
                 disabled={nextMessageIsSending}
-                className="h-7 px-2 text-xs text-info hover:text-info/80 hover:bg-info/10"
+                className="h-7 px-2 text-xs text-text-info hover:text-text-info/80 hover:bg-background-info/10"
                 title={intl.formatMessage(i18n.sendNow)}
               >
                 <Send className="w-3 h-3" />
@@ -304,7 +304,7 @@ export const MessageQueue: React.FC<MessageQueueProps> = ({
             ) : (
               <div className="flex items-center gap-2">
                 <div className="w-2 h-2 rounded-full bg-background-info animate-pulse" />
-                <Sparkles className="w-4 h-4 text-info" />
+                <Sparkles className="w-4 h-4 text-text-info" />
               </div>
             )}
           </div>
@@ -383,7 +383,7 @@ export const MessageQueue: React.FC<MessageQueueProps> = ({
               <div
                 className={`relative flex items-center gap-3 rounded-xl px-4 py-3 border transition-all duration-300 ease-out ${
                   draggedItem === message.id
-                    ? 'bg-info/20 border-info opacity-60 scale-105 shadow-lg rotate-2'
+                    ? 'bg-background-info/20 border-border-info opacity-60 scale-105 shadow-lg rotate-2'
                     : dragOverItem === message.id
                       ? 'bg-green-100/80 border-green-400 shadow-lg dark:bg-green-950/50 dark:border-green-600 scale-102'
                       : hoveredMessage === message.id
@@ -424,7 +424,7 @@ export const MessageQueue: React.FC<MessageQueueProps> = ({
                         onChange={(e) => setEditContent(e.target.value)}
                         disabled={isSending}
                         dir={getTextDirection(editContent) ?? undefined}
-                        className="w-full text-sm bg-background-primary border border-border-primary rounded-md px-2 py-1 resize-none focus:outline-none focus:ring-2 focus:ring-info/30 focus:border-info/60"
+                        className="w-full text-sm bg-background-primary border border-border-primary rounded-md px-2 py-1 resize-none focus:outline-none focus:ring-2 focus:ring-ring-info/30 focus:border-border-info/60"
                         rows={Math.min(Math.ceil(editContent.length / 60), 4)}
                         autoFocus
                       />

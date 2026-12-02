@@ -5725,5 +5725,29 @@
   },
   "modulesView.cliMissing": {
     "defaultMessage": "A CLI de módulos está ausente, então instalações e alternâncias falharão. Execute `pnpm --dir apps/desktop run modules:build` e reinicie o Crane. Esperado: {path}"
+  },
+  "audioRecorder.dictationNotEnabled": {
+    "defaultMessage": "O ditado por voz não está ativado"
+  },
+  "fileDrop.getFilePathFailed": {
+    "defaultMessage": "Falha ao obter o caminho do arquivo"
+  },
+  "chat.editMessage.failed": {
+    "defaultMessage": "Falha ao editar a mensagem"
+  },
+  "permissionRulesModal.retry": {
+    "defaultMessage": "Tentar novamente"
+  },
+  "chat.sendMessage.failed": {
+    "defaultMessage": "Falha ao enviar a mensagem"
+  },
+  "fileDrop.loadImageFailed": {
+    "defaultMessage": "Falha ao carregar a imagem"
+  },
+  "fileDrop.compressImageFailed": {
+    "defaultMessage": "Falha ao compactar a imagem"
+  },
+  "permissionRulesModal.loadError": {
+    "defaultMessage": "Falha ao carregar as extensões."
   }
 }

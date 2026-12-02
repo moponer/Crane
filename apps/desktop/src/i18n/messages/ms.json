@@ -5725,5 +5725,29 @@
   },
   "modulesView.cliMissing": {
     "defaultMessage": "CLI modul tiada, jadi pemasangan dan togol akan gagal. Jalankan `pnpm --dir apps/desktop run modules:build` dan mulakan semula Crane. Dijangka: {path}"
+  },
+  "audioRecorder.dictationNotEnabled": {
+    "defaultMessage": "Diksuara suara tidak diaktifkan"
+  },
+  "fileDrop.getFilePathFailed": {
+    "defaultMessage": "Gagal mendapatkan laluan fail"
+  },
+  "chat.editMessage.failed": {
+    "defaultMessage": "Gagal menyunting mesej"
+  },
+  "permissionRulesModal.retry": {
+    "defaultMessage": "Cuba semula"
+  },
+  "chat.sendMessage.failed": {
+    "defaultMessage": "Gagal menghantar mesej"
+  },
+  "fileDrop.loadImageFailed": {
+    "defaultMessage": "Gagal memuatkan imej"
+  },
+  "fileDrop.compressImageFailed": {
+    "defaultMessage": "Gagal memampatkan imej"
+  },
+  "permissionRulesModal.loadError": {
+    "defaultMessage": "Gagal memuatkan sambungan."
   }
 }
