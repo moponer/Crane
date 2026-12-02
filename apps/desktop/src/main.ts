@@ -8,6 +8,7 @@ import {
   ipcMain,
   Menu,
   MenuItem,
+  nativeTheme,
   net,
   Notification,
   powerMonitor,
@@ -287,6 +288,20 @@ function updateSettings(modifier: (settings: Settings) => void): void {
   modifier(settings);
   atomicWriteFileSync(SETTINGS_FILE, JSON.stringify(settings, null, 2));
 }
+
+// 启动闪屏在页面脚本执行前就需要知道主题；用同步 IPC 读 settings.json，
+// 避免 localStorage 与 Electron 设置不一致造成浅色/暗色闪一下。
+ipcMain.on('get-boot-theme', (event) => {
+  const settings = getSettings();
+  const theme = settings.useSystemTheme
+    ? nativeTheme.shouldUseDarkColors
+      ? 'dark'
+      : 'light'
+    : settings.theme === 'light'
+      ? 'light'
+      : 'dark';
+  event.returnValue = theme;
+});
 
 /**
  * 解析界面语言。产品默认简体中文：只有用户在设置里显式选了其它语言才切换，

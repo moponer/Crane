@@ -4,6 +4,11 @@
 (function () {
   function resolveTheme() {
     try {
+      // Prefer the Electron settings store (synchronous IPC exposed by preload)
+      // so the first paint matches ThemeContext instead of stale localStorage.
+      const bootTheme = window.appConfig?.get?.('BOOT_THEME');
+      if (bootTheme === 'light' || bootTheme === 'dark') return bootTheme;
+
       const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
       const useSystemTheme = localStorage.getItem('use_system_theme') === 'true';
       const savedTheme = localStorage.getItem('theme');

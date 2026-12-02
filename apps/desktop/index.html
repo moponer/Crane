@@ -27,12 +27,15 @@
       #boot-splash .boot-mark {
         animation: boot-float 5s ease-in-out 0.75s infinite;
       }
-      #boot-splash img {
+      #boot-splash .boot-bird {
         display: block;
         width: 176px;
         height: 176px;
+        background: url('./crane-flap-sprite.png') 0 0 / 2816px 176px no-repeat;
         opacity: 0;
-        animation: boot-mark-in 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        animation:
+          boot-mark-in 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards,
+          boot-flap 1.2s steps(15) infinite;
       }
       #boot-splash .boot-name {
         padding-left: 0.2em; /* 抵消字距在末字后的留白，保持视觉居中 */
@@ -42,6 +45,14 @@
         text-transform: uppercase;
         opacity: 0;
         animation: boot-name-in 0.5s ease-out 0.3s forwards;
+      }
+      @keyframes boot-flap {
+        from {
+          background-position: 0 0;
+        }
+        to {
+          background-position: -2640px 0;
+        }
       }
       @keyframes boot-mark-in {
         from {
@@ -74,7 +85,7 @@
       }
       @media (prefers-reduced-motion: reduce) {
         #boot-splash .boot-mark,
-        #boot-splash img,
+        #boot-splash .boot-bird,
         #boot-splash .boot-name {
           animation: none;
           opacity: 1;
@@ -88,14 +99,14 @@
         background: #202020;
         color: #e6e6e5;
       }
-      .dark #boot-splash .boot-mark img {
+      .dark #boot-splash .boot-bird {
         filter: invert(1);
       }
     </style>
   </head>
   <body>
     <div id="boot-splash" aria-hidden="true">
-      <div class="boot-mark"><img src="./boot.svg" alt="" /></div>
+      <div class="boot-mark"><div class="boot-bird"></div></div>
       <div class="boot-name">Crane</div>
     </div>
     <script>

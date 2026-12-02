@@ -20,7 +20,7 @@ import { useConfig } from './ConfigContext';
 import { getEffectiveWorkingDir, getInitialWorkingDir } from '../utils/workingDir';
 import { createSession } from '../sessions';
 import LoadingGoose from './LoadingGoose';
-import { Goose } from './icons/Goose';
+import CraneAnimated from './icons/CraneAnimated';
 import { UserInput } from '../types/message';
 import {
   createNextChatExtensionDraft,
@@ -228,7 +228,7 @@ export default function Hub({
     <div className="flex h-full min-h-0 items-center justify-center px-6">
       <div className="w-full max-w-3xl">
         <div className="hero-enter mb-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-3">
-          <Goose className="hero-mark h-24 w-24 text-text-primary" />
+          <CraneAnimated size={96} className="hero-mark dark:invert" />
           <span className="hero-wordmark text-6xl leading-none">
             CRANE
           </span>

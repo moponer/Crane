@@ -1,3 +1,5 @@
+import CraneAnimated from './components/icons/CraneAnimated';
+
 export default function SuspenseLoader() {
   return (
     <div
@@ -5,9 +7,7 @@ export default function SuspenseLoader() {
       role="status"
       aria-label="Loading"
     >
-      <div className="hero-mark">
-        <img src="./boot.svg" alt="" className="block h-44 w-44 dark:invert" />
-      </div>
+      <CraneAnimated size={176} className="hero-mark dark:invert" />
       <div className="hero-wordmark text-[22px] uppercase">Crane</div>
     </div>
   );

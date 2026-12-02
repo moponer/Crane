@@ -548,8 +548,20 @@ function getAppLocale(): unknown {
   }
 }
 
+function getBootTheme(): 'light' | 'dark' | null {
+  try {
+    const theme = ipcRenderer.sendSync('get-boot-theme');
+    return theme === 'light' || theme === 'dark' ? theme : null;
+  } catch {
+    return null;
+  }
+}
+
 const appConfigAPI: AppConfigAPI = {
-  get: (key: string) => (key === 'GOOSE_LOCALE' ? getAppLocale() : config[key]),
+  get: (key: string) => {
+    if (key === 'BOOT_THEME') return getBootTheme();
+    return key === 'GOOSE_LOCALE' ? getAppLocale() : config[key];
+  },
   getAll: () => ({ ...config, GOOSE_LOCALE: getAppLocale() }),
 };
 
