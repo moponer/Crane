@@ -67,7 +67,7 @@ fn main() {
             println!("{id}: {}", if cmd == "enable" { "启用" } else { "停用" });
         }
         "install-local" | "install-zip" | "install-url" | "install-github" => {
-            let downloader = hx_module::HttpDownloader;
+            let downloader = hx_module::HttpDownloader::new();
             let installer = hx_module::Installer::new(dir.clone(), &downloader);
             let target = args.get(2).cloned().unwrap_or_default();
             let source = match cmd {
@@ -96,7 +96,7 @@ fn main() {
         }
         "uninstall" => {
             let id = args.get(2).cloned().unwrap_or_default();
-            let downloader = hx_module::HttpDownloader;
+            let downloader = hx_module::HttpDownloader::new();
             let installer = hx_module::Installer::new(dir.clone(), &downloader);
             match installer.uninstall(&id) {
                 Ok(()) => println!("{id}: 已卸载"),

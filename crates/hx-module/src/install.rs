@@ -10,9 +10,9 @@
 
 use std::collections::BTreeMap;
 use std::fs;
-use std::io::{Cursor, Read};
+use std::io::{Cursor, Read, Take};
 use std::path::{Path, PathBuf};
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -25,19 +25,51 @@ pub trait Downloader {
     fn get(&self, url: &str) -> Result<Vec<u8>, String>;
 }
 
-pub struct HttpDownloader;
+/// 下载大小上限（与解压上限对齐）。
+const MAX_DOWNLOAD_BYTES: u64 = 512 * 1024 * 1024;
+
+pub struct HttpDownloader {
+    agent: ureq::Agent,
+}
+
+impl Default for HttpDownloader {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl HttpDownloader {
+    pub fn new() -> Self {
+        Self {
+            agent: ureq::AgentBuilder::new()
+                .timeout_connect(Duration::from_secs(30))
+                .timeout_read(Duration::from_secs(120))
+                .build(),
+        }
+    }
+}
 
 impl Downloader for HttpDownloader {
     fn get(&self, url: &str) -> Result<Vec<u8>, String> {
-        let response = ureq::get(url)
+        let response = self
+            .agent
+            .get(url)
             .set("User-Agent", "hx-module/0.1")
             .call()
             .map_err(|e| format!("GET {url}: {e}"))?;
         let mut bytes = Vec::new();
-        response
+        let mut reader: Take<_> = response
             .into_reader()
+            .take(MAX_DOWNLOAD_BYTES.saturating_add(1));
+        reader
             .read_to_end(&mut bytes)
             .map_err(|e| format!("读取 {url}: {e}"))?;
+        if bytes.len() as u64 > MAX_DOWNLOAD_BYTES {
+            return Err(format!(
+                "下载 {url} 超过上限（{} MiB）",
+                MAX_DOWNLOAD_BYTES / 1024 / 1024
+            ));
+        }
         Ok(bytes)
     }
 }
@@ -163,7 +195,14 @@ impl<'a> Installer<'a> {
         if let Err(error) = fs::rename(&package_root, &dest) {
             // 回滚：旧版本放回去，避免「更新失败 = 模块消失」。
             if old.exists() {
-                let _ = fs::rename(&old, &dest);
+                if let Err(rollback_error) = fs::rename(&old, &dest) {
+                    tracing::warn!(
+                        from = %old.display(),
+                        to = %dest.display(),
+                        %rollback_error,
+                        "回滚旧版本失败"
+                    );
+                }
             }
             return Err(format!("安装到 {} 失败: {error}", dest.display()));
         }
@@ -191,13 +230,19 @@ impl<'a> Installer<'a> {
         if dir.exists() {
             fs::remove_dir_all(&dir).map_err(|e| format!("删除 {}: {e}", dir.display()))?;
         }
-        let mut file = self.installed_file();
+        let mut file = self.installed_file()?;
         file.modules.remove(id);
         self.write_installed(&file)
     }
 
     pub fn installed(&self) -> Vec<InstalledRecord> {
-        self.installed_file().modules.into_values().collect()
+        match self.installed_file() {
+            Ok(file) => file.modules.into_values().collect(),
+            Err(error) => {
+                tracing::warn!(%error, "读取安装记录失败");
+                Vec::new()
+            }
+        }
     }
 
     fn staging_dir(&self) -> Result<PathBuf, String> {
@@ -213,15 +258,41 @@ impl<'a> Installer<'a> {
         self.root.join("installed.json")
     }
 
-    fn installed_file(&self) -> InstalledFile {
-        fs::read_to_string(self.installed_path())
-            .ok()
-            .and_then(|text| serde_json::from_str(&text).ok())
-            .unwrap_or_default()
+    /// 读取安装记录。文件不存在 = 空记录；**解析失败**时备份 .bak 后从空记录
+    /// 重建（历史数据保留在 .bak 里，不静默丢失）；**读取失败**（权限/占用等
+    /// 瞬时错误）时返回错误，绝不用空表覆盖可能完好的文件。
+    fn installed_file(&self) -> Result<InstalledFile, String> {
+        let path = self.installed_path();
+        let text = match fs::read_to_string(&path) {
+            Ok(text) => text,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                return Ok(InstalledFile::default());
+            }
+            Err(error) => return Err(format!("读取 {}: {error}", path.display())),
+        };
+        match serde_json::from_str::<InstalledFile>(&text) {
+            Ok(file) => Ok(file),
+            Err(error) => {
+                tracing::warn!(
+                    path = %path.display(),
+                    %error,
+                    "installed.json 解析失败，原文件已备份为 .bak"
+                );
+                let backup = path.with_extension("json.bak");
+                fs::rename(&path, &backup)
+                    .map_err(|backup_error| {
+                        format!(
+                            "备份 {} 失败: {backup_error}（拒绝用空记录覆盖）",
+                            path.display()
+                        )
+                    })?;
+                Ok(InstalledFile::default())
+            }
+        }
     }
 
     fn remember(&self, record: &InstalledRecord) -> Result<(), String> {
-        let mut file = self.installed_file();
+        let mut file = self.installed_file()?;
         file.modules.insert(record.id.clone(), record.clone());
         self.write_installed(&file)
     }

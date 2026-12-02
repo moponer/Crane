@@ -45,7 +45,7 @@ impl ModuleRegistry {
             enabled: BTreeMap::new(),
             warnings: Vec::new(),
         };
-        reg.load_state();
+        let state_corrupt = reg.load_state();
         let Ok(read_dir) = fs::read_dir(&root) else {
             return reg;
         };
@@ -82,6 +82,14 @@ impl ModuleRegistry {
             }
             reg.modules
                 .insert(manifest.id.clone(), InstalledModule { manifest, dir });
+        }
+        // state.json 损坏时取安全方向：全部视为停用，而不是让所有模块
+        // 复活为「默认启用」（被 CrashLoop 自动停用的模块尤其不能回来）。
+        if state_corrupt {
+            let ids: Vec<String> = reg.modules.keys().cloned().collect();
+            for id in ids {
+                reg.enabled.insert(id, false);
+            }
         }
         reg
     }
@@ -128,12 +136,27 @@ impl ModuleRegistry {
         self.root.join("state.json")
     }
 
-    fn load_state(&mut self) {
-        let Ok(text) = fs::read_to_string(self.state_path()) else {
-            return;
+    /// 读取启用状态。返回 true 表示 state.json 解析失败（已备份 .bak）。
+    /// 读取 IO 错误不算损坏（可能是瞬时问题），保持默认。
+    fn load_state(&mut self) -> bool {
+        let path = self.state_path();
+        let Ok(text) = fs::read_to_string(&path) else {
+            return false;
         };
-        let state: StateFile = serde_json::from_str(&text).unwrap_or_default();
-        self.enabled = state.enabled;
+        match serde_json::from_str::<StateFile>(&text) {
+            Ok(state) => {
+                self.enabled = state.enabled;
+                false
+            }
+            Err(error) => {
+                self.warnings.push(format!(
+                    "{}: 解析失败: {error}（已备份为 .bak，本次扫描全部模块按停用处理）",
+                    path.display()
+                ));
+                let _ = fs::rename(&path, path.with_extension("json.bak"));
+                true
+            }
+        }
     }
 
     fn save_state(&self) -> Result<(), String> {

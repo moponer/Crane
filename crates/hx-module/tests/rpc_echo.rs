@@ -49,7 +49,8 @@ fn module_error_surfaces_as_err() {
     client.initialize().unwrap();
     let error = client
         .call_tool("boom", json!({}), Duration::from_secs(2))
-        .unwrap_err();
+        .unwrap_err()
+        .to_string();
     assert!(error.contains("boom"), "{error}");
 }
 
@@ -60,7 +61,8 @@ fn unknown_method_is_reported() {
     // 直接走私有 request 不现实；用未知工具名触发错误路径。
     let error = client
         .call_tool("nope", json!({}), Duration::from_secs(2))
-        .unwrap_err();
+        .unwrap_err()
+        .to_string();
     assert!(error.contains("unknown tool"), "{error}");
 }
 
@@ -70,7 +72,8 @@ fn slow_tool_times_out_without_hanging() {
     client.initialize().unwrap();
     let error = client
         .call_tool("sleep", json!({ "ms": 800 }), Duration::from_millis(80))
-        .unwrap_err();
+        .unwrap_err()
+        .to_string();
     assert!(error.contains("超时"), "{error}");
     // 超时后仍可继续调用（连接未坏）。
     let result = client
@@ -91,7 +94,8 @@ fn shutdown_exits_module() {
     // 进程退出后请求应失败，而不是永久阻塞。
     let error = client
         .call_tool("echo", json!({ "text": "x" }), Duration::from_millis(300))
-        .unwrap_err();
+        .unwrap_err()
+        .to_string();
     assert!(
         error.contains("退出") || error.contains("超时") || error.contains("写入"),
         "{error}"

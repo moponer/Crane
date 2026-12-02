@@ -16,7 +16,7 @@ use serde_json::{json, Value};
 
 use crate::manifest::ModuleKind;
 use crate::registry::ModuleRegistry;
-use crate::rpc::{CallResult, ModuleClient};
+use crate::rpc::{CallResult, ModuleClient, ModuleRpcError};
 
 /// 进程在窗口期内退出视为「没起来」，累计超过上限判 CrashLoop。
 const RESTART_WINDOW: Duration = Duration::from_secs(5);
@@ -222,16 +222,17 @@ impl Host {
             Ok(result) => Ok(result),
             // 管道断开（写入失败）或进程退出（pending 失败）：进程刚死，
             // try_wait 有窗口竞态，统一按死亡处理并重试一次。
-            Err(error) if error.contains("写入模块失败") || error.contains("进程已退出") =>
-            {
+            Err(ModuleRpcError::WriteFailed(_) | ModuleRpcError::ProcessExited) => {
                 self.handle_dead(module)?;
                 let client = self
                     .clients
                     .get_mut(module)
                     .ok_or_else(|| format!("模块 '{module}' 未运行"))?;
-                client.call_tool(tool, arguments, timeout)
+                client
+                    .call_tool(tool, arguments, timeout)
+                    .map_err(|e| e.to_string())
             }
-            Err(error) => Err(error),
+            Err(error) => Err(error.to_string()),
         }
     }
 
@@ -257,18 +258,21 @@ impl Host {
         self.tools.retain(|tool| tool.module != module);
         let started = self.spawned_at.remove(module).unwrap_or_else(Instant::now);
         if started.elapsed() < RESTART_WINDOW {
-            let count = self.quick_exits.entry(module.to_string()).or_insert(0);
-            *count += 1;
-            #[cfg(test)]
-            eprintln!(
-                "[handle_dead] {module} quick-exit count={count} elapsed={:?}",
-                started.elapsed()
-            );
-            if *count > MAX_QUICK_RESTARTS {
+            let attempts = {
+                let count = self.quick_exits.entry(module.to_string()).or_insert(0);
+                *count += 1;
+                #[cfg(test)]
+                eprintln!(
+                    "[handle_dead] {module} quick-exit count={count} elapsed={:?}",
+                    started.elapsed()
+                );
+                *count
+            };
+            if attempts > MAX_QUICK_RESTARTS {
                 self.quick_exits.remove(module);
-                self.disable_for_crash(module);
+                self.disable_for_crash(module, attempts);
                 return Err(format!(
-                    "模块 '{module}' 连续崩溃 {MAX_QUICK_RESTARTS} 次，已自动停用"
+                    "模块 '{module}' 窗口期内连续快速退出 {attempts} 次（上限 {MAX_QUICK_RESTARTS}），已自动停用"
                 ));
             }
         } else {
@@ -305,15 +309,35 @@ impl Host {
 
     /// CrashLoop 后自动停用：state.json 落盘 + crash.json 留痕（模块页据此展示
     /// 「异常 · 已自动停用」）。宿主不弹 UI，提示由壳读 crash.json 呈现。
-    fn disable_for_crash(&mut self, module: &str) {
+    fn disable_for_crash(&mut self, module: &str, attempts: u32) {
         tracing::warn!(module, "module crash-looped, auto-disabling");
         if let Err(error) = self.registry.set_enabled(module, false) {
             tracing::error!(module, %error, "auto-disable failed");
         }
         let path = self.registry.root().join("crash.json");
         let mut merged = match std::fs::read_to_string(&path) {
-            Ok(text) => serde_json::from_str::<Value>(&text).unwrap_or_else(|_| json!({})),
-            Err(_) => json!({}),
+            Ok(text) => match serde_json::from_str::<Value>(&text) {
+                Ok(value) => value,
+                Err(error) => {
+                    tracing::warn!(
+                        path = %path.display(),
+                        %error,
+                        "crash.json 解析失败，原文件已备份为 .bak"
+                    );
+                    let _ = std::fs::rename(&path, path.with_extension("json.bak"));
+                    json!({})
+                }
+            },
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => json!({}),
+            // 读失败（权限/占用等）：保留原内容，不做任何写入。
+            Err(error) => {
+                tracing::warn!(
+                    path = %path.display(),
+                    %error,
+                    "crash.json 读取失败，保留原内容不写入"
+                );
+                return;
+            }
         };
         if let Value::Object(map) = &mut merged {
             map.insert(
@@ -323,14 +347,22 @@ impl Host {
                         .duration_since(std::time::UNIX_EPOCH)
                         .map(|d| d.as_millis())
                         .unwrap_or(0),
-                    "reason": format!("CrashLoop：窗口期内连续退出 {MAX_QUICK_RESTARTS} 次"),
+                    "reason": format!(
+                        "CrashLoop：窗口期内连续快速退出 {attempts} 次（上限 {MAX_QUICK_RESTARTS}）"
+                    ),
                 }),
             );
         }
-        let _ = std::fs::write(
-            &path,
-            serde_json::to_string_pretty(&merged).unwrap_or_default(),
-        );
+        match serde_json::to_string_pretty(&merged) {
+            Ok(text) => {
+                if let Err(error) = std::fs::write(&path, text) {
+                    tracing::warn!(path = %path.display(), %error, "crash.json 写入失败");
+                }
+            }
+            Err(error) => {
+                tracing::warn!(path = %path.display(), %error, "crash.json 序列化失败");
+            }
+        }
     }
 
     /// 停用一个模块：断开进程并移除其工具（注册表状态另行持久化）。

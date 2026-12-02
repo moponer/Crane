@@ -10,6 +10,7 @@
 //! - 模块退出时把所有等待中的请求立即失败，不留下永久阻塞的调用方。
 
 use std::collections::HashMap;
+use std::fmt;
 use std::io::{BufRead, BufReader, Write};
 use std::process::{Child, ChildStdin, Command, Stdio};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -67,7 +68,41 @@ impl CallResult {
     }
 }
 
-type Pending = Arc<Mutex<HashMap<u64, Sender<Result<Value, String>>>>>;
+type Pending = Arc<Mutex<HashMap<u64, Sender<Result<Value, ModuleRpcError>>>>>;
+
+/// 模块 RPC 的结构化错误。宿主按 variant 分支（例如进程死亡需要重启），
+/// 不再依赖错误文案字符串匹配。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ModuleRpcError {
+    /// 向模块 stdin 写请求失败（管道断开，进程大概率刚死）。
+    WriteFailed(String),
+    /// 模块进程已退出，等待中的请求全部失败。
+    ProcessExited,
+    /// 请求在超时窗口内没有响应。
+    Timeout { method: String, timeout_ms: u128 },
+    /// 其余错误（模块自报 error、响应形状不合法等），附原始消息。
+    Other(String),
+}
+
+impl fmt::Display for ModuleRpcError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            ModuleRpcError::WriteFailed(error) => write!(f, "写入模块失败: {error}"),
+            ModuleRpcError::ProcessExited => write!(f, "模块进程已退出"),
+            ModuleRpcError::Timeout {
+                method,
+                timeout_ms,
+            } => write!(f, "{method} 超时（{timeout_ms}ms）"),
+            ModuleRpcError::Other(message) => write!(f, "{message}"),
+        }
+    }
+}
+
+/// 锁中毒时取回内部数据而不是 panic：reader 线程意外 panic 不应让宿主
+/// 的每次调用都跟着 panic（请求会各自超时失败，可观测、可重启）。
+fn lock_pending(pending: &Pending) -> std::sync::MutexGuard<'_, HashMap<u64, Sender<Result<Value, ModuleRpcError>>>> {
+    pending.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+}
 
 pub struct ModuleClient {
     child: Child,
@@ -109,7 +144,7 @@ impl ModuleClient {
                     tracing::debug!(?value, "module rpc: notification");
                     continue;
                 };
-                let Some(tx) = reader_pending.lock().unwrap().remove(&id) else {
+                let Some(tx) = lock_pending(&reader_pending).remove(&id) else {
                     continue;
                 };
                 if let Some(error) = value.get("error") {
@@ -118,15 +153,15 @@ impl ModuleClient {
                         .and_then(Value::as_str)
                         .unwrap_or("module error")
                         .to_string();
-                    let _ = tx.send(Err(message));
+                    let _ = tx.send(Err(ModuleRpcError::Other(message)));
                 } else {
                     let _ = tx.send(Ok(value.get("result").cloned().unwrap_or(Value::Null)));
                 }
             }
             // 进程退出：让所有等待方立即失败，而不是永久阻塞。
-            let mut map = reader_pending.lock().unwrap();
+            let mut map = lock_pending(&reader_pending);
             for (_, tx) in map.drain() {
-                let _ = tx.send(Err("模块进程已退出".to_string()));
+                let _ = tx.send(Err(ModuleRpcError::ProcessExited));
             }
         });
 
@@ -154,10 +189,15 @@ impl ModuleClient {
         matches!(self.child.try_wait(), Ok(Some(_)))
     }
 
-    fn request(&mut self, method: &str, params: Value, timeout: Duration) -> Result<Value, String> {
+    fn request(
+        &mut self,
+        method: &str,
+        params: Value,
+        timeout: Duration,
+    ) -> Result<Value, ModuleRpcError> {
         let id = self.next_id.fetch_add(1, Ordering::Relaxed) + 1;
         let (tx, rx) = mpsc::channel();
-        self.pending.lock().unwrap().insert(id, tx);
+        lock_pending(&self.pending).insert(id, tx);
         let line = json!({
             "jsonrpc": "2.0",
             "id": id,
@@ -171,30 +211,37 @@ impl ModuleClient {
             .and_then(|_| self.stdin.write_all(b"\n"))
             .and_then(|_| self.stdin.flush())
         {
-            self.pending.lock().unwrap().remove(&id);
-            return Err(format!("写入模块失败: {error}"));
+            lock_pending(&self.pending).remove(&id);
+            return Err(ModuleRpcError::WriteFailed(error.to_string()));
         }
         match rx.recv_timeout(timeout) {
             Ok(result) => result,
             Err(_) => {
-                self.pending.lock().unwrap().remove(&id);
-                Err(format!("{method} 超时（{}ms）", timeout.as_millis()))
+                lock_pending(&self.pending).remove(&id);
+                Err(ModuleRpcError::Timeout {
+                    method: method.to_string(),
+                    timeout_ms: timeout.as_millis(),
+                })
             }
         }
     }
 
     /// 握手：返回模块自报的名字/版本与工具清单。
     pub fn initialize(&mut self) -> Result<ModuleInfo, String> {
-        let result = self.request(
-            "initialize",
-            json!({ "protocolVersion": PROTOCOL_VERSION, "client": "hx-host" }),
-            self.default_timeout,
-        )?;
+        let result = self
+            .request(
+                "initialize",
+                json!({ "protocolVersion": PROTOCOL_VERSION, "client": "hx-host" }),
+                self.default_timeout,
+            )
+            .map_err(|e| e.to_string())?;
         serde_json::from_value(result).map_err(|e| format!("initialize 响应不合法: {e}"))
     }
 
     pub fn list_tools(&mut self) -> Result<Vec<ToolSpec>, String> {
-        let result = self.request("tools/list", json!({}), self.default_timeout)?;
+        let result = self
+            .request("tools/list", json!({}), self.default_timeout)
+            .map_err(|e| e.to_string())?;
         let tools = result.get("tools").cloned().unwrap_or(Value::Array(vec![]));
         serde_json::from_value(tools).map_err(|e| format!("tools/list 响应不合法: {e}"))
     }
@@ -204,13 +251,14 @@ impl ModuleClient {
         name: &str,
         arguments: Value,
         timeout: Duration,
-    ) -> Result<CallResult, String> {
+    ) -> Result<CallResult, ModuleRpcError> {
         let result = self.request(
             "tools/call",
             json!({ "name": name, "arguments": arguments }),
             timeout,
         )?;
-        serde_json::from_value(result).map_err(|e| format!("tools/call 响应不合法: {e}"))
+        serde_json::from_value(result)
+            .map_err(|e| ModuleRpcError::Other(format!("tools/call 响应不合法: {e}")))
     }
 
     pub fn shutdown(&mut self) {

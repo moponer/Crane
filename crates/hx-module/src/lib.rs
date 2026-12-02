@@ -18,4 +18,4 @@ pub use install::{Downloader, HttpDownloader, InstalledRecord, Installer, Source
 pub use lifecycle::{Event, Status, Supervisor};
 pub use manifest::{Capabilities, Contributions, Entry, ModuleKind, ModuleManifest};
 pub use registry::{InstalledModule, ModuleRegistry};
-pub use rpc::{CallResult, ModuleClient, ModuleInfo, ToolSpec};
+pub use rpc::{CallResult, ModuleClient, ModuleInfo, ModuleRpcError, ToolSpec};

@@ -83,6 +83,12 @@ fn find_vendored_in(root: &Path, version: &str) -> Option<PathBuf> {
 pub enum Incoming {
     /// 某个请求的响应（带 id、无 method）。
     Response { id: u64, result: Value },
+    /// 某个请求的错误响应（带 id、error 对象）。
+    Error {
+        id: u64,
+        code: i64,
+        message: String,
+    },
     /// `session/update` 等通知（带 method、无 id）。
     Notification { method: String, params: Value },
     /// 服务端发起的请求（如 `session/request_permission`，带 method 和 id）。
@@ -134,10 +140,24 @@ pub fn classify_line(line: &str) -> Incoming {
     let id = value.get("id").and_then(Value::as_u64);
     let method = value.get("method").and_then(Value::as_str);
     match (id, method) {
-        (Some(id), None) => Incoming::Response {
-            id,
-            result: value.get("result").cloned().unwrap_or(Value::Null),
-        },
+        (Some(id), None) => {
+            if let Some(error) = value.get("error") {
+                Incoming::Error {
+                    id,
+                    code: error.get("code").and_then(Value::as_i64).unwrap_or(0),
+                    message: error
+                        .get("message")
+                        .and_then(Value::as_str)
+                        .unwrap_or("")
+                        .to_string(),
+                }
+            } else {
+                Incoming::Response {
+                    id,
+                    result: value.get("result").cloned().unwrap_or(Value::Null),
+                }
+            }
+        }
         (None, Some(method)) => Incoming::Notification {
             method: method.to_string(),
             params: value.get("params").cloned().unwrap_or(Value::Null),
@@ -228,7 +248,15 @@ impl AcpClient {
         let reader_requests = server_requests.clone();
         tokio::spawn(async move {
             let mut lines = BufReader::new(stdout).lines();
-            while let Ok(Some(line)) = lines.next_line().await {
+            loop {
+                let line = match lines.next_line().await {
+                    Ok(Some(line)) => line,
+                    Ok(None) => break,
+                    Err(error) => {
+                        tracing::warn!(%error, "ACP: 读取 stdout 失败");
+                        break;
+                    }
+                };
                 let line = line.trim();
                 if line.is_empty() {
                     continue;
@@ -237,6 +265,15 @@ impl AcpClient {
                     Incoming::Response { id, result } => {
                         if let Some(tx) = reader_shared.pending.lock().await.remove(&id) {
                             let _ = tx.send(Ok(result));
+                        }
+                    }
+                    Incoming::Error {
+                        id,
+                        code,
+                        message,
+                    } => {
+                        if let Some(tx) = reader_shared.pending.lock().await.remove(&id) {
+                            let _ = tx.send(Err(format!("ACP 错误 {code}: {message}")));
                         }
                     }
                     Incoming::Notification { method, params } => {
@@ -251,14 +288,24 @@ impl AcpClient {
                         // 保持旧行为（立即取消），避免阻塞整轮对话。
                         if is_permission_method(&method) {
                             let request = ServerRequest { id, method, params };
-                            if reader_requests.receiver_count() > 0
-                                && reader_requests.send(request).is_ok()
-                            {
+                            // 先登记再广播：订阅方可能立即回传，反过来会撞上
+                            // 「请求已结束」的竞态。广播失败（无订阅方）则回滚。
+                            reader_shared
+                                .pending_server_requests
+                                .lock()
+                                .await
+                                .insert(id);
+                            if reader_requests.send(request).is_err() {
                                 reader_shared
                                     .pending_server_requests
                                     .lock()
                                     .await
-                                    .insert(id);
+                                    .remove(&id);
+                                let reply = jsonrpc_result(id, permission_result(None));
+                                if let Err(error) = reader_shared.write_json(&reply).await {
+                                    tracing::warn!(%id, %error, "ACP: failed to cancel permission request");
+                                }
+                            } else {
                                 // UI 在 10 分钟内没有回传时自动取消，和壳层审批超时一致。
                                 let timeout_shared = reader_shared.clone();
                                 tokio::spawn(async move {
@@ -268,17 +315,13 @@ impl AcpClient {
                                     if pending.remove(&id) {
                                         drop(pending);
                                         let reply = jsonrpc_result(id, permission_result(None));
-                                        if let Err(error) = timeout_shared.write_json(&reply).await
+                                        if let Err(error) =
+                                            timeout_shared.write_json(&reply).await
                                         {
                                             tracing::warn!(%id, %error, "ACP: failed to cancel timed-out permission request");
                                         }
                                     }
                                 });
-                            } else {
-                                let reply = jsonrpc_result(id, permission_result(None));
-                                if let Err(error) = reader_shared.write_json(&reply).await {
-                                    tracing::warn!(%id, %error, "ACP: failed to cancel permission request");
-                                }
                             }
                         } else {
                             tracing::warn!(%id, %method, "ACP: unhandled server request");
@@ -412,6 +455,21 @@ mod tests {
     fn classifies_response() {
         let got = classify_line(r#"{"jsonrpc":"2.0","id":7,"result":{"ok":true}}"#);
         assert!(matches!(got, Incoming::Response { id: 7, .. }));
+    }
+
+    #[test]
+    fn classifies_error_response() {
+        let got = classify_line(
+            r#"{"jsonrpc":"2.0","id":7,"error":{"code":-32602,"message":"invalid params"}}"#,
+        );
+        match got {
+            Incoming::Error { id, code, message } => {
+                assert_eq!(id, 7);
+                assert_eq!(code, -32602);
+                assert_eq!(message, "invalid params");
+            }
+            other => panic!("expected Error, got {other:?}"),
+        }
     }
 
     #[test]
