@@ -45,7 +45,7 @@ fn main() {
 
     Application::new().run(move |cx: &mut App| {
         let bounds = Bounds::centered(None, size(px(960.0), px(640.0)), cx);
-        cx.open_window(
+        if let Err(error) = cx.open_window(
             WindowOptions {
                 window_bounds: Some(WindowBounds::Windowed(bounds)),
                 ..Default::default()
@@ -54,8 +54,10 @@ fn main() {
                 let status = status.clone();
                 move |_window, cx| cx.new(|_| Root { status })
             },
-        )
-        .expect("open GPUI window");
+        ) {
+            eprintln!("打开 GPUI 窗口失败: {error}");
+            std::process::exit(1);
+        }
         cx.activate(true);
     });
 }

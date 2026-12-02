@@ -15,7 +15,11 @@ use crate::host::Host;
 
 pub const MCP_PROTOCOL_VERSION: &str = "2024-11-05";
 
-/// 处理一条 MCP 请求。通知（无 id / `notifications/*`）返回 `None`，无需响应。
+/// 工具调用的默认超时。调用方需要更长/更短的窗口时用 [`handle_with_timeout`]。
+pub const TOOL_CALL_TIMEOUT: Duration = Duration::from_secs(60);
+
+/// 处理一条 MCP 请求（默认超时 [`TOOL_CALL_TIMEOUT`]）。通知（无 id /
+/// `notifications/*`）返回 `None`，无需响应。
 pub fn handle_line(host: &mut Host, line: &str) -> Option<Value> {
     let request: Value = match serde_json::from_str(line) {
         Ok(value) => value,
@@ -30,7 +34,26 @@ pub fn handle_line(host: &mut Host, line: &str) -> Option<Value> {
     handle(host, &request)
 }
 
+/// 同 [`handle_line`]，但工具调用超时可覆盖（如宿主按模块配置调整）。
+pub fn handle_with_timeout(host: &mut Host, line: &str, tool_timeout: Duration) -> Option<Value> {
+    let request: Value = match serde_json::from_str(line) {
+        Ok(value) => value,
+        Err(error) => {
+            return Some(error_response(
+                Value::Null,
+                -32700,
+                &format!("parse error: {error}"),
+            ));
+        }
+    };
+    handle_inner(host, &request, tool_timeout)
+}
+
 pub fn handle(host: &mut Host, request: &Value) -> Option<Value> {
+    handle_inner(host, request, TOOL_CALL_TIMEOUT)
+}
+
+fn handle_inner(host: &mut Host, request: &Value, tool_timeout: Duration) -> Option<Value> {
     let id = request.get("id").cloned();
     let method = request.get("method").and_then(Value::as_str).unwrap_or("");
     let params = request.get("params").cloned().unwrap_or(Value::Null);
@@ -65,8 +88,12 @@ pub fn handle(host: &mut Host, request: &Value) -> Option<Value> {
         }
         "tools/call" => {
             let name = params.get("name").and_then(Value::as_str).unwrap_or("");
-            let arguments = params.get("arguments").cloned().unwrap_or(json!({}));
-            match host.call(name, arguments, Duration::from_secs(60)) {
+            // 显式传 null 的 arguments 按缺省处理，模块收到的始终是对象。
+            let arguments = match params.get("arguments") {
+                Some(value) if !value.is_null() => value.clone(),
+                _ => json!({}),
+            };
+            match host.call(name, arguments, tool_timeout) {
                 Ok(call) => Ok(json!({
                     "content": call.content.iter().map(|c| json!({
                         "type": c.kind,

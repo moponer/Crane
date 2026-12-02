@@ -14,7 +14,7 @@
 //! - 一个客户端实例对应一个 goose 进程；进程生命周期由调用方持有。
 //! - stderr 不解析，原样转发给日志（goose 用它输出诊断）。
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::sync::Arc;
@@ -24,9 +24,13 @@ use serde_json::{json, Value};
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::process::{Child, ChildStdin, Command};
 use tokio::sync::{broadcast, oneshot, Mutex};
+use tokio::task::JoinHandle;
 
 /// 底座版本（与 `goose.lock.json` 保持一致）。
 pub const GOOSE_VERSION: &str = "1.61.1";
+
+/// 请求的默认超时：goose 挂死时调用方不会永久等待。
+pub const DEFAULT_REQUEST_TIMEOUT: Duration = Duration::from_secs(120);
 
 /// 找 goose 可执行文件：`GOOSE_BIN` → 仓库/安装包内的 `vendor/goose/<ver>/` → PATH。
 ///
@@ -174,7 +178,9 @@ pub fn classify_line(line: &str) -> Incoming {
 struct Shared {
     stdin: Mutex<ChildStdin>,
     pending: Mutex<HashMap<u64, oneshot::Sender<Result<Value, String>>>>,
-    pending_server_requests: Mutex<HashSet<u64>>,
+    /// 等待 UI 回传的权限请求 id → 对应的自动取消任务。应答/连接关闭时
+    /// abort 掉，避免已应答的请求还挂着一个 10 分钟的 sleep 任务。
+    pending_server_requests: Mutex<HashMap<u64, JoinHandle<()>>>,
     next_id: Mutex<u64>,
 }
 
@@ -238,7 +244,7 @@ impl AcpClient {
         let shared = Arc::new(Shared {
             stdin: Mutex::new(stdin),
             pending: Mutex::new(HashMap::new()),
-            pending_server_requests: Mutex::new(HashSet::new()),
+            pending_server_requests: Mutex::new(HashMap::new()),
             next_id: Mutex::new(0),
         });
 
@@ -288,40 +294,42 @@ impl AcpClient {
                         // 保持旧行为（立即取消），避免阻塞整轮对话。
                         if is_permission_method(&method) {
                             let request = ServerRequest { id, method, params };
-                            // 先登记再广播：订阅方可能立即回传，反过来会撞上
-                            // 「请求已结束」的竞态。广播失败（无订阅方）则回滚。
+                            // UI 在 10 分钟内没有回传时自动取消，和壳层审批超时一致。
+                            // 任务先 spawn 再登记：登记进 map 才广播，订阅方立即
+                            // 回传时能取到 handle 及时 abort，不会撞「请求已结束」。
+                            let timeout_shared = reader_shared.clone();
+                            let timeout_handle = tokio::spawn(async move {
+                                tokio::time::sleep(Duration::from_secs(600)).await;
+                                // remove 返回自己的 handle；此处不能 abort 自身，
+                                // 取到即说明本轮超时，直接回传取消。
+                                if let Some(_self_handle) =
+                                    timeout_shared.pending_server_requests.lock().await.remove(&id)
+                                {
+                                    drop(_self_handle);
+                                    let reply = jsonrpc_result(id, permission_result(None));
+                                    if let Err(error) = timeout_shared.write_json(&reply).await {
+                                        tracing::warn!(%id, %error, "ACP: failed to cancel timed-out permission request");
+                                    }
+                                }
+                            });
                             reader_shared
                                 .pending_server_requests
                                 .lock()
                                 .await
-                                .insert(id);
+                                .insert(id, timeout_handle);
                             if reader_requests.send(request).is_err() {
-                                reader_shared
+                                if let Some(handle) = reader_shared
                                     .pending_server_requests
                                     .lock()
                                     .await
-                                    .remove(&id);
+                                    .remove(&id)
+                                {
+                                    handle.abort();
+                                }
                                 let reply = jsonrpc_result(id, permission_result(None));
                                 if let Err(error) = reader_shared.write_json(&reply).await {
                                     tracing::warn!(%id, %error, "ACP: failed to cancel permission request");
                                 }
-                            } else {
-                                // UI 在 10 分钟内没有回传时自动取消，和壳层审批超时一致。
-                                let timeout_shared = reader_shared.clone();
-                                tokio::spawn(async move {
-                                    tokio::time::sleep(Duration::from_secs(600)).await;
-                                    let mut pending =
-                                        timeout_shared.pending_server_requests.lock().await;
-                                    if pending.remove(&id) {
-                                        drop(pending);
-                                        let reply = jsonrpc_result(id, permission_result(None));
-                                        if let Err(error) =
-                                            timeout_shared.write_json(&reply).await
-                                        {
-                                            tracing::warn!(%id, %error, "ACP: failed to cancel timed-out permission request");
-                                        }
-                                    }
-                                });
                             }
                         } else {
                             tracing::warn!(%id, %method, "ACP: unhandled server request");
@@ -340,7 +348,14 @@ impl AcpClient {
                 let _ = tx.send(Err("ACP 连接已关闭".to_string()));
             }
             drop(pending);
-            reader_shared.pending_server_requests.lock().await.clear();
+            for (_, handle) in reader_shared
+                .pending_server_requests
+                .lock()
+                .await
+                .drain()
+            {
+                handle.abort();
+            }
         });
 
         Ok(Self {
@@ -351,8 +366,20 @@ impl AcpClient {
         })
     }
 
-    /// 发一个 JSON-RPC 请求并等待响应。
+    /// 发一个 JSON-RPC 请求并等待响应（默认超时 [`DEFAULT_REQUEST_TIMEOUT`]，
+    /// goose 挂死时不会永久等待）。
     pub async fn request(&self, method: &str, params: Value) -> Result<Value, String> {
+        self.request_with_timeout(method, params, DEFAULT_REQUEST_TIMEOUT)
+            .await
+    }
+
+    /// 发一个 JSON-RPC 请求，自定义等待上限。超时后清理 pending 表并报错。
+    pub async fn request_with_timeout(
+        &self,
+        method: &str,
+        params: Value,
+        timeout: Duration,
+    ) -> Result<Value, String> {
         let id = {
             let mut next = self.shared.next_id.lock().await;
             *next += 1;
@@ -372,7 +399,16 @@ impl AcpClient {
                 return Err(error);
             }
         }
-        rx.await.map_err(|_| "ACP 连接已关闭".to_string())?
+        match tokio::time::timeout(timeout, rx).await {
+            Ok(result) => result.map_err(|_| "ACP 连接已关闭".to_string())?,
+            Err(_) => {
+                self.shared.pending.lock().await.remove(&id);
+                Err(format!(
+                    "ACP 请求 {method} 超时（{}ms）",
+                    timeout.as_millis()
+                ))
+            }
+        }
     }
 
     /// 协议握手。版本不匹配时不硬失败：把服务端版本回显给调用方判断。
@@ -425,9 +461,12 @@ impl AcpClient {
 
     /// 回传服务端请求（权限选择等）的结果。请求已超时或已被取消时返回错误。
     pub async fn respond(&self, id: u64, result: Value) -> Result<(), String> {
-        if !self.shared.pending_server_requests.lock().await.remove(&id) {
+        let handle = self.shared.pending_server_requests.lock().await.remove(&id);
+        let Some(handle) = handle else {
             return Err(format!("服务端请求 {id} 已结束或不存在"));
-        }
+        };
+        // 已应答：abort 自动取消任务，不再空等 10 分钟。
+        handle.abort();
         self.shared.write_json(&jsonrpc_result(id, result)).await
     }
 

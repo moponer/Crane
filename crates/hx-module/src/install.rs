@@ -655,6 +655,9 @@ mod tests {
         assert!(glob_match("*.zip", "a.zip"));
         assert!(glob_match("a*zip", "a.zip"));
         assert!(!glob_match("*.zip", "a.tar.gz"));
+        assert!(!glob_match("*.zip", "zip"));
+        assert!(!glob_match("*.zip", "a.zip.bak"));
         assert!(glob_match("exact", "exact"));
+        assert!(!glob_match("exact", "exactly"));
     }
 }
