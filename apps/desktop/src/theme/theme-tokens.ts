@@ -33,9 +33,9 @@ type ColorTokenKey = Exclude<McpUiStyleVariableKey, BaseTokenKey>;
 // Base tokens — shared across light and dark themes
 // ---------------------------------------------------------------------------
 const baseTokens: Pick<ThemeTokens, BaseTokenKey> = {
-  // Typography — families (Crane: system stack, no upstream webfont fetch)
+  // Typography — families (Crane: bundled Inter for Latin, system CJK fallback)
   '--font-sans':
-    '"Segoe UI Variable", "Segoe UI", "Microsoft YaHei UI", -apple-system, system-ui, sans-serif',
+    '"Inter", "Segoe UI Variable", "Segoe UI", "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", -apple-system, system-ui, sans-serif',
   '--font-mono': '"Cascadia Mono", Consolas, ui-monospace, monospace',
 
   // Typography — weights

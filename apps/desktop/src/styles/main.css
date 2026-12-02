@@ -11,6 +11,15 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Inter variable font — SIL OFL 1.1, see src/assets/fonts/INTER-LICENSE.txt */
+@font-face {
+  font-family: 'Inter';
+  src: url('../assets/fonts/InterVariable.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 @theme {
   --breakpoint-md: 930px;
 }
@@ -506,6 +515,7 @@
 
 body {
   background-color: var(--color-background-primary);
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
