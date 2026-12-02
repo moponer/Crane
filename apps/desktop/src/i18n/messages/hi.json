@@ -80,6 +80,9 @@
   "appsView.title": {
     "defaultMessage": "ऐप्स"
   },
+  "audioRecorder.dictationNotEnabled": {
+    "defaultMessage": "वॉइस डिक्टेशन सक्षम नहीं है"
+  },
   "authSettings.activeProviderWarning": {
     "defaultMessage": "यह सक्रिय प्रदाता है. जब तक आप कोई अन्य क्रेडेंशियल कॉन्फ़िगर नहीं करते तब तक नए अनुरोध विफल हो सकते हैं।"
   },
@@ -158,6 +161,9 @@
   "baseChat.goHome": {
     "defaultMessage": "घर जाओ"
   },
+  "baseChat.liveVoiceGreeting": {
+    "defaultMessage": "नमस्ते! मैं आपकी किस काम में मदद कर सकता हूँ?"
+  },
   "baseChat.reconnecting": {
     "defaultMessage": "कनेक्शन टूट गया। फिर से कनेक्ट किया जा रहा है…"
   },
@@ -197,11 +203,17 @@
   "cardButtons.launch": {
     "defaultMessage": "लॉन्च करें"
   },
+  "chat.editMessage.failed": {
+    "defaultMessage": "संदेश संपादित नहीं हो सका"
+  },
   "chat.notification.taskComplete.body": {
     "defaultMessage": "Crane को फोकस में वापस लाने के लिए यहां क्लिक करें।"
   },
   "chat.notification.taskComplete.title": {
     "defaultMessage": "Crane ने कार्य पूरा किया।"
+  },
+  "chat.sendMessage.failed": {
+    "defaultMessage": "संदेश नहीं भेजा जा सका"
   },
   "chatInput.attachFile": {
     "defaultMessage": "फ़ाइल संलग्न करें"
@@ -350,8 +362,14 @@
   "contextWindowIndicator.open": {
     "defaultMessage": "{limit} में से {used} टोकन उपयोग में। कॉन्टेक्स्ट विंडो में क्या है, दिखाएँ"
   },
+  "contextXray.autoCompactAt": {
+    "defaultMessage": "{tokens} टोकन पर स्वतः संपीड़न"
+  },
   "contextXray.autoCompactionPending": {
     "defaultMessage": "स्वतः-संकुचन सीमा पार हो गई: अगला अनुरोध भेजने से पहले वार्तालाप को संकुचित किया जाता है।"
+  },
+  "contextXray.beforeAutoCompact": {
+    "defaultMessage": "स्वतः संपीड़न से {tokens} टोकन पहले"
   },
   "contextXray.category.additionalInstructions": {
     "defaultMessage": "निर्देश और संकेत"
@@ -391,6 +409,12 @@
   },
   "contextXray.refresh": {
     "defaultMessage": "रीफ़्रेश करें"
+  },
+  "contextXray.remaining": {
+    "defaultMessage": "शेष"
+  },
+  "contextXray.remainingValue": {
+    "defaultMessage": "{tokens} टोकन · विंडो का {percent}"
   },
   "contextXray.retry": {
     "defaultMessage": "पुनः प्रयास करें"
@@ -1175,6 +1199,51 @@
   "extensionList.builtInExtension": {
     "defaultMessage": "अंतर्निहित विस्तार"
   },
+  "extensionList.builtinDescription.analyze": {
+    "defaultMessage": "tree-sitter से कोड संरचना का विश्लेषण करें: डायरेक्टरी ओवरव्यू, फ़ाइल विवरण, सिंबल कॉल ग्राफ़"
+  },
+  "extensionList.builtinDescription.apps": {
+    "defaultMessage": "चैट से कस्टम Crane ऐप्स बनाएँ और प्रबंधित करें। ऐप्स HTML/CSS/JavaScript में बनते हैं और सैंडबॉक्स विंडो में चलते हैं।"
+  },
+  "extensionList.builtinDescription.autovisualiser": {
+    "defaultMessage": "इस UI जनरेशन एक्सटेंशन से अपना डेटा स्वतः देखें।"
+  },
+  "extensionList.builtinDescription.chatrecall": {
+    "defaultMessage": "पिछली बातचीत खोजें और पुराना काम याद करें।"
+  },
+  "extensionList.builtinDescription.code_execution": {
+    "defaultMessage": "Crane कोड निष्पादन से एक्सटेंशन कॉल करता है, टोकन बचाता है"
+  },
+  "extensionList.builtinDescription.computercontroller": {
+    "defaultMessage": "सामान्य कंप्यूटर नियंत्रण टूल्स, डेवलपर होना ज़रूरी नहीं।"
+  },
+  "extensionList.builtinDescription.developer": {
+    "defaultMessage": "फ़ाइलें लिखें और संपादित करें, शेल कमांड चलाएँ"
+  },
+  "extensionList.builtinDescription.extensionmanager": {
+    "defaultMessage": "एक्सटेंशन खोजने, सक्रिय और निष्क्रिय करने के प्रबंधन टूल्स"
+  },
+  "extensionList.builtinDescription.memory": {
+    "defaultMessage": "इस्तेमाल के दौरान Crane को अपनी पसंद सिखाएँ।"
+  },
+  "extensionList.builtinDescription.scheduler": {
+    "defaultMessage": "शेड्यूल किए गए recipe निष्पादन बनाएँ और प्रबंधित करें"
+  },
+  "extensionList.builtinDescription.summarize": {
+    "defaultMessage": "एक ही कॉल में फ़ाइल/डायरेक्टरी लोड करें और LLM सारांश पाएँ"
+  },
+  "extensionList.builtinDescription.summon": {
+    "defaultMessage": "ज्ञान लोड करें और सबएजेंट को काम सौंपें"
+  },
+  "extensionList.builtinDescription.todo": {
+    "defaultMessage": "Crane के लिए कार्य सूची सक्रिय करें ताकि वह अपना काम ट्रैक कर सके"
+  },
+  "extensionList.builtinDescription.tom": {
+    "defaultMessage": "GOOSE_MOIM_MESSAGE_TEXT और GOOSE_MOIM_MESSAGE_FILE पर्यावरण चर से हर मोड़ पर कस्टम संदर्भ डालें"
+  },
+  "extensionList.builtinDescription.tutorial": {
+    "defaultMessage": "इंटरैक्टिव ट्यूटोरियल और गाइड देखें"
+  },
   "extensionList.defaultExtensions": {
     "defaultMessage": "डिफ़ॉल्ट एक्सटेंशन ({count})"
   },
@@ -1307,6 +1376,15 @@
   "externalBackendSection.workingDirPlaceholder": {
     "defaultMessage": "/home/goose/workspace"
   },
+  "fileDrop.compressImageFailed": {
+    "defaultMessage": "छवि कंप्रेस नहीं हो सकी"
+  },
+  "fileDrop.getFilePathFailed": {
+    "defaultMessage": "फ़ाइल पथ नहीं मिल सका"
+  },
+  "fileDrop.loadImageFailed": {
+    "defaultMessage": "छवि लोड नहीं हो सकी"
+  },
   "fileDrop.remoteAttachmentUnsupported": {
     "defaultMessage": "बाहरी बैकएंड से कनेक्ट होने पर केवल चित्र संलग्न किए जा सकते हैं"
   },
@@ -1333,6 +1411,78 @@
   },
   "gitBranchIndicator.uncommittedChanges": {
     "defaultMessage": "आपके कुछ बदलाव कमिट नहीं हुए हो सकते हैं।"
+  },
+  "globalHintsModal.agentsLabel": {
+    "defaultMessage": "AGENTS.md"
+  },
+  "globalHintsModal.close": {
+    "defaultMessage": "बंद करें"
+  },
+  "globalHintsModal.confirmSwitchFile": {
+    "defaultMessage": "आपके कुछ बदलाव सहेजे नहीं गए हैं। फिर भी बदलें?"
+  },
+  "globalHintsModal.dialogDescription": {
+    "defaultMessage": "ये निर्देश हर प्रोजेक्ट और सेशन पर लागू होते हैं।"
+  },
+  "globalHintsModal.dialogTitle": {
+    "defaultMessage": "वैश्विक निर्देश संपादित करें"
+  },
+  "globalHintsModal.errorReading": {
+    "defaultMessage": "{filePath} पढ़ने में त्रुटि: {error}"
+  },
+  "globalHintsModal.failedToAccess": {
+    "defaultMessage": "वैश्विक निर्देशों तक पहुँचने में विफल"
+  },
+  "globalHintsModal.failedToSave": {
+    "defaultMessage": "वैश्विक निर्देश सहेजने में विफल"
+  },
+  "globalHintsModal.fileCreating": {
+    "defaultMessage": "इस स्थान पर नई फ़ाइल बनाई जाएगी: {filePath}"
+  },
+  "globalHintsModal.fileFound": {
+    "defaultMessage": "फ़ाइल यहाँ मिली: {filePath}"
+  },
+  "globalHintsModal.helpText": {
+    "defaultMessage": "बदलाव नए सेशन में लागू होते हैं। वैश्विक संकेत प्रोजेक्ट निर्देशों से पहले पढ़े जाते हैं।"
+  },
+  "globalHintsModal.hintsLabel": {
+    "defaultMessage": "वैश्विक संकेत (.cranehints)"
+  },
+  "globalHintsModal.loading": {
+    "defaultMessage": "लोड हो रहा है…"
+  },
+  "globalHintsModal.placeholderAgents": {
+    "defaultMessage": "यहाँ AGENTS.md सामग्री दर्ज करें…"
+  },
+  "globalHintsModal.placeholderHints": {
+    "defaultMessage": "यहाँ वैश्विक संकेत दर्ज करें…"
+  },
+  "globalHintsModal.save": {
+    "defaultMessage": "सहेजें"
+  },
+  "globalHintsModal.savedSuccessfully": {
+    "defaultMessage": "सफलतापूर्वक सहेजा गया"
+  },
+  "globalHintsModal.saving": {
+    "defaultMessage": "सहेजा जा रहा है…"
+  },
+  "globalHintsSection.configureAgents": {
+    "defaultMessage": "AGENTS.md संपादित करें"
+  },
+  "globalHintsSection.configureHints": {
+    "defaultMessage": "वैश्विक संकेत संपादित करें"
+  },
+  "globalHintsSection.description": {
+    "defaultMessage": "यहाँ सहेजे गए निर्देश हर प्रोजेक्ट और सेशन पर लागू होते हैं।"
+  },
+  "globalHintsSection.title": {
+    "defaultMessage": "वैश्विक निर्देश"
+  },
+  "gooseMessage.outputTokenLimitBeforeContent": {
+    "defaultMessage": "सामग्री लौटाने से पहले प्रतिक्रिया मॉडल की आउटपुट-टोकन सीमा तक पहुँच गई।"
+  },
+  "gooseMessage.outputTokenLimitIncomplete": {
+    "defaultMessage": "प्रतिक्रिया मॉडल की आउटपुट-टोकन सीमा तक पहुँच गई और अधूरी हो सकती है।"
   },
   "goosehintsModal.close": {
     "defaultMessage": "बंद करें"
@@ -1390,6 +1540,9 @@
   },
   "goosehintsSection.description": {
     "defaultMessage": "Crane को अतिरिक्त संदर्भ प्रदान करने के लिए अपने प्रोजेक्ट की .goosehints फ़ाइल को कॉन्फ़िगर करें"
+  },
+  "goosehintsSection.scope": {
+    "defaultMessage": "Applies to {directory} — the working directory of the current session."
   },
   "goosehintsSection.title": {
     "defaultMessage": "प्रोजेक्ट संकेत (.goosehints)"
@@ -1531,6 +1684,9 @@
   },
   "importRecipeForm.cancel": {
     "defaultMessage": "रद्द करें"
+  },
+  "importRecipeForm.copyExample": {
+    "defaultMessage": "उदाहरण कॉपी करें"
   },
   "importRecipeForm.deeplinkHint": {
     "defaultMessage": "\"Crane://recipe?config=\" से शुरू होने वाली रेसिपी डीपलिंक चिपकाएँ"
@@ -1820,11 +1976,17 @@
   "liveVoice.connecting": {
     "defaultMessage": "Connecting Live voice"
   },
+  "liveVoice.disabled": {
+    "defaultMessage": "लाइव वॉइस अक्षम है"
+  },
   "liveVoice.emptyComposerRequired": {
     "defaultMessage": "Clear the message and attachments to use Live voice"
   },
   "liveVoice.error": {
     "defaultMessage": "Live voice failed. Try again"
+  },
+  "liveVoice.invalidEndpoint": {
+    "defaultMessage": "लाइव वॉइस एंडपॉइंट अमान्य है"
   },
   "liveVoice.live": {
     "defaultMessage": "Stop Live voice"
@@ -1832,8 +1994,14 @@
   "liveVoice.mute": {
     "defaultMessage": "Mute microphone"
   },
+  "liveVoice.requiresAutoMode": {
+    "defaultMessage": "लाइव वॉइस के लिए स्वायत्त मोड आवश्यक है"
+  },
   "liveVoice.returnToActive": {
     "defaultMessage": "Return to active Live voice"
+  },
+  "liveVoice.sessionBusy": {
+    "defaultMessage": "यह सत्र व्यस्त होने के कारण लाइव वॉइस उपलब्ध नहीं है"
   },
   "liveVoice.stopping": {
     "defaultMessage": "Stopping Live voice"
@@ -2012,8 +2180,17 @@
   "localModelPicker.useModel": {
     "defaultMessage": "{modelId} का प्रयोग करें"
   },
+  "markdownContent.compactionComplete": {
+    "defaultMessage": "संपीड़न पूर्ण"
+  },
   "markdownContent.copyCode": {
     "defaultMessage": "कोड कॉपी करें"
+  },
+  "markdownContent.engineCompactError": {
+    "defaultMessage": "संपीड़ित करने का प्रयास करते समय यह त्रुटि आई: {detail}"
+  },
+  "markdownContent.engineError": {
+    "defaultMessage": "यह त्रुटि आई: {detail} यदि आपको लगता है कि यह अस्थायी या ठीक होने योग्य त्रुटि है तो कृपया पुनः प्रयास करें।"
   },
   "markdownContent.failedToOpenLink": {
     "defaultMessage": "लिंक खोलने में विफल"
@@ -2057,8 +2234,113 @@
   "mcpAppRenderer.resizePipWindow": {
     "defaultMessage": "पिक्चर-इन-पिक्चर विंडो का आकार बदलें"
   },
+  "memoryEpisodes.add": {
+    "defaultMessage": "Add episode"
+  },
+  "memoryEpisodes.added": {
+    "defaultMessage": "Episode added"
+  },
+  "memoryEpisodes.cancelEdit": {
+    "defaultMessage": "Cancel"
+  },
+  "memoryEpisodes.confirmDelete": {
+    "defaultMessage": "Delete the episode \"{title}\"? This cannot be undone."
+  },
+  "memoryEpisodes.delete": {
+    "defaultMessage": "Delete episode"
+  },
+  "memoryEpisodes.deleted": {
+    "defaultMessage": "Episode deleted"
+  },
+  "memoryEpisodes.description": {
+    "defaultMessage": "Keep short notes about what was done so future sessions can recall it. Episodes stay in this scope."
+  },
+  "memoryEpisodes.edit": {
+    "defaultMessage": "Edit episode"
+  },
+  "memoryEpisodes.empty": {
+    "defaultMessage": "No episodes recorded yet."
+  },
+  "memoryEpisodes.failed": {
+    "defaultMessage": "Failed to update episodes"
+  },
+  "memoryEpisodes.invalid": {
+    "defaultMessage": "Add a title and a summary first."
+  },
+  "memoryEpisodes.saveEdit": {
+    "defaultMessage": "Save"
+  },
+  "memoryEpisodes.summaryPlaceholder": {
+    "defaultMessage": "One-line summary of the outcome"
+  },
+  "memoryEpisodes.tagsPlaceholder": {
+    "defaultMessage": "tags, comma separated"
+  },
+  "memoryEpisodes.title": {
+    "defaultMessage": "Recent work (episodes)"
+  },
+  "memoryEpisodes.titlePlaceholder": {
+    "defaultMessage": "What did you work on?"
+  },
+  "memoryEpisodes.updated": {
+    "defaultMessage": "Episode updated"
+  },
   "memorySettings.add": {
     "defaultMessage": "Add"
+  },
+  "memorySettings.addEntry": {
+    "defaultMessage": "Add memory"
+  },
+  "memorySettings.auditContradiction": {
+    "defaultMessage": "संभावित विरोधाभास: \"{first}\" बनाम \"{second}\"।"
+  },
+  "memorySettings.auditContradictionNote": {
+    "defaultMessage": "विरोधाभास केवल स्पष्ट रूप से विपरीत दावों के लिए बताए जाते हैं; अस्पष्ट शब्दों का अनुमान नहीं लगाया जाता।"
+  },
+  "memorySettings.auditDuplicateEpisode": {
+    "defaultMessage": "{count} identical episodes found for \"{title}\"."
+  },
+  "memorySettings.auditDuplicateMemory": {
+    "defaultMessage": "{count} identical memories found in {categories}."
+  },
+  "memorySettings.auditEmpty": {
+    "defaultMessage": "No obvious issues found."
+  },
+  "memorySettings.auditEmptyCategory": {
+    "defaultMessage": "Category \"{category}\" is empty."
+  },
+  "memorySettings.auditExpiryDays": {
+    "defaultMessage": "कितने दिनों बाद पुराना (दिन)"
+  },
+  "memorySettings.auditFailed": {
+    "defaultMessage": "Memory check failed"
+  },
+  "memorySettings.auditNote": {
+    "defaultMessage": "समाप्ति साइडकार फ़ाइल में पहली बार देखे गए समय पर आधारित है; goose मेमोरी फ़ाइलें नहीं बदली जाती हैं।"
+  },
+  "memorySettings.auditRun": {
+    "defaultMessage": "Run check"
+  },
+  "memorySettings.auditShortEntry": {
+    "defaultMessage": "Category \"{category}\" has {count} very short entries."
+  },
+  "memorySettings.auditStaleMemory": {
+    "defaultMessage": "श्रेणी \"{category}\" में {count} प्रविष्टियाँ {days} दिनों से पुरानी हैं।"
+  },
+  "memorySettings.auditTitle": {
+    "defaultMessage": "Memory check"
+  },
+  "memorySettings.autoSaveDesc": {
+    "defaultMessage": "After each completed turn, update one compact episode for the session under “This project”."
+  },
+  "memorySettings.autoSaveEpisodes": {
+    "defaultMessage": "Auto-save session episodes"
+  },
+  "memorySettings.autoSaveFailed": {
+    "defaultMessage": "Failed to update the auto-save setting"
+  },
+  "memorySettings.cancelEntryEdit": {
+    "defaultMessage": "Cancel"
   },
   "memorySettings.capabilities": {
     "defaultMessage": "Memory capabilities"
@@ -2069,8 +2351,14 @@
   "memorySettings.confirmDelete": {
     "defaultMessage": "Delete the \"{name}\" memory category? This cannot be undone."
   },
+  "memorySettings.confirmDeleteEntry": {
+    "defaultMessage": "Delete this memory?"
+  },
   "memorySettings.delete": {
     "defaultMessage": "Delete"
+  },
+  "memorySettings.deleteEntry": {
+    "defaultMessage": "Delete entry"
   },
   "memorySettings.deleted": {
     "defaultMessage": "Memory category deleted"
@@ -2078,11 +2366,44 @@
   "memorySettings.description": {
     "defaultMessage": "View and edit what Crane remembers. Global memories apply everywhere; local memories apply only to this project."
   },
+  "memorySettings.editEntry": {
+    "defaultMessage": "Edit"
+  },
   "memorySettings.entries": {
     "defaultMessage": "{count} entries"
   },
+  "memorySettings.entryAdded": {
+    "defaultMessage": "Memory added"
+  },
+  "memorySettings.entryContent": {
+    "defaultMessage": "Memory text"
+  },
+  "memorySettings.entryContentRequired": {
+    "defaultMessage": "A memory needs some text before it can be saved."
+  },
+  "memorySettings.entryDeleted": {
+    "defaultMessage": "Memory deleted"
+  },
+  "memorySettings.entrySaveFailed": {
+    "defaultMessage": "Could not update this memory"
+  },
+  "memorySettings.entryTags": {
+    "defaultMessage": "Tags"
+  },
+  "memorySettings.entryTagsPlaceholder": {
+    "defaultMessage": "Space or comma separated"
+  },
+  "memorySettings.entryUpdated": {
+    "defaultMessage": "Memory updated"
+  },
   "memorySettings.export": {
     "defaultMessage": "Export"
+  },
+  "memorySettings.exportAll": {
+    "defaultMessage": "Export all memories"
+  },
+  "memorySettings.exportAllFailed": {
+    "defaultMessage": "Could not export memories"
   },
   "memorySettings.exportFailed": {
     "defaultMessage": "Export failed"
@@ -2093,11 +2414,23 @@
   "memorySettings.extensionToggled": {
     "defaultMessage": "Setting updated. It will apply to new sessions."
   },
+  "memorySettings.importAll": {
+    "defaultMessage": "यादें आयात करें"
+  },
+  "memorySettings.importFailed": {
+    "defaultMessage": "आयात विफल: फ़ाइल मान्य Crane मेमोरी बैकअप नहीं है।"
+  },
+  "memorySettings.imported": {
+    "defaultMessage": "यादें आयात हो गईं"
+  },
   "memorySettings.invalidCategory": {
     "defaultMessage": "Category must be a simple name (letters, numbers, dots, dashes)."
   },
   "memorySettings.loadFailed": {
     "defaultMessage": "Failed to load memories"
+  },
+  "memorySettings.memoryDisabledNotice": {
+    "defaultMessage": "The memory extension is off, so the engine will not read or write these memories."
   },
   "memorySettings.memoryExtension": {
     "defaultMessage": "Remember preferences"
@@ -2108,8 +2441,14 @@
   "memorySettings.newCategory": {
     "defaultMessage": "New category"
   },
+  "memorySettings.newEntryContent": {
+    "defaultMessage": "What should Crane remember?"
+  },
   "memorySettings.noMemories": {
     "defaultMessage": "No memories yet. Crane will create them as you teach it your preferences."
+  },
+  "memorySettings.openCategory": {
+    "defaultMessage": "Open this category"
   },
   "memorySettings.raw": {
     "defaultMessage": "Raw file"
@@ -2129,6 +2468,9 @@
   "memorySettings.save": {
     "defaultMessage": "Save"
   },
+  "memorySettings.saveEntryEdit": {
+    "defaultMessage": "Save"
+  },
   "memorySettings.saved": {
     "defaultMessage": "Memory saved"
   },
@@ -2137,6 +2479,24 @@
   },
   "memorySettings.scopeLocal": {
     "defaultMessage": "This project"
+  },
+  "memorySettings.searchEmpty": {
+    "defaultMessage": "No matches."
+  },
+  "memorySettings.searchFailed": {
+    "defaultMessage": "Search failed"
+  },
+  "memorySettings.searchKindEpisode": {
+    "defaultMessage": "Recent work"
+  },
+  "memorySettings.searchKindMemory": {
+    "defaultMessage": "Memory"
+  },
+  "memorySettings.searchPlaceholder": {
+    "defaultMessage": "Search saved memories and recent work"
+  },
+  "memorySettings.searchTitle": {
+    "defaultMessage": "Search memories"
   },
   "memorySettings.selectCategory": {
     "defaultMessage": "Select a category to view its entries."
@@ -2315,11 +2675,17 @@
   "microphoneSelector.test": {
     "defaultMessage": "परीक्षण"
   },
+  "modeSection.noSandboxWarning": {
+    "defaultMessage": "Crane उपकरणों को आपकी उपयोगकर्ता अनुमतियों के साथ चलाता है और इसमें OS-स्तरीय सैंडबॉक्स नहीं है। स्वीकृत करने से पहले कमांड की समीक्षा करें।"
+  },
   "modeSelectionItem.autonomousDescription": {
     "defaultMessage": "पूर्ण फ़ाइल संशोधन क्षमताएं, फ़ाइलों को स्वतंत्र रूप से संपादित करें, बनाएं और हटाएं।"
   },
   "modeSelectionItem.autonomousLabel": {
     "defaultMessage": "स्वायत्त"
+  },
+  "modeSelectionItem.configurePermissions": {
+    "defaultMessage": "अनुमतियाँ कॉन्फ़िगर करें"
   },
   "modeSelectionItem.manualDescription": {
     "defaultMessage": "सभी टूल, एक्सटेंशन और फ़ाइल संशोधनों के लिए मानव अनुमोदन की आवश्यकता होगी"
@@ -2350,6 +2716,12 @@
   },
   "modelAndProviderContext.unknownProviderTitle": {
     "defaultMessage": "प्रदाता का नाम लुकअप"
+  },
+  "modelSettingsPanel.allPlaceholder": {
+    "defaultMessage": "सभी"
+  },
+  "modelSettingsPanel.autoPlaceholder": {
+    "defaultMessage": "स्वतः"
   },
   "modelSettingsPanel.batchSize": {
     "defaultMessage": "बैच का आकार"
@@ -2441,6 +2813,9 @@
   "modelSettingsPanel.presencePenaltyDescription": {
     "defaultMessage": "0.0 = बंद"
   },
+  "modelSettingsPanel.randomPlaceholder": {
+    "defaultMessage": "यादृच्छिक"
+  },
   "modelSettingsPanel.repeatPenalty": {
     "defaultMessage": "बार-बार जुर्माना"
   },
@@ -2504,6 +2879,9 @@
   "modelSettingsPanel.topP": {
     "defaultMessage": "शीर्ष पी"
   },
+  "modelSettingsPanel.unlimitedPlaceholder": {
+    "defaultMessage": "असीमित"
+  },
   "modelsBottomBar.changeModel": {
     "defaultMessage": "मॉडल बदलें"
   },
@@ -2564,6 +2942,15 @@
   "modelsSection.switchModel": {
     "defaultMessage": "Switch model"
   },
+  "modulesView.assetPlaceholder": {
+    "defaultMessage": "रिलीज़ एसेट, जैसे *windows*.zip"
+  },
+  "modulesView.bridgeMissing": {
+    "defaultMessage": "मॉड्यूल ब्रिज मौजूद नहीं है। `pnpm --dir apps/desktop run modules:build` चलाएँ और Crane को पुनः आरंभ करें। अपेक्षित: {path}"
+  },
+  "modulesView.cliMissing": {
+    "defaultMessage": "मॉड्यूल CLI मौजूद नहीं है, इसलिए इंस्टॉल और टॉगल विफल होंगे। `pnpm --dir apps/desktop run modules:build` चलाएँ और Crane को पुनः आरंभ करें। अपेक्षित: {path}"
+  },
   "modulesView.crashedAutoDisabled": {
     "defaultMessage": "Crashed · auto-disabled"
   },
@@ -2579,6 +2966,9 @@
   "modulesView.emptyDescription": {
     "defaultMessage": "Install a module to add tools. Install sources: a GitHub release asset, a URL, or a local zip/directory."
   },
+  "modulesView.githubPlaceholder": {
+    "defaultMessage": "owner/repo"
+  },
   "modulesView.install": {
     "defaultMessage": "Install"
   },
@@ -2590,6 +2980,12 @@
   },
   "modulesView.loadFailed": {
     "defaultMessage": "Failed to load modules"
+  },
+  "modulesView.localPlaceholder": {
+    "defaultMessage": "C:\\path\\to\\module"
+  },
+  "modulesView.openFolder": {
+    "defaultMessage": "फ़ोल्डर खोलें"
   },
   "modulesView.refresh": {
     "defaultMessage": "Refresh"
@@ -2627,6 +3023,12 @@
   "modulesView.uninstallConfirm": {
     "defaultMessage": "Uninstall module {id}?"
   },
+  "modulesView.urlPlaceholder": {
+    "defaultMessage": "https://…/module.zip"
+  },
+  "modulesView.zipPlaceholder": {
+    "defaultMessage": "C:\\path\\to\\module.zip"
+  },
   "navigation.itemApps": {
     "defaultMessage": "ऐप्स"
   },
@@ -2656,6 +3058,12 @@
   },
   "navigationPanel.chats": {
     "defaultMessage": "चैट"
+  },
+  "navigationPanel.collapseSidebar": {
+    "defaultMessage": "Collapse sidebar"
+  },
+  "navigationPanel.expandSidebar": {
+    "defaultMessage": "Expand sidebar"
   },
   "navigationPanel.loadingChats": {
     "defaultMessage": "चैट लोड हो रही हैं…"
@@ -2837,6 +3245,9 @@
   "permissionModal.close": {
     "defaultMessage": "बंद करें"
   },
+  "permissionModal.defaultPermission": {
+    "defaultMessage": "डिफ़ॉल्ट (मोड के अनुसार)"
+  },
   "permissionModal.failedToLoadTools": {
     "defaultMessage": "उपकरण लोड करने में विफल"
   },
@@ -2864,6 +3275,12 @@
   "permissionRulesModal.extensionRules": {
     "defaultMessage": "विस्तार नियम"
   },
+  "permissionRulesModal.loadError": {
+    "defaultMessage": "एक्सटेंशन लोड नहीं हो सके।"
+  },
+  "permissionRulesModal.retry": {
+    "defaultMessage": "पुनः प्रयास करें"
+  },
   "permissionRulesModal.title": {
     "defaultMessage": "अनुमति नियम"
   },
@@ -2875,6 +3292,33 @@
   },
   "permissionSetting.permissionRulesDescription": {
     "defaultMessage": "छिपे हुए निर्देश जो आपकी प्रतिक्रियाओं को निर्देशित करने और संदर्भ जोड़ने में सहायता के लिए प्रदाता को भेजे जाएंगे।"
+  },
+  "previewPanel.closePreview": {
+    "defaultMessage": "पूर्वावलोकन बंद करें"
+  },
+  "previewPanel.collapse": {
+    "defaultMessage": "Collapse preview"
+  },
+  "previewPanel.empty": {
+    "defaultMessage": "Open a file from chat to preview it here."
+  },
+  "previewPanel.expand": {
+    "defaultMessage": "Expand preview"
+  },
+  "previewPanel.loading": {
+    "defaultMessage": "लोड हो रहा है…"
+  },
+  "previewPanel.openInSystem": {
+    "defaultMessage": "सिस्टम में खोलें"
+  },
+  "previewPanel.preview": {
+    "defaultMessage": "Preview"
+  },
+  "previewPanel.refresh": {
+    "defaultMessage": "Refresh"
+  },
+  "previewPanel.unsupported": {
+    "defaultMessage": "इस फ़ाइल का यहाँ पूर्वावलोकन नहीं किया जा सकता। इसे सिस्टम में खोलने के लिए ऊपर दिया गया बटन उपयोग करें।"
   },
   "privacyInfoModal.collectErrors": {
     "defaultMessage": "त्रुटि प्रकार (उदाहरण के लिए, \"रेट_लिमिट\", \"ऑथ\" - कोई विवरण नहीं)"
@@ -3139,6 +3583,57 @@
   },
   "providerConfigurationModal.signingIn": {
     "defaultMessage": "साइन इन किया जा रहा है..."
+  },
+  "providerDescription.atomicChat": {
+    "defaultMessage": "Run local models through Atomic Chat’s OpenAI-compatible server."
+  },
+  "providerDescription.claudeCode": {
+    "defaultMessage": "Requires the claude CLI. Does not support MCP; use claude-acp if you need extensions."
+  },
+  "providerDescription.cursorAgent": {
+    "defaultMessage": "Call models through the cursor-agent CLI."
+  },
+  "providerDescription.deepseek": {
+    "defaultMessage": "DeepSeek chat and reasoning models."
+  },
+  "providerDescription.geminiCli": {
+    "defaultMessage": "Requires the gemini CLI. Prefer the Google or Vertex AI provider when possible."
+  },
+  "providerDescription.genericAcp": {
+    "defaultMessage": "A local or subscription-backed model service connected through ACP."
+  },
+  "providerDescription.genericCompatible": {
+    "defaultMessage": "A model service available through an OpenAI-compatible API."
+  },
+  "providerDescription.google": {
+    "defaultMessage": "Gemini models from Google AI."
+  },
+  "providerDescription.groq": {
+    "defaultMessage": "Fast inference on Groq hardware."
+  },
+  "providerDescription.lemonade": {
+    "defaultMessage": "Run local models with the Lemonade server."
+  },
+  "providerDescription.llamaSwap": {
+    "defaultMessage": "Local proxy that hot-swaps llama.cpp and other inference backends behind an OpenAI-compatible API."
+  },
+  "providerDescription.llmman": {
+    "defaultMessage": "Pull and run local models as OCI artifacts from any container registry with llmman."
+  },
+  "providerDescription.lmStudio": {
+    "defaultMessage": "Run local models with LM Studio."
+  },
+  "providerDescription.mistral": {
+    "defaultMessage": "Frontier models from Mistral AI."
+  },
+  "providerDescription.ollamaCloud": {
+    "defaultMessage": "Access hosted models on ollama.com through an OpenAI-compatible API."
+  },
+  "providerDescription.opencodeGo": {
+    "defaultMessage": "OpenCode Go models through an OpenAI-compatible API."
+  },
+  "providerDescription.opencodeZen": {
+    "defaultMessage": "Curated, benchmarked models through the OpenCode Zen gateway."
   },
   "providerGrid.addProvider": {
     "defaultMessage": "प्रदाता जोड़ें"
@@ -3803,6 +4298,9 @@
   "scheduleModal.alreadyScheduledOption": {
     "defaultMessage": "{title} (पहले से शेड्यूल)"
   },
+  "scheduleModal.autoModeHint": {
+    "defaultMessage": "निर्धारित रन हमेशा स्वायत्त रूप से चलते हैं; स्वीकृति संकेत छोड़ दिए जाते हैं।"
+  },
   "scheduleModal.browseYaml": {
     "defaultMessage": "YAML फ़ाइल ब्राउज़ करें..."
   },
@@ -4130,6 +4628,9 @@
   "sessionActionsHeader.cacheHit": {
     "defaultMessage": "Cache hit"
   },
+  "sessionActionsHeader.cacheHitRate": {
+    "defaultMessage": "कैश हिट दर"
+  },
   "sessionActionsHeader.cacheRead": {
     "defaultMessage": "Cache read"
   },
@@ -4190,6 +4691,9 @@
   "sessionActionsHeader.loadingJson": {
     "defaultMessage": "JSON लोड हो रहा है..."
   },
+  "sessionActionsHeader.mcpLabel": {
+    "defaultMessage": "MCP"
+  },
   "sessionActionsHeader.modelInteractionsFailed": {
     "defaultMessage": "मॉडल इंटरैक्शन लोड करने में विफल: {error}"
   },
@@ -4199,11 +4703,35 @@
   "sessionActionsHeader.noExtensions": {
     "defaultMessage": "No extensions enabled in this session"
   },
+  "sessionActionsHeader.noMcp": {
+    "defaultMessage": "कोई MCP सर्वर सक्षम नहीं"
+  },
+  "sessionActionsHeader.noPlugins": {
+    "defaultMessage": "कोई प्लगइन सक्षम नहीं"
+  },
   "sessionActionsHeader.noSkills": {
     "defaultMessage": "No skills available"
   },
   "sessionActionsHeader.outputTokens": {
     "defaultMessage": "Output"
+  },
+  "sessionActionsHeader.pluginsLabel": {
+    "defaultMessage": "प्लगइन"
+  },
+  "sessionActionsHeader.recipeDraftAssistant": {
+    "defaultMessage": "Assistant"
+  },
+  "sessionActionsHeader.recipeDraftDescription": {
+    "defaultMessage": "Draft generated from session “{title}”. Review and edit before saving."
+  },
+  "sessionActionsHeader.recipeDraftEmpty": {
+    "defaultMessage": "There is no session content to turn into a recipe yet."
+  },
+  "sessionActionsHeader.recipeDraftIntro": {
+    "defaultMessage": "Generated from a Crane session. Review and edit these steps before running."
+  },
+  "sessionActionsHeader.recipeDraftUser": {
+    "defaultMessage": "User"
   },
   "sessionActionsHeader.renameFailed": {
     "defaultMessage": "सत्र का नाम बदलने में विफल: {error}"
@@ -4223,6 +4751,9 @@
   "sessionActionsHeader.save": {
     "defaultMessage": "सहेजें"
   },
+  "sessionActionsHeader.saveAsRecipe": {
+    "defaultMessage": "Save session as recipe"
+  },
   "sessionActionsHeader.saving": {
     "defaultMessage": "सहेजा जा रहा है..."
   },
@@ -4231,6 +4762,9 @@
   },
   "sessionActionsHeader.skillsLabel": {
     "defaultMessage": "Skills"
+  },
+  "sessionActionsHeader.togglePreview": {
+    "defaultMessage": "Toggle preview panel"
   },
   "sessionActionsHeader.tokenUsageTitle": {
     "defaultMessage": "Token usage"
@@ -4643,6 +5177,12 @@
   "settings.preventSleep.title": {
     "defaultMessage": "नींद रोकें"
   },
+  "settings.screenshot.hideWindow.description": {
+    "defaultMessage": "स्क्रीनशॉट लेने से पहले Crane विंडो छिपाएँ, फिर बाद में बहाल करें"
+  },
+  "settings.screenshot.hideWindow.title": {
+    "defaultMessage": "कैप्चर करते समय Crane छिपाएँ"
+  },
   "settings.theme.description": {
     "defaultMessage": "Crane के रूप और अनुभव को अनुकूलित करें"
   },
@@ -4771,6 +5311,33 @@
   },
   "skillsView.tryAgain": {
     "defaultMessage": "पुनः प्रयास करें"
+  },
+  "slashCommandDescription.clear": {
+    "defaultMessage": "Clear the conversation history"
+  },
+  "slashCommandDescription.compact": {
+    "defaultMessage": "Compact the conversation history"
+  },
+  "slashCommandDescription.doctor": {
+    "defaultMessage": "Check that your Goose setup is working"
+  },
+  "slashCommandDescription.goal": {
+    "defaultMessage": "Set a goal the agent must satisfy before finishing, or clear with /goal off"
+  },
+  "slashCommandDescription.grind": {
+    "defaultMessage": "Set a goal the agent pursues relentlessly until max_turns, or clear with /grind off"
+  },
+  "slashCommandDescription.prompt": {
+    "defaultMessage": "Execute a prompt or show its info with --info"
+  },
+  "slashCommandDescription.prompts": {
+    "defaultMessage": "List available prompts, optionally filtered by extension"
+  },
+  "slashCommandDescription.skills": {
+    "defaultMessage": "List installed skills and other available sources"
+  },
+  "slashCommandDescription.status": {
+    "defaultMessage": "Show session status: session ID, model, provider, mode, and token usage"
   },
   "spellcheckToggle.description": {
     "defaultMessage": "चैट इनपुट में वर्तनी जांचें. प्रभावी होने के लिए पुनरारंभ की आवश्यकता है।"
@@ -4961,6 +5528,9 @@
   "switchModelModal.noModelsFound": {
     "defaultMessage": "No models found"
   },
+  "switchModelModal.otherGroup": {
+    "defaultMessage": "अन्य"
+  },
   "switchModelModal.providerPlaceholder": {
     "defaultMessage": "प्रदाता, खोजने के लिए टाइप करें"
   },
@@ -5030,6 +5600,12 @@
   "switchModelModal.useOtherProvider": {
     "defaultMessage": "अन्य प्रदाता का उपयोग करें"
   },
+  "systemNotification.autoCompacting": {
+    "defaultMessage": "{threshold}k टोकन की स्वतः-संपीड़न सीमा पार हो गई। स्वतः संपीड़न किया जा रहा है…"
+  },
+  "systemNotification.compactionComplete": {
+    "defaultMessage": "संपीड़न पूर्ण"
+  },
   "telemetryConsentPrompt.description": {
     "defaultMessage": "क्या आप Crane को बेहतर बनाने में सहायता के लिए अनाम उपयोग डेटा साझा करना चाहेंगे? हम कभी भी आपकी बातचीत, कोड या व्यक्तिगत डेटा एकत्र नहीं करते हैं।"
   },
@@ -5087,11 +5663,32 @@
   "thinkingContent.labelWithSeconds": {
     "defaultMessage": "Thought for {seconds}s"
   },
+  "titleBar.close": {
+    "defaultMessage": "बंद करें"
+  },
+  "titleBar.maximizeRestore": {
+    "defaultMessage": "बड़ा करें या पुनर्स्थापित करें"
+  },
+  "titleBar.minimize": {
+    "defaultMessage": "छोटा करें"
+  },
   "toasts.askCrane": {
     "defaultMessage": "Ask Crane"
   },
   "toasts.copyError": {
     "defaultMessage": "Copy error"
+  },
+  "todoPanel.active": {
+    "defaultMessage": "प्रगति पर"
+  },
+  "todoPanel.done": {
+    "defaultMessage": "पूर्ण"
+  },
+  "todoPanel.pending": {
+    "defaultMessage": "लंबित"
+  },
+  "todoPanel.title": {
+    "defaultMessage": "कार्य"
   },
   "toolApprovalButtons.allowOnce": {
     "defaultMessage": "एक बार अनुमति दें"
@@ -5126,11 +5723,35 @@
   "toolCallStatusIndicator.toolStatus": {
     "defaultMessage": "उपकरण स्थिति: {status}"
   },
+  "toolCallWithResponse.actionEdit": {
+    "defaultMessage": "संपादित करें"
+  },
+  "toolCallWithResponse.actionRead": {
+    "defaultMessage": "पढ़ें"
+  },
+  "toolCallWithResponse.actionSearch": {
+    "defaultMessage": "खोजें"
+  },
+  "toolCallWithResponse.actionShell": {
+    "defaultMessage": "कमांड चलाएँ"
+  },
+  "toolCallWithResponse.actionViewImage": {
+    "defaultMessage": "छवि देखें"
+  },
+  "toolCallWithResponse.actionWrite": {
+    "defaultMessage": "लिखें"
+  },
   "toolCallWithResponse.activityCount": {
     "defaultMessage": "गतिविधि ({count})"
   },
+  "toolCallWithResponse.approvalRequired": {
+    "defaultMessage": "स्वीकृति आवश्यक"
+  },
   "toolCallWithResponse.code": {
     "defaultMessage": "कोड"
+  },
+  "toolCallWithResponse.fileFallback": {
+    "defaultMessage": "फ़ाइल"
   },
   "toolCallWithResponse.loadingSpinner": {
     "defaultMessage": "स्पिनर लोड हो रहा है"
@@ -5152,6 +5773,9 @@
   },
   "toolConfirmation.allowToolCallWithName": {
     "defaultMessage": "{toolName} को अनुमति दें?"
+  },
+  "toolConfirmation.approvalRequired": {
+    "defaultMessage": "स्वीकृति आवश्यक"
   },
   "toolConfirmation.gooseWouldLikeToCallWithName": {
     "defaultMessage": "Crane {toolName} को कॉल करना चाहेंगे। अनुमति दें?"
@@ -5263,578 +5887,5 @@
   },
   "userMessage.removeImageFromEdit": {
     "defaultMessage": "संदेश से छवि हटाएँ"
-  },
-  "memoryEpisodes.add": {
-    "defaultMessage": "Add episode"
-  },
-  "memoryEpisodes.added": {
-    "defaultMessage": "Episode added"
-  },
-  "memoryEpisodes.confirmDelete": {
-    "defaultMessage": "Delete the episode \"{title}\"? This cannot be undone."
-  },
-  "memoryEpisodes.delete": {
-    "defaultMessage": "Delete episode"
-  },
-  "memoryEpisodes.deleted": {
-    "defaultMessage": "Episode deleted"
-  },
-  "memoryEpisodes.description": {
-    "defaultMessage": "Keep short notes about what was done so future sessions can recall it. Episodes stay in this scope."
-  },
-  "memoryEpisodes.empty": {
-    "defaultMessage": "No episodes recorded yet."
-  },
-  "memoryEpisodes.failed": {
-    "defaultMessage": "Failed to update episodes"
-  },
-  "memoryEpisodes.invalid": {
-    "defaultMessage": "Add a title and a summary first."
-  },
-  "memoryEpisodes.summaryPlaceholder": {
-    "defaultMessage": "One-line summary of the outcome"
-  },
-  "memoryEpisodes.tagsPlaceholder": {
-    "defaultMessage": "tags, comma separated"
-  },
-  "memoryEpisodes.title": {
-    "defaultMessage": "Recent work (episodes)"
-  },
-  "memoryEpisodes.titlePlaceholder": {
-    "defaultMessage": "What did you work on?"
-  },
-  "memorySettings.autoSaveDesc": {
-    "defaultMessage": "After each completed turn, update one compact episode for the session under “This project”."
-  },
-  "memorySettings.autoSaveEpisodes": {
-    "defaultMessage": "Auto-save session episodes"
-  },
-  "memorySettings.autoSaveFailed": {
-    "defaultMessage": "Failed to update the auto-save setting"
-  },
-  "goosehintsSection.scope": {
-    "defaultMessage": "Applies to {directory} — the working directory of the current session."
-  },
-  "sessionActionsHeader.recipeDraftAssistant": {
-    "defaultMessage": "Assistant"
-  },
-  "sessionActionsHeader.recipeDraftDescription": {
-    "defaultMessage": "Draft generated from session “{title}”. Review and edit before saving."
-  },
-  "sessionActionsHeader.recipeDraftEmpty": {
-    "defaultMessage": "There is no session content to turn into a recipe yet."
-  },
-  "sessionActionsHeader.recipeDraftIntro": {
-    "defaultMessage": "Generated from a Crane session. Review and edit these steps before running."
-  },
-  "sessionActionsHeader.recipeDraftUser": {
-    "defaultMessage": "User"
-  },
-  "sessionActionsHeader.saveAsRecipe": {
-    "defaultMessage": "Save session as recipe"
-  },
-  "baseChat.liveVoiceGreeting": {
-    "defaultMessage": "नमस्ते! मैं आपकी किस काम में मदद कर सकता हूँ?"
-  },
-  "globalHintsModal.agentsLabel": {
-    "defaultMessage": "AGENTS.md"
-  },
-  "globalHintsModal.close": {
-    "defaultMessage": "बंद करें"
-  },
-  "globalHintsModal.confirmSwitchFile": {
-    "defaultMessage": "आपके कुछ बदलाव सहेजे नहीं गए हैं। फिर भी बदलें?"
-  },
-  "globalHintsModal.dialogDescription": {
-    "defaultMessage": "ये निर्देश हर प्रोजेक्ट और सेशन पर लागू होते हैं।"
-  },
-  "globalHintsModal.dialogTitle": {
-    "defaultMessage": "वैश्विक निर्देश संपादित करें"
-  },
-  "globalHintsModal.errorReading": {
-    "defaultMessage": "{filePath} पढ़ने में त्रुटि: {error}"
-  },
-  "globalHintsModal.failedToAccess": {
-    "defaultMessage": "वैश्विक निर्देशों तक पहुँचने में विफल"
-  },
-  "globalHintsModal.failedToSave": {
-    "defaultMessage": "वैश्विक निर्देश सहेजने में विफल"
-  },
-  "globalHintsModal.fileCreating": {
-    "defaultMessage": "इस स्थान पर नई फ़ाइल बनाई जाएगी: {filePath}"
-  },
-  "globalHintsModal.fileFound": {
-    "defaultMessage": "फ़ाइल यहाँ मिली: {filePath}"
-  },
-  "globalHintsModal.helpText": {
-    "defaultMessage": "बदलाव नए सेशन में लागू होते हैं। वैश्विक संकेत प्रोजेक्ट निर्देशों से पहले पढ़े जाते हैं।"
-  },
-  "globalHintsModal.hintsLabel": {
-    "defaultMessage": "वैश्विक संकेत (.cranehints)"
-  },
-  "globalHintsModal.loading": {
-    "defaultMessage": "लोड हो रहा है…"
-  },
-  "globalHintsModal.placeholderAgents": {
-    "defaultMessage": "यहाँ AGENTS.md सामग्री दर्ज करें…"
-  },
-  "globalHintsModal.placeholderHints": {
-    "defaultMessage": "यहाँ वैश्विक संकेत दर्ज करें…"
-  },
-  "globalHintsModal.save": {
-    "defaultMessage": "सहेजें"
-  },
-  "globalHintsModal.savedSuccessfully": {
-    "defaultMessage": "सफलतापूर्वक सहेजा गया"
-  },
-  "globalHintsModal.saving": {
-    "defaultMessage": "सहेजा जा रहा है…"
-  },
-  "globalHintsSection.configureAgents": {
-    "defaultMessage": "AGENTS.md संपादित करें"
-  },
-  "globalHintsSection.configureHints": {
-    "defaultMessage": "वैश्विक संकेत संपादित करें"
-  },
-  "globalHintsSection.description": {
-    "defaultMessage": "यहाँ सहेजे गए निर्देश हर प्रोजेक्ट और सेशन पर लागू होते हैं।"
-  },
-  "globalHintsSection.title": {
-    "defaultMessage": "वैश्विक निर्देश"
-  },
-  "gooseMessage.outputTokenLimitBeforeContent": {
-    "defaultMessage": "सामग्री लौटाने से पहले प्रतिक्रिया मॉडल की आउटपुट-टोकन सीमा तक पहुँच गई।"
-  },
-  "gooseMessage.outputTokenLimitIncomplete": {
-    "defaultMessage": "प्रतिक्रिया मॉडल की आउटपुट-टोकन सीमा तक पहुँच गई और अधूरी हो सकती है।"
-  },
-  "markdownContent.compactionComplete": {
-    "defaultMessage": "संपीड़न पूर्ण"
-  },
-  "markdownContent.engineCompactError": {
-    "defaultMessage": "संपीड़ित करने का प्रयास करते समय यह त्रुटि आई: {detail}"
-  },
-  "markdownContent.engineError": {
-    "defaultMessage": "यह त्रुटि आई: {detail} यदि आपको लगता है कि यह अस्थायी या ठीक होने योग्य त्रुटि है तो कृपया पुनः प्रयास करें।"
-  },
-  "sessionActionsHeader.mcpLabel": {
-    "defaultMessage": "MCP"
-  },
-  "sessionActionsHeader.noMcp": {
-    "defaultMessage": "कोई MCP सर्वर सक्षम नहीं"
-  },
-  "sessionActionsHeader.noPlugins": {
-    "defaultMessage": "कोई प्लगइन सक्षम नहीं"
-  },
-  "sessionActionsHeader.pluginsLabel": {
-    "defaultMessage": "प्लगइन"
-  },
-  "systemNotification.autoCompacting": {
-    "defaultMessage": "{threshold}k टोकन की स्वतः-संपीड़न सीमा पार हो गई। स्वतः संपीड़न किया जा रहा है…"
-  },
-  "systemNotification.compactionComplete": {
-    "defaultMessage": "संपीड़न पूर्ण"
-  },
-  "toolCallWithResponse.approvalRequired": {
-    "defaultMessage": "स्वीकृति आवश्यक"
-  },
-  "toolConfirmation.approvalRequired": {
-    "defaultMessage": "स्वीकृति आवश्यक"
-  },
-  "titleBar.minimize": {
-    "defaultMessage": "छोटा करें"
-  },
-  "titleBar.maximizeRestore": {
-    "defaultMessage": "बड़ा करें या पुनर्स्थापित करें"
-  },
-  "titleBar.close": {
-    "defaultMessage": "बंद करें"
-  },
-  "previewPanel.loading": {
-    "defaultMessage": "लोड हो रहा है…"
-  },
-  "previewPanel.unsupported": {
-    "defaultMessage": "इस फ़ाइल का यहाँ पूर्वावलोकन नहीं किया जा सकता। इसे सिस्टम में खोलने के लिए ऊपर दिया गया बटन उपयोग करें।"
-  },
-  "previewPanel.openInSystem": {
-    "defaultMessage": "सिस्टम में खोलें"
-  },
-  "previewPanel.closePreview": {
-    "defaultMessage": "पूर्वावलोकन बंद करें"
-  },
-  "modelSettingsPanel.autoPlaceholder": {
-    "defaultMessage": "स्वतः"
-  },
-  "modelSettingsPanel.unlimitedPlaceholder": {
-    "defaultMessage": "असीमित"
-  },
-  "modelSettingsPanel.allPlaceholder": {
-    "defaultMessage": "सभी"
-  },
-  "modelSettingsPanel.randomPlaceholder": {
-    "defaultMessage": "यादृच्छिक"
-  },
-  "switchModelModal.otherGroup": {
-    "defaultMessage": "अन्य"
-  },
-  "importRecipeForm.copyExample": {
-    "defaultMessage": "उदाहरण कॉपी करें"
-  },
-  "memorySettings.searchEmpty": {
-    "defaultMessage": "No matches."
-  },
-  "memorySettings.searchFailed": {
-    "defaultMessage": "Search failed"
-  },
-  "memorySettings.searchKindEpisode": {
-    "defaultMessage": "Recent work"
-  },
-  "memorySettings.searchKindMemory": {
-    "defaultMessage": "Memory"
-  },
-  "memorySettings.searchPlaceholder": {
-    "defaultMessage": "Search saved memories and recent work"
-  },
-  "memorySettings.searchTitle": {
-    "defaultMessage": "Search memories"
-  },
-  "memorySettings.auditContradiction": {
-    "defaultMessage": "संभावित विरोधाभास: \"{first}\" बनाम \"{second}\"।"
-  },
-  "memorySettings.auditContradictionNote": {
-    "defaultMessage": "विरोधाभास केवल स्पष्ट रूप से विपरीत दावों के लिए बताए जाते हैं; अस्पष्ट शब्दों का अनुमान नहीं लगाया जाता।"
-  },
-  "memorySettings.auditDuplicateEpisode": {
-    "defaultMessage": "{count} identical episodes found for \"{title}\"."
-  },
-  "memorySettings.auditDuplicateMemory": {
-    "defaultMessage": "{count} identical memories found in {categories}."
-  },
-  "memorySettings.auditEmpty": {
-    "defaultMessage": "No obvious issues found."
-  },
-  "memorySettings.auditEmptyCategory": {
-    "defaultMessage": "Category \"{category}\" is empty."
-  },
-  "memorySettings.auditExpiryDays": {
-    "defaultMessage": "कितने दिनों बाद पुराना (दिन)"
-  },
-  "memorySettings.auditFailed": {
-    "defaultMessage": "Memory check failed"
-  },
-  "memorySettings.auditNote": {
-    "defaultMessage": "समाप्ति साइडकार फ़ाइल में पहली बार देखे गए समय पर आधारित है; goose मेमोरी फ़ाइलें नहीं बदली जाती हैं।"
-  },
-  "memorySettings.auditRun": {
-    "defaultMessage": "Run check"
-  },
-  "memorySettings.auditShortEntry": {
-    "defaultMessage": "Category \"{category}\" has {count} very short entries."
-  },
-  "memorySettings.auditStaleMemory": {
-    "defaultMessage": "श्रेणी \"{category}\" में {count} प्रविष्टियाँ {days} दिनों से पुरानी हैं।"
-  },
-  "memorySettings.auditTitle": {
-    "defaultMessage": "Memory check"
-  },
-  "permissionModal.defaultPermission": {
-    "defaultMessage": "डिफ़ॉल्ट (मोड के अनुसार)"
-  },
-  "modeSelectionItem.configurePermissions": {
-    "defaultMessage": "अनुमतियाँ कॉन्फ़िगर करें"
-  },
-  "scheduleModal.autoModeHint": {
-    "defaultMessage": "निर्धारित रन हमेशा स्वायत्त रूप से चलते हैं; स्वीकृति संकेत छोड़ दिए जाते हैं।"
-  },
-  "contextXray.autoCompactAt": {
-    "defaultMessage": "{tokens} टोकन पर स्वतः संपीड़न"
-  },
-  "contextXray.beforeAutoCompact": {
-    "defaultMessage": "स्वतः संपीड़न से {tokens} टोकन पहले"
-  },
-  "contextXray.remaining": {
-    "defaultMessage": "शेष"
-  },
-  "contextXray.remainingValue": {
-    "defaultMessage": "{tokens} टोकन · विंडो का {percent}"
-  },
-  "memorySettings.cancelEntryEdit": {
-    "defaultMessage": "Cancel"
-  },
-  "memorySettings.confirmDeleteEntry": {
-    "defaultMessage": "Delete this memory?"
-  },
-  "memorySettings.deleteEntry": {
-    "defaultMessage": "Delete entry"
-  },
-  "memorySettings.editEntry": {
-    "defaultMessage": "Edit"
-  },
-  "memorySettings.entryContent": {
-    "defaultMessage": "Memory text"
-  },
-  "memorySettings.entryContentRequired": {
-    "defaultMessage": "A memory needs some text before it can be saved."
-  },
-  "memorySettings.entryDeleted": {
-    "defaultMessage": "Memory deleted"
-  },
-  "memorySettings.entrySaveFailed": {
-    "defaultMessage": "Could not update this memory"
-  },
-  "memorySettings.entryTags": {
-    "defaultMessage": "Tags"
-  },
-  "memorySettings.entryTagsPlaceholder": {
-    "defaultMessage": "Space or comma separated"
-  },
-  "memorySettings.entryUpdated": {
-    "defaultMessage": "Memory updated"
-  },
-  "memorySettings.saveEntryEdit": {
-    "defaultMessage": "Save"
-  },
-  "memorySettings.openCategory": {
-    "defaultMessage": "Open this category"
-  },
-  "memorySettings.exportAll": {
-    "defaultMessage": "Export all memories"
-  },
-  "memorySettings.exportAllFailed": {
-    "defaultMessage": "Could not export memories"
-  },
-  "memoryEpisodes.edit": {
-    "defaultMessage": "Edit episode"
-  },
-  "memoryEpisodes.saveEdit": {
-    "defaultMessage": "Save"
-  },
-  "memoryEpisodes.cancelEdit": {
-    "defaultMessage": "Cancel"
-  },
-  "memoryEpisodes.updated": {
-    "defaultMessage": "Episode updated"
-  },
-  "memorySettings.memoryDisabledNotice": {
-    "defaultMessage": "The memory extension is off, so the engine will not read or write these memories."
-  },
-  "memorySettings.addEntry": {
-    "defaultMessage": "Add memory"
-  },
-  "memorySettings.newEntryContent": {
-    "defaultMessage": "What should Crane remember?"
-  },
-  "memorySettings.entryAdded": {
-    "defaultMessage": "Memory added"
-  },
-  "modeSection.noSandboxWarning": {
-    "defaultMessage": "Crane उपकरणों को आपकी उपयोगकर्ता अनुमतियों के साथ चलाता है और इसमें OS-स्तरीय सैंडबॉक्स नहीं है। स्वीकृत करने से पहले कमांड की समीक्षा करें।"
-  },
-  "memorySettings.importAll": {
-    "defaultMessage": "यादें आयात करें"
-  },
-  "memorySettings.importFailed": {
-    "defaultMessage": "आयात विफल: फ़ाइल मान्य Crane मेमोरी बैकअप नहीं है।"
-  },
-  "memorySettings.imported": {
-    "defaultMessage": "यादें आयात हो गईं"
-  },
-  "settings.screenshot.hideWindow.title": {
-    "defaultMessage": "कैप्चर करते समय Crane छिपाएँ"
-  },
-  "settings.screenshot.hideWindow.description": {
-    "defaultMessage": "स्क्रीनशॉट लेने से पहले Crane विंडो छिपाएँ, फिर बाद में बहाल करें"
-  },
-  "extensionList.builtinDescription.memory": {
-    "defaultMessage": "Crane को चलते-चलते अपनी पसंद सिखाएँ।"
-  },
-  "extensionList.builtinDescription.chatrecall": {
-    "defaultMessage": "पिछले काम को याद करने के लिए पुरानी बातचीत खोजें।"
-  },
-  "sessionActionsHeader.cacheHitRate": {
-    "defaultMessage": "कैश हिट दर"
-  },
-  "toolCallWithResponse.actionShell": {
-    "defaultMessage": "कमांड चलाएँ"
-  },
-  "toolCallWithResponse.actionEdit": {
-    "defaultMessage": "संपादित करें"
-  },
-  "toolCallWithResponse.actionWrite": {
-    "defaultMessage": "लिखें"
-  },
-  "toolCallWithResponse.actionRead": {
-    "defaultMessage": "पढ़ें"
-  },
-  "toolCallWithResponse.actionSearch": {
-    "defaultMessage": "खोजें"
-  },
-  "toolCallWithResponse.actionViewImage": {
-    "defaultMessage": "छवि देखें"
-  },
-  "toolCallWithResponse.fileFallback": {
-    "defaultMessage": "फ़ाइल"
-  },
-  "todoPanel.title": {
-    "defaultMessage": "कार्य"
-  },
-  "todoPanel.done": {
-    "defaultMessage": "पूर्ण"
-  },
-  "todoPanel.active": {
-    "defaultMessage": "प्रगति पर"
-  },
-  "todoPanel.pending": {
-    "defaultMessage": "लंबित"
-  },
-  "modulesView.githubPlaceholder": {
-    "defaultMessage": "owner/repo"
-  },
-  "modulesView.urlPlaceholder": {
-    "defaultMessage": "https://…/module.zip"
-  },
-  "modulesView.zipPlaceholder": {
-    "defaultMessage": "C:\\path\\to\\module.zip"
-  },
-  "modulesView.localPlaceholder": {
-    "defaultMessage": "C:\\path\\to\\module"
-  },
-  "modulesView.assetPlaceholder": {
-    "defaultMessage": "रिलीज़ एसेट, जैसे *windows*.zip"
-  },
-  "modulesView.openFolder": {
-    "defaultMessage": "फ़ोल्डर खोलें"
-  },
-  "modulesView.bridgeMissing": {
-    "defaultMessage": "मॉड्यूल ब्रिज मौजूद नहीं है। `pnpm --dir apps/desktop run modules:build` चलाएँ और Crane को पुनः आरंभ करें। अपेक्षित: {path}"
-  },
-  "modulesView.cliMissing": {
-    "defaultMessage": "मॉड्यूल CLI मौजूद नहीं है, इसलिए इंस्टॉल और टॉगल विफल होंगे। `pnpm --dir apps/desktop run modules:build` चलाएँ और Crane को पुनः आरंभ करें। अपेक्षित: {path}"
-  },
-  "audioRecorder.dictationNotEnabled": {
-    "defaultMessage": "वॉइस डिक्टेशन सक्षम नहीं है"
-  },
-  "fileDrop.getFilePathFailed": {
-    "defaultMessage": "फ़ाइल पथ नहीं मिल सका"
-  },
-  "chat.editMessage.failed": {
-    "defaultMessage": "संदेश संपादित नहीं हो सका"
-  },
-  "permissionRulesModal.retry": {
-    "defaultMessage": "पुनः प्रयास करें"
-  },
-  "chat.sendMessage.failed": {
-    "defaultMessage": "संदेश नहीं भेजा जा सका"
-  },
-  "fileDrop.loadImageFailed": {
-    "defaultMessage": "छवि लोड नहीं हो सकी"
-  },
-  "fileDrop.compressImageFailed": {
-    "defaultMessage": "छवि कंप्रेस नहीं हो सकी"
-  },
-  "permissionRulesModal.loadError": {
-    "defaultMessage": "एक्सटेंशन लोड नहीं हो सके।"
-  },
-  "providerDescription.atomicChat": {
-    "defaultMessage": "Run local models through Atomic Chat’s OpenAI-compatible server."
-  },
-  "providerDescription.claudeCode": {
-    "defaultMessage": "Requires the claude CLI. Does not support MCP; use claude-acp if you need extensions."
-  },
-  "providerDescription.cursorAgent": {
-    "defaultMessage": "Call models through the cursor-agent CLI."
-  },
-  "providerDescription.deepseek": {
-    "defaultMessage": "DeepSeek chat and reasoning models."
-  },
-  "providerDescription.geminiCli": {
-    "defaultMessage": "Requires the gemini CLI. Prefer the Google or Vertex AI provider when possible."
-  },
-  "providerDescription.google": {
-    "defaultMessage": "Gemini models from Google AI."
-  },
-  "providerDescription.groq": {
-    "defaultMessage": "Fast inference on Groq hardware."
-  },
-  "providerDescription.lemonade": {
-    "defaultMessage": "Run local models with the Lemonade server."
-  },
-  "providerDescription.llamaSwap": {
-    "defaultMessage": "Local proxy that hot-swaps llama.cpp and other inference backends behind an OpenAI-compatible API."
-  },
-  "providerDescription.llmman": {
-    "defaultMessage": "Pull and run local models as OCI artifacts from any container registry with llmman."
-  },
-  "providerDescription.lmStudio": {
-    "defaultMessage": "Run local models with LM Studio."
-  },
-  "providerDescription.mistral": {
-    "defaultMessage": "Frontier models from Mistral AI."
-  },
-  "providerDescription.ollamaCloud": {
-    "defaultMessage": "Access hosted models on ollama.com through an OpenAI-compatible API."
-  },
-  "providerDescription.opencodeGo": {
-    "defaultMessage": "OpenCode Go models through an OpenAI-compatible API."
-  },
-  "providerDescription.opencodeZen": {
-    "defaultMessage": "Curated, benchmarked models through the OpenCode Zen gateway."
-  },
-  "providerDescription.genericAcp": {
-    "defaultMessage": "A local or subscription-backed model service connected through ACP."
-  },
-  "providerDescription.genericCompatible": {
-    "defaultMessage": "A model service available through an OpenAI-compatible API."
-  },
-  "slashCommandDescription.clear": {
-    "defaultMessage": "Clear the conversation history"
-  },
-  "slashCommandDescription.compact": {
-    "defaultMessage": "Compact the conversation history"
-  },
-  "slashCommandDescription.doctor": {
-    "defaultMessage": "Check that your Goose setup is working"
-  },
-  "slashCommandDescription.goal": {
-    "defaultMessage": "Set a goal the agent must satisfy before finishing, or clear with /goal off"
-  },
-  "slashCommandDescription.grind": {
-    "defaultMessage": "Set a goal the agent pursues relentlessly until max_turns, or clear with /grind off"
-  },
-  "slashCommandDescription.prompt": {
-    "defaultMessage": "Execute a prompt or show its info with --info"
-  },
-  "slashCommandDescription.prompts": {
-    "defaultMessage": "List available prompts, optionally filtered by extension"
-  },
-  "slashCommandDescription.skills": {
-    "defaultMessage": "List installed skills and other available sources"
-  },
-  "slashCommandDescription.status": {
-    "defaultMessage": "Show session status: session ID, model, provider, mode, and token usage"
-  },
-  "previewPanel.collapse": {
-    "defaultMessage": "Collapse preview"
-  },
-  "previewPanel.empty": {
-    "defaultMessage": "Open a file from chat to preview it here."
-  },
-  "previewPanel.expand": {
-    "defaultMessage": "Expand preview"
-  },
-  "previewPanel.preview": {
-    "defaultMessage": "Preview"
-  },
-  "previewPanel.refresh": {
-    "defaultMessage": "Refresh"
-  },
-  "sessionActionsHeader.togglePreview": {
-    "defaultMessage": "Toggle preview panel"
-  },
-  "navigationPanel.collapseSidebar": {
-    "defaultMessage": "Collapse sidebar"
-  },
-  "navigationPanel.expandSidebar": {
-    "defaultMessage": "Expand sidebar"
   }
 }

@@ -1199,11 +1199,50 @@
   "extensionList.builtInExtension": {
     "defaultMessage": "Built-in extension"
   },
+  "extensionList.builtinDescription.analyze": {
+    "defaultMessage": "Analyze code structure with tree-sitter: directory overviews, file details, symbol call graphs"
+  },
+  "extensionList.builtinDescription.apps": {
+    "defaultMessage": "Create and manage custom Crane apps through chat. Apps are HTML/CSS/JavaScript and run in sandboxed windows."
+  },
+  "extensionList.builtinDescription.autovisualiser": {
+    "defaultMessage": "Automatically see your data with this UI generation extension."
+  },
   "extensionList.builtinDescription.chatrecall": {
     "defaultMessage": "Search past conversations to recall earlier work."
   },
+  "extensionList.builtinDescription.code_execution": {
+    "defaultMessage": "Crane makes extension calls through code execution, saving tokens"
+  },
+  "extensionList.builtinDescription.computercontroller": {
+    "defaultMessage": "General computer control tools that don’t require you to be a developer or engineer."
+  },
+  "extensionList.builtinDescription.developer": {
+    "defaultMessage": "Write and edit files, and execute shell commands"
+  },
+  "extensionList.builtinDescription.extensionmanager": {
+    "defaultMessage": "Enable extension management tools for discovering, enabling, and disabling extensions"
+  },
   "extensionList.builtinDescription.memory": {
     "defaultMessage": "Teach Crane your preferences as you go."
+  },
+  "extensionList.builtinDescription.scheduler": {
+    "defaultMessage": "Create and manage scheduled recipe execution"
+  },
+  "extensionList.builtinDescription.summarize": {
+    "defaultMessage": "Load files/directories and get an LLM summary in a single call"
+  },
+  "extensionList.builtinDescription.summon": {
+    "defaultMessage": "Load knowledge and delegate tasks to subagents"
+  },
+  "extensionList.builtinDescription.todo": {
+    "defaultMessage": "Enable a todo list for Crane so it can keep track of what it is doing"
+  },
+  "extensionList.builtinDescription.tom": {
+    "defaultMessage": "Inject custom context into every turn via GOOSE_MOIM_MESSAGE_TEXT and GOOSE_MOIM_MESSAGE_FILE environment variables"
+  },
+  "extensionList.builtinDescription.tutorial": {
+    "defaultMessage": "Access interactive tutorials and guides"
   },
   "extensionList.defaultExtensions": {
     "defaultMessage": "Default Extensions ({count})"
@@ -1937,11 +1976,17 @@
   "liveVoice.connecting": {
     "defaultMessage": "Connecting Live voice"
   },
+  "liveVoice.disabled": {
+    "defaultMessage": "Live voice is disabled"
+  },
   "liveVoice.emptyComposerRequired": {
     "defaultMessage": "Clear the message and attachments to use Live voice"
   },
   "liveVoice.error": {
     "defaultMessage": "Live voice failed. Try again"
+  },
+  "liveVoice.invalidEndpoint": {
+    "defaultMessage": "Live voice endpoint is invalid"
   },
   "liveVoice.live": {
     "defaultMessage": "Stop Live voice"
@@ -1949,8 +1994,14 @@
   "liveVoice.mute": {
     "defaultMessage": "Mute microphone"
   },
+  "liveVoice.requiresAutoMode": {
+    "defaultMessage": "Live voice requires Autonomous mode"
+  },
   "liveVoice.returnToActive": {
     "defaultMessage": "Return to active Live voice"
+  },
+  "liveVoice.sessionBusy": {
+    "defaultMessage": "Live voice is unavailable while this session is busy"
   },
   "liveVoice.stopping": {
     "defaultMessage": "Stopping Live voice"

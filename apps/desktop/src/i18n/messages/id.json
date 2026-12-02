@@ -80,6 +80,9 @@
   "appsView.title": {
     "defaultMessage": "Aplikasi"
   },
+  "audioRecorder.dictationNotEnabled": {
+    "defaultMessage": "Diksuara suara tidak diaktifkan"
+  },
   "authSettings.activeProviderWarning": {
     "defaultMessage": "Ini adalah penyedia aktif. Permintaan baru mungkin gagal hingga Anda mengonfigurasi kredensial lain."
   },
@@ -158,6 +161,9 @@
   "baseChat.goHome": {
     "defaultMessage": "Ke beranda"
   },
+  "baseChat.liveVoiceGreeting": {
+    "defaultMessage": "Halo! Ada yang bisa saya bantu?"
+  },
   "baseChat.reconnecting": {
     "defaultMessage": "Koneksi terputus. Menghubungkan kembali…"
   },
@@ -197,11 +203,17 @@
   "cardButtons.launch": {
     "defaultMessage": "Jalankan"
   },
+  "chat.editMessage.failed": {
+    "defaultMessage": "Gagal mengedit pesan"
+  },
   "chat.notification.taskComplete.body": {
     "defaultMessage": "Klik di sini untuk membawa Crane kembali ke fokus."
   },
   "chat.notification.taskComplete.title": {
     "defaultMessage": "Crane telah menyelesaikan tugas."
+  },
+  "chat.sendMessage.failed": {
+    "defaultMessage": "Gagal mengirim pesan"
   },
   "chatInput.attachFile": {
     "defaultMessage": "Lampirkan file"
@@ -350,8 +362,14 @@
   "contextWindowIndicator.open": {
     "defaultMessage": "{used} dari {limit} token terpakai. Tampilkan isi jendela konteks"
   },
+  "contextXray.autoCompactAt": {
+    "defaultMessage": "Pemadatan otomatis pada {tokens} token"
+  },
   "contextXray.autoCompactionPending": {
     "defaultMessage": "Melewati ambang pemadatan otomatis: percakapan dipadatkan sebelum permintaan berikutnya dikirim."
+  },
+  "contextXray.beforeAutoCompact": {
+    "defaultMessage": "{tokens} token sebelum pemadatan otomatis"
   },
   "contextXray.category.additionalInstructions": {
     "defaultMessage": "Instruksi & petunjuk"
@@ -391,6 +409,12 @@
   },
   "contextXray.refresh": {
     "defaultMessage": "Muat ulang"
+  },
+  "contextXray.remaining": {
+    "defaultMessage": "Tersisa"
+  },
+  "contextXray.remainingValue": {
+    "defaultMessage": "{tokens} token · {percent} dari jendela"
   },
   "contextXray.retry": {
     "defaultMessage": "Coba lagi"
@@ -1175,6 +1199,51 @@
   "extensionList.builtInExtension": {
     "defaultMessage": "Ekstensi bawaan"
   },
+  "extensionList.builtinDescription.analyze": {
+    "defaultMessage": "Analisis struktur kode dengan tree-sitter: ikhtisar direktori, detail file, grafik panggilan simbol"
+  },
+  "extensionList.builtinDescription.apps": {
+    "defaultMessage": "Buat dan kelola aplikasi Crane kustom lewat chat. Aplikasi dibuat dengan HTML/CSS/JavaScript dan berjalan di jendela sandbox."
+  },
+  "extensionList.builtinDescription.autovisualiser": {
+    "defaultMessage": "Lihat data Anda secara otomatis dengan ekstensi pembuat UI ini."
+  },
+  "extensionList.builtinDescription.chatrecall": {
+    "defaultMessage": "Cari percakapan sebelumnya untuk mengingat pekerjaan lampau."
+  },
+  "extensionList.builtinDescription.code_execution": {
+    "defaultMessage": "Crane memanggil ekstensi lewat eksekusi kode, hemat token"
+  },
+  "extensionList.builtinDescription.computercontroller": {
+    "defaultMessage": "Alat kontrol komputer umum yang tak mengharuskan Anda jadi pengembang."
+  },
+  "extensionList.builtinDescription.developer": {
+    "defaultMessage": "Menulis dan mengedit file, serta menjalankan perintah shell"
+  },
+  "extensionList.builtinDescription.extensionmanager": {
+    "defaultMessage": "Alat manajemen untuk menemukan, mengaktifkan, dan menonaktifkan ekstensi"
+  },
+  "extensionList.builtinDescription.memory": {
+    "defaultMessage": "Ajari Crane preferensi Anda selagi memakainya."
+  },
+  "extensionList.builtinDescription.scheduler": {
+    "defaultMessage": "Buat dan kelola eksekusi resep terjadwal"
+  },
+  "extensionList.builtinDescription.summarize": {
+    "defaultMessage": "Muat file/direktori dan dapatkan ringkasan LLM dalam satu panggilan"
+  },
+  "extensionList.builtinDescription.summon": {
+    "defaultMessage": "Muat pengetahuan dan delegasikan tugas ke subagen"
+  },
+  "extensionList.builtinDescription.todo": {
+    "defaultMessage": "Aktifkan daftar tugas agar Crane bisa melacak yang sedang dikerjakan"
+  },
+  "extensionList.builtinDescription.tom": {
+    "defaultMessage": "Menyisipkan konteks kustom di setiap giliran lewat variabel lingkungan GOOSE_MOIM_MESSAGE_TEXT dan GOOSE_MOIM_MESSAGE_FILE"
+  },
+  "extensionList.builtinDescription.tutorial": {
+    "defaultMessage": "Akses tutorial dan panduan interaktif"
+  },
   "extensionList.defaultExtensions": {
     "defaultMessage": "Ekstensi Bawaan ({count})"
   },
@@ -1307,6 +1376,15 @@
   "externalBackendSection.workingDirPlaceholder": {
     "defaultMessage": "/home/goose/workspace"
   },
+  "fileDrop.compressImageFailed": {
+    "defaultMessage": "Gagal mengompresi gambar"
+  },
+  "fileDrop.getFilePathFailed": {
+    "defaultMessage": "Gagal mendapatkan jalur file"
+  },
+  "fileDrop.loadImageFailed": {
+    "defaultMessage": "Gagal memuat gambar"
+  },
   "fileDrop.remoteAttachmentUnsupported": {
     "defaultMessage": "Hanya gambar yang dapat dilampirkan saat terhubung ke backend eksternal"
   },
@@ -1333,6 +1411,78 @@
   },
   "gitBranchIndicator.uncommittedChanges": {
     "defaultMessage": "Anda mungkin memiliki perubahan yang belum di-commit."
+  },
+  "globalHintsModal.agentsLabel": {
+    "defaultMessage": "AGENTS.md"
+  },
+  "globalHintsModal.close": {
+    "defaultMessage": "Tutup"
+  },
+  "globalHintsModal.confirmSwitchFile": {
+    "defaultMessage": "Anda memiliki perubahan yang belum disimpan. Tetap beralih?"
+  },
+  "globalHintsModal.dialogDescription": {
+    "defaultMessage": "Instruksi ini berlaku untuk setiap proyek dan sesi."
+  },
+  "globalHintsModal.dialogTitle": {
+    "defaultMessage": "Edit Instruksi Global"
+  },
+  "globalHintsModal.errorReading": {
+    "defaultMessage": "Error membaca {filePath}: {error}"
+  },
+  "globalHintsModal.failedToAccess": {
+    "defaultMessage": "Gagal mengakses instruksi global"
+  },
+  "globalHintsModal.failedToSave": {
+    "defaultMessage": "Gagal menyimpan instruksi global"
+  },
+  "globalHintsModal.fileCreating": {
+    "defaultMessage": "File baru akan dibuat di: {filePath}"
+  },
+  "globalHintsModal.fileFound": {
+    "defaultMessage": "File ditemukan di: {filePath}"
+  },
+  "globalHintsModal.helpText": {
+    "defaultMessage": "Perubahan berlaku pada sesi baru. Petunjuk global dibaca sebelum instruksi proyek."
+  },
+  "globalHintsModal.hintsLabel": {
+    "defaultMessage": "Petunjuk Global (.cranehints)"
+  },
+  "globalHintsModal.loading": {
+    "defaultMessage": "Memuat…"
+  },
+  "globalHintsModal.placeholderAgents": {
+    "defaultMessage": "Masukkan konten AGENTS.md di sini…"
+  },
+  "globalHintsModal.placeholderHints": {
+    "defaultMessage": "Masukkan petunjuk global di sini…"
+  },
+  "globalHintsModal.save": {
+    "defaultMessage": "Simpan"
+  },
+  "globalHintsModal.savedSuccessfully": {
+    "defaultMessage": "Berhasil disimpan"
+  },
+  "globalHintsModal.saving": {
+    "defaultMessage": "Menyimpan…"
+  },
+  "globalHintsSection.configureAgents": {
+    "defaultMessage": "Edit AGENTS.md"
+  },
+  "globalHintsSection.configureHints": {
+    "defaultMessage": "Edit Petunjuk Global"
+  },
+  "globalHintsSection.description": {
+    "defaultMessage": "Instruksi yang disimpan di sini berlaku untuk setiap proyek dan sesi."
+  },
+  "globalHintsSection.title": {
+    "defaultMessage": "Instruksi Global"
+  },
+  "gooseMessage.outputTokenLimitBeforeContent": {
+    "defaultMessage": "Respons mencapai batas token keluaran model sebelum mengembalikan konten."
+  },
+  "gooseMessage.outputTokenLimitIncomplete": {
+    "defaultMessage": "Respons mencapai batas token keluaran model dan mungkin tidak lengkap."
   },
   "goosehintsModal.close": {
     "defaultMessage": "Tutup"
@@ -1390,6 +1540,9 @@
   },
   "goosehintsSection.description": {
     "defaultMessage": "Konfigurasikan file .goosehints proyek Anda untuk memberikan konteks tambahan ke Crane"
+  },
+  "goosehintsSection.scope": {
+    "defaultMessage": "Applies to {directory} — the working directory of the current session."
   },
   "goosehintsSection.title": {
     "defaultMessage": "Petunjuk Proyek (.goosehints)"
@@ -1531,6 +1684,9 @@
   },
   "importRecipeForm.cancel": {
     "defaultMessage": "Batal"
+  },
+  "importRecipeForm.copyExample": {
+    "defaultMessage": "Salin contoh"
   },
   "importRecipeForm.deeplinkHint": {
     "defaultMessage": "Tempelkan deeplink resep yang dimulai dengan \"Crane://recipe?config=\""
@@ -1820,11 +1976,17 @@
   "liveVoice.connecting": {
     "defaultMessage": "Connecting Live voice"
   },
+  "liveVoice.disabled": {
+    "defaultMessage": "Suara langsung dinonaktifkan"
+  },
   "liveVoice.emptyComposerRequired": {
     "defaultMessage": "Clear the message and attachments to use Live voice"
   },
   "liveVoice.error": {
     "defaultMessage": "Live voice failed. Try again"
+  },
+  "liveVoice.invalidEndpoint": {
+    "defaultMessage": "Endpoint suara langsung tidak valid"
   },
   "liveVoice.live": {
     "defaultMessage": "Stop Live voice"
@@ -1832,8 +1994,14 @@
   "liveVoice.mute": {
     "defaultMessage": "Mute microphone"
   },
+  "liveVoice.requiresAutoMode": {
+    "defaultMessage": "Suara langsung memerlukan mode Otonom"
+  },
   "liveVoice.returnToActive": {
     "defaultMessage": "Return to active Live voice"
+  },
+  "liveVoice.sessionBusy": {
+    "defaultMessage": "Suara langsung tidak tersedia saat sesi ini sibuk"
   },
   "liveVoice.stopping": {
     "defaultMessage": "Stopping Live voice"
@@ -2012,8 +2180,17 @@
   "localModelPicker.useModel": {
     "defaultMessage": "Gunakan {modelId}"
   },
+  "markdownContent.compactionComplete": {
+    "defaultMessage": "Pemadatan selesai"
+  },
   "markdownContent.copyCode": {
     "defaultMessage": "Salin kode"
+  },
+  "markdownContent.engineCompactError": {
+    "defaultMessage": "Terjadi kesalahan ini saat memadatkan: {detail}"
+  },
+  "markdownContent.engineError": {
+    "defaultMessage": "Terjadi kesalahan ini: {detail} Silakan coba lagi jika Anda merasa ini kesalahan sementara atau dapat dipulihkan."
   },
   "markdownContent.failedToOpenLink": {
     "defaultMessage": "Gagal Membuka Tautan"
@@ -2057,8 +2234,113 @@
   "mcpAppRenderer.resizePipWindow": {
     "defaultMessage": "Ubah ukuran jendela Picture-in-Picture"
   },
+  "memoryEpisodes.add": {
+    "defaultMessage": "Add episode"
+  },
+  "memoryEpisodes.added": {
+    "defaultMessage": "Episode added"
+  },
+  "memoryEpisodes.cancelEdit": {
+    "defaultMessage": "Cancel"
+  },
+  "memoryEpisodes.confirmDelete": {
+    "defaultMessage": "Delete the episode \"{title}\"? This cannot be undone."
+  },
+  "memoryEpisodes.delete": {
+    "defaultMessage": "Delete episode"
+  },
+  "memoryEpisodes.deleted": {
+    "defaultMessage": "Episode deleted"
+  },
+  "memoryEpisodes.description": {
+    "defaultMessage": "Keep short notes about what was done so future sessions can recall it. Episodes stay in this scope."
+  },
+  "memoryEpisodes.edit": {
+    "defaultMessage": "Edit episode"
+  },
+  "memoryEpisodes.empty": {
+    "defaultMessage": "No episodes recorded yet."
+  },
+  "memoryEpisodes.failed": {
+    "defaultMessage": "Failed to update episodes"
+  },
+  "memoryEpisodes.invalid": {
+    "defaultMessage": "Add a title and a summary first."
+  },
+  "memoryEpisodes.saveEdit": {
+    "defaultMessage": "Save"
+  },
+  "memoryEpisodes.summaryPlaceholder": {
+    "defaultMessage": "One-line summary of the outcome"
+  },
+  "memoryEpisodes.tagsPlaceholder": {
+    "defaultMessage": "tags, comma separated"
+  },
+  "memoryEpisodes.title": {
+    "defaultMessage": "Recent work (episodes)"
+  },
+  "memoryEpisodes.titlePlaceholder": {
+    "defaultMessage": "What did you work on?"
+  },
+  "memoryEpisodes.updated": {
+    "defaultMessage": "Episode updated"
+  },
   "memorySettings.add": {
     "defaultMessage": "Add"
+  },
+  "memorySettings.addEntry": {
+    "defaultMessage": "Add memory"
+  },
+  "memorySettings.auditContradiction": {
+    "defaultMessage": "Kemungkinan konflik: \"{first}\" vs \"{second}\"."
+  },
+  "memorySettings.auditContradictionNote": {
+    "defaultMessage": "Konflik hanya dilaporkan untuk klaim yang jelas bertentangan; kata-kata yang ambigu tidak ditebak."
+  },
+  "memorySettings.auditDuplicateEpisode": {
+    "defaultMessage": "{count} identical episodes found for \"{title}\"."
+  },
+  "memorySettings.auditDuplicateMemory": {
+    "defaultMessage": "{count} identical memories found in {categories}."
+  },
+  "memorySettings.auditEmpty": {
+    "defaultMessage": "No obvious issues found."
+  },
+  "memorySettings.auditEmptyCategory": {
+    "defaultMessage": "Category \"{category}\" is empty."
+  },
+  "memorySettings.auditExpiryDays": {
+    "defaultMessage": "Kedaluwarsa setelah (hari)"
+  },
+  "memorySettings.auditFailed": {
+    "defaultMessage": "Memory check failed"
+  },
+  "memorySettings.auditNote": {
+    "defaultMessage": "Kedaluwarsa memakai waktu pertama terlihat dari file sidecar; file memori goose tidak diubah."
+  },
+  "memorySettings.auditRun": {
+    "defaultMessage": "Run check"
+  },
+  "memorySettings.auditShortEntry": {
+    "defaultMessage": "Category \"{category}\" has {count} very short entries."
+  },
+  "memorySettings.auditStaleMemory": {
+    "defaultMessage": "Kategori \"{category}\" memiliki {count} entri yang lebih lama dari {days} hari."
+  },
+  "memorySettings.auditTitle": {
+    "defaultMessage": "Memory check"
+  },
+  "memorySettings.autoSaveDesc": {
+    "defaultMessage": "After each completed turn, update one compact episode for the session under “This project”."
+  },
+  "memorySettings.autoSaveEpisodes": {
+    "defaultMessage": "Auto-save session episodes"
+  },
+  "memorySettings.autoSaveFailed": {
+    "defaultMessage": "Failed to update the auto-save setting"
+  },
+  "memorySettings.cancelEntryEdit": {
+    "defaultMessage": "Cancel"
   },
   "memorySettings.capabilities": {
     "defaultMessage": "Memory capabilities"
@@ -2069,8 +2351,14 @@
   "memorySettings.confirmDelete": {
     "defaultMessage": "Delete the \"{name}\" memory category? This cannot be undone."
   },
+  "memorySettings.confirmDeleteEntry": {
+    "defaultMessage": "Delete this memory?"
+  },
   "memorySettings.delete": {
     "defaultMessage": "Delete"
+  },
+  "memorySettings.deleteEntry": {
+    "defaultMessage": "Delete entry"
   },
   "memorySettings.deleted": {
     "defaultMessage": "Memory category deleted"
@@ -2078,11 +2366,44 @@
   "memorySettings.description": {
     "defaultMessage": "View and edit what Crane remembers. Global memories apply everywhere; local memories apply only to this project."
   },
+  "memorySettings.editEntry": {
+    "defaultMessage": "Edit"
+  },
   "memorySettings.entries": {
     "defaultMessage": "{count} entries"
   },
+  "memorySettings.entryAdded": {
+    "defaultMessage": "Memory added"
+  },
+  "memorySettings.entryContent": {
+    "defaultMessage": "Memory text"
+  },
+  "memorySettings.entryContentRequired": {
+    "defaultMessage": "A memory needs some text before it can be saved."
+  },
+  "memorySettings.entryDeleted": {
+    "defaultMessage": "Memory deleted"
+  },
+  "memorySettings.entrySaveFailed": {
+    "defaultMessage": "Could not update this memory"
+  },
+  "memorySettings.entryTags": {
+    "defaultMessage": "Tags"
+  },
+  "memorySettings.entryTagsPlaceholder": {
+    "defaultMessage": "Space or comma separated"
+  },
+  "memorySettings.entryUpdated": {
+    "defaultMessage": "Memory updated"
+  },
   "memorySettings.export": {
     "defaultMessage": "Export"
+  },
+  "memorySettings.exportAll": {
+    "defaultMessage": "Export all memories"
+  },
+  "memorySettings.exportAllFailed": {
+    "defaultMessage": "Could not export memories"
   },
   "memorySettings.exportFailed": {
     "defaultMessage": "Export failed"
@@ -2093,11 +2414,23 @@
   "memorySettings.extensionToggled": {
     "defaultMessage": "Setting updated. It will apply to new sessions."
   },
+  "memorySettings.importAll": {
+    "defaultMessage": "Impor memori"
+  },
+  "memorySettings.importFailed": {
+    "defaultMessage": "Impor gagal: file bukan cadangan memori Crane yang valid."
+  },
+  "memorySettings.imported": {
+    "defaultMessage": "Impor memori selesai"
+  },
   "memorySettings.invalidCategory": {
     "defaultMessage": "Category must be a simple name (letters, numbers, dots, dashes)."
   },
   "memorySettings.loadFailed": {
     "defaultMessage": "Failed to load memories"
+  },
+  "memorySettings.memoryDisabledNotice": {
+    "defaultMessage": "The memory extension is off, so the engine will not read or write these memories."
   },
   "memorySettings.memoryExtension": {
     "defaultMessage": "Remember preferences"
@@ -2108,8 +2441,14 @@
   "memorySettings.newCategory": {
     "defaultMessage": "New category"
   },
+  "memorySettings.newEntryContent": {
+    "defaultMessage": "What should Crane remember?"
+  },
   "memorySettings.noMemories": {
     "defaultMessage": "No memories yet. Crane will create them as you teach it your preferences."
+  },
+  "memorySettings.openCategory": {
+    "defaultMessage": "Open this category"
   },
   "memorySettings.raw": {
     "defaultMessage": "Raw file"
@@ -2129,6 +2468,9 @@
   "memorySettings.save": {
     "defaultMessage": "Save"
   },
+  "memorySettings.saveEntryEdit": {
+    "defaultMessage": "Save"
+  },
   "memorySettings.saved": {
     "defaultMessage": "Memory saved"
   },
@@ -2137,6 +2479,24 @@
   },
   "memorySettings.scopeLocal": {
     "defaultMessage": "This project"
+  },
+  "memorySettings.searchEmpty": {
+    "defaultMessage": "No matches."
+  },
+  "memorySettings.searchFailed": {
+    "defaultMessage": "Search failed"
+  },
+  "memorySettings.searchKindEpisode": {
+    "defaultMessage": "Recent work"
+  },
+  "memorySettings.searchKindMemory": {
+    "defaultMessage": "Memory"
+  },
+  "memorySettings.searchPlaceholder": {
+    "defaultMessage": "Search saved memories and recent work"
+  },
+  "memorySettings.searchTitle": {
+    "defaultMessage": "Search memories"
   },
   "memorySettings.selectCategory": {
     "defaultMessage": "Select a category to view its entries."
@@ -2315,11 +2675,17 @@
   "microphoneSelector.test": {
     "defaultMessage": "Uji"
   },
+  "modeSection.noSandboxWarning": {
+    "defaultMessage": "Crane menjalankan alat dengan izin pengguna Anda dan tidak memiliki sandbox tingkat OS. Tinjau perintah sebelum menyetujuinya."
+  },
   "modeSelectionItem.autonomousDescription": {
     "defaultMessage": "Kemampuan modifikasi file penuh, edit, buat, dan hapus file dengan bebas."
   },
   "modeSelectionItem.autonomousLabel": {
     "defaultMessage": "Otonom"
+  },
+  "modeSelectionItem.configurePermissions": {
+    "defaultMessage": "Konfigurasikan izin"
   },
   "modeSelectionItem.manualDescription": {
     "defaultMessage": "Semua alat, ekstensi, dan modifikasi file akan memerlukan persetujuan manusia"
@@ -2350,6 +2716,12 @@
   },
   "modelAndProviderContext.unknownProviderTitle": {
     "defaultMessage": "Pencarian nama penyedia"
+  },
+  "modelSettingsPanel.allPlaceholder": {
+    "defaultMessage": "Semua"
+  },
+  "modelSettingsPanel.autoPlaceholder": {
+    "defaultMessage": "Otomatis"
   },
   "modelSettingsPanel.batchSize": {
     "defaultMessage": "Ukuran batch"
@@ -2441,6 +2813,9 @@
   "modelSettingsPanel.presencePenaltyDescription": {
     "defaultMessage": "0.0 = nonaktif"
   },
+  "modelSettingsPanel.randomPlaceholder": {
+    "defaultMessage": "Acak"
+  },
   "modelSettingsPanel.repeatPenalty": {
     "defaultMessage": "Penalti pengulangan"
   },
@@ -2504,6 +2879,9 @@
   "modelSettingsPanel.topP": {
     "defaultMessage": "Top P"
   },
+  "modelSettingsPanel.unlimitedPlaceholder": {
+    "defaultMessage": "Tanpa batas"
+  },
   "modelsBottomBar.changeModel": {
     "defaultMessage": "Ubah Model"
   },
@@ -2564,6 +2942,15 @@
   "modelsSection.switchModel": {
     "defaultMessage": "Switch model"
   },
+  "modulesView.assetPlaceholder": {
+    "defaultMessage": "Aset rilis, mis. *windows*.zip"
+  },
+  "modulesView.bridgeMissing": {
+    "defaultMessage": "Jembatan modul tidak ada. Jalankan `pnpm --dir apps/desktop run modules:build`, lalu mulai ulang Crane. Diharapkan: {path}"
+  },
+  "modulesView.cliMissing": {
+    "defaultMessage": "CLI modul tidak ada, sehingga pemasangan dan pengaktifan akan gagal. Jalankan `pnpm --dir apps/desktop run modules:build` dan mulai ulang Crane. Diharapkan: {path}"
+  },
   "modulesView.crashedAutoDisabled": {
     "defaultMessage": "Crashed · auto-disabled"
   },
@@ -2579,6 +2966,9 @@
   "modulesView.emptyDescription": {
     "defaultMessage": "Install a module to add tools. Install sources: a GitHub release asset, a URL, or a local zip/directory."
   },
+  "modulesView.githubPlaceholder": {
+    "defaultMessage": "owner/repo"
+  },
   "modulesView.install": {
     "defaultMessage": "Install"
   },
@@ -2590,6 +2980,12 @@
   },
   "modulesView.loadFailed": {
     "defaultMessage": "Failed to load modules"
+  },
+  "modulesView.localPlaceholder": {
+    "defaultMessage": "C:\\path\\to\\module"
+  },
+  "modulesView.openFolder": {
+    "defaultMessage": "Buka folder"
   },
   "modulesView.refresh": {
     "defaultMessage": "Refresh"
@@ -2627,6 +3023,12 @@
   "modulesView.uninstallConfirm": {
     "defaultMessage": "Uninstall module {id}?"
   },
+  "modulesView.urlPlaceholder": {
+    "defaultMessage": "https://…/module.zip"
+  },
+  "modulesView.zipPlaceholder": {
+    "defaultMessage": "C:\\path\\to\\module.zip"
+  },
   "navigation.itemApps": {
     "defaultMessage": "Aplikasi"
   },
@@ -2656,6 +3058,12 @@
   },
   "navigationPanel.chats": {
     "defaultMessage": "Obrolan"
+  },
+  "navigationPanel.collapseSidebar": {
+    "defaultMessage": "Collapse sidebar"
+  },
+  "navigationPanel.expandSidebar": {
+    "defaultMessage": "Expand sidebar"
   },
   "navigationPanel.loadingChats": {
     "defaultMessage": "Memuat obrolan…"
@@ -2837,6 +3245,9 @@
   "permissionModal.close": {
     "defaultMessage": "Tutup"
   },
+  "permissionModal.defaultPermission": {
+    "defaultMessage": "Default (mengikuti mode)"
+  },
   "permissionModal.failedToLoadTools": {
     "defaultMessage": "Gagal memuat alat"
   },
@@ -2864,6 +3275,12 @@
   "permissionRulesModal.extensionRules": {
     "defaultMessage": "Aturan ekstensi"
   },
+  "permissionRulesModal.loadError": {
+    "defaultMessage": "Gagal memuat ekstensi."
+  },
+  "permissionRulesModal.retry": {
+    "defaultMessage": "Coba lagi"
+  },
   "permissionRulesModal.title": {
     "defaultMessage": "Aturan Izin"
   },
@@ -2875,6 +3292,33 @@
   },
   "permissionSetting.permissionRulesDescription": {
     "defaultMessage": "Instruksi tersembunyi yang akan diteruskan ke penyedia untuk membantu mengarahkan dan menambahkan konteks ke respons Anda."
+  },
+  "previewPanel.closePreview": {
+    "defaultMessage": "Tutup pratinjau"
+  },
+  "previewPanel.collapse": {
+    "defaultMessage": "Collapse preview"
+  },
+  "previewPanel.empty": {
+    "defaultMessage": "Open a file from chat to preview it here."
+  },
+  "previewPanel.expand": {
+    "defaultMessage": "Expand preview"
+  },
+  "previewPanel.loading": {
+    "defaultMessage": "Memuat…"
+  },
+  "previewPanel.openInSystem": {
+    "defaultMessage": "Buka di sistem"
+  },
+  "previewPanel.preview": {
+    "defaultMessage": "Preview"
+  },
+  "previewPanel.refresh": {
+    "defaultMessage": "Refresh"
+  },
+  "previewPanel.unsupported": {
+    "defaultMessage": "File ini tidak dapat dipratinjau di sini. Gunakan tombol di atas untuk membukanya di sistem."
   },
   "privacyInfoModal.collectErrors": {
     "defaultMessage": "Jenis kesalahan (mis., \"rate_limit\", \"auth\" - tanpa detail)"
@@ -3139,6 +3583,57 @@
   },
   "providerConfigurationModal.signingIn": {
     "defaultMessage": "Sedang masuk..."
+  },
+  "providerDescription.atomicChat": {
+    "defaultMessage": "Run local models through Atomic Chat’s OpenAI-compatible server."
+  },
+  "providerDescription.claudeCode": {
+    "defaultMessage": "Requires the claude CLI. Does not support MCP; use claude-acp if you need extensions."
+  },
+  "providerDescription.cursorAgent": {
+    "defaultMessage": "Call models through the cursor-agent CLI."
+  },
+  "providerDescription.deepseek": {
+    "defaultMessage": "DeepSeek chat and reasoning models."
+  },
+  "providerDescription.geminiCli": {
+    "defaultMessage": "Requires the gemini CLI. Prefer the Google or Vertex AI provider when possible."
+  },
+  "providerDescription.genericAcp": {
+    "defaultMessage": "A local or subscription-backed model service connected through ACP."
+  },
+  "providerDescription.genericCompatible": {
+    "defaultMessage": "A model service available through an OpenAI-compatible API."
+  },
+  "providerDescription.google": {
+    "defaultMessage": "Gemini models from Google AI."
+  },
+  "providerDescription.groq": {
+    "defaultMessage": "Fast inference on Groq hardware."
+  },
+  "providerDescription.lemonade": {
+    "defaultMessage": "Run local models with the Lemonade server."
+  },
+  "providerDescription.llamaSwap": {
+    "defaultMessage": "Local proxy that hot-swaps llama.cpp and other inference backends behind an OpenAI-compatible API."
+  },
+  "providerDescription.llmman": {
+    "defaultMessage": "Pull and run local models as OCI artifacts from any container registry with llmman."
+  },
+  "providerDescription.lmStudio": {
+    "defaultMessage": "Run local models with LM Studio."
+  },
+  "providerDescription.mistral": {
+    "defaultMessage": "Frontier models from Mistral AI."
+  },
+  "providerDescription.ollamaCloud": {
+    "defaultMessage": "Access hosted models on ollama.com through an OpenAI-compatible API."
+  },
+  "providerDescription.opencodeGo": {
+    "defaultMessage": "OpenCode Go models through an OpenAI-compatible API."
+  },
+  "providerDescription.opencodeZen": {
+    "defaultMessage": "Curated, benchmarked models through the OpenCode Zen gateway."
   },
   "providerGrid.addProvider": {
     "defaultMessage": "Tambah Penyedia"
@@ -3803,6 +4298,9 @@
   "scheduleModal.alreadyScheduledOption": {
     "defaultMessage": "{title} (sudah dijadwalkan)"
   },
+  "scheduleModal.autoModeHint": {
+    "defaultMessage": "Proses terjadwal selalu berjalan otomatis; permintaan persetujuan dilewati."
+  },
   "scheduleModal.browseYaml": {
     "defaultMessage": "Telusuri berkas YAML..."
   },
@@ -4130,6 +4628,9 @@
   "sessionActionsHeader.cacheHit": {
     "defaultMessage": "Cache hit"
   },
+  "sessionActionsHeader.cacheHitRate": {
+    "defaultMessage": "Rasio cache hit"
+  },
   "sessionActionsHeader.cacheRead": {
     "defaultMessage": "Cache read"
   },
@@ -4190,6 +4691,9 @@
   "sessionActionsHeader.loadingJson": {
     "defaultMessage": "Memuat JSON..."
   },
+  "sessionActionsHeader.mcpLabel": {
+    "defaultMessage": "MCP"
+  },
   "sessionActionsHeader.modelInteractionsFailed": {
     "defaultMessage": "Gagal memuat interaksi model: {error}"
   },
@@ -4199,11 +4703,35 @@
   "sessionActionsHeader.noExtensions": {
     "defaultMessage": "No extensions enabled in this session"
   },
+  "sessionActionsHeader.noMcp": {
+    "defaultMessage": "Tidak ada server MCP yang diaktifkan"
+  },
+  "sessionActionsHeader.noPlugins": {
+    "defaultMessage": "Tidak ada plugin yang diaktifkan"
+  },
   "sessionActionsHeader.noSkills": {
     "defaultMessage": "No skills available"
   },
   "sessionActionsHeader.outputTokens": {
     "defaultMessage": "Output"
+  },
+  "sessionActionsHeader.pluginsLabel": {
+    "defaultMessage": "Plugin"
+  },
+  "sessionActionsHeader.recipeDraftAssistant": {
+    "defaultMessage": "Assistant"
+  },
+  "sessionActionsHeader.recipeDraftDescription": {
+    "defaultMessage": "Draft generated from session “{title}”. Review and edit before saving."
+  },
+  "sessionActionsHeader.recipeDraftEmpty": {
+    "defaultMessage": "There is no session content to turn into a recipe yet."
+  },
+  "sessionActionsHeader.recipeDraftIntro": {
+    "defaultMessage": "Generated from a Crane session. Review and edit these steps before running."
+  },
+  "sessionActionsHeader.recipeDraftUser": {
+    "defaultMessage": "User"
   },
   "sessionActionsHeader.renameFailed": {
     "defaultMessage": "Gagal mengganti nama sesi: {error}"
@@ -4223,6 +4751,9 @@
   "sessionActionsHeader.save": {
     "defaultMessage": "Simpan"
   },
+  "sessionActionsHeader.saveAsRecipe": {
+    "defaultMessage": "Save session as recipe"
+  },
   "sessionActionsHeader.saving": {
     "defaultMessage": "Menyimpan..."
   },
@@ -4231,6 +4762,9 @@
   },
   "sessionActionsHeader.skillsLabel": {
     "defaultMessage": "Skills"
+  },
+  "sessionActionsHeader.togglePreview": {
+    "defaultMessage": "Toggle preview panel"
   },
   "sessionActionsHeader.tokenUsageTitle": {
     "defaultMessage": "Token usage"
@@ -4643,6 +5177,12 @@
   "settings.preventSleep.title": {
     "defaultMessage": "Cegah Tidur"
   },
+  "settings.screenshot.hideWindow.description": {
+    "defaultMessage": "Sembunyikan jendela Crane sebelum menangkap, lalu pulihkan setelahnya"
+  },
+  "settings.screenshot.hideWindow.title": {
+    "defaultMessage": "Sembunyikan Crane saat menangkap"
+  },
   "settings.theme.description": {
     "defaultMessage": "Sesuaikan tampilan dan nuansa Crane"
   },
@@ -4771,6 +5311,33 @@
   },
   "skillsView.tryAgain": {
     "defaultMessage": "Coba Lagi"
+  },
+  "slashCommandDescription.clear": {
+    "defaultMessage": "Clear the conversation history"
+  },
+  "slashCommandDescription.compact": {
+    "defaultMessage": "Compact the conversation history"
+  },
+  "slashCommandDescription.doctor": {
+    "defaultMessage": "Check that your Goose setup is working"
+  },
+  "slashCommandDescription.goal": {
+    "defaultMessage": "Set a goal the agent must satisfy before finishing, or clear with /goal off"
+  },
+  "slashCommandDescription.grind": {
+    "defaultMessage": "Set a goal the agent pursues relentlessly until max_turns, or clear with /grind off"
+  },
+  "slashCommandDescription.prompt": {
+    "defaultMessage": "Execute a prompt or show its info with --info"
+  },
+  "slashCommandDescription.prompts": {
+    "defaultMessage": "List available prompts, optionally filtered by extension"
+  },
+  "slashCommandDescription.skills": {
+    "defaultMessage": "List installed skills and other available sources"
+  },
+  "slashCommandDescription.status": {
+    "defaultMessage": "Show session status: session ID, model, provider, mode, and token usage"
   },
   "spellcheckToggle.description": {
     "defaultMessage": "Periksa ejaan di input obrolan. Memerlukan mulai ulang agar berlaku."
@@ -4961,6 +5528,9 @@
   "switchModelModal.noModelsFound": {
     "defaultMessage": "No models found"
   },
+  "switchModelModal.otherGroup": {
+    "defaultMessage": "Lainnya"
+  },
   "switchModelModal.providerPlaceholder": {
     "defaultMessage": "Penyedia, ketik untuk mencari"
   },
@@ -5030,6 +5600,12 @@
   "switchModelModal.useOtherProvider": {
     "defaultMessage": "Gunakan penyedia lain"
   },
+  "systemNotification.autoCompacting": {
+    "defaultMessage": "Melebihi ambang pemadatan otomatis {threshold}k token. Melakukan pemadatan otomatis…"
+  },
+  "systemNotification.compactionComplete": {
+    "defaultMessage": "Pemadatan selesai"
+  },
   "telemetryConsentPrompt.description": {
     "defaultMessage": "Apakah Anda ingin membagikan data penggunaan anonim untuk membantu meningkatkan Crane? Kami tidak pernah mengumpulkan percakapan, kode, atau data pribadi Anda."
   },
@@ -5087,11 +5663,32 @@
   "thinkingContent.labelWithSeconds": {
     "defaultMessage": "Thought for {seconds}s"
   },
+  "titleBar.close": {
+    "defaultMessage": "Tutup"
+  },
+  "titleBar.maximizeRestore": {
+    "defaultMessage": "Perbesar atau pulihkan"
+  },
+  "titleBar.minimize": {
+    "defaultMessage": "Perkecil"
+  },
   "toasts.askCrane": {
     "defaultMessage": "Ask Crane"
   },
   "toasts.copyError": {
     "defaultMessage": "Copy error"
+  },
+  "todoPanel.active": {
+    "defaultMessage": "sedang berjalan"
+  },
+  "todoPanel.done": {
+    "defaultMessage": "selesai"
+  },
+  "todoPanel.pending": {
+    "defaultMessage": "tertunda"
+  },
+  "todoPanel.title": {
+    "defaultMessage": "Tugas"
   },
   "toolApprovalButtons.allowOnce": {
     "defaultMessage": "Izinkan Sekali"
@@ -5126,11 +5723,35 @@
   "toolCallStatusIndicator.toolStatus": {
     "defaultMessage": "Status alat: {status}"
   },
+  "toolCallWithResponse.actionEdit": {
+    "defaultMessage": "Edit"
+  },
+  "toolCallWithResponse.actionRead": {
+    "defaultMessage": "Baca"
+  },
+  "toolCallWithResponse.actionSearch": {
+    "defaultMessage": "Cari"
+  },
+  "toolCallWithResponse.actionShell": {
+    "defaultMessage": "Jalankan perintah"
+  },
+  "toolCallWithResponse.actionViewImage": {
+    "defaultMessage": "Lihat gambar"
+  },
+  "toolCallWithResponse.actionWrite": {
+    "defaultMessage": "Tulis"
+  },
   "toolCallWithResponse.activityCount": {
     "defaultMessage": "Aktivitas ({count})"
   },
+  "toolCallWithResponse.approvalRequired": {
+    "defaultMessage": "Persetujuan diperlukan"
+  },
   "toolCallWithResponse.code": {
     "defaultMessage": "Kode"
+  },
+  "toolCallWithResponse.fileFallback": {
+    "defaultMessage": "file"
   },
   "toolCallWithResponse.loadingSpinner": {
     "defaultMessage": "Pemutar pemuatan"
@@ -5152,6 +5773,9 @@
   },
   "toolConfirmation.allowToolCallWithName": {
     "defaultMessage": "Izinkan {toolName}?"
+  },
+  "toolConfirmation.approvalRequired": {
+    "defaultMessage": "Persetujuan diperlukan"
   },
   "toolConfirmation.gooseWouldLikeToCallWithName": {
     "defaultMessage": "Crane ingin memanggil {toolName}. Izinkan?"
@@ -5263,578 +5887,5 @@
   },
   "userMessage.removeImageFromEdit": {
     "defaultMessage": "Hapus gambar dari pesan"
-  },
-  "memoryEpisodes.add": {
-    "defaultMessage": "Add episode"
-  },
-  "memoryEpisodes.added": {
-    "defaultMessage": "Episode added"
-  },
-  "memoryEpisodes.confirmDelete": {
-    "defaultMessage": "Delete the episode \"{title}\"? This cannot be undone."
-  },
-  "memoryEpisodes.delete": {
-    "defaultMessage": "Delete episode"
-  },
-  "memoryEpisodes.deleted": {
-    "defaultMessage": "Episode deleted"
-  },
-  "memoryEpisodes.description": {
-    "defaultMessage": "Keep short notes about what was done so future sessions can recall it. Episodes stay in this scope."
-  },
-  "memoryEpisodes.empty": {
-    "defaultMessage": "No episodes recorded yet."
-  },
-  "memoryEpisodes.failed": {
-    "defaultMessage": "Failed to update episodes"
-  },
-  "memoryEpisodes.invalid": {
-    "defaultMessage": "Add a title and a summary first."
-  },
-  "memoryEpisodes.summaryPlaceholder": {
-    "defaultMessage": "One-line summary of the outcome"
-  },
-  "memoryEpisodes.tagsPlaceholder": {
-    "defaultMessage": "tags, comma separated"
-  },
-  "memoryEpisodes.title": {
-    "defaultMessage": "Recent work (episodes)"
-  },
-  "memoryEpisodes.titlePlaceholder": {
-    "defaultMessage": "What did you work on?"
-  },
-  "memorySettings.autoSaveDesc": {
-    "defaultMessage": "After each completed turn, update one compact episode for the session under “This project”."
-  },
-  "memorySettings.autoSaveEpisodes": {
-    "defaultMessage": "Auto-save session episodes"
-  },
-  "memorySettings.autoSaveFailed": {
-    "defaultMessage": "Failed to update the auto-save setting"
-  },
-  "goosehintsSection.scope": {
-    "defaultMessage": "Applies to {directory} — the working directory of the current session."
-  },
-  "sessionActionsHeader.recipeDraftAssistant": {
-    "defaultMessage": "Assistant"
-  },
-  "sessionActionsHeader.recipeDraftDescription": {
-    "defaultMessage": "Draft generated from session “{title}”. Review and edit before saving."
-  },
-  "sessionActionsHeader.recipeDraftEmpty": {
-    "defaultMessage": "There is no session content to turn into a recipe yet."
-  },
-  "sessionActionsHeader.recipeDraftIntro": {
-    "defaultMessage": "Generated from a Crane session. Review and edit these steps before running."
-  },
-  "sessionActionsHeader.recipeDraftUser": {
-    "defaultMessage": "User"
-  },
-  "sessionActionsHeader.saveAsRecipe": {
-    "defaultMessage": "Save session as recipe"
-  },
-  "baseChat.liveVoiceGreeting": {
-    "defaultMessage": "Halo! Ada yang bisa saya bantu?"
-  },
-  "globalHintsModal.agentsLabel": {
-    "defaultMessage": "AGENTS.md"
-  },
-  "globalHintsModal.close": {
-    "defaultMessage": "Tutup"
-  },
-  "globalHintsModal.confirmSwitchFile": {
-    "defaultMessage": "Anda memiliki perubahan yang belum disimpan. Tetap beralih?"
-  },
-  "globalHintsModal.dialogDescription": {
-    "defaultMessage": "Instruksi ini berlaku untuk setiap proyek dan sesi."
-  },
-  "globalHintsModal.dialogTitle": {
-    "defaultMessage": "Edit Instruksi Global"
-  },
-  "globalHintsModal.errorReading": {
-    "defaultMessage": "Error membaca {filePath}: {error}"
-  },
-  "globalHintsModal.failedToAccess": {
-    "defaultMessage": "Gagal mengakses instruksi global"
-  },
-  "globalHintsModal.failedToSave": {
-    "defaultMessage": "Gagal menyimpan instruksi global"
-  },
-  "globalHintsModal.fileCreating": {
-    "defaultMessage": "File baru akan dibuat di: {filePath}"
-  },
-  "globalHintsModal.fileFound": {
-    "defaultMessage": "File ditemukan di: {filePath}"
-  },
-  "globalHintsModal.helpText": {
-    "defaultMessage": "Perubahan berlaku pada sesi baru. Petunjuk global dibaca sebelum instruksi proyek."
-  },
-  "globalHintsModal.hintsLabel": {
-    "defaultMessage": "Petunjuk Global (.cranehints)"
-  },
-  "globalHintsModal.loading": {
-    "defaultMessage": "Memuat…"
-  },
-  "globalHintsModal.placeholderAgents": {
-    "defaultMessage": "Masukkan konten AGENTS.md di sini…"
-  },
-  "globalHintsModal.placeholderHints": {
-    "defaultMessage": "Masukkan petunjuk global di sini…"
-  },
-  "globalHintsModal.save": {
-    "defaultMessage": "Simpan"
-  },
-  "globalHintsModal.savedSuccessfully": {
-    "defaultMessage": "Berhasil disimpan"
-  },
-  "globalHintsModal.saving": {
-    "defaultMessage": "Menyimpan…"
-  },
-  "globalHintsSection.configureAgents": {
-    "defaultMessage": "Edit AGENTS.md"
-  },
-  "globalHintsSection.configureHints": {
-    "defaultMessage": "Edit Petunjuk Global"
-  },
-  "globalHintsSection.description": {
-    "defaultMessage": "Instruksi yang disimpan di sini berlaku untuk setiap proyek dan sesi."
-  },
-  "globalHintsSection.title": {
-    "defaultMessage": "Instruksi Global"
-  },
-  "gooseMessage.outputTokenLimitBeforeContent": {
-    "defaultMessage": "Respons mencapai batas token keluaran model sebelum mengembalikan konten."
-  },
-  "gooseMessage.outputTokenLimitIncomplete": {
-    "defaultMessage": "Respons mencapai batas token keluaran model dan mungkin tidak lengkap."
-  },
-  "markdownContent.compactionComplete": {
-    "defaultMessage": "Pemadatan selesai"
-  },
-  "markdownContent.engineCompactError": {
-    "defaultMessage": "Terjadi kesalahan ini saat memadatkan: {detail}"
-  },
-  "markdownContent.engineError": {
-    "defaultMessage": "Terjadi kesalahan ini: {detail} Silakan coba lagi jika Anda merasa ini kesalahan sementara atau dapat dipulihkan."
-  },
-  "sessionActionsHeader.mcpLabel": {
-    "defaultMessage": "MCP"
-  },
-  "sessionActionsHeader.noMcp": {
-    "defaultMessage": "Tidak ada server MCP yang diaktifkan"
-  },
-  "sessionActionsHeader.noPlugins": {
-    "defaultMessage": "Tidak ada plugin yang diaktifkan"
-  },
-  "sessionActionsHeader.pluginsLabel": {
-    "defaultMessage": "Plugin"
-  },
-  "systemNotification.autoCompacting": {
-    "defaultMessage": "Melebihi ambang pemadatan otomatis {threshold}k token. Melakukan pemadatan otomatis…"
-  },
-  "systemNotification.compactionComplete": {
-    "defaultMessage": "Pemadatan selesai"
-  },
-  "toolCallWithResponse.approvalRequired": {
-    "defaultMessage": "Persetujuan diperlukan"
-  },
-  "toolConfirmation.approvalRequired": {
-    "defaultMessage": "Persetujuan diperlukan"
-  },
-  "titleBar.minimize": {
-    "defaultMessage": "Perkecil"
-  },
-  "titleBar.maximizeRestore": {
-    "defaultMessage": "Perbesar atau pulihkan"
-  },
-  "titleBar.close": {
-    "defaultMessage": "Tutup"
-  },
-  "previewPanel.loading": {
-    "defaultMessage": "Memuat…"
-  },
-  "previewPanel.unsupported": {
-    "defaultMessage": "File ini tidak dapat dipratinjau di sini. Gunakan tombol di atas untuk membukanya di sistem."
-  },
-  "previewPanel.openInSystem": {
-    "defaultMessage": "Buka di sistem"
-  },
-  "previewPanel.closePreview": {
-    "defaultMessage": "Tutup pratinjau"
-  },
-  "modelSettingsPanel.autoPlaceholder": {
-    "defaultMessage": "Otomatis"
-  },
-  "modelSettingsPanel.unlimitedPlaceholder": {
-    "defaultMessage": "Tanpa batas"
-  },
-  "modelSettingsPanel.allPlaceholder": {
-    "defaultMessage": "Semua"
-  },
-  "modelSettingsPanel.randomPlaceholder": {
-    "defaultMessage": "Acak"
-  },
-  "switchModelModal.otherGroup": {
-    "defaultMessage": "Lainnya"
-  },
-  "importRecipeForm.copyExample": {
-    "defaultMessage": "Salin contoh"
-  },
-  "memorySettings.searchEmpty": {
-    "defaultMessage": "No matches."
-  },
-  "memorySettings.searchFailed": {
-    "defaultMessage": "Search failed"
-  },
-  "memorySettings.searchKindEpisode": {
-    "defaultMessage": "Recent work"
-  },
-  "memorySettings.searchKindMemory": {
-    "defaultMessage": "Memory"
-  },
-  "memorySettings.searchPlaceholder": {
-    "defaultMessage": "Search saved memories and recent work"
-  },
-  "memorySettings.searchTitle": {
-    "defaultMessage": "Search memories"
-  },
-  "memorySettings.auditContradiction": {
-    "defaultMessage": "Kemungkinan konflik: \"{first}\" vs \"{second}\"."
-  },
-  "memorySettings.auditContradictionNote": {
-    "defaultMessage": "Konflik hanya dilaporkan untuk klaim yang jelas bertentangan; kata-kata yang ambigu tidak ditebak."
-  },
-  "memorySettings.auditDuplicateEpisode": {
-    "defaultMessage": "{count} identical episodes found for \"{title}\"."
-  },
-  "memorySettings.auditDuplicateMemory": {
-    "defaultMessage": "{count} identical memories found in {categories}."
-  },
-  "memorySettings.auditEmpty": {
-    "defaultMessage": "No obvious issues found."
-  },
-  "memorySettings.auditEmptyCategory": {
-    "defaultMessage": "Category \"{category}\" is empty."
-  },
-  "memorySettings.auditExpiryDays": {
-    "defaultMessage": "Kedaluwarsa setelah (hari)"
-  },
-  "memorySettings.auditFailed": {
-    "defaultMessage": "Memory check failed"
-  },
-  "memorySettings.auditNote": {
-    "defaultMessage": "Kedaluwarsa memakai waktu pertama terlihat dari file sidecar; file memori goose tidak diubah."
-  },
-  "memorySettings.auditRun": {
-    "defaultMessage": "Run check"
-  },
-  "memorySettings.auditShortEntry": {
-    "defaultMessage": "Category \"{category}\" has {count} very short entries."
-  },
-  "memorySettings.auditStaleMemory": {
-    "defaultMessage": "Kategori \"{category}\" memiliki {count} entri yang lebih lama dari {days} hari."
-  },
-  "memorySettings.auditTitle": {
-    "defaultMessage": "Memory check"
-  },
-  "permissionModal.defaultPermission": {
-    "defaultMessage": "Default (mengikuti mode)"
-  },
-  "modeSelectionItem.configurePermissions": {
-    "defaultMessage": "Konfigurasikan izin"
-  },
-  "scheduleModal.autoModeHint": {
-    "defaultMessage": "Proses terjadwal selalu berjalan otomatis; permintaan persetujuan dilewati."
-  },
-  "contextXray.autoCompactAt": {
-    "defaultMessage": "Pemadatan otomatis pada {tokens} token"
-  },
-  "contextXray.beforeAutoCompact": {
-    "defaultMessage": "{tokens} token sebelum pemadatan otomatis"
-  },
-  "contextXray.remaining": {
-    "defaultMessage": "Tersisa"
-  },
-  "contextXray.remainingValue": {
-    "defaultMessage": "{tokens} token · {percent} dari jendela"
-  },
-  "memorySettings.cancelEntryEdit": {
-    "defaultMessage": "Cancel"
-  },
-  "memorySettings.confirmDeleteEntry": {
-    "defaultMessage": "Delete this memory?"
-  },
-  "memorySettings.deleteEntry": {
-    "defaultMessage": "Delete entry"
-  },
-  "memorySettings.editEntry": {
-    "defaultMessage": "Edit"
-  },
-  "memorySettings.entryContent": {
-    "defaultMessage": "Memory text"
-  },
-  "memorySettings.entryContentRequired": {
-    "defaultMessage": "A memory needs some text before it can be saved."
-  },
-  "memorySettings.entryDeleted": {
-    "defaultMessage": "Memory deleted"
-  },
-  "memorySettings.entrySaveFailed": {
-    "defaultMessage": "Could not update this memory"
-  },
-  "memorySettings.entryTags": {
-    "defaultMessage": "Tags"
-  },
-  "memorySettings.entryTagsPlaceholder": {
-    "defaultMessage": "Space or comma separated"
-  },
-  "memorySettings.entryUpdated": {
-    "defaultMessage": "Memory updated"
-  },
-  "memorySettings.saveEntryEdit": {
-    "defaultMessage": "Save"
-  },
-  "memorySettings.openCategory": {
-    "defaultMessage": "Open this category"
-  },
-  "memorySettings.exportAll": {
-    "defaultMessage": "Export all memories"
-  },
-  "memorySettings.exportAllFailed": {
-    "defaultMessage": "Could not export memories"
-  },
-  "memoryEpisodes.edit": {
-    "defaultMessage": "Edit episode"
-  },
-  "memoryEpisodes.saveEdit": {
-    "defaultMessage": "Save"
-  },
-  "memoryEpisodes.cancelEdit": {
-    "defaultMessage": "Cancel"
-  },
-  "memoryEpisodes.updated": {
-    "defaultMessage": "Episode updated"
-  },
-  "memorySettings.memoryDisabledNotice": {
-    "defaultMessage": "The memory extension is off, so the engine will not read or write these memories."
-  },
-  "memorySettings.addEntry": {
-    "defaultMessage": "Add memory"
-  },
-  "memorySettings.newEntryContent": {
-    "defaultMessage": "What should Crane remember?"
-  },
-  "memorySettings.entryAdded": {
-    "defaultMessage": "Memory added"
-  },
-  "modeSection.noSandboxWarning": {
-    "defaultMessage": "Crane menjalankan alat dengan izin pengguna Anda dan tidak memiliki sandbox tingkat OS. Tinjau perintah sebelum menyetujuinya."
-  },
-  "memorySettings.importAll": {
-    "defaultMessage": "Impor memori"
-  },
-  "memorySettings.importFailed": {
-    "defaultMessage": "Impor gagal: file bukan cadangan memori Crane yang valid."
-  },
-  "memorySettings.imported": {
-    "defaultMessage": "Impor memori selesai"
-  },
-  "settings.screenshot.hideWindow.title": {
-    "defaultMessage": "Sembunyikan Crane saat menangkap"
-  },
-  "settings.screenshot.hideWindow.description": {
-    "defaultMessage": "Sembunyikan jendela Crane sebelum menangkap, lalu pulihkan setelahnya"
-  },
-  "extensionList.builtinDescription.memory": {
-    "defaultMessage": "Ajari Crane preferensi Anda seiring waktu."
-  },
-  "extensionList.builtinDescription.chatrecall": {
-    "defaultMessage": "Cari percakapan sebelumnya untuk mengingat pekerjaan terdahulu."
-  },
-  "sessionActionsHeader.cacheHitRate": {
-    "defaultMessage": "Rasio cache hit"
-  },
-  "toolCallWithResponse.actionShell": {
-    "defaultMessage": "Jalankan perintah"
-  },
-  "toolCallWithResponse.actionEdit": {
-    "defaultMessage": "Edit"
-  },
-  "toolCallWithResponse.actionWrite": {
-    "defaultMessage": "Tulis"
-  },
-  "toolCallWithResponse.actionRead": {
-    "defaultMessage": "Baca"
-  },
-  "toolCallWithResponse.actionSearch": {
-    "defaultMessage": "Cari"
-  },
-  "toolCallWithResponse.actionViewImage": {
-    "defaultMessage": "Lihat gambar"
-  },
-  "toolCallWithResponse.fileFallback": {
-    "defaultMessage": "file"
-  },
-  "todoPanel.title": {
-    "defaultMessage": "Tugas"
-  },
-  "todoPanel.done": {
-    "defaultMessage": "selesai"
-  },
-  "todoPanel.active": {
-    "defaultMessage": "sedang berjalan"
-  },
-  "todoPanel.pending": {
-    "defaultMessage": "tertunda"
-  },
-  "modulesView.githubPlaceholder": {
-    "defaultMessage": "owner/repo"
-  },
-  "modulesView.urlPlaceholder": {
-    "defaultMessage": "https://…/module.zip"
-  },
-  "modulesView.zipPlaceholder": {
-    "defaultMessage": "C:\\path\\to\\module.zip"
-  },
-  "modulesView.localPlaceholder": {
-    "defaultMessage": "C:\\path\\to\\module"
-  },
-  "modulesView.assetPlaceholder": {
-    "defaultMessage": "Aset rilis, mis. *windows*.zip"
-  },
-  "modulesView.openFolder": {
-    "defaultMessage": "Buka folder"
-  },
-  "modulesView.bridgeMissing": {
-    "defaultMessage": "Jembatan modul tidak ada. Jalankan `pnpm --dir apps/desktop run modules:build`, lalu mulai ulang Crane. Diharapkan: {path}"
-  },
-  "modulesView.cliMissing": {
-    "defaultMessage": "CLI modul tidak ada, sehingga pemasangan dan pengaktifan akan gagal. Jalankan `pnpm --dir apps/desktop run modules:build` dan mulai ulang Crane. Diharapkan: {path}"
-  },
-  "audioRecorder.dictationNotEnabled": {
-    "defaultMessage": "Diksuara suara tidak diaktifkan"
-  },
-  "fileDrop.getFilePathFailed": {
-    "defaultMessage": "Gagal mendapatkan jalur file"
-  },
-  "chat.editMessage.failed": {
-    "defaultMessage": "Gagal mengedit pesan"
-  },
-  "permissionRulesModal.retry": {
-    "defaultMessage": "Coba lagi"
-  },
-  "chat.sendMessage.failed": {
-    "defaultMessage": "Gagal mengirim pesan"
-  },
-  "fileDrop.loadImageFailed": {
-    "defaultMessage": "Gagal memuat gambar"
-  },
-  "fileDrop.compressImageFailed": {
-    "defaultMessage": "Gagal mengompresi gambar"
-  },
-  "permissionRulesModal.loadError": {
-    "defaultMessage": "Gagal memuat ekstensi."
-  },
-  "providerDescription.atomicChat": {
-    "defaultMessage": "Run local models through Atomic Chat’s OpenAI-compatible server."
-  },
-  "providerDescription.claudeCode": {
-    "defaultMessage": "Requires the claude CLI. Does not support MCP; use claude-acp if you need extensions."
-  },
-  "providerDescription.cursorAgent": {
-    "defaultMessage": "Call models through the cursor-agent CLI."
-  },
-  "providerDescription.deepseek": {
-    "defaultMessage": "DeepSeek chat and reasoning models."
-  },
-  "providerDescription.geminiCli": {
-    "defaultMessage": "Requires the gemini CLI. Prefer the Google or Vertex AI provider when possible."
-  },
-  "providerDescription.google": {
-    "defaultMessage": "Gemini models from Google AI."
-  },
-  "providerDescription.groq": {
-    "defaultMessage": "Fast inference on Groq hardware."
-  },
-  "providerDescription.lemonade": {
-    "defaultMessage": "Run local models with the Lemonade server."
-  },
-  "providerDescription.llamaSwap": {
-    "defaultMessage": "Local proxy that hot-swaps llama.cpp and other inference backends behind an OpenAI-compatible API."
-  },
-  "providerDescription.llmman": {
-    "defaultMessage": "Pull and run local models as OCI artifacts from any container registry with llmman."
-  },
-  "providerDescription.lmStudio": {
-    "defaultMessage": "Run local models with LM Studio."
-  },
-  "providerDescription.mistral": {
-    "defaultMessage": "Frontier models from Mistral AI."
-  },
-  "providerDescription.ollamaCloud": {
-    "defaultMessage": "Access hosted models on ollama.com through an OpenAI-compatible API."
-  },
-  "providerDescription.opencodeGo": {
-    "defaultMessage": "OpenCode Go models through an OpenAI-compatible API."
-  },
-  "providerDescription.opencodeZen": {
-    "defaultMessage": "Curated, benchmarked models through the OpenCode Zen gateway."
-  },
-  "providerDescription.genericAcp": {
-    "defaultMessage": "A local or subscription-backed model service connected through ACP."
-  },
-  "providerDescription.genericCompatible": {
-    "defaultMessage": "A model service available through an OpenAI-compatible API."
-  },
-  "slashCommandDescription.clear": {
-    "defaultMessage": "Clear the conversation history"
-  },
-  "slashCommandDescription.compact": {
-    "defaultMessage": "Compact the conversation history"
-  },
-  "slashCommandDescription.doctor": {
-    "defaultMessage": "Check that your Goose setup is working"
-  },
-  "slashCommandDescription.goal": {
-    "defaultMessage": "Set a goal the agent must satisfy before finishing, or clear with /goal off"
-  },
-  "slashCommandDescription.grind": {
-    "defaultMessage": "Set a goal the agent pursues relentlessly until max_turns, or clear with /grind off"
-  },
-  "slashCommandDescription.prompt": {
-    "defaultMessage": "Execute a prompt or show its info with --info"
-  },
-  "slashCommandDescription.prompts": {
-    "defaultMessage": "List available prompts, optionally filtered by extension"
-  },
-  "slashCommandDescription.skills": {
-    "defaultMessage": "List installed skills and other available sources"
-  },
-  "slashCommandDescription.status": {
-    "defaultMessage": "Show session status: session ID, model, provider, mode, and token usage"
-  },
-  "previewPanel.collapse": {
-    "defaultMessage": "Collapse preview"
-  },
-  "previewPanel.empty": {
-    "defaultMessage": "Open a file from chat to preview it here."
-  },
-  "previewPanel.expand": {
-    "defaultMessage": "Expand preview"
-  },
-  "previewPanel.preview": {
-    "defaultMessage": "Preview"
-  },
-  "previewPanel.refresh": {
-    "defaultMessage": "Refresh"
-  },
-  "sessionActionsHeader.togglePreview": {
-    "defaultMessage": "Toggle preview panel"
-  },
-  "navigationPanel.collapseSidebar": {
-    "defaultMessage": "Collapse sidebar"
-  },
-  "navigationPanel.expandSidebar": {
-    "defaultMessage": "Expand sidebar"
   }
 }

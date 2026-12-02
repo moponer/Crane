@@ -82,6 +82,9 @@
   "appsView.title": {
     "defaultMessage": "應用程式"
   },
+  "audioRecorder.dictationNotEnabled": {
+    "defaultMessage": "語音輸入未啟用"
+  },
   "authSettings.activeProviderWarning": {
     "defaultMessage": "這是目前使用中的供應商。在您設定其他憑證之前，新的請求可能會失敗。"
   },
@@ -160,6 +163,9 @@
   "baseChat.goHome": {
     "defaultMessage": "回到首頁"
   },
+  "baseChat.liveVoiceGreeting": {
+    "defaultMessage": "你好！有什麼可以幫你的？"
+  },
   "baseChat.reconnecting": {
     "defaultMessage": "連線已中斷。正在重新連線…"
   },
@@ -199,11 +205,17 @@
   "cardButtons.launch": {
     "defaultMessage": "啟動"
   },
+  "chat.editMessage.failed": {
+    "defaultMessage": "編輯訊息失敗"
+  },
   "chat.notification.taskComplete.body": {
     "defaultMessage": "按一下這裡讓 Crane 重新回到焦點。"
   },
   "chat.notification.taskComplete.title": {
     "defaultMessage": "Crane 已完成工作。"
+  },
+  "chat.sendMessage.failed": {
+    "defaultMessage": "傳送訊息失敗"
   },
   "chatInput.attachFile": {
     "defaultMessage": "上傳檔案"
@@ -352,8 +364,14 @@
   "contextWindowIndicator.open": {
     "defaultMessage": "已使用 {used} / {limit} 個 token。查看上下文視窗內容"
   },
+  "contextXray.autoCompactAt": {
+    "defaultMessage": "{tokens} 個詞元時自動壓縮"
+  },
   "contextXray.autoCompactionPending": {
     "defaultMessage": "已超過自動壓縮閾值：在送出下一個請求之前會先壓縮對話。"
+  },
+  "contextXray.beforeAutoCompact": {
+    "defaultMessage": "距離自動壓縮還有 {tokens} 個詞元"
   },
   "contextXray.category.additionalInstructions": {
     "defaultMessage": "指令與提示"
@@ -393,6 +411,12 @@
   },
   "contextXray.refresh": {
     "defaultMessage": "重新整理"
+  },
+  "contextXray.remaining": {
+    "defaultMessage": "剩餘"
+  },
+  "contextXray.remainingValue": {
+    "defaultMessage": "{tokens} 個詞元 · 佔視窗的 {percent}"
   },
   "contextXray.retry": {
     "defaultMessage": "重試"
@@ -1177,6 +1201,51 @@
   "extensionList.builtInExtension": {
     "defaultMessage": "內建擴充功能"
   },
+  "extensionList.builtinDescription.analyze": {
+    "defaultMessage": "用 tree-sitter 分析程式碼結構：目錄概覽、檔案詳情、符號呼叫圖"
+  },
+  "extensionList.builtinDescription.apps": {
+    "defaultMessage": "透過聊天建立和管理自訂 Crane 應用程式。應用程式由 HTML/CSS/JavaScript 編寫，在沙箱視窗中執行。"
+  },
+  "extensionList.builtinDescription.autovisualiser": {
+    "defaultMessage": "自動為你的資料產生視覺化介面。"
+  },
+  "extensionList.builtinDescription.chatrecall": {
+    "defaultMessage": "搜尋過往對話，回顧之前的工作。"
+  },
+  "extensionList.builtinDescription.code_execution": {
+    "defaultMessage": "Crane 透過程式碼執行來呼叫擴充功能，節省 token"
+  },
+  "extensionList.builtinDescription.computercontroller": {
+    "defaultMessage": "通用電腦控制工具，無需開發背景即可使用。"
+  },
+  "extensionList.builtinDescription.developer": {
+    "defaultMessage": "讀寫檔案並執行 shell 指令"
+  },
+  "extensionList.builtinDescription.extensionmanager": {
+    "defaultMessage": "擴充功能管理工具：探索、啟用和停用擴充功能"
+  },
+  "extensionList.builtinDescription.memory": {
+    "defaultMessage": "在日常使用中教會 Crane 你的偏好。"
+  },
+  "extensionList.builtinDescription.scheduler": {
+    "defaultMessage": "建立和管理定時執行的排程任務"
+  },
+  "extensionList.builtinDescription.summarize": {
+    "defaultMessage": "一次呼叫即可載入檔案/目錄並取得 LLM 摘要"
+  },
+  "extensionList.builtinDescription.summon": {
+    "defaultMessage": "載入知識庫並向子代理委派任務"
+  },
+  "extensionList.builtinDescription.todo": {
+    "defaultMessage": "為 Crane 啟用任務清單，隨時掌握它正在做什麼"
+  },
+  "extensionList.builtinDescription.tom": {
+    "defaultMessage": "透過 GOOSE_MOIM_MESSAGE_TEXT 和 GOOSE_MOIM_MESSAGE_FILE 環境變數在每一輪注入自訂上下文"
+  },
+  "extensionList.builtinDescription.tutorial": {
+    "defaultMessage": "存取互動式教學和指南"
+  },
   "extensionList.defaultExtensions": {
     "defaultMessage": "預設擴充功能（{count}）"
   },
@@ -1309,6 +1378,15 @@
   "externalBackendSection.workingDirPlaceholder": {
     "defaultMessage": "/home/crane/workspace"
   },
+  "fileDrop.compressImageFailed": {
+    "defaultMessage": "壓縮圖片失敗"
+  },
+  "fileDrop.getFilePathFailed": {
+    "defaultMessage": "取得檔案路徑失敗"
+  },
+  "fileDrop.loadImageFailed": {
+    "defaultMessage": "載入圖片失敗"
+  },
   "fileDrop.remoteAttachmentUnsupported": {
     "defaultMessage": "連線到外部後端時只能附加圖片"
   },
@@ -1335,6 +1413,78 @@
   },
   "gitBranchIndicator.uncommittedChanges": {
     "defaultMessage": "你可能有尚未提交的變更。"
+  },
+  "globalHintsModal.agentsLabel": {
+    "defaultMessage": "AGENTS.md"
+  },
+  "globalHintsModal.close": {
+    "defaultMessage": "關閉"
+  },
+  "globalHintsModal.confirmSwitchFile": {
+    "defaultMessage": "你有未儲存的變更。仍要切換嗎？"
+  },
+  "globalHintsModal.dialogDescription": {
+    "defaultMessage": "這些指令適用於所有專案和工作階段。"
+  },
+  "globalHintsModal.dialogTitle": {
+    "defaultMessage": "編輯全域指令"
+  },
+  "globalHintsModal.errorReading": {
+    "defaultMessage": "讀取 {filePath} 時發生錯誤：{error}"
+  },
+  "globalHintsModal.failedToAccess": {
+    "defaultMessage": "無法存取全域指令"
+  },
+  "globalHintsModal.failedToSave": {
+    "defaultMessage": "儲存全域指令失敗"
+  },
+  "globalHintsModal.fileCreating": {
+    "defaultMessage": "將在以下位置建立新檔案：{filePath}"
+  },
+  "globalHintsModal.fileFound": {
+    "defaultMessage": "已找到檔案：{filePath}"
+  },
+  "globalHintsModal.helpText": {
+    "defaultMessage": "變更將在新工作階段中生效。全域提示會先於專案指令讀取。"
+  },
+  "globalHintsModal.hintsLabel": {
+    "defaultMessage": "全域提示（.cranehints）"
+  },
+  "globalHintsModal.loading": {
+    "defaultMessage": "載入中…"
+  },
+  "globalHintsModal.placeholderAgents": {
+    "defaultMessage": "在此輸入 AGENTS.md 內容…"
+  },
+  "globalHintsModal.placeholderHints": {
+    "defaultMessage": "在此輸入全域提示…"
+  },
+  "globalHintsModal.save": {
+    "defaultMessage": "儲存"
+  },
+  "globalHintsModal.savedSuccessfully": {
+    "defaultMessage": "儲存成功"
+  },
+  "globalHintsModal.saving": {
+    "defaultMessage": "儲存中…"
+  },
+  "globalHintsSection.configureAgents": {
+    "defaultMessage": "編輯 AGENTS.md"
+  },
+  "globalHintsSection.configureHints": {
+    "defaultMessage": "編輯全域提示"
+  },
+  "globalHintsSection.description": {
+    "defaultMessage": "在此儲存的全域指令適用於所有專案和工作階段。"
+  },
+  "globalHintsSection.title": {
+    "defaultMessage": "全域指令"
+  },
+  "gooseMessage.outputTokenLimitBeforeContent": {
+    "defaultMessage": "模型輸出達到上限，未能回傳內容。"
+  },
+  "gooseMessage.outputTokenLimitIncomplete": {
+    "defaultMessage": "模型輸出達到上限，回覆可能不完整。"
   },
   "goosehintsModal.close": {
     "defaultMessage": "關閉"
@@ -1392,6 +1542,9 @@
   },
   "goosehintsSection.description": {
     "defaultMessage": "設定專案的 .cranehints 檔案，為 Crane 提供額外上下文"
+  },
+  "goosehintsSection.scope": {
+    "defaultMessage": "作用域為 {directory}，即目前工作階段使用的工作目錄。"
   },
   "goosehintsSection.title": {
     "defaultMessage": "專案提示（.cranehints）"
@@ -1533,6 +1686,9 @@
   },
   "importRecipeForm.cancel": {
     "defaultMessage": "取消"
+  },
+  "importRecipeForm.copyExample": {
+    "defaultMessage": "複製範例"
   },
   "importRecipeForm.deeplinkHint": {
     "defaultMessage": "貼上以「Crane://recipe?config=」開頭的食譜深層連結"
@@ -1822,11 +1978,17 @@
   "liveVoice.connecting": {
     "defaultMessage": "Connecting Live voice"
   },
+  "liveVoice.disabled": {
+    "defaultMessage": "即時語音已停用"
+  },
   "liveVoice.emptyComposerRequired": {
     "defaultMessage": "Clear the message and attachments to use Live voice"
   },
   "liveVoice.error": {
     "defaultMessage": "Live voice failed. Try again"
+  },
+  "liveVoice.invalidEndpoint": {
+    "defaultMessage": "即時語音端點無效"
   },
   "liveVoice.live": {
     "defaultMessage": "Stop Live voice"
@@ -1834,8 +1996,14 @@
   "liveVoice.mute": {
     "defaultMessage": "Mute microphone"
   },
+  "liveVoice.requiresAutoMode": {
+    "defaultMessage": "即時語音需要自主模式（Autonomous）"
+  },
   "liveVoice.returnToActive": {
     "defaultMessage": "Return to active Live voice"
+  },
+  "liveVoice.sessionBusy": {
+    "defaultMessage": "此工作階段忙碌中，無法使用即時語音"
   },
   "liveVoice.stopping": {
     "defaultMessage": "Stopping Live voice"
@@ -2014,8 +2182,17 @@
   "localModelPicker.useModel": {
     "defaultMessage": "使用 {modelId}"
   },
+  "markdownContent.compactionComplete": {
+    "defaultMessage": "壓縮完成"
+  },
   "markdownContent.copyCode": {
     "defaultMessage": "複製程式碼"
+  },
+  "markdownContent.engineCompactError": {
+    "defaultMessage": "嘗試壓縮上下文時出錯：{detail}"
+  },
+  "markdownContent.engineError": {
+    "defaultMessage": "遇到錯誤：{detail}\n\n如果是暫時或可復原的錯誤，請重試。"
   },
   "markdownContent.failedToOpenLink": {
     "defaultMessage": "開啟連結失敗"
@@ -2059,8 +2236,113 @@
   "mcpAppRenderer.resizePipWindow": {
     "defaultMessage": "調整子母畫面視窗大小"
   },
+  "memoryEpisodes.add": {
+    "defaultMessage": "新增情景記憶"
+  },
+  "memoryEpisodes.added": {
+    "defaultMessage": "情景記憶已新增"
+  },
+  "memoryEpisodes.cancelEdit": {
+    "defaultMessage": "取消"
+  },
+  "memoryEpisodes.confirmDelete": {
+    "defaultMessage": "刪除情景記憶「{title}」？此操作無法復原。"
+  },
+  "memoryEpisodes.delete": {
+    "defaultMessage": "刪除情景記憶"
+  },
+  "memoryEpisodes.deleted": {
+    "defaultMessage": "情景記憶已刪除"
+  },
+  "memoryEpisodes.description": {
+    "defaultMessage": "記錄做過的事的簡短筆記，供後續工作階段回憶。情景記憶僅保存在目前作用域。"
+  },
+  "memoryEpisodes.edit": {
+    "defaultMessage": "編輯情景記憶"
+  },
+  "memoryEpisodes.empty": {
+    "defaultMessage": "還沒有情景記憶。"
+  },
+  "memoryEpisodes.failed": {
+    "defaultMessage": "更新情景記憶失敗"
+  },
+  "memoryEpisodes.invalid": {
+    "defaultMessage": "請先填寫標題與摘要。"
+  },
+  "memoryEpisodes.saveEdit": {
+    "defaultMessage": "儲存"
+  },
+  "memoryEpisodes.summaryPlaceholder": {
+    "defaultMessage": "用一句話概括結果"
+  },
+  "memoryEpisodes.tagsPlaceholder": {
+    "defaultMessage": "標籤，以逗號分隔"
+  },
+  "memoryEpisodes.title": {
+    "defaultMessage": "近期工作（情景記憶）"
+  },
+  "memoryEpisodes.titlePlaceholder": {
+    "defaultMessage": "你做了什麼？"
+  },
+  "memoryEpisodes.updated": {
+    "defaultMessage": "情景記憶已更新"
+  },
   "memorySettings.add": {
     "defaultMessage": "新增"
+  },
+  "memorySettings.addEntry": {
+    "defaultMessage": "新增記憶"
+  },
+  "memorySettings.auditContradiction": {
+    "defaultMessage": "可能存在衝突：「{first}」與「{second}」。"
+  },
+  "memorySettings.auditContradictionNote": {
+    "defaultMessage": "僅在明確對立的說法之間回報衝突；不會猜測含糊的表述。"
+  },
+  "memorySettings.auditDuplicateEpisode": {
+    "defaultMessage": "發現 {count} 筆與「{title}」重複的情景記憶。"
+  },
+  "memorySettings.auditDuplicateMemory": {
+    "defaultMessage": "在 {categories} 中發現 {count} 筆重複記憶。"
+  },
+  "memorySettings.auditEmpty": {
+    "defaultMessage": "沒有發現明顯問題。"
+  },
+  "memorySettings.auditEmptyCategory": {
+    "defaultMessage": "分類「{category}」為空。"
+  },
+  "memorySettings.auditExpiryDays": {
+    "defaultMessage": "過期天數"
+  },
+  "memorySettings.auditFailed": {
+    "defaultMessage": "記憶體檢查失敗"
+  },
+  "memorySettings.auditNote": {
+    "defaultMessage": "過期以首次記錄時間判斷，資料保存在旁路檔案中，不會修改 goose 記憶檔案。"
+  },
+  "memorySettings.auditRun": {
+    "defaultMessage": "執行體檢"
+  },
+  "memorySettings.auditShortEntry": {
+    "defaultMessage": "分類「{category}」有 {count} 筆過短的記憶。"
+  },
+  "memorySettings.auditStaleMemory": {
+    "defaultMessage": "分類「{category}」中有 {count} 筆記錄超過 {days} 天。"
+  },
+  "memorySettings.auditTitle": {
+    "defaultMessage": "記憶體檢查"
+  },
+  "memorySettings.autoSaveDesc": {
+    "defaultMessage": "每輪完成後，在「此專案」作用域下更新一筆該工作階段的緊湊情景記憶。"
+  },
+  "memorySettings.autoSaveEpisodes": {
+    "defaultMessage": "自動儲存工作階段情景記憶"
+  },
+  "memorySettings.autoSaveFailed": {
+    "defaultMessage": "更新自動儲存設定失敗"
+  },
+  "memorySettings.cancelEntryEdit": {
+    "defaultMessage": "取消"
   },
   "memorySettings.capabilities": {
     "defaultMessage": "記憶能力"
@@ -2071,8 +2353,14 @@
   "memorySettings.confirmDelete": {
     "defaultMessage": "刪除「{name}」記憶分類？此操作無法復原。"
   },
+  "memorySettings.confirmDeleteEntry": {
+    "defaultMessage": "刪除這條記憶？"
+  },
   "memorySettings.delete": {
     "defaultMessage": "刪除"
+  },
+  "memorySettings.deleteEntry": {
+    "defaultMessage": "刪除條目"
   },
   "memorySettings.deleted": {
     "defaultMessage": "記憶分類已刪除"
@@ -2080,11 +2368,44 @@
   "memorySettings.description": {
     "defaultMessage": "檢視和編輯 Crane 記住的內容。全域記憶在所有地方生效；本機記憶僅對目前的專案生效。"
   },
+  "memorySettings.editEntry": {
+    "defaultMessage": "編輯"
+  },
   "memorySettings.entries": {
     "defaultMessage": "{count} 筆"
   },
+  "memorySettings.entryAdded": {
+    "defaultMessage": "記憶已新增"
+  },
+  "memorySettings.entryContent": {
+    "defaultMessage": "記憶內容"
+  },
+  "memorySettings.entryContentRequired": {
+    "defaultMessage": "記憶需要先填寫內容才能儲存。"
+  },
+  "memorySettings.entryDeleted": {
+    "defaultMessage": "記憶已刪除"
+  },
+  "memorySettings.entrySaveFailed": {
+    "defaultMessage": "無法更新這條記憶"
+  },
+  "memorySettings.entryTags": {
+    "defaultMessage": "標籤"
+  },
+  "memorySettings.entryTagsPlaceholder": {
+    "defaultMessage": "用空格或逗號分隔"
+  },
+  "memorySettings.entryUpdated": {
+    "defaultMessage": "記憶已更新"
+  },
   "memorySettings.export": {
     "defaultMessage": "匯出"
+  },
+  "memorySettings.exportAll": {
+    "defaultMessage": "匯出全部記憶"
+  },
+  "memorySettings.exportAllFailed": {
+    "defaultMessage": "無法匯出記憶"
   },
   "memorySettings.exportFailed": {
     "defaultMessage": "匯出失敗"
@@ -2095,11 +2416,23 @@
   "memorySettings.extensionToggled": {
     "defaultMessage": "設定已更新，將在新的工作階段中生效。"
   },
+  "memorySettings.importAll": {
+    "defaultMessage": "匯入記憶"
+  },
+  "memorySettings.importFailed": {
+    "defaultMessage": "匯入失敗：檔案不是有效的 Crane 記憶備份。"
+  },
+  "memorySettings.imported": {
+    "defaultMessage": "記憶匯入完成"
+  },
   "memorySettings.invalidCategory": {
     "defaultMessage": "分類只能是簡單名稱（字母、數字、點、連字號）。"
   },
   "memorySettings.loadFailed": {
     "defaultMessage": "載入記憶失敗"
+  },
+  "memorySettings.memoryDisabledNotice": {
+    "defaultMessage": "記憶擴充功能目前關閉，引擎不會讀取或寫入這些記憶。"
   },
   "memorySettings.memoryExtension": {
     "defaultMessage": "記住偏好"
@@ -2110,8 +2443,14 @@
   "memorySettings.newCategory": {
     "defaultMessage": "新增分類"
   },
+  "memorySettings.newEntryContent": {
+    "defaultMessage": "想讓 Crane 記住什麼？"
+  },
   "memorySettings.noMemories": {
     "defaultMessage": "暫時沒有記憶。Crane 會在你教它你的偏好時逐步建立。"
+  },
+  "memorySettings.openCategory": {
+    "defaultMessage": "開啟該分類"
   },
   "memorySettings.raw": {
     "defaultMessage": "原始檔"
@@ -2131,6 +2470,9 @@
   "memorySettings.save": {
     "defaultMessage": "儲存"
   },
+  "memorySettings.saveEntryEdit": {
+    "defaultMessage": "儲存"
+  },
   "memorySettings.saved": {
     "defaultMessage": "記憶已儲存"
   },
@@ -2139,6 +2481,24 @@
   },
   "memorySettings.scopeLocal": {
     "defaultMessage": "目前專案"
+  },
+  "memorySettings.searchEmpty": {
+    "defaultMessage": "沒有符合的結果。"
+  },
+  "memorySettings.searchFailed": {
+    "defaultMessage": "搜尋失敗"
+  },
+  "memorySettings.searchKindEpisode": {
+    "defaultMessage": "近期工作"
+  },
+  "memorySettings.searchKindMemory": {
+    "defaultMessage": "記憶"
+  },
+  "memorySettings.searchPlaceholder": {
+    "defaultMessage": "搜尋已儲存的記憶與近期工作"
+  },
+  "memorySettings.searchTitle": {
+    "defaultMessage": "搜尋記憶"
   },
   "memorySettings.selectCategory": {
     "defaultMessage": "選擇一個分類以查看其中的條目。"
@@ -2317,11 +2677,17 @@
   "microphoneSelector.test": {
     "defaultMessage": "測試"
   },
+  "modeSection.noSandboxWarning": {
+    "defaultMessage": "Crane 以目前使用者權限執行工具，沒有作業系統層級的沙箱。核准前請先檢查指令。"
+  },
   "modeSelectionItem.autonomousDescription": {
     "defaultMessage": "完整的檔案修改能力，可自由編輯、建立與刪除檔案。"
   },
   "modeSelectionItem.autonomousLabel": {
     "defaultMessage": "自主"
+  },
+  "modeSelectionItem.configurePermissions": {
+    "defaultMessage": "設定權限"
   },
   "modeSelectionItem.manualDescription": {
     "defaultMessage": "所有工具、擴充功能與檔案修改都需要人工核准"
@@ -2352,6 +2718,12 @@
   },
   "modelAndProviderContext.unknownProviderTitle": {
     "defaultMessage": "供應商名稱查詢"
+  },
+  "modelSettingsPanel.allPlaceholder": {
+    "defaultMessage": "全部"
+  },
+  "modelSettingsPanel.autoPlaceholder": {
+    "defaultMessage": "自動"
   },
   "modelSettingsPanel.batchSize": {
     "defaultMessage": "批次大小"
@@ -2443,6 +2815,9 @@
   "modelSettingsPanel.presencePenaltyDescription": {
     "defaultMessage": "0.0 = 關閉"
   },
+  "modelSettingsPanel.randomPlaceholder": {
+    "defaultMessage": "隨機"
+  },
   "modelSettingsPanel.repeatPenalty": {
     "defaultMessage": "重複懲罰"
   },
@@ -2506,6 +2881,9 @@
   "modelSettingsPanel.topP": {
     "defaultMessage": "Top P"
   },
+  "modelSettingsPanel.unlimitedPlaceholder": {
+    "defaultMessage": "無限制"
+  },
   "modelsBottomBar.changeModel": {
     "defaultMessage": "變更模型"
   },
@@ -2566,6 +2944,15 @@
   "modelsSection.switchModel": {
     "defaultMessage": "切換模型"
   },
+  "modulesView.assetPlaceholder": {
+    "defaultMessage": "發佈附件，例如 *windows*.zip"
+  },
+  "modulesView.bridgeMissing": {
+    "defaultMessage": "模組橋缺失。請執行 `pnpm --dir apps/desktop run modules:build` 後重新啟動 Crane。預期路徑：{path}"
+  },
+  "modulesView.cliMissing": {
+    "defaultMessage": "模組 CLI 缺失，安裝與啟停會失敗。請執行 `pnpm --dir apps/desktop run modules:build` 後重新啟動 Crane。預期路徑：{path}"
+  },
   "modulesView.crashedAutoDisabled": {
     "id": "modulesView.crashedAutoDisabled",
     "defaultMessage": "异常 · 已自动停用"
@@ -2585,6 +2972,9 @@
     "id": "modulesView.emptyDescription",
     "defaultMessage": "安裝模組即可為 木鳶 添加工具。來源：GitHub Release 資產、URL 或本地 zip/目錄。"
   },
+  "modulesView.githubPlaceholder": {
+    "defaultMessage": "owner/repo"
+  },
   "modulesView.install": {
     "id": "modulesView.install",
     "defaultMessage": "安装"
@@ -2600,6 +2990,12 @@
   "modulesView.loadFailed": {
     "id": "modulesView.loadFailed",
     "defaultMessage": "模組加载失败"
+  },
+  "modulesView.localPlaceholder": {
+    "defaultMessage": "C:\\path\\to\\module"
+  },
+  "modulesView.openFolder": {
+    "defaultMessage": "開啟資料夾"
   },
   "modulesView.refresh": {
     "id": "modulesView.refresh",
@@ -2648,6 +3044,12 @@
     "id": "modulesView.uninstallConfirm",
     "defaultMessage": "卸載模組 {id}？"
   },
+  "modulesView.urlPlaceholder": {
+    "defaultMessage": "https://…/module.zip"
+  },
+  "modulesView.zipPlaceholder": {
+    "defaultMessage": "C:\\path\\to\\module.zip"
+  },
   "navigation.itemApps": {
     "defaultMessage": "應用程式"
   },
@@ -2678,6 +3080,12 @@
   },
   "navigationPanel.chats": {
     "defaultMessage": "交談"
+  },
+  "navigationPanel.collapseSidebar": {
+    "defaultMessage": "收合側欄"
+  },
+  "navigationPanel.expandSidebar": {
+    "defaultMessage": "展開側欄"
   },
   "navigationPanel.loadingChats": {
     "defaultMessage": "正在載入聊天…"
@@ -2859,6 +3267,9 @@
   "permissionModal.close": {
     "defaultMessage": "關閉"
   },
+  "permissionModal.defaultPermission": {
+    "defaultMessage": "預設（跟隨模式）"
+  },
   "permissionModal.failedToLoadTools": {
     "defaultMessage": "無法載入工具"
   },
@@ -2886,6 +3297,12 @@
   "permissionRulesModal.extensionRules": {
     "defaultMessage": "擴充功能規則"
   },
+  "permissionRulesModal.loadError": {
+    "defaultMessage": "載入擴充功能失敗。"
+  },
+  "permissionRulesModal.retry": {
+    "defaultMessage": "重試"
+  },
   "permissionRulesModal.title": {
     "defaultMessage": "權限規則"
   },
@@ -2897,6 +3314,33 @@
   },
   "permissionSetting.permissionRulesDescription": {
     "defaultMessage": "將傳遞給提供者的隱藏指示，用於引導並為您的回應補充背景資訊。"
+  },
+  "previewPanel.closePreview": {
+    "defaultMessage": "關閉預覽"
+  },
+  "previewPanel.collapse": {
+    "defaultMessage": "收合預覽"
+  },
+  "previewPanel.empty": {
+    "defaultMessage": "從對話中開啟檔案後，會在這裡預覽。"
+  },
+  "previewPanel.expand": {
+    "defaultMessage": "展開預覽"
+  },
+  "previewPanel.loading": {
+    "defaultMessage": "載入中…"
+  },
+  "previewPanel.openInSystem": {
+    "defaultMessage": "在系統中開啟"
+  },
+  "previewPanel.preview": {
+    "defaultMessage": "預覽"
+  },
+  "previewPanel.refresh": {
+    "defaultMessage": "重新整理"
+  },
+  "previewPanel.unsupported": {
+    "defaultMessage": "此檔案暫不支援預覽，可用上方按鈕在系統中開啟。"
   },
   "privacyInfoModal.collectErrors": {
     "defaultMessage": "錯誤類型（例如「rate_limit」、「auth」－不含詳細資料）"
@@ -3161,6 +3605,57 @@
   },
   "providerConfigurationModal.signingIn": {
     "defaultMessage": "正在登入..."
+  },
+  "providerDescription.atomicChat": {
+    "defaultMessage": "透過 Atomic Chat 的 OpenAI 相容服務執行本機模型。"
+  },
+  "providerDescription.claudeCode": {
+    "defaultMessage": "需要安裝 claude CLI；不支援 MCP，需要擴充能力請改用 claude-acp。"
+  },
+  "providerDescription.cursorAgent": {
+    "defaultMessage": "透過 cursor-agent CLI 呼叫模型。"
+  },
+  "providerDescription.deepseek": {
+    "defaultMessage": "DeepSeek 對話與推理模型。"
+  },
+  "providerDescription.geminiCli": {
+    "defaultMessage": "需要安裝 gemini CLI；建議優先使用 Google 或 Vertex AI 供應商。"
+  },
+  "providerDescription.genericAcp": {
+    "defaultMessage": "通过 ACP 接入的本地或订阅模型服务。"
+  },
+  "providerDescription.genericCompatible": {
+    "defaultMessage": "通过 OpenAI 兼容接口接入的模型服务。"
+  },
+  "providerDescription.google": {
+    "defaultMessage": "來自 Google AI 的 Gemini 模型。"
+  },
+  "providerDescription.groq": {
+    "defaultMessage": "基於 Groq 硬體的快速推理。"
+  },
+  "providerDescription.lemonade": {
+    "defaultMessage": "透過 Lemonade 服務執行本機模型。"
+  },
+  "providerDescription.llamaSwap": {
+    "defaultMessage": "本機代理，可在 OpenAI 相容 API 後面視需求熱切換 llama.cpp 等推理後端。"
+  },
+  "providerDescription.llmman": {
+    "defaultMessage": "透過 llmman 從任意容器映像倉庫拉取並執行本機模型。"
+  },
+  "providerDescription.lmStudio": {
+    "defaultMessage": "透過 LM Studio 執行本機模型。"
+  },
+  "providerDescription.mistral": {
+    "defaultMessage": "Mistral AI 的前沿模型。"
+  },
+  "providerDescription.ollamaCloud": {
+    "defaultMessage": "透過 OpenAI 相容 API 存取 ollama.com 上的託管模型。"
+  },
+  "providerDescription.opencodeGo": {
+    "defaultMessage": "透過 OpenAI 相容 API 使用 OpenCode Go 模型。"
+  },
+  "providerDescription.opencodeZen": {
+    "defaultMessage": "透過 OpenCode Zen 閘道使用精選、基準測試過的模型。"
   },
   "providerGrid.addProvider": {
     "defaultMessage": "新增提供者"
@@ -3825,6 +4320,9 @@
   "scheduleModal.alreadyScheduledOption": {
     "defaultMessage": "{title}（已排程）"
   },
+  "scheduleModal.autoModeHint": {
+    "defaultMessage": "排程工作階段一律以全自動模式執行，不會顯示核准提示。"
+  },
   "scheduleModal.browseYaml": {
     "defaultMessage": "瀏覽 YAML 檔案…"
   },
@@ -4152,6 +4650,9 @@
   "sessionActionsHeader.cacheHit": {
     "defaultMessage": "快取命中"
   },
+  "sessionActionsHeader.cacheHitRate": {
+    "defaultMessage": "快取命中率"
+  },
   "sessionActionsHeader.cacheRead": {
     "id": "sessionActionsHeader.cacheRead",
     "defaultMessage": "快取讀取"
@@ -4248,6 +4749,21 @@
   "sessionActionsHeader.pluginsLabel": {
     "defaultMessage": "外掛"
   },
+  "sessionActionsHeader.recipeDraftAssistant": {
+    "defaultMessage": "助理"
+  },
+  "sessionActionsHeader.recipeDraftDescription": {
+    "defaultMessage": "由工作階段「{title}」生成的工作流草稿，儲存前請檢查並修改。"
+  },
+  "sessionActionsHeader.recipeDraftEmpty": {
+    "defaultMessage": "目前工作階段還沒有可以轉換為工作流的內容。"
+  },
+  "sessionActionsHeader.recipeDraftIntro": {
+    "defaultMessage": "由一次工作階段生成。執行前請檢查並修改下面的步驟。"
+  },
+  "sessionActionsHeader.recipeDraftUser": {
+    "defaultMessage": "使用者"
+  },
   "sessionActionsHeader.renameFailed": {
     "defaultMessage": "重新命名工作階段失敗：{error}"
   },
@@ -4266,6 +4782,9 @@
   "sessionActionsHeader.save": {
     "defaultMessage": "儲存"
   },
+  "sessionActionsHeader.saveAsRecipe": {
+    "defaultMessage": "將目前工作階段儲存為工作流"
+  },
   "sessionActionsHeader.saving": {
     "defaultMessage": "正在儲存…"
   },
@@ -4276,6 +4795,9 @@
   "sessionActionsHeader.skillsLabel": {
     "id": "sessionActionsHeader.skillsLabel",
     "defaultMessage": "技能"
+  },
+  "sessionActionsHeader.togglePreview": {
+    "defaultMessage": "切換預覽側欄"
   },
   "sessionActionsHeader.tokenUsageTitle": {
     "id": "sessionActionsHeader.tokenUsageTitle",
@@ -4691,6 +5213,12 @@
   "settings.preventSleep.title": {
     "defaultMessage": "防止睡眠"
   },
+  "settings.screenshot.hideWindow.description": {
+    "defaultMessage": "截圖前隱藏 Crane 視窗，完成後自動還原"
+  },
+  "settings.screenshot.hideWindow.title": {
+    "defaultMessage": "截圖時隱藏 Crane"
+  },
   "settings.theme.description": {
     "defaultMessage": "自訂 Crane 的外觀與風格"
   },
@@ -4819,6 +5347,33 @@
   },
   "skillsView.tryAgain": {
     "defaultMessage": "重試"
+  },
+  "slashCommandDescription.clear": {
+    "defaultMessage": "清空對話歷史"
+  },
+  "slashCommandDescription.compact": {
+    "defaultMessage": "壓縮對話歷史"
+  },
+  "slashCommandDescription.doctor": {
+    "defaultMessage": "檢查 Goose 設定是否正常"
+  },
+  "slashCommandDescription.goal": {
+    "defaultMessage": "設定一個目標，agent 完成前必須滿足；用 /goal off 清除"
+  },
+  "slashCommandDescription.grind": {
+    "defaultMessage": "設定一個目標，agent 會持續追求直到 max_turns；用 /grind off 清除"
+  },
+  "slashCommandDescription.prompt": {
+    "defaultMessage": "執行提示詞，或用 --info 查看詳情"
+  },
+  "slashCommandDescription.prompts": {
+    "defaultMessage": "列出可用的提示詞，可依擴充功能篩選"
+  },
+  "slashCommandDescription.skills": {
+    "defaultMessage": "列出已安裝的技能和其他可用來源"
+  },
+  "slashCommandDescription.status": {
+    "defaultMessage": "查看會話狀態：會話 ID、模型、供應商、模式和 token 用量"
   },
   "spellcheckToggle.description": {
     "defaultMessage": "檢查聊天輸入中的拼字。需重新啟動才會生效。"
@@ -5009,6 +5564,9 @@
   "switchModelModal.noModelsFound": {
     "defaultMessage": "找不到模型"
   },
+  "switchModelModal.otherGroup": {
+    "defaultMessage": "其他"
+  },
   "switchModelModal.providerPlaceholder": {
     "defaultMessage": "提供者，輸入以搜尋"
   },
@@ -5078,6 +5636,12 @@
   "switchModelModal.useOtherProvider": {
     "defaultMessage": "使用其他提供者"
   },
+  "systemNotification.autoCompacting": {
+    "defaultMessage": "上下文已超過自動壓縮閾值（{threshold}k tokens），正在自動壓縮對話…"
+  },
+  "systemNotification.compactionComplete": {
+    "defaultMessage": "壓縮完成"
+  },
   "telemetryConsentPrompt.description": {
     "defaultMessage": "您願意分享匿名使用資料以協助改善 Crane 嗎？我們絕不會收集您的對話、程式碼或個人資料。"
   },
@@ -5135,11 +5699,32 @@
   "thinkingContent.labelWithSeconds": {
     "defaultMessage": "思考 {seconds} 秒"
   },
+  "titleBar.close": {
+    "defaultMessage": "關閉"
+  },
+  "titleBar.maximizeRestore": {
+    "defaultMessage": "最大化或還原"
+  },
+  "titleBar.minimize": {
+    "defaultMessage": "最小化"
+  },
   "toasts.askCrane": {
     "defaultMessage": "詢問 Crane"
   },
   "toasts.copyError": {
     "defaultMessage": "複製錯誤資訊"
+  },
+  "todoPanel.active": {
+    "defaultMessage": "進行中"
+  },
+  "todoPanel.done": {
+    "defaultMessage": "已完成"
+  },
+  "todoPanel.pending": {
+    "defaultMessage": "待處理"
+  },
+  "todoPanel.title": {
+    "defaultMessage": "任務"
   },
   "toolApprovalButtons.allowOnce": {
     "defaultMessage": "允許一次"
@@ -5174,11 +5759,35 @@
   "toolCallStatusIndicator.toolStatus": {
     "defaultMessage": "工具狀態：{status}"
   },
+  "toolCallWithResponse.actionEdit": {
+    "defaultMessage": "編輯"
+  },
+  "toolCallWithResponse.actionRead": {
+    "defaultMessage": "讀取"
+  },
+  "toolCallWithResponse.actionSearch": {
+    "defaultMessage": "搜尋"
+  },
+  "toolCallWithResponse.actionShell": {
+    "defaultMessage": "執行指令"
+  },
+  "toolCallWithResponse.actionViewImage": {
+    "defaultMessage": "檢視圖片"
+  },
+  "toolCallWithResponse.actionWrite": {
+    "defaultMessage": "寫入"
+  },
   "toolCallWithResponse.activityCount": {
     "defaultMessage": "活動（{count}）"
   },
+  "toolCallWithResponse.approvalRequired": {
+    "defaultMessage": "需要你的批准"
+  },
   "toolCallWithResponse.code": {
     "defaultMessage": "程式碼"
+  },
+  "toolCallWithResponse.fileFallback": {
+    "defaultMessage": "檔案"
   },
   "toolCallWithResponse.loadingSpinner": {
     "defaultMessage": "載入指示器"
@@ -5200,6 +5809,9 @@
   },
   "toolConfirmation.allowToolCallWithName": {
     "defaultMessage": "允許 {toolName}？"
+  },
+  "toolConfirmation.approvalRequired": {
+    "defaultMessage": "需要你的批准"
   },
   "toolConfirmation.gooseWouldLikeToCallWithName": {
     "defaultMessage": "Crane 想要呼叫 {toolName}。要允許嗎？"
@@ -5311,566 +5923,5 @@
   },
   "userMessage.removeImageFromEdit": {
     "defaultMessage": "從訊息中移除圖片"
-  },
-  "memoryEpisodes.add": {
-    "defaultMessage": "新增情景記憶"
-  },
-  "memoryEpisodes.added": {
-    "defaultMessage": "情景記憶已新增"
-  },
-  "memoryEpisodes.confirmDelete": {
-    "defaultMessage": "刪除情景記憶「{title}」？此操作無法復原。"
-  },
-  "memoryEpisodes.delete": {
-    "defaultMessage": "刪除情景記憶"
-  },
-  "memoryEpisodes.deleted": {
-    "defaultMessage": "情景記憶已刪除"
-  },
-  "memoryEpisodes.description": {
-    "defaultMessage": "記錄做過的事的簡短筆記，供後續工作階段回憶。情景記憶僅保存在目前作用域。"
-  },
-  "memoryEpisodes.empty": {
-    "defaultMessage": "還沒有情景記憶。"
-  },
-  "memoryEpisodes.failed": {
-    "defaultMessage": "更新情景記憶失敗"
-  },
-  "memoryEpisodes.invalid": {
-    "defaultMessage": "請先填寫標題與摘要。"
-  },
-  "memoryEpisodes.summaryPlaceholder": {
-    "defaultMessage": "用一句話概括結果"
-  },
-  "memoryEpisodes.tagsPlaceholder": {
-    "defaultMessage": "標籤，以逗號分隔"
-  },
-  "memoryEpisodes.title": {
-    "defaultMessage": "近期工作（情景記憶）"
-  },
-  "memoryEpisodes.titlePlaceholder": {
-    "defaultMessage": "你做了什麼？"
-  },
-  "systemNotification.autoCompacting": {
-    "defaultMessage": "上下文已超過自動壓縮閾值（{threshold}k tokens），正在自動壓縮對話…"
-  },
-  "toolCallWithResponse.approvalRequired": {
-    "defaultMessage": "需要你的批准"
-  },
-  "toolConfirmation.approvalRequired": {
-    "defaultMessage": "需要你的批准"
-  },
-  "markdownContent.engineError": {
-    "defaultMessage": "遇到錯誤：{detail}\n\n如果是暫時或可復原的錯誤，請重試。"
-  },
-  "markdownContent.engineCompactError": {
-    "defaultMessage": "嘗試壓縮上下文時出錯：{detail}"
-  },
-  "globalHintsModal.agentsLabel": {
-    "defaultMessage": "AGENTS.md"
-  },
-  "globalHintsModal.close": {
-    "defaultMessage": "關閉"
-  },
-  "globalHintsModal.confirmSwitchFile": {
-    "defaultMessage": "你有未儲存的變更。仍要切換嗎？"
-  },
-  "globalHintsModal.dialogDescription": {
-    "defaultMessage": "這些指令適用於所有專案和工作階段。"
-  },
-  "globalHintsModal.dialogTitle": {
-    "defaultMessage": "編輯全域指令"
-  },
-  "globalHintsModal.errorReading": {
-    "defaultMessage": "讀取 {filePath} 時發生錯誤：{error}"
-  },
-  "globalHintsModal.failedToAccess": {
-    "defaultMessage": "無法存取全域指令"
-  },
-  "globalHintsModal.failedToSave": {
-    "defaultMessage": "儲存全域指令失敗"
-  },
-  "globalHintsModal.fileCreating": {
-    "defaultMessage": "將在以下位置建立新檔案：{filePath}"
-  },
-  "globalHintsModal.fileFound": {
-    "defaultMessage": "已找到檔案：{filePath}"
-  },
-  "globalHintsModal.helpText": {
-    "defaultMessage": "變更將在新工作階段中生效。全域提示會先於專案指令讀取。"
-  },
-  "globalHintsModal.hintsLabel": {
-    "defaultMessage": "全域提示（.cranehints）"
-  },
-  "globalHintsModal.loading": {
-    "defaultMessage": "載入中…"
-  },
-  "globalHintsModal.placeholderAgents": {
-    "defaultMessage": "在此輸入 AGENTS.md 內容…"
-  },
-  "globalHintsModal.placeholderHints": {
-    "defaultMessage": "在此輸入全域提示…"
-  },
-  "globalHintsModal.save": {
-    "defaultMessage": "儲存"
-  },
-  "globalHintsModal.savedSuccessfully": {
-    "defaultMessage": "儲存成功"
-  },
-  "globalHintsModal.saving": {
-    "defaultMessage": "儲存中…"
-  },
-  "globalHintsSection.configureAgents": {
-    "defaultMessage": "編輯 AGENTS.md"
-  },
-  "globalHintsSection.configureHints": {
-    "defaultMessage": "編輯全域提示"
-  },
-  "globalHintsSection.description": {
-    "defaultMessage": "在此儲存的全域指令適用於所有專案和工作階段。"
-  },
-  "globalHintsSection.title": {
-    "defaultMessage": "全域指令"
-  },
-  "gooseMessage.outputTokenLimitBeforeContent": {
-    "defaultMessage": "模型輸出達到上限，未能回傳內容。"
-  },
-  "gooseMessage.outputTokenLimitIncomplete": {
-    "defaultMessage": "模型輸出達到上限，回覆可能不完整。"
-  },
-  "baseChat.liveVoiceGreeting": {
-    "defaultMessage": "你好！有什麼可以幫你的？"
-  },
-  "systemNotification.compactionComplete": {
-    "defaultMessage": "壓縮完成"
-  },
-  "markdownContent.compactionComplete": {
-    "defaultMessage": "壓縮完成"
-  },
-  "memorySettings.autoSaveDesc": {
-    "defaultMessage": "每輪完成後，在「此專案」作用域下更新一筆該工作階段的緊湊情景記憶。"
-  },
-  "memorySettings.autoSaveEpisodes": {
-    "defaultMessage": "自動儲存工作階段情景記憶"
-  },
-  "memorySettings.autoSaveFailed": {
-    "defaultMessage": "更新自動儲存設定失敗"
-  },
-  "goosehintsSection.scope": {
-    "defaultMessage": "作用域為 {directory}，即目前工作階段使用的工作目錄。"
-  },
-  "sessionActionsHeader.recipeDraftAssistant": {
-    "defaultMessage": "助理"
-  },
-  "sessionActionsHeader.recipeDraftDescription": {
-    "defaultMessage": "由工作階段「{title}」生成的工作流草稿，儲存前請檢查並修改。"
-  },
-  "sessionActionsHeader.recipeDraftEmpty": {
-    "defaultMessage": "目前工作階段還沒有可以轉換為工作流的內容。"
-  },
-  "sessionActionsHeader.recipeDraftIntro": {
-    "defaultMessage": "由一次工作階段生成。執行前請檢查並修改下面的步驟。"
-  },
-  "sessionActionsHeader.recipeDraftUser": {
-    "defaultMessage": "使用者"
-  },
-  "sessionActionsHeader.saveAsRecipe": {
-    "defaultMessage": "將目前工作階段儲存為工作流"
-  },
-  "titleBar.minimize": {
-    "defaultMessage": "最小化"
-  },
-  "titleBar.maximizeRestore": {
-    "defaultMessage": "最大化或還原"
-  },
-  "titleBar.close": {
-    "defaultMessage": "關閉"
-  },
-  "previewPanel.loading": {
-    "defaultMessage": "載入中…"
-  },
-  "previewPanel.unsupported": {
-    "defaultMessage": "此檔案暫不支援預覽，可用上方按鈕在系統中開啟。"
-  },
-  "previewPanel.openInSystem": {
-    "defaultMessage": "在系統中開啟"
-  },
-  "previewPanel.closePreview": {
-    "defaultMessage": "關閉預覽"
-  },
-  "modelSettingsPanel.autoPlaceholder": {
-    "defaultMessage": "自動"
-  },
-  "modelSettingsPanel.unlimitedPlaceholder": {
-    "defaultMessage": "無限制"
-  },
-  "modelSettingsPanel.allPlaceholder": {
-    "defaultMessage": "全部"
-  },
-  "modelSettingsPanel.randomPlaceholder": {
-    "defaultMessage": "隨機"
-  },
-  "switchModelModal.otherGroup": {
-    "defaultMessage": "其他"
-  },
-  "importRecipeForm.copyExample": {
-    "defaultMessage": "複製範例"
-  },
-  "memorySettings.searchEmpty": {
-    "defaultMessage": "沒有符合的結果。"
-  },
-  "memorySettings.searchFailed": {
-    "defaultMessage": "搜尋失敗"
-  },
-  "memorySettings.searchKindEpisode": {
-    "defaultMessage": "近期工作"
-  },
-  "memorySettings.searchKindMemory": {
-    "defaultMessage": "記憶"
-  },
-  "memorySettings.searchPlaceholder": {
-    "defaultMessage": "搜尋已儲存的記憶與近期工作"
-  },
-  "memorySettings.searchTitle": {
-    "defaultMessage": "搜尋記憶"
-  },
-  "memorySettings.auditContradiction": {
-    "defaultMessage": "可能存在衝突：「{first}」與「{second}」。"
-  },
-  "memorySettings.auditContradictionNote": {
-    "defaultMessage": "僅在明確對立的說法之間回報衝突；不會猜測含糊的表述。"
-  },
-  "memorySettings.auditDuplicateEpisode": {
-    "defaultMessage": "發現 {count} 筆與「{title}」重複的情景記憶。"
-  },
-  "memorySettings.auditDuplicateMemory": {
-    "defaultMessage": "在 {categories} 中發現 {count} 筆重複記憶。"
-  },
-  "memorySettings.auditEmpty": {
-    "defaultMessage": "沒有發現明顯問題。"
-  },
-  "memorySettings.auditEmptyCategory": {
-    "defaultMessage": "分類「{category}」為空。"
-  },
-  "memorySettings.auditExpiryDays": {
-    "defaultMessage": "過期天數"
-  },
-  "memorySettings.auditFailed": {
-    "defaultMessage": "記憶體檢查失敗"
-  },
-  "memorySettings.auditNote": {
-    "defaultMessage": "過期以首次記錄時間判斷，資料保存在旁路檔案中，不會修改 goose 記憶檔案。"
-  },
-  "memorySettings.auditRun": {
-    "defaultMessage": "執行體檢"
-  },
-  "memorySettings.auditShortEntry": {
-    "defaultMessage": "分類「{category}」有 {count} 筆過短的記憶。"
-  },
-  "memorySettings.auditStaleMemory": {
-    "defaultMessage": "分類「{category}」中有 {count} 筆記錄超過 {days} 天。"
-  },
-  "memorySettings.auditTitle": {
-    "defaultMessage": "記憶體檢查"
-  },
-  "permissionModal.defaultPermission": {
-    "defaultMessage": "預設（跟隨模式）"
-  },
-  "modeSelectionItem.configurePermissions": {
-    "defaultMessage": "設定權限"
-  },
-  "scheduleModal.autoModeHint": {
-    "defaultMessage": "排程工作階段一律以全自動模式執行，不會顯示核准提示。"
-  },
-  "contextXray.autoCompactAt": {
-    "defaultMessage": "{tokens} 個詞元時自動壓縮"
-  },
-  "contextXray.beforeAutoCompact": {
-    "defaultMessage": "距離自動壓縮還有 {tokens} 個詞元"
-  },
-  "contextXray.remaining": {
-    "defaultMessage": "剩餘"
-  },
-  "contextXray.remainingValue": {
-    "defaultMessage": "{tokens} 個詞元 · 佔視窗的 {percent}"
-  },
-  "memorySettings.cancelEntryEdit": {
-    "defaultMessage": "取消"
-  },
-  "memorySettings.confirmDeleteEntry": {
-    "defaultMessage": "刪除這條記憶？"
-  },
-  "memorySettings.deleteEntry": {
-    "defaultMessage": "刪除條目"
-  },
-  "memorySettings.editEntry": {
-    "defaultMessage": "編輯"
-  },
-  "memorySettings.entryContent": {
-    "defaultMessage": "記憶內容"
-  },
-  "memorySettings.entryContentRequired": {
-    "defaultMessage": "記憶需要先填寫內容才能儲存。"
-  },
-  "memorySettings.entryDeleted": {
-    "defaultMessage": "記憶已刪除"
-  },
-  "memorySettings.entrySaveFailed": {
-    "defaultMessage": "無法更新這條記憶"
-  },
-  "memorySettings.entryTags": {
-    "defaultMessage": "標籤"
-  },
-  "memorySettings.entryTagsPlaceholder": {
-    "defaultMessage": "用空格或逗號分隔"
-  },
-  "memorySettings.entryUpdated": {
-    "defaultMessage": "記憶已更新"
-  },
-  "memorySettings.saveEntryEdit": {
-    "defaultMessage": "儲存"
-  },
-  "memorySettings.openCategory": {
-    "defaultMessage": "開啟該分類"
-  },
-  "memorySettings.exportAll": {
-    "defaultMessage": "匯出全部記憶"
-  },
-  "memorySettings.exportAllFailed": {
-    "defaultMessage": "無法匯出記憶"
-  },
-  "memoryEpisodes.edit": {
-    "defaultMessage": "編輯情景記憶"
-  },
-  "memoryEpisodes.saveEdit": {
-    "defaultMessage": "儲存"
-  },
-  "memoryEpisodes.cancelEdit": {
-    "defaultMessage": "取消"
-  },
-  "memoryEpisodes.updated": {
-    "defaultMessage": "情景記憶已更新"
-  },
-  "memorySettings.memoryDisabledNotice": {
-    "defaultMessage": "記憶擴充功能目前關閉，引擎不會讀取或寫入這些記憶。"
-  },
-  "memorySettings.addEntry": {
-    "defaultMessage": "新增記憶"
-  },
-  "memorySettings.newEntryContent": {
-    "defaultMessage": "想讓 Crane 記住什麼？"
-  },
-  "memorySettings.entryAdded": {
-    "defaultMessage": "記憶已新增"
-  },
-  "modeSection.noSandboxWarning": {
-    "defaultMessage": "Crane 以目前使用者權限執行工具，沒有作業系統層級的沙箱。核准前請先檢查指令。"
-  },
-  "memorySettings.importAll": {
-    "defaultMessage": "匯入記憶"
-  },
-  "memorySettings.importFailed": {
-    "defaultMessage": "匯入失敗：檔案不是有效的 Crane 記憶備份。"
-  },
-  "memorySettings.imported": {
-    "defaultMessage": "記憶匯入完成"
-  },
-  "settings.screenshot.hideWindow.title": {
-    "defaultMessage": "截圖時隱藏 Crane"
-  },
-  "settings.screenshot.hideWindow.description": {
-    "defaultMessage": "截圖前隱藏 Crane 視窗，完成後自動還原"
-  },
-  "extensionList.builtinDescription.memory": {
-    "defaultMessage": "在使用過程中讓 Crane 逐漸了解你的偏好。"
-  },
-  "extensionList.builtinDescription.chatrecall": {
-    "defaultMessage": "搜尋過去的對話，回憶之前做過的工作。"
-  },
-  "sessionActionsHeader.cacheHitRate": {
-    "defaultMessage": "快取命中率"
-  },
-  "toolCallWithResponse.actionShell": {
-    "defaultMessage": "執行指令"
-  },
-  "toolCallWithResponse.actionEdit": {
-    "defaultMessage": "編輯"
-  },
-  "toolCallWithResponse.actionWrite": {
-    "defaultMessage": "寫入"
-  },
-  "toolCallWithResponse.actionRead": {
-    "defaultMessage": "讀取"
-  },
-  "toolCallWithResponse.actionSearch": {
-    "defaultMessage": "搜尋"
-  },
-  "toolCallWithResponse.actionViewImage": {
-    "defaultMessage": "檢視圖片"
-  },
-  "toolCallWithResponse.fileFallback": {
-    "defaultMessage": "檔案"
-  },
-  "todoPanel.title": {
-    "defaultMessage": "任務"
-  },
-  "todoPanel.done": {
-    "defaultMessage": "已完成"
-  },
-  "todoPanel.active": {
-    "defaultMessage": "進行中"
-  },
-  "todoPanel.pending": {
-    "defaultMessage": "待處理"
-  },
-  "modulesView.githubPlaceholder": {
-    "defaultMessage": "owner/repo"
-  },
-  "modulesView.urlPlaceholder": {
-    "defaultMessage": "https://…/module.zip"
-  },
-  "modulesView.zipPlaceholder": {
-    "defaultMessage": "C:\\path\\to\\module.zip"
-  },
-  "modulesView.localPlaceholder": {
-    "defaultMessage": "C:\\path\\to\\module"
-  },
-  "modulesView.assetPlaceholder": {
-    "defaultMessage": "發佈附件，例如 *windows*.zip"
-  },
-  "modulesView.openFolder": {
-    "defaultMessage": "開啟資料夾"
-  },
-  "modulesView.bridgeMissing": {
-    "defaultMessage": "模組橋缺失。請執行 `pnpm --dir apps/desktop run modules:build` 後重新啟動 Crane。預期路徑：{path}"
-  },
-  "modulesView.cliMissing": {
-    "defaultMessage": "模組 CLI 缺失，安裝與啟停會失敗。請執行 `pnpm --dir apps/desktop run modules:build` 後重新啟動 Crane。預期路徑：{path}"
-  },
-  "audioRecorder.dictationNotEnabled": {
-    "defaultMessage": "語音輸入未啟用"
-  },
-  "fileDrop.getFilePathFailed": {
-    "defaultMessage": "取得檔案路徑失敗"
-  },
-  "chat.editMessage.failed": {
-    "defaultMessage": "編輯訊息失敗"
-  },
-  "permissionRulesModal.retry": {
-    "defaultMessage": "重試"
-  },
-  "chat.sendMessage.failed": {
-    "defaultMessage": "傳送訊息失敗"
-  },
-  "fileDrop.loadImageFailed": {
-    "defaultMessage": "載入圖片失敗"
-  },
-  "fileDrop.compressImageFailed": {
-    "defaultMessage": "壓縮圖片失敗"
-  },
-  "permissionRulesModal.loadError": {
-    "defaultMessage": "載入擴充功能失敗。"
-  },
-  "providerDescription.atomicChat": {
-    "defaultMessage": "透過 Atomic Chat 的 OpenAI 相容服務執行本機模型。"
-  },
-  "providerDescription.claudeCode": {
-    "defaultMessage": "需要安裝 claude CLI；不支援 MCP，需要擴充能力請改用 claude-acp。"
-  },
-  "providerDescription.cursorAgent": {
-    "defaultMessage": "透過 cursor-agent CLI 呼叫模型。"
-  },
-  "providerDescription.deepseek": {
-    "defaultMessage": "DeepSeek 對話與推理模型。"
-  },
-  "providerDescription.geminiCli": {
-    "defaultMessage": "需要安裝 gemini CLI；建議優先使用 Google 或 Vertex AI 供應商。"
-  },
-  "providerDescription.google": {
-    "defaultMessage": "來自 Google AI 的 Gemini 模型。"
-  },
-  "providerDescription.groq": {
-    "defaultMessage": "基於 Groq 硬體的快速推理。"
-  },
-  "providerDescription.lemonade": {
-    "defaultMessage": "透過 Lemonade 服務執行本機模型。"
-  },
-  "providerDescription.llamaSwap": {
-    "defaultMessage": "本機代理，可在 OpenAI 相容 API 後面視需求熱切換 llama.cpp 等推理後端。"
-  },
-  "providerDescription.llmman": {
-    "defaultMessage": "透過 llmman 從任意容器映像倉庫拉取並執行本機模型。"
-  },
-  "providerDescription.lmStudio": {
-    "defaultMessage": "透過 LM Studio 執行本機模型。"
-  },
-  "providerDescription.mistral": {
-    "defaultMessage": "Mistral AI 的前沿模型。"
-  },
-  "providerDescription.ollamaCloud": {
-    "defaultMessage": "透過 OpenAI 相容 API 存取 ollama.com 上的託管模型。"
-  },
-  "providerDescription.opencodeGo": {
-    "defaultMessage": "透過 OpenAI 相容 API 使用 OpenCode Go 模型。"
-  },
-  "providerDescription.opencodeZen": {
-    "defaultMessage": "透過 OpenCode Zen 閘道使用精選、基準測試過的模型。"
-  },
-  "providerDescription.genericAcp": {
-    "defaultMessage": "通过 ACP 接入的本地或订阅模型服务。"
-  },
-  "providerDescription.genericCompatible": {
-    "defaultMessage": "通过 OpenAI 兼容接口接入的模型服务。"
-  },
-  "slashCommandDescription.clear": {
-    "defaultMessage": "清空對話歷史"
-  },
-  "slashCommandDescription.compact": {
-    "defaultMessage": "壓縮對話歷史"
-  },
-  "slashCommandDescription.doctor": {
-    "defaultMessage": "檢查 Goose 設定是否正常"
-  },
-  "slashCommandDescription.goal": {
-    "defaultMessage": "設定一個目標，agent 完成前必須滿足；用 /goal off 清除"
-  },
-  "slashCommandDescription.grind": {
-    "defaultMessage": "設定一個目標，agent 會持續追求直到 max_turns；用 /grind off 清除"
-  },
-  "slashCommandDescription.prompt": {
-    "defaultMessage": "執行提示詞，或用 --info 查看詳情"
-  },
-  "slashCommandDescription.prompts": {
-    "defaultMessage": "列出可用的提示詞，可依擴充功能篩選"
-  },
-  "slashCommandDescription.skills": {
-    "defaultMessage": "列出已安裝的技能和其他可用來源"
-  },
-  "slashCommandDescription.status": {
-    "defaultMessage": "查看會話狀態：會話 ID、模型、供應商、模式和 token 用量"
-  },
-  "previewPanel.collapse": {
-    "defaultMessage": "收合預覽"
-  },
-  "previewPanel.empty": {
-    "defaultMessage": "從對話中開啟檔案後，會在這裡預覽。"
-  },
-  "previewPanel.expand": {
-    "defaultMessage": "展開預覽"
-  },
-  "previewPanel.preview": {
-    "defaultMessage": "預覽"
-  },
-  "previewPanel.refresh": {
-    "defaultMessage": "重新整理"
-  },
-  "sessionActionsHeader.togglePreview": {
-    "defaultMessage": "切換預覽側欄"
-  },
-  "navigationPanel.collapseSidebar": {
-    "defaultMessage": "收合側欄"
-  },
-  "navigationPanel.expandSidebar": {
-    "defaultMessage": "展開側欄"
   }
 }

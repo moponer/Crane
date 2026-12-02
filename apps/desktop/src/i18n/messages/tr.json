@@ -80,6 +80,9 @@
   "appsView.title": {
     "defaultMessage": "Uygulamalar"
   },
+  "audioRecorder.dictationNotEnabled": {
+    "defaultMessage": "Sesli dikte etkin değil"
+  },
   "authSettings.activeProviderWarning": {
     "defaultMessage": "Bu etkin sağlayıcıdır. Başka bir kimlik bilgisi yapılandırana kadar yeni istekler başarısız olabilir."
   },
@@ -158,6 +161,9 @@
   "baseChat.goHome": {
     "defaultMessage": "Ana sayfaya git"
   },
+  "baseChat.liveVoiceGreeting": {
+    "defaultMessage": "Merhaba! Size nasıl yardımcı olabilirim?"
+  },
   "baseChat.reconnecting": {
     "defaultMessage": "Bağlantı kesildi. Yeniden bağlanılıyor…"
   },
@@ -197,11 +203,17 @@
   "cardButtons.launch": {
     "defaultMessage": "Başlat"
   },
+  "chat.editMessage.failed": {
+    "defaultMessage": "Mesaj düzenlenemedi"
+  },
   "chat.notification.taskComplete.body": {
     "defaultMessage": "Crane'yi tekrar odağa almak için buraya tıklayın."
   },
   "chat.notification.taskComplete.title": {
     "defaultMessage": "Crane görevi tamamladı."
+  },
+  "chat.sendMessage.failed": {
+    "defaultMessage": "Mesaj gönderilemedi"
   },
   "chatInput.attachFile": {
     "defaultMessage": "Dosya ekle"
@@ -350,8 +362,14 @@
   "contextWindowIndicator.open": {
     "defaultMessage": "{limit} jetonun {used} kadarı kullanıldı. Bağlam penceresindekileri göster"
   },
+  "contextXray.autoCompactAt": {
+    "defaultMessage": "{tokens} belirteçte otomatik sıkıştır"
+  },
   "contextXray.autoCompactionPending": {
     "defaultMessage": "Otomatik sıkıştırma eşiği aşıldı: bir sonraki istek gönderilmeden önce konuşma sıkıştırılır."
+  },
+  "contextXray.beforeAutoCompact": {
+    "defaultMessage": "Otomatik sıkıştırmaya {tokens} belirteç kaldı"
   },
   "contextXray.category.additionalInstructions": {
     "defaultMessage": "Talimatlar ve ipuçları"
@@ -391,6 +409,12 @@
   },
   "contextXray.refresh": {
     "defaultMessage": "Yenile"
+  },
+  "contextXray.remaining": {
+    "defaultMessage": "Kalan"
+  },
+  "contextXray.remainingValue": {
+    "defaultMessage": "{tokens} belirteç · pencerenin {percent}"
   },
   "contextXray.retry": {
     "defaultMessage": "Yeniden dene"
@@ -1175,6 +1199,51 @@
   "extensionList.builtInExtension": {
     "defaultMessage": "Yerleşik uzantı"
   },
+  "extensionList.builtinDescription.analyze": {
+    "defaultMessage": "tree-sitter ile kod yapısını analiz eder: dizin genel bakışları, dosya ayrıntıları, sembol çağrı grafikleri"
+  },
+  "extensionList.builtinDescription.apps": {
+    "defaultMessage": "Sohbet aracılığıyla özel Crane uygulamaları oluşturun ve yönetin. Uygulamalar HTML/CSS/JavaScript ile yazılır ve sandbox pencerelerinde çalışır."
+  },
+  "extensionList.builtinDescription.autovisualiser": {
+    "defaultMessage": "Bu UI üretim uzantısıyla verilerinizi otomatik görün."
+  },
+  "extensionList.builtinDescription.chatrecall": {
+    "defaultMessage": "Geçmiş konuşmaları arayarak önceki işleri hatırlayın."
+  },
+  "extensionList.builtinDescription.code_execution": {
+    "defaultMessage": "Crane, uzantıları kod yürütme yoluyla çağırarak token tasarrufu sağlar"
+  },
+  "extensionList.builtinDescription.computercontroller": {
+    "defaultMessage": "Geliştirici olmanızı gerektirmeyen genel bilgisayar kontrol araçları."
+  },
+  "extensionList.builtinDescription.developer": {
+    "defaultMessage": "Dosya yazma ve düzenleme, kabuk komutlarını çalıştırma"
+  },
+  "extensionList.builtinDescription.extensionmanager": {
+    "defaultMessage": "Uzantıları keşfetme, etkinleştirme ve devre dışı bırakma yönetim araçları"
+  },
+  "extensionList.builtinDescription.memory": {
+    "defaultMessage": "Crane’a kullanırken tercihlerinizi öğretin."
+  },
+  "extensionList.builtinDescription.scheduler": {
+    "defaultMessage": "Planlanmış recipe yürütmelerini oluşturun ve yönetin"
+  },
+  "extensionList.builtinDescription.summarize": {
+    "defaultMessage": "Tek çağrıda dosya/dizin yükleyin ve LLM özeti alın"
+  },
+  "extensionList.builtinDescription.summon": {
+    "defaultMessage": "Bilgi yükleyin ve görevleri alt ajanlara devredin"
+  },
+  "extensionList.builtinDescription.todo": {
+    "defaultMessage": "Crane’ın ne yaptığını takip etmesi için bir yapılacaklar listesi açın"
+  },
+  "extensionList.builtinDescription.tom": {
+    "defaultMessage": "GOOSE_MOIM_MESSAGE_TEXT ve GOOSE_MOIM_MESSAGE_FILE ortam değişkenleriyle her turda özel bağlam yerleştirir"
+  },
+  "extensionList.builtinDescription.tutorial": {
+    "defaultMessage": "Etkileşimli öğreticilere ve rehberlere erişin"
+  },
   "extensionList.defaultExtensions": {
     "defaultMessage": "Varsayılan Uzantılar ({count})"
   },
@@ -1307,6 +1376,15 @@
   "externalBackendSection.workingDirPlaceholder": {
     "defaultMessage": "/home/goose/workspace"
   },
+  "fileDrop.compressImageFailed": {
+    "defaultMessage": "Görsel sıkıştırılamadı"
+  },
+  "fileDrop.getFilePathFailed": {
+    "defaultMessage": "Dosya yolu alınamadı"
+  },
+  "fileDrop.loadImageFailed": {
+    "defaultMessage": "Görsel yüklenemedi"
+  },
   "fileDrop.remoteAttachmentUnsupported": {
     "defaultMessage": "Harici bir arka uca bağlıyken yalnızca görseller eklenebilir"
   },
@@ -1333,6 +1411,78 @@
   },
   "gitBranchIndicator.uncommittedChanges": {
     "defaultMessage": "Commit edilmemiş değişiklikleriniz olabilir."
+  },
+  "globalHintsModal.agentsLabel": {
+    "defaultMessage": "AGENTS.md"
+  },
+  "globalHintsModal.close": {
+    "defaultMessage": "Kapat"
+  },
+  "globalHintsModal.confirmSwitchFile": {
+    "defaultMessage": "Kaydedilmemiş değişiklikleriniz var. Yine de geçilsin mi?"
+  },
+  "globalHintsModal.dialogDescription": {
+    "defaultMessage": "Bu talimatlar tüm projeler ve oturumlar için geçerlidir."
+  },
+  "globalHintsModal.dialogTitle": {
+    "defaultMessage": "Genel talimatları düzenle"
+  },
+  "globalHintsModal.errorReading": {
+    "defaultMessage": "{filePath} okunurken hata: {error}"
+  },
+  "globalHintsModal.failedToAccess": {
+    "defaultMessage": "Genel talimatlara erişilemedi"
+  },
+  "globalHintsModal.failedToSave": {
+    "defaultMessage": "Genel talimatlar kaydedilemedi"
+  },
+  "globalHintsModal.fileCreating": {
+    "defaultMessage": "Şu konumda yeni bir dosya oluşturulacak: {filePath}"
+  },
+  "globalHintsModal.fileFound": {
+    "defaultMessage": "Dosya şurada bulundu: {filePath}"
+  },
+  "globalHintsModal.helpText": {
+    "defaultMessage": "Değişiklikler yeni oturumlarda geçerli olur. Genel ipuçları proje talimatlarından önce okunur."
+  },
+  "globalHintsModal.hintsLabel": {
+    "defaultMessage": "Genel ipuçları (.cranehints)"
+  },
+  "globalHintsModal.loading": {
+    "defaultMessage": "Yükleniyor…"
+  },
+  "globalHintsModal.placeholderAgents": {
+    "defaultMessage": "AGENTS.md içeriğini buraya girin…"
+  },
+  "globalHintsModal.placeholderHints": {
+    "defaultMessage": "Genel ipuçlarını buraya girin…"
+  },
+  "globalHintsModal.save": {
+    "defaultMessage": "Kaydet"
+  },
+  "globalHintsModal.savedSuccessfully": {
+    "defaultMessage": "Başarıyla kaydedildi"
+  },
+  "globalHintsModal.saving": {
+    "defaultMessage": "Kaydediliyor…"
+  },
+  "globalHintsSection.configureAgents": {
+    "defaultMessage": "AGENTS.md düzenle"
+  },
+  "globalHintsSection.configureHints": {
+    "defaultMessage": "Genel ipuçlarını düzenle"
+  },
+  "globalHintsSection.description": {
+    "defaultMessage": "Burada kaydedilen talimatlar tüm projeler ve oturumlar için geçerlidir."
+  },
+  "globalHintsSection.title": {
+    "defaultMessage": "Genel talimatlar"
+  },
+  "gooseMessage.outputTokenLimitBeforeContent": {
+    "defaultMessage": "Yanıt, içerik döndürülmeden önce modelin çıktı belirteci sınırına ulaştı."
+  },
+  "gooseMessage.outputTokenLimitIncomplete": {
+    "defaultMessage": "Yanıt, modelin çıktı belirteci sınırına ulaştı ve eksik olabilir."
   },
   "goosehintsModal.close": {
     "defaultMessage": "Kapat"
@@ -1390,6 +1540,9 @@
   },
   "goosehintsSection.description": {
     "defaultMessage": "Crane'a ek bağlam sağlamak için projenizin.goosehints dosyasını yapılandırın"
+  },
+  "goosehintsSection.scope": {
+    "defaultMessage": "Applies to {directory} — the working directory of the current session."
   },
   "goosehintsSection.title": {
     "defaultMessage": "Proje İpuçları (.goosehints)"
@@ -1531,6 +1684,9 @@
   },
   "importRecipeForm.cancel": {
     "defaultMessage": "İptal"
+  },
+  "importRecipeForm.copyExample": {
+    "defaultMessage": "Örneği kopyala"
   },
   "importRecipeForm.deeplinkHint": {
     "defaultMessage": "\"Crane://recipe?config=\" ile başlayan bir tarif derin bağlantısı yapıştırın"
@@ -1820,11 +1976,17 @@
   "liveVoice.connecting": {
     "defaultMessage": "Connecting Live voice"
   },
+  "liveVoice.disabled": {
+    "defaultMessage": "Canlı ses devre dışı"
+  },
   "liveVoice.emptyComposerRequired": {
     "defaultMessage": "Clear the message and attachments to use Live voice"
   },
   "liveVoice.error": {
     "defaultMessage": "Live voice failed. Try again"
+  },
+  "liveVoice.invalidEndpoint": {
+    "defaultMessage": "Canlı ses uç noktası geçersiz"
   },
   "liveVoice.live": {
     "defaultMessage": "Stop Live voice"
@@ -1832,8 +1994,14 @@
   "liveVoice.mute": {
     "defaultMessage": "Mute microphone"
   },
+  "liveVoice.requiresAutoMode": {
+    "defaultMessage": "Canlı ses için Otonom mod gereklidir"
+  },
   "liveVoice.returnToActive": {
     "defaultMessage": "Return to active Live voice"
+  },
+  "liveVoice.sessionBusy": {
+    "defaultMessage": "Bu oturum meşgulken canlı ses kullanılamaz"
   },
   "liveVoice.stopping": {
     "defaultMessage": "Stopping Live voice"
@@ -2012,8 +2180,17 @@
   "localModelPicker.useModel": {
     "defaultMessage": "{modelId}'yi kullanın"
   },
+  "markdownContent.compactionComplete": {
+    "defaultMessage": "Sıkıştırma tamamlandı"
+  },
   "markdownContent.copyCode": {
     "defaultMessage": "Kodu kopyala"
+  },
+  "markdownContent.engineCompactError": {
+    "defaultMessage": "Sıkıştırma sırasında bu hatayla karşılaşıldı: {detail}"
+  },
+  "markdownContent.engineError": {
+    "defaultMessage": "Bu hatayla karşılaşıldı: {detail} Geçici veya giderilebilir bir hata olduğunu düşünüyorsanız lütfen yeniden deneyin."
   },
   "markdownContent.failedToOpenLink": {
     "defaultMessage": "Bağlantı Açılamadı"
@@ -2057,8 +2234,113 @@
   "mcpAppRenderer.resizePipWindow": {
     "defaultMessage": "Resim İçinde Resim penceresini yeniden boyutlandırın"
   },
+  "memoryEpisodes.add": {
+    "defaultMessage": "Add episode"
+  },
+  "memoryEpisodes.added": {
+    "defaultMessage": "Episode added"
+  },
+  "memoryEpisodes.cancelEdit": {
+    "defaultMessage": "Cancel"
+  },
+  "memoryEpisodes.confirmDelete": {
+    "defaultMessage": "Delete the episode \"{title}\"? This cannot be undone."
+  },
+  "memoryEpisodes.delete": {
+    "defaultMessage": "Delete episode"
+  },
+  "memoryEpisodes.deleted": {
+    "defaultMessage": "Episode deleted"
+  },
+  "memoryEpisodes.description": {
+    "defaultMessage": "Keep short notes about what was done so future sessions can recall it. Episodes stay in this scope."
+  },
+  "memoryEpisodes.edit": {
+    "defaultMessage": "Edit episode"
+  },
+  "memoryEpisodes.empty": {
+    "defaultMessage": "No episodes recorded yet."
+  },
+  "memoryEpisodes.failed": {
+    "defaultMessage": "Failed to update episodes"
+  },
+  "memoryEpisodes.invalid": {
+    "defaultMessage": "Add a title and a summary first."
+  },
+  "memoryEpisodes.saveEdit": {
+    "defaultMessage": "Save"
+  },
+  "memoryEpisodes.summaryPlaceholder": {
+    "defaultMessage": "One-line summary of the outcome"
+  },
+  "memoryEpisodes.tagsPlaceholder": {
+    "defaultMessage": "tags, comma separated"
+  },
+  "memoryEpisodes.title": {
+    "defaultMessage": "Recent work (episodes)"
+  },
+  "memoryEpisodes.titlePlaceholder": {
+    "defaultMessage": "What did you work on?"
+  },
+  "memoryEpisodes.updated": {
+    "defaultMessage": "Episode updated"
+  },
   "memorySettings.add": {
     "defaultMessage": "Add"
+  },
+  "memorySettings.addEntry": {
+    "defaultMessage": "Add memory"
+  },
+  "memorySettings.auditContradiction": {
+    "defaultMessage": "Olası çelişki: \"{first}\" ile \"{second}\"."
+  },
+  "memorySettings.auditContradictionNote": {
+    "defaultMessage": "Çelişkiler yalnızca açıkça zıt ifadeler için bildirilir; belirsiz ifadeler tahmin edilmez."
+  },
+  "memorySettings.auditDuplicateEpisode": {
+    "defaultMessage": "{count} identical episodes found for \"{title}\"."
+  },
+  "memorySettings.auditDuplicateMemory": {
+    "defaultMessage": "{count} identical memories found in {categories}."
+  },
+  "memorySettings.auditEmpty": {
+    "defaultMessage": "No obvious issues found."
+  },
+  "memorySettings.auditEmptyCategory": {
+    "defaultMessage": "Category \"{category}\" is empty."
+  },
+  "memorySettings.auditExpiryDays": {
+    "defaultMessage": "Şu kadar gün sonra eski (gün)"
+  },
+  "memorySettings.auditFailed": {
+    "defaultMessage": "Memory check failed"
+  },
+  "memorySettings.auditNote": {
+    "defaultMessage": "Son kullanma, yan dosyada ilk görülme zamanına göre hesaplanır; goose bellek dosyaları değiştirilmez."
+  },
+  "memorySettings.auditRun": {
+    "defaultMessage": "Run check"
+  },
+  "memorySettings.auditShortEntry": {
+    "defaultMessage": "Category \"{category}\" has {count} very short entries."
+  },
+  "memorySettings.auditStaleMemory": {
+    "defaultMessage": "\"{category}\" kategorisinde {days} günden eski {count} kayıt var."
+  },
+  "memorySettings.auditTitle": {
+    "defaultMessage": "Memory check"
+  },
+  "memorySettings.autoSaveDesc": {
+    "defaultMessage": "After each completed turn, update one compact episode for the session under “This project”."
+  },
+  "memorySettings.autoSaveEpisodes": {
+    "defaultMessage": "Auto-save session episodes"
+  },
+  "memorySettings.autoSaveFailed": {
+    "defaultMessage": "Failed to update the auto-save setting"
+  },
+  "memorySettings.cancelEntryEdit": {
+    "defaultMessage": "Cancel"
   },
   "memorySettings.capabilities": {
     "defaultMessage": "Memory capabilities"
@@ -2069,8 +2351,14 @@
   "memorySettings.confirmDelete": {
     "defaultMessage": "Delete the \"{name}\" memory category? This cannot be undone."
   },
+  "memorySettings.confirmDeleteEntry": {
+    "defaultMessage": "Delete this memory?"
+  },
   "memorySettings.delete": {
     "defaultMessage": "Delete"
+  },
+  "memorySettings.deleteEntry": {
+    "defaultMessage": "Delete entry"
   },
   "memorySettings.deleted": {
     "defaultMessage": "Memory category deleted"
@@ -2078,11 +2366,44 @@
   "memorySettings.description": {
     "defaultMessage": "View and edit what Crane remembers. Global memories apply everywhere; local memories apply only to this project."
   },
+  "memorySettings.editEntry": {
+    "defaultMessage": "Edit"
+  },
   "memorySettings.entries": {
     "defaultMessage": "{count} entries"
   },
+  "memorySettings.entryAdded": {
+    "defaultMessage": "Memory added"
+  },
+  "memorySettings.entryContent": {
+    "defaultMessage": "Memory text"
+  },
+  "memorySettings.entryContentRequired": {
+    "defaultMessage": "A memory needs some text before it can be saved."
+  },
+  "memorySettings.entryDeleted": {
+    "defaultMessage": "Memory deleted"
+  },
+  "memorySettings.entrySaveFailed": {
+    "defaultMessage": "Could not update this memory"
+  },
+  "memorySettings.entryTags": {
+    "defaultMessage": "Tags"
+  },
+  "memorySettings.entryTagsPlaceholder": {
+    "defaultMessage": "Space or comma separated"
+  },
+  "memorySettings.entryUpdated": {
+    "defaultMessage": "Memory updated"
+  },
   "memorySettings.export": {
     "defaultMessage": "Export"
+  },
+  "memorySettings.exportAll": {
+    "defaultMessage": "Export all memories"
+  },
+  "memorySettings.exportAllFailed": {
+    "defaultMessage": "Could not export memories"
   },
   "memorySettings.exportFailed": {
     "defaultMessage": "Export failed"
@@ -2093,11 +2414,23 @@
   "memorySettings.extensionToggled": {
     "defaultMessage": "Setting updated. It will apply to new sessions."
   },
+  "memorySettings.importAll": {
+    "defaultMessage": "Anıları içe aktar"
+  },
+  "memorySettings.importFailed": {
+    "defaultMessage": "İçe aktarma başarısız: dosya geçerli bir Crane anı yedeği değil."
+  },
+  "memorySettings.imported": {
+    "defaultMessage": "Anı içe aktarma tamamlandı"
+  },
   "memorySettings.invalidCategory": {
     "defaultMessage": "Category must be a simple name (letters, numbers, dots, dashes)."
   },
   "memorySettings.loadFailed": {
     "defaultMessage": "Failed to load memories"
+  },
+  "memorySettings.memoryDisabledNotice": {
+    "defaultMessage": "The memory extension is off, so the engine will not read or write these memories."
   },
   "memorySettings.memoryExtension": {
     "defaultMessage": "Remember preferences"
@@ -2108,8 +2441,14 @@
   "memorySettings.newCategory": {
     "defaultMessage": "New category"
   },
+  "memorySettings.newEntryContent": {
+    "defaultMessage": "What should Crane remember?"
+  },
   "memorySettings.noMemories": {
     "defaultMessage": "No memories yet. Crane will create them as you teach it your preferences."
+  },
+  "memorySettings.openCategory": {
+    "defaultMessage": "Open this category"
   },
   "memorySettings.raw": {
     "defaultMessage": "Raw file"
@@ -2129,6 +2468,9 @@
   "memorySettings.save": {
     "defaultMessage": "Save"
   },
+  "memorySettings.saveEntryEdit": {
+    "defaultMessage": "Save"
+  },
   "memorySettings.saved": {
     "defaultMessage": "Memory saved"
   },
@@ -2137,6 +2479,24 @@
   },
   "memorySettings.scopeLocal": {
     "defaultMessage": "This project"
+  },
+  "memorySettings.searchEmpty": {
+    "defaultMessage": "No matches."
+  },
+  "memorySettings.searchFailed": {
+    "defaultMessage": "Search failed"
+  },
+  "memorySettings.searchKindEpisode": {
+    "defaultMessage": "Recent work"
+  },
+  "memorySettings.searchKindMemory": {
+    "defaultMessage": "Memory"
+  },
+  "memorySettings.searchPlaceholder": {
+    "defaultMessage": "Search saved memories and recent work"
+  },
+  "memorySettings.searchTitle": {
+    "defaultMessage": "Search memories"
   },
   "memorySettings.selectCategory": {
     "defaultMessage": "Select a category to view its entries."
@@ -2315,11 +2675,17 @@
   "microphoneSelector.test": {
     "defaultMessage": "testi"
   },
+  "modeSection.noSandboxWarning": {
+    "defaultMessage": "Crane araçları kullanıcı izinlerinizle çalıştırır ve işletim sistemi düzeyinde bir sandbox yoktur. Onaylamadan önce komutları inceleyin."
+  },
   "modeSelectionItem.autonomousDescription": {
     "defaultMessage": "Tam dosya değiştirme yetenekleri, dosyaları özgürce düzenleyin, oluşturun ve silin."
   },
   "modeSelectionItem.autonomousLabel": {
     "defaultMessage": "Özerk"
+  },
+  "modeSelectionItem.configurePermissions": {
+    "defaultMessage": "İzinleri yapılandır"
   },
   "modeSelectionItem.manualDescription": {
     "defaultMessage": "Tüm araçlar, uzantılar ve dosya değişiklikleri insan onayı gerektirecektir"
@@ -2350,6 +2716,12 @@
   },
   "modelAndProviderContext.unknownProviderTitle": {
     "defaultMessage": "Sağlayıcı adı araması"
+  },
+  "modelSettingsPanel.allPlaceholder": {
+    "defaultMessage": "Tümü"
+  },
+  "modelSettingsPanel.autoPlaceholder": {
+    "defaultMessage": "Otomatik"
   },
   "modelSettingsPanel.batchSize": {
     "defaultMessage": "Parti boyutu"
@@ -2441,6 +2813,9 @@
   "modelSettingsPanel.presencePenaltyDescription": {
     "defaultMessage": "0,0 = kapalı"
   },
+  "modelSettingsPanel.randomPlaceholder": {
+    "defaultMessage": "Rastgele"
+  },
   "modelSettingsPanel.repeatPenalty": {
     "defaultMessage": "Cezayı tekrarla"
   },
@@ -2504,6 +2879,9 @@
   "modelSettingsPanel.topP": {
     "defaultMessage": "Üst P"
   },
+  "modelSettingsPanel.unlimitedPlaceholder": {
+    "defaultMessage": "Sınırsız"
+  },
   "modelsBottomBar.changeModel": {
     "defaultMessage": "Modeli Değiştir"
   },
@@ -2564,6 +2942,15 @@
   "modelsSection.switchModel": {
     "defaultMessage": "Switch model"
   },
+  "modulesView.assetPlaceholder": {
+    "defaultMessage": "Sürüm varlığı, örn. *windows*.zip"
+  },
+  "modulesView.bridgeMissing": {
+    "defaultMessage": "Modül köprüsü eksik. `pnpm --dir apps/desktop run modules:build` komutunu çalıştırıp Crane’i yeniden başlatın. Beklenen: {path}"
+  },
+  "modulesView.cliMissing": {
+    "defaultMessage": "Modül CLI’si eksik; kurulumlar ve geçişler başarısız olur. `pnpm --dir apps/desktop run modules:build` komutunu çalıştırıp Crane’i yeniden başlatın. Beklenen: {path}"
+  },
   "modulesView.crashedAutoDisabled": {
     "defaultMessage": "Crashed · auto-disabled"
   },
@@ -2579,6 +2966,9 @@
   "modulesView.emptyDescription": {
     "defaultMessage": "Install a module to add tools. Install sources: a GitHub release asset, a URL, or a local zip/directory."
   },
+  "modulesView.githubPlaceholder": {
+    "defaultMessage": "owner/repo"
+  },
   "modulesView.install": {
     "defaultMessage": "Install"
   },
@@ -2590,6 +2980,12 @@
   },
   "modulesView.loadFailed": {
     "defaultMessage": "Failed to load modules"
+  },
+  "modulesView.localPlaceholder": {
+    "defaultMessage": "C:\\path\\to\\module"
+  },
+  "modulesView.openFolder": {
+    "defaultMessage": "Klasörü aç"
   },
   "modulesView.refresh": {
     "defaultMessage": "Refresh"
@@ -2627,6 +3023,12 @@
   "modulesView.uninstallConfirm": {
     "defaultMessage": "Uninstall module {id}?"
   },
+  "modulesView.urlPlaceholder": {
+    "defaultMessage": "https://…/module.zip"
+  },
+  "modulesView.zipPlaceholder": {
+    "defaultMessage": "C:\\path\\to\\module.zip"
+  },
   "navigation.itemApps": {
     "defaultMessage": "Uygulamalar"
   },
@@ -2656,6 +3058,12 @@
   },
   "navigationPanel.chats": {
     "defaultMessage": "Sohbetler"
+  },
+  "navigationPanel.collapseSidebar": {
+    "defaultMessage": "Collapse sidebar"
+  },
+  "navigationPanel.expandSidebar": {
+    "defaultMessage": "Expand sidebar"
   },
   "navigationPanel.loadingChats": {
     "defaultMessage": "Sohbetler yükleniyor…"
@@ -2837,6 +3245,9 @@
   "permissionModal.close": {
     "defaultMessage": "Kapat"
   },
+  "permissionModal.defaultPermission": {
+    "defaultMessage": "Varsayılan (moda göre)"
+  },
   "permissionModal.failedToLoadTools": {
     "defaultMessage": "Araçlar yüklenemedi"
   },
@@ -2864,6 +3275,12 @@
   "permissionRulesModal.extensionRules": {
     "defaultMessage": "Uzantı kuralları"
   },
+  "permissionRulesModal.loadError": {
+    "defaultMessage": "Uzantılar yüklenemedi."
+  },
+  "permissionRulesModal.retry": {
+    "defaultMessage": "Tekrar dene"
+  },
   "permissionRulesModal.title": {
     "defaultMessage": "İzin Kuralları"
   },
@@ -2875,6 +3292,33 @@
   },
   "permissionSetting.permissionRulesDescription": {
     "defaultMessage": "Yanıtlarınızı yönlendirmeye ve bağlam eklemeye yardımcı olmak için sağlayıcıya iletilecek gizli talimatlar."
+  },
+  "previewPanel.closePreview": {
+    "defaultMessage": "Önizlemeyi kapat"
+  },
+  "previewPanel.collapse": {
+    "defaultMessage": "Collapse preview"
+  },
+  "previewPanel.empty": {
+    "defaultMessage": "Open a file from chat to preview it here."
+  },
+  "previewPanel.expand": {
+    "defaultMessage": "Expand preview"
+  },
+  "previewPanel.loading": {
+    "defaultMessage": "Yükleniyor…"
+  },
+  "previewPanel.openInSystem": {
+    "defaultMessage": "Sistemde aç"
+  },
+  "previewPanel.preview": {
+    "defaultMessage": "Preview"
+  },
+  "previewPanel.refresh": {
+    "defaultMessage": "Refresh"
+  },
+  "previewPanel.unsupported": {
+    "defaultMessage": "Bu dosya burada önizlenemiyor. Sistemde açmak için yukarıdaki düğmeyi kullanın."
   },
   "privacyInfoModal.collectErrors": {
     "defaultMessage": "Hata türleri (ör. \"rate_limit\", \"auth\" - ayrıntı yok)"
@@ -3139,6 +3583,57 @@
   },
   "providerConfigurationModal.signingIn": {
     "defaultMessage": "Oturum açılıyor..."
+  },
+  "providerDescription.atomicChat": {
+    "defaultMessage": "Run local models through Atomic Chat’s OpenAI-compatible server."
+  },
+  "providerDescription.claudeCode": {
+    "defaultMessage": "Requires the claude CLI. Does not support MCP; use claude-acp if you need extensions."
+  },
+  "providerDescription.cursorAgent": {
+    "defaultMessage": "Call models through the cursor-agent CLI."
+  },
+  "providerDescription.deepseek": {
+    "defaultMessage": "DeepSeek chat and reasoning models."
+  },
+  "providerDescription.geminiCli": {
+    "defaultMessage": "Requires the gemini CLI. Prefer the Google or Vertex AI provider when possible."
+  },
+  "providerDescription.genericAcp": {
+    "defaultMessage": "A local or subscription-backed model service connected through ACP."
+  },
+  "providerDescription.genericCompatible": {
+    "defaultMessage": "A model service available through an OpenAI-compatible API."
+  },
+  "providerDescription.google": {
+    "defaultMessage": "Gemini models from Google AI."
+  },
+  "providerDescription.groq": {
+    "defaultMessage": "Fast inference on Groq hardware."
+  },
+  "providerDescription.lemonade": {
+    "defaultMessage": "Run local models with the Lemonade server."
+  },
+  "providerDescription.llamaSwap": {
+    "defaultMessage": "Local proxy that hot-swaps llama.cpp and other inference backends behind an OpenAI-compatible API."
+  },
+  "providerDescription.llmman": {
+    "defaultMessage": "Pull and run local models as OCI artifacts from any container registry with llmman."
+  },
+  "providerDescription.lmStudio": {
+    "defaultMessage": "Run local models with LM Studio."
+  },
+  "providerDescription.mistral": {
+    "defaultMessage": "Frontier models from Mistral AI."
+  },
+  "providerDescription.ollamaCloud": {
+    "defaultMessage": "Access hosted models on ollama.com through an OpenAI-compatible API."
+  },
+  "providerDescription.opencodeGo": {
+    "defaultMessage": "OpenCode Go models through an OpenAI-compatible API."
+  },
+  "providerDescription.opencodeZen": {
+    "defaultMessage": "Curated, benchmarked models through the OpenCode Zen gateway."
   },
   "providerGrid.addProvider": {
     "defaultMessage": "Sağlayıcı Ekle"
@@ -3803,6 +4298,9 @@
   "scheduleModal.alreadyScheduledOption": {
     "defaultMessage": "{title} (zaten zamanlanmış)"
   },
+  "scheduleModal.autoModeHint": {
+    "defaultMessage": "Zamanlanmış çalıştırmalar her zaman otonom çalışır; onay istemleri atlanır."
+  },
   "scheduleModal.browseYaml": {
     "defaultMessage": "YAML dosyasına göz atın..."
   },
@@ -4130,6 +4628,9 @@
   "sessionActionsHeader.cacheHit": {
     "defaultMessage": "Cache hit"
   },
+  "sessionActionsHeader.cacheHitRate": {
+    "defaultMessage": "Önbellek isabet oranı"
+  },
   "sessionActionsHeader.cacheRead": {
     "defaultMessage": "Cache read"
   },
@@ -4190,6 +4691,9 @@
   "sessionActionsHeader.loadingJson": {
     "defaultMessage": "JSON yükleniyor..."
   },
+  "sessionActionsHeader.mcpLabel": {
+    "defaultMessage": "MCP"
+  },
   "sessionActionsHeader.modelInteractionsFailed": {
     "defaultMessage": "Model etkileşimleri yüklenemedi: {error}"
   },
@@ -4199,11 +4703,35 @@
   "sessionActionsHeader.noExtensions": {
     "defaultMessage": "No extensions enabled in this session"
   },
+  "sessionActionsHeader.noMcp": {
+    "defaultMessage": "Etkin MCP sunucusu yok"
+  },
+  "sessionActionsHeader.noPlugins": {
+    "defaultMessage": "Etkin eklenti yok"
+  },
   "sessionActionsHeader.noSkills": {
     "defaultMessage": "No skills available"
   },
   "sessionActionsHeader.outputTokens": {
     "defaultMessage": "Output"
+  },
+  "sessionActionsHeader.pluginsLabel": {
+    "defaultMessage": "Eklentiler"
+  },
+  "sessionActionsHeader.recipeDraftAssistant": {
+    "defaultMessage": "Assistant"
+  },
+  "sessionActionsHeader.recipeDraftDescription": {
+    "defaultMessage": "Draft generated from session “{title}”. Review and edit before saving."
+  },
+  "sessionActionsHeader.recipeDraftEmpty": {
+    "defaultMessage": "There is no session content to turn into a recipe yet."
+  },
+  "sessionActionsHeader.recipeDraftIntro": {
+    "defaultMessage": "Generated from a Crane session. Review and edit these steps before running."
+  },
+  "sessionActionsHeader.recipeDraftUser": {
+    "defaultMessage": "User"
   },
   "sessionActionsHeader.renameFailed": {
     "defaultMessage": "Oturum yeniden adlandırılamadı: {error}"
@@ -4223,6 +4751,9 @@
   "sessionActionsHeader.save": {
     "defaultMessage": "Kaydet"
   },
+  "sessionActionsHeader.saveAsRecipe": {
+    "defaultMessage": "Save session as recipe"
+  },
   "sessionActionsHeader.saving": {
     "defaultMessage": "Kaydediliyor..."
   },
@@ -4231,6 +4762,9 @@
   },
   "sessionActionsHeader.skillsLabel": {
     "defaultMessage": "Skills"
+  },
+  "sessionActionsHeader.togglePreview": {
+    "defaultMessage": "Toggle preview panel"
   },
   "sessionActionsHeader.tokenUsageTitle": {
     "defaultMessage": "Token usage"
@@ -4643,6 +5177,12 @@
   "settings.preventSleep.title": {
     "defaultMessage": "Uykuyu Önleyin"
   },
+  "settings.screenshot.hideWindow.description": {
+    "defaultMessage": "Ekran görüntüsü almadan önce Crane pencerelerini gizle, sonra geri yükle"
+  },
+  "settings.screenshot.hideWindow.title": {
+    "defaultMessage": "Yakalarken Crane'i gizle"
+  },
   "settings.theme.description": {
     "defaultMessage": "Crane'nin görünümünü ve hissini özelleştirin"
   },
@@ -4771,6 +5311,33 @@
   },
   "skillsView.tryAgain": {
     "defaultMessage": "Tekrar Deneyin"
+  },
+  "slashCommandDescription.clear": {
+    "defaultMessage": "Clear the conversation history"
+  },
+  "slashCommandDescription.compact": {
+    "defaultMessage": "Compact the conversation history"
+  },
+  "slashCommandDescription.doctor": {
+    "defaultMessage": "Check that your Goose setup is working"
+  },
+  "slashCommandDescription.goal": {
+    "defaultMessage": "Set a goal the agent must satisfy before finishing, or clear with /goal off"
+  },
+  "slashCommandDescription.grind": {
+    "defaultMessage": "Set a goal the agent pursues relentlessly until max_turns, or clear with /grind off"
+  },
+  "slashCommandDescription.prompt": {
+    "defaultMessage": "Execute a prompt or show its info with --info"
+  },
+  "slashCommandDescription.prompts": {
+    "defaultMessage": "List available prompts, optionally filtered by extension"
+  },
+  "slashCommandDescription.skills": {
+    "defaultMessage": "List installed skills and other available sources"
+  },
+  "slashCommandDescription.status": {
+    "defaultMessage": "Show session status: session ID, model, provider, mode, and token usage"
   },
   "spellcheckToggle.description": {
     "defaultMessage": "Sohbet girişinde yazımı kontrol edin. Etkili olması için yeniden başlatma gerekir."
@@ -4961,6 +5528,9 @@
   "switchModelModal.noModelsFound": {
     "defaultMessage": "No models found"
   },
+  "switchModelModal.otherGroup": {
+    "defaultMessage": "Diğer"
+  },
   "switchModelModal.providerPlaceholder": {
     "defaultMessage": "Sağlayıcı, aramak için yazın"
   },
@@ -5030,6 +5600,12 @@
   "switchModelModal.useOtherProvider": {
     "defaultMessage": "Başka sağlayıcı kullan"
   },
+  "systemNotification.autoCompacting": {
+    "defaultMessage": "{threshold}k belirteçlik otomatik sıkıştırma eşiği aşıldı. Otomatik sıkıştırma yapılıyor…"
+  },
+  "systemNotification.compactionComplete": {
+    "defaultMessage": "Sıkıştırma tamamlandı"
+  },
   "telemetryConsentPrompt.description": {
     "defaultMessage": "Crane'nin iyileştirilmesine yardımcı olmak için anonim kullanım verilerini paylaşmak ister misiniz? Konuşmalarınızı, kodlarınızı veya kişisel verilerinizi asla toplamıyoruz."
   },
@@ -5087,11 +5663,32 @@
   "thinkingContent.labelWithSeconds": {
     "defaultMessage": "Thought for {seconds}s"
   },
+  "titleBar.close": {
+    "defaultMessage": "Kapat"
+  },
+  "titleBar.maximizeRestore": {
+    "defaultMessage": "Büyüt veya geri yükle"
+  },
+  "titleBar.minimize": {
+    "defaultMessage": "Simge durumuna küçült"
+  },
   "toasts.askCrane": {
     "defaultMessage": "Ask Crane"
   },
   "toasts.copyError": {
     "defaultMessage": "Copy error"
+  },
+  "todoPanel.active": {
+    "defaultMessage": "devam ediyor"
+  },
+  "todoPanel.done": {
+    "defaultMessage": "tamamlandı"
+  },
+  "todoPanel.pending": {
+    "defaultMessage": "bekliyor"
+  },
+  "todoPanel.title": {
+    "defaultMessage": "Görevler"
   },
   "toolApprovalButtons.allowOnce": {
     "defaultMessage": "Bir Kez İzin Ver"
@@ -5126,11 +5723,35 @@
   "toolCallStatusIndicator.toolStatus": {
     "defaultMessage": "Takım durumu: {status}"
   },
+  "toolCallWithResponse.actionEdit": {
+    "defaultMessage": "Düzenle"
+  },
+  "toolCallWithResponse.actionRead": {
+    "defaultMessage": "Oku"
+  },
+  "toolCallWithResponse.actionSearch": {
+    "defaultMessage": "Ara"
+  },
+  "toolCallWithResponse.actionShell": {
+    "defaultMessage": "Komutu çalıştır"
+  },
+  "toolCallWithResponse.actionViewImage": {
+    "defaultMessage": "Resmi görüntüle"
+  },
+  "toolCallWithResponse.actionWrite": {
+    "defaultMessage": "Yaz"
+  },
   "toolCallWithResponse.activityCount": {
     "defaultMessage": "Etkinlik ({count})"
   },
+  "toolCallWithResponse.approvalRequired": {
+    "defaultMessage": "Onay gerekli"
+  },
   "toolCallWithResponse.code": {
     "defaultMessage": "Kod"
+  },
+  "toolCallWithResponse.fileFallback": {
+    "defaultMessage": "dosya"
   },
   "toolCallWithResponse.loadingSpinner": {
     "defaultMessage": "Döndürücü yükleniyor"
@@ -5152,6 +5773,9 @@
   },
   "toolConfirmation.allowToolCallWithName": {
     "defaultMessage": "{toolName}'ye izin verilsin mi?"
+  },
+  "toolConfirmation.approvalRequired": {
+    "defaultMessage": "Onay gerekli"
   },
   "toolConfirmation.gooseWouldLikeToCallWithName": {
     "defaultMessage": "Crane, {toolName}'yi aramak istiyor. İzin vermek?"
@@ -5263,578 +5887,5 @@
   },
   "userMessage.removeImageFromEdit": {
     "defaultMessage": "Görseli mesajdan kaldır"
-  },
-  "memoryEpisodes.add": {
-    "defaultMessage": "Add episode"
-  },
-  "memoryEpisodes.added": {
-    "defaultMessage": "Episode added"
-  },
-  "memoryEpisodes.confirmDelete": {
-    "defaultMessage": "Delete the episode \"{title}\"? This cannot be undone."
-  },
-  "memoryEpisodes.delete": {
-    "defaultMessage": "Delete episode"
-  },
-  "memoryEpisodes.deleted": {
-    "defaultMessage": "Episode deleted"
-  },
-  "memoryEpisodes.description": {
-    "defaultMessage": "Keep short notes about what was done so future sessions can recall it. Episodes stay in this scope."
-  },
-  "memoryEpisodes.empty": {
-    "defaultMessage": "No episodes recorded yet."
-  },
-  "memoryEpisodes.failed": {
-    "defaultMessage": "Failed to update episodes"
-  },
-  "memoryEpisodes.invalid": {
-    "defaultMessage": "Add a title and a summary first."
-  },
-  "memoryEpisodes.summaryPlaceholder": {
-    "defaultMessage": "One-line summary of the outcome"
-  },
-  "memoryEpisodes.tagsPlaceholder": {
-    "defaultMessage": "tags, comma separated"
-  },
-  "memoryEpisodes.title": {
-    "defaultMessage": "Recent work (episodes)"
-  },
-  "memoryEpisodes.titlePlaceholder": {
-    "defaultMessage": "What did you work on?"
-  },
-  "memorySettings.autoSaveDesc": {
-    "defaultMessage": "After each completed turn, update one compact episode for the session under “This project”."
-  },
-  "memorySettings.autoSaveEpisodes": {
-    "defaultMessage": "Auto-save session episodes"
-  },
-  "memorySettings.autoSaveFailed": {
-    "defaultMessage": "Failed to update the auto-save setting"
-  },
-  "goosehintsSection.scope": {
-    "defaultMessage": "Applies to {directory} — the working directory of the current session."
-  },
-  "sessionActionsHeader.recipeDraftAssistant": {
-    "defaultMessage": "Assistant"
-  },
-  "sessionActionsHeader.recipeDraftDescription": {
-    "defaultMessage": "Draft generated from session “{title}”. Review and edit before saving."
-  },
-  "sessionActionsHeader.recipeDraftEmpty": {
-    "defaultMessage": "There is no session content to turn into a recipe yet."
-  },
-  "sessionActionsHeader.recipeDraftIntro": {
-    "defaultMessage": "Generated from a Crane session. Review and edit these steps before running."
-  },
-  "sessionActionsHeader.recipeDraftUser": {
-    "defaultMessage": "User"
-  },
-  "sessionActionsHeader.saveAsRecipe": {
-    "defaultMessage": "Save session as recipe"
-  },
-  "baseChat.liveVoiceGreeting": {
-    "defaultMessage": "Merhaba! Size nasıl yardımcı olabilirim?"
-  },
-  "globalHintsModal.agentsLabel": {
-    "defaultMessage": "AGENTS.md"
-  },
-  "globalHintsModal.close": {
-    "defaultMessage": "Kapat"
-  },
-  "globalHintsModal.confirmSwitchFile": {
-    "defaultMessage": "Kaydedilmemiş değişiklikleriniz var. Yine de geçilsin mi?"
-  },
-  "globalHintsModal.dialogDescription": {
-    "defaultMessage": "Bu talimatlar tüm projeler ve oturumlar için geçerlidir."
-  },
-  "globalHintsModal.dialogTitle": {
-    "defaultMessage": "Genel talimatları düzenle"
-  },
-  "globalHintsModal.errorReading": {
-    "defaultMessage": "{filePath} okunurken hata: {error}"
-  },
-  "globalHintsModal.failedToAccess": {
-    "defaultMessage": "Genel talimatlara erişilemedi"
-  },
-  "globalHintsModal.failedToSave": {
-    "defaultMessage": "Genel talimatlar kaydedilemedi"
-  },
-  "globalHintsModal.fileCreating": {
-    "defaultMessage": "Şu konumda yeni bir dosya oluşturulacak: {filePath}"
-  },
-  "globalHintsModal.fileFound": {
-    "defaultMessage": "Dosya şurada bulundu: {filePath}"
-  },
-  "globalHintsModal.helpText": {
-    "defaultMessage": "Değişiklikler yeni oturumlarda geçerli olur. Genel ipuçları proje talimatlarından önce okunur."
-  },
-  "globalHintsModal.hintsLabel": {
-    "defaultMessage": "Genel ipuçları (.cranehints)"
-  },
-  "globalHintsModal.loading": {
-    "defaultMessage": "Yükleniyor…"
-  },
-  "globalHintsModal.placeholderAgents": {
-    "defaultMessage": "AGENTS.md içeriğini buraya girin…"
-  },
-  "globalHintsModal.placeholderHints": {
-    "defaultMessage": "Genel ipuçlarını buraya girin…"
-  },
-  "globalHintsModal.save": {
-    "defaultMessage": "Kaydet"
-  },
-  "globalHintsModal.savedSuccessfully": {
-    "defaultMessage": "Başarıyla kaydedildi"
-  },
-  "globalHintsModal.saving": {
-    "defaultMessage": "Kaydediliyor…"
-  },
-  "globalHintsSection.configureAgents": {
-    "defaultMessage": "AGENTS.md düzenle"
-  },
-  "globalHintsSection.configureHints": {
-    "defaultMessage": "Genel ipuçlarını düzenle"
-  },
-  "globalHintsSection.description": {
-    "defaultMessage": "Burada kaydedilen talimatlar tüm projeler ve oturumlar için geçerlidir."
-  },
-  "globalHintsSection.title": {
-    "defaultMessage": "Genel talimatlar"
-  },
-  "gooseMessage.outputTokenLimitBeforeContent": {
-    "defaultMessage": "Yanıt, içerik döndürülmeden önce modelin çıktı belirteci sınırına ulaştı."
-  },
-  "gooseMessage.outputTokenLimitIncomplete": {
-    "defaultMessage": "Yanıt, modelin çıktı belirteci sınırına ulaştı ve eksik olabilir."
-  },
-  "markdownContent.compactionComplete": {
-    "defaultMessage": "Sıkıştırma tamamlandı"
-  },
-  "markdownContent.engineCompactError": {
-    "defaultMessage": "Sıkıştırma sırasında bu hatayla karşılaşıldı: {detail}"
-  },
-  "markdownContent.engineError": {
-    "defaultMessage": "Bu hatayla karşılaşıldı: {detail} Geçici veya giderilebilir bir hata olduğunu düşünüyorsanız lütfen yeniden deneyin."
-  },
-  "sessionActionsHeader.mcpLabel": {
-    "defaultMessage": "MCP"
-  },
-  "sessionActionsHeader.noMcp": {
-    "defaultMessage": "Etkin MCP sunucusu yok"
-  },
-  "sessionActionsHeader.noPlugins": {
-    "defaultMessage": "Etkin eklenti yok"
-  },
-  "sessionActionsHeader.pluginsLabel": {
-    "defaultMessage": "Eklentiler"
-  },
-  "systemNotification.autoCompacting": {
-    "defaultMessage": "{threshold}k belirteçlik otomatik sıkıştırma eşiği aşıldı. Otomatik sıkıştırma yapılıyor…"
-  },
-  "systemNotification.compactionComplete": {
-    "defaultMessage": "Sıkıştırma tamamlandı"
-  },
-  "toolCallWithResponse.approvalRequired": {
-    "defaultMessage": "Onay gerekli"
-  },
-  "toolConfirmation.approvalRequired": {
-    "defaultMessage": "Onay gerekli"
-  },
-  "titleBar.minimize": {
-    "defaultMessage": "Simge durumuna küçült"
-  },
-  "titleBar.maximizeRestore": {
-    "defaultMessage": "Büyüt veya geri yükle"
-  },
-  "titleBar.close": {
-    "defaultMessage": "Kapat"
-  },
-  "previewPanel.loading": {
-    "defaultMessage": "Yükleniyor…"
-  },
-  "previewPanel.unsupported": {
-    "defaultMessage": "Bu dosya burada önizlenemiyor. Sistemde açmak için yukarıdaki düğmeyi kullanın."
-  },
-  "previewPanel.openInSystem": {
-    "defaultMessage": "Sistemde aç"
-  },
-  "previewPanel.closePreview": {
-    "defaultMessage": "Önizlemeyi kapat"
-  },
-  "modelSettingsPanel.autoPlaceholder": {
-    "defaultMessage": "Otomatik"
-  },
-  "modelSettingsPanel.unlimitedPlaceholder": {
-    "defaultMessage": "Sınırsız"
-  },
-  "modelSettingsPanel.allPlaceholder": {
-    "defaultMessage": "Tümü"
-  },
-  "modelSettingsPanel.randomPlaceholder": {
-    "defaultMessage": "Rastgele"
-  },
-  "switchModelModal.otherGroup": {
-    "defaultMessage": "Diğer"
-  },
-  "importRecipeForm.copyExample": {
-    "defaultMessage": "Örneği kopyala"
-  },
-  "memorySettings.searchEmpty": {
-    "defaultMessage": "No matches."
-  },
-  "memorySettings.searchFailed": {
-    "defaultMessage": "Search failed"
-  },
-  "memorySettings.searchKindEpisode": {
-    "defaultMessage": "Recent work"
-  },
-  "memorySettings.searchKindMemory": {
-    "defaultMessage": "Memory"
-  },
-  "memorySettings.searchPlaceholder": {
-    "defaultMessage": "Search saved memories and recent work"
-  },
-  "memorySettings.searchTitle": {
-    "defaultMessage": "Search memories"
-  },
-  "memorySettings.auditContradiction": {
-    "defaultMessage": "Olası çelişki: \"{first}\" ile \"{second}\"."
-  },
-  "memorySettings.auditContradictionNote": {
-    "defaultMessage": "Çelişkiler yalnızca açıkça zıt ifadeler için bildirilir; belirsiz ifadeler tahmin edilmez."
-  },
-  "memorySettings.auditDuplicateEpisode": {
-    "defaultMessage": "{count} identical episodes found for \"{title}\"."
-  },
-  "memorySettings.auditDuplicateMemory": {
-    "defaultMessage": "{count} identical memories found in {categories}."
-  },
-  "memorySettings.auditEmpty": {
-    "defaultMessage": "No obvious issues found."
-  },
-  "memorySettings.auditEmptyCategory": {
-    "defaultMessage": "Category \"{category}\" is empty."
-  },
-  "memorySettings.auditExpiryDays": {
-    "defaultMessage": "Şu kadar gün sonra eski (gün)"
-  },
-  "memorySettings.auditFailed": {
-    "defaultMessage": "Memory check failed"
-  },
-  "memorySettings.auditNote": {
-    "defaultMessage": "Son kullanma, yan dosyada ilk görülme zamanına göre hesaplanır; goose bellek dosyaları değiştirilmez."
-  },
-  "memorySettings.auditRun": {
-    "defaultMessage": "Run check"
-  },
-  "memorySettings.auditShortEntry": {
-    "defaultMessage": "Category \"{category}\" has {count} very short entries."
-  },
-  "memorySettings.auditStaleMemory": {
-    "defaultMessage": "\"{category}\" kategorisinde {days} günden eski {count} kayıt var."
-  },
-  "memorySettings.auditTitle": {
-    "defaultMessage": "Memory check"
-  },
-  "permissionModal.defaultPermission": {
-    "defaultMessage": "Varsayılan (moda göre)"
-  },
-  "modeSelectionItem.configurePermissions": {
-    "defaultMessage": "İzinleri yapılandır"
-  },
-  "scheduleModal.autoModeHint": {
-    "defaultMessage": "Zamanlanmış çalıştırmalar her zaman otonom çalışır; onay istemleri atlanır."
-  },
-  "contextXray.autoCompactAt": {
-    "defaultMessage": "{tokens} belirteçte otomatik sıkıştır"
-  },
-  "contextXray.beforeAutoCompact": {
-    "defaultMessage": "Otomatik sıkıştırmaya {tokens} belirteç kaldı"
-  },
-  "contextXray.remaining": {
-    "defaultMessage": "Kalan"
-  },
-  "contextXray.remainingValue": {
-    "defaultMessage": "{tokens} belirteç · pencerenin {percent}"
-  },
-  "memorySettings.cancelEntryEdit": {
-    "defaultMessage": "Cancel"
-  },
-  "memorySettings.confirmDeleteEntry": {
-    "defaultMessage": "Delete this memory?"
-  },
-  "memorySettings.deleteEntry": {
-    "defaultMessage": "Delete entry"
-  },
-  "memorySettings.editEntry": {
-    "defaultMessage": "Edit"
-  },
-  "memorySettings.entryContent": {
-    "defaultMessage": "Memory text"
-  },
-  "memorySettings.entryContentRequired": {
-    "defaultMessage": "A memory needs some text before it can be saved."
-  },
-  "memorySettings.entryDeleted": {
-    "defaultMessage": "Memory deleted"
-  },
-  "memorySettings.entrySaveFailed": {
-    "defaultMessage": "Could not update this memory"
-  },
-  "memorySettings.entryTags": {
-    "defaultMessage": "Tags"
-  },
-  "memorySettings.entryTagsPlaceholder": {
-    "defaultMessage": "Space or comma separated"
-  },
-  "memorySettings.entryUpdated": {
-    "defaultMessage": "Memory updated"
-  },
-  "memorySettings.saveEntryEdit": {
-    "defaultMessage": "Save"
-  },
-  "memorySettings.openCategory": {
-    "defaultMessage": "Open this category"
-  },
-  "memorySettings.exportAll": {
-    "defaultMessage": "Export all memories"
-  },
-  "memorySettings.exportAllFailed": {
-    "defaultMessage": "Could not export memories"
-  },
-  "memoryEpisodes.edit": {
-    "defaultMessage": "Edit episode"
-  },
-  "memoryEpisodes.saveEdit": {
-    "defaultMessage": "Save"
-  },
-  "memoryEpisodes.cancelEdit": {
-    "defaultMessage": "Cancel"
-  },
-  "memoryEpisodes.updated": {
-    "defaultMessage": "Episode updated"
-  },
-  "memorySettings.memoryDisabledNotice": {
-    "defaultMessage": "The memory extension is off, so the engine will not read or write these memories."
-  },
-  "memorySettings.addEntry": {
-    "defaultMessage": "Add memory"
-  },
-  "memorySettings.newEntryContent": {
-    "defaultMessage": "What should Crane remember?"
-  },
-  "memorySettings.entryAdded": {
-    "defaultMessage": "Memory added"
-  },
-  "modeSection.noSandboxWarning": {
-    "defaultMessage": "Crane araçları kullanıcı izinlerinizle çalıştırır ve işletim sistemi düzeyinde bir sandbox yoktur. Onaylamadan önce komutları inceleyin."
-  },
-  "memorySettings.importAll": {
-    "defaultMessage": "Anıları içe aktar"
-  },
-  "memorySettings.importFailed": {
-    "defaultMessage": "İçe aktarma başarısız: dosya geçerli bir Crane anı yedeği değil."
-  },
-  "memorySettings.imported": {
-    "defaultMessage": "Anı içe aktarma tamamlandı"
-  },
-  "settings.screenshot.hideWindow.title": {
-    "defaultMessage": "Yakalarken Crane'i gizle"
-  },
-  "settings.screenshot.hideWindow.description": {
-    "defaultMessage": "Ekran görüntüsü almadan önce Crane pencerelerini gizle, sonra geri yükle"
-  },
-  "extensionList.builtinDescription.memory": {
-    "defaultMessage": "Kullanırken Crane'e tercihlerinizi öğretin."
-  },
-  "extensionList.builtinDescription.chatrecall": {
-    "defaultMessage": "Önceki işleri hatırlamak için geçmiş konuşmalarda arama yapın."
-  },
-  "sessionActionsHeader.cacheHitRate": {
-    "defaultMessage": "Önbellek isabet oranı"
-  },
-  "toolCallWithResponse.actionShell": {
-    "defaultMessage": "Komutu çalıştır"
-  },
-  "toolCallWithResponse.actionEdit": {
-    "defaultMessage": "Düzenle"
-  },
-  "toolCallWithResponse.actionWrite": {
-    "defaultMessage": "Yaz"
-  },
-  "toolCallWithResponse.actionRead": {
-    "defaultMessage": "Oku"
-  },
-  "toolCallWithResponse.actionSearch": {
-    "defaultMessage": "Ara"
-  },
-  "toolCallWithResponse.actionViewImage": {
-    "defaultMessage": "Resmi görüntüle"
-  },
-  "toolCallWithResponse.fileFallback": {
-    "defaultMessage": "dosya"
-  },
-  "todoPanel.title": {
-    "defaultMessage": "Görevler"
-  },
-  "todoPanel.done": {
-    "defaultMessage": "tamamlandı"
-  },
-  "todoPanel.active": {
-    "defaultMessage": "devam ediyor"
-  },
-  "todoPanel.pending": {
-    "defaultMessage": "bekliyor"
-  },
-  "modulesView.githubPlaceholder": {
-    "defaultMessage": "owner/repo"
-  },
-  "modulesView.urlPlaceholder": {
-    "defaultMessage": "https://…/module.zip"
-  },
-  "modulesView.zipPlaceholder": {
-    "defaultMessage": "C:\\path\\to\\module.zip"
-  },
-  "modulesView.localPlaceholder": {
-    "defaultMessage": "C:\\path\\to\\module"
-  },
-  "modulesView.assetPlaceholder": {
-    "defaultMessage": "Sürüm varlığı, örn. *windows*.zip"
-  },
-  "modulesView.openFolder": {
-    "defaultMessage": "Klasörü aç"
-  },
-  "modulesView.bridgeMissing": {
-    "defaultMessage": "Modül köprüsü eksik. `pnpm --dir apps/desktop run modules:build` komutunu çalıştırıp Crane’i yeniden başlatın. Beklenen: {path}"
-  },
-  "modulesView.cliMissing": {
-    "defaultMessage": "Modül CLI’si eksik; kurulumlar ve geçişler başarısız olur. `pnpm --dir apps/desktop run modules:build` komutunu çalıştırıp Crane’i yeniden başlatın. Beklenen: {path}"
-  },
-  "audioRecorder.dictationNotEnabled": {
-    "defaultMessage": "Sesli dikte etkin değil"
-  },
-  "fileDrop.getFilePathFailed": {
-    "defaultMessage": "Dosya yolu alınamadı"
-  },
-  "chat.editMessage.failed": {
-    "defaultMessage": "Mesaj düzenlenemedi"
-  },
-  "permissionRulesModal.retry": {
-    "defaultMessage": "Tekrar dene"
-  },
-  "chat.sendMessage.failed": {
-    "defaultMessage": "Mesaj gönderilemedi"
-  },
-  "fileDrop.loadImageFailed": {
-    "defaultMessage": "Görsel yüklenemedi"
-  },
-  "fileDrop.compressImageFailed": {
-    "defaultMessage": "Görsel sıkıştırılamadı"
-  },
-  "permissionRulesModal.loadError": {
-    "defaultMessage": "Uzantılar yüklenemedi."
-  },
-  "providerDescription.atomicChat": {
-    "defaultMessage": "Run local models through Atomic Chat’s OpenAI-compatible server."
-  },
-  "providerDescription.claudeCode": {
-    "defaultMessage": "Requires the claude CLI. Does not support MCP; use claude-acp if you need extensions."
-  },
-  "providerDescription.cursorAgent": {
-    "defaultMessage": "Call models through the cursor-agent CLI."
-  },
-  "providerDescription.deepseek": {
-    "defaultMessage": "DeepSeek chat and reasoning models."
-  },
-  "providerDescription.geminiCli": {
-    "defaultMessage": "Requires the gemini CLI. Prefer the Google or Vertex AI provider when possible."
-  },
-  "providerDescription.google": {
-    "defaultMessage": "Gemini models from Google AI."
-  },
-  "providerDescription.groq": {
-    "defaultMessage": "Fast inference on Groq hardware."
-  },
-  "providerDescription.lemonade": {
-    "defaultMessage": "Run local models with the Lemonade server."
-  },
-  "providerDescription.llamaSwap": {
-    "defaultMessage": "Local proxy that hot-swaps llama.cpp and other inference backends behind an OpenAI-compatible API."
-  },
-  "providerDescription.llmman": {
-    "defaultMessage": "Pull and run local models as OCI artifacts from any container registry with llmman."
-  },
-  "providerDescription.lmStudio": {
-    "defaultMessage": "Run local models with LM Studio."
-  },
-  "providerDescription.mistral": {
-    "defaultMessage": "Frontier models from Mistral AI."
-  },
-  "providerDescription.ollamaCloud": {
-    "defaultMessage": "Access hosted models on ollama.com through an OpenAI-compatible API."
-  },
-  "providerDescription.opencodeGo": {
-    "defaultMessage": "OpenCode Go models through an OpenAI-compatible API."
-  },
-  "providerDescription.opencodeZen": {
-    "defaultMessage": "Curated, benchmarked models through the OpenCode Zen gateway."
-  },
-  "providerDescription.genericAcp": {
-    "defaultMessage": "A local or subscription-backed model service connected through ACP."
-  },
-  "providerDescription.genericCompatible": {
-    "defaultMessage": "A model service available through an OpenAI-compatible API."
-  },
-  "slashCommandDescription.clear": {
-    "defaultMessage": "Clear the conversation history"
-  },
-  "slashCommandDescription.compact": {
-    "defaultMessage": "Compact the conversation history"
-  },
-  "slashCommandDescription.doctor": {
-    "defaultMessage": "Check that your Goose setup is working"
-  },
-  "slashCommandDescription.goal": {
-    "defaultMessage": "Set a goal the agent must satisfy before finishing, or clear with /goal off"
-  },
-  "slashCommandDescription.grind": {
-    "defaultMessage": "Set a goal the agent pursues relentlessly until max_turns, or clear with /grind off"
-  },
-  "slashCommandDescription.prompt": {
-    "defaultMessage": "Execute a prompt or show its info with --info"
-  },
-  "slashCommandDescription.prompts": {
-    "defaultMessage": "List available prompts, optionally filtered by extension"
-  },
-  "slashCommandDescription.skills": {
-    "defaultMessage": "List installed skills and other available sources"
-  },
-  "slashCommandDescription.status": {
-    "defaultMessage": "Show session status: session ID, model, provider, mode, and token usage"
-  },
-  "previewPanel.collapse": {
-    "defaultMessage": "Collapse preview"
-  },
-  "previewPanel.empty": {
-    "defaultMessage": "Open a file from chat to preview it here."
-  },
-  "previewPanel.expand": {
-    "defaultMessage": "Expand preview"
-  },
-  "previewPanel.preview": {
-    "defaultMessage": "Preview"
-  },
-  "previewPanel.refresh": {
-    "defaultMessage": "Refresh"
-  },
-  "sessionActionsHeader.togglePreview": {
-    "defaultMessage": "Toggle preview panel"
-  },
-  "navigationPanel.collapseSidebar": {
-    "defaultMessage": "Collapse sidebar"
-  },
-  "navigationPanel.expandSidebar": {
-    "defaultMessage": "Expand sidebar"
   }
 }

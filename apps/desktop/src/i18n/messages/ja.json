@@ -80,6 +80,9 @@
   "appsView.title": {
     "defaultMessage": "アプリ"
   },
+  "audioRecorder.dictationNotEnabled": {
+    "defaultMessage": "音声入力が有効になっていません"
+  },
   "authSettings.activeProviderWarning": {
     "defaultMessage": "これは現在使用中のプロバイダーです。別の認証情報を設定するまで、新しいリクエストが失敗する可能性があります。"
   },
@@ -158,6 +161,9 @@
   "baseChat.goHome": {
     "defaultMessage": "ホームへ"
   },
+  "baseChat.liveVoiceGreeting": {
+    "defaultMessage": "こんにちは！何をお手伝いしましょうか？"
+  },
   "baseChat.reconnecting": {
     "defaultMessage": "接続が失われました。再接続しています…"
   },
@@ -197,11 +203,17 @@
   "cardButtons.launch": {
     "defaultMessage": "起動"
   },
+  "chat.editMessage.failed": {
+    "defaultMessage": "メッセージを編集できませんでした"
+  },
   "chat.notification.taskComplete.body": {
     "defaultMessage": "クリックしてCraneにフォーカスを戻します。"
   },
   "chat.notification.taskComplete.title": {
     "defaultMessage": "Craneがタスクを完了しました。"
+  },
+  "chat.sendMessage.failed": {
+    "defaultMessage": "メッセージを送信できませんでした"
   },
   "chatInput.attachFile": {
     "defaultMessage": "ファイルを添付"
@@ -350,8 +362,14 @@
   "contextWindowIndicator.open": {
     "defaultMessage": "{limit} 中 {used} トークンを使用中。コンテキストウィンドウの内容を表示"
   },
+  "contextXray.autoCompactAt": {
+    "defaultMessage": "{tokens} トークンで自動圧縮"
+  },
   "contextXray.autoCompactionPending": {
     "defaultMessage": "自動コンパクション閾値を超えています。次のリクエストを送信する前に会話がコンパクションされます。"
+  },
+  "contextXray.beforeAutoCompact": {
+    "defaultMessage": "自動圧縮まであと {tokens} トークン"
   },
   "contextXray.category.additionalInstructions": {
     "defaultMessage": "指示とヒント"
@@ -391,6 +409,12 @@
   },
   "contextXray.refresh": {
     "defaultMessage": "更新"
+  },
+  "contextXray.remaining": {
+    "defaultMessage": "残り"
+  },
+  "contextXray.remainingValue": {
+    "defaultMessage": "{tokens} トークン · ウィンドウの {percent}"
   },
   "contextXray.retry": {
     "defaultMessage": "再試行"
@@ -1175,6 +1199,51 @@
   "extensionList.builtInExtension": {
     "defaultMessage": "組み込み拡張機能"
   },
+  "extensionList.builtinDescription.analyze": {
+    "defaultMessage": "tree-sitter でコード構造を解析：ディレクトリ概要、ファイル詳細、シンボル呼び出しグラフ"
+  },
+  "extensionList.builtinDescription.apps": {
+    "defaultMessage": "チャットで Crane アプリを作成・管理します。アプリは HTML/CSS/JavaScript で、サンドボックス化されたウィンドウで動作します。"
+  },
+  "extensionList.builtinDescription.autovisualiser": {
+    "defaultMessage": "データを自動的に可視化する UI 生成拡張機能です。"
+  },
+  "extensionList.builtinDescription.chatrecall": {
+    "defaultMessage": "過去の会話を検索して以前の作業を思い出します。"
+  },
+  "extensionList.builtinDescription.code_execution": {
+    "defaultMessage": "Crane がコード実行を通じて拡張機能を呼び出し、トークンを節約します"
+  },
+  "extensionList.builtinDescription.computercontroller": {
+    "defaultMessage": "開発者でなくても使える汎用コンピューター操作ツールです。"
+  },
+  "extensionList.builtinDescription.developer": {
+    "defaultMessage": "ファイルの読み書きとシェルコマンドの実行"
+  },
+  "extensionList.builtinDescription.extensionmanager": {
+    "defaultMessage": "拡張機能の検索・有効化・無効化を行う管理ツールです"
+  },
+  "extensionList.builtinDescription.memory": {
+    "defaultMessage": "使うほどに Crane があなたの好みを学習します。"
+  },
+  "extensionList.builtinDescription.scheduler": {
+    "defaultMessage": "スケジュールされたレシピ実行を作成・管理します"
+  },
+  "extensionList.builtinDescription.summarize": {
+    "defaultMessage": "1 回の呼び出しでファイル/ディレクトリを読み込み LLM 要約を取得します"
+  },
+  "extensionList.builtinDescription.summon": {
+    "defaultMessage": "知識を読み込み、サブエージェントにタスクを委任します"
+  },
+  "extensionList.builtinDescription.todo": {
+    "defaultMessage": "Crane が実行中の作業を追跡できるToDoリストを有効にします"
+  },
+  "extensionList.builtinDescription.tom": {
+    "defaultMessage": "GOOSE_MOIM_MESSAGE_TEXT と GOOSE_MOIM_MESSAGE_FILE 環境変数で毎ターンにカスタムコンテキストを注入します"
+  },
+  "extensionList.builtinDescription.tutorial": {
+    "defaultMessage": "インタラクティブなチュートリアルとガイドにアクセスします"
+  },
   "extensionList.defaultExtensions": {
     "defaultMessage": "デフォルト拡張機能（{count}）"
   },
@@ -1307,6 +1376,15 @@
   "externalBackendSection.workingDirPlaceholder": {
     "defaultMessage": "/home/goose/workspace"
   },
+  "fileDrop.compressImageFailed": {
+    "defaultMessage": "画像を圧縮できませんでした"
+  },
+  "fileDrop.getFilePathFailed": {
+    "defaultMessage": "ファイルパスを取得できませんでした"
+  },
+  "fileDrop.loadImageFailed": {
+    "defaultMessage": "画像を読み込めませんでした"
+  },
   "fileDrop.remoteAttachmentUnsupported": {
     "defaultMessage": "外部バックエンドに接続している場合、添付できるのは画像のみです"
   },
@@ -1333,6 +1411,78 @@
   },
   "gitBranchIndicator.uncommittedChanges": {
     "defaultMessage": "コミットされていない変更がある可能性があります。"
+  },
+  "globalHintsModal.agentsLabel": {
+    "defaultMessage": "AGENTS.md"
+  },
+  "globalHintsModal.close": {
+    "defaultMessage": "閉じる"
+  },
+  "globalHintsModal.confirmSwitchFile": {
+    "defaultMessage": "保存されていない変更があります。このまま切り替えますか？"
+  },
+  "globalHintsModal.dialogDescription": {
+    "defaultMessage": "これらの指示はすべてのプロジェクトとセッションに適用されます。"
+  },
+  "globalHintsModal.dialogTitle": {
+    "defaultMessage": "グローバル指示を編集"
+  },
+  "globalHintsModal.errorReading": {
+    "defaultMessage": "{filePath} の読み取りエラー: {error}"
+  },
+  "globalHintsModal.failedToAccess": {
+    "defaultMessage": "グローバル指示にアクセスできませんでした"
+  },
+  "globalHintsModal.failedToSave": {
+    "defaultMessage": "グローバル指示を保存できませんでした"
+  },
+  "globalHintsModal.fileCreating": {
+    "defaultMessage": "新しいファイルがここに作成されます: {filePath}"
+  },
+  "globalHintsModal.fileFound": {
+    "defaultMessage": "ファイルが見つかりました: {filePath}"
+  },
+  "globalHintsModal.helpText": {
+    "defaultMessage": "変更は新しいセッションで有効になります。グローバルヒントはプロジェクト指示より先に読み込まれます。"
+  },
+  "globalHintsModal.hintsLabel": {
+    "defaultMessage": "グローバルヒント (.cranehints)"
+  },
+  "globalHintsModal.loading": {
+    "defaultMessage": "読み込み中…"
+  },
+  "globalHintsModal.placeholderAgents": {
+    "defaultMessage": "ここに AGENTS.md の内容を入力…"
+  },
+  "globalHintsModal.placeholderHints": {
+    "defaultMessage": "ここにグローバルヒントを入力…"
+  },
+  "globalHintsModal.save": {
+    "defaultMessage": "保存"
+  },
+  "globalHintsModal.savedSuccessfully": {
+    "defaultMessage": "保存しました"
+  },
+  "globalHintsModal.saving": {
+    "defaultMessage": "保存中…"
+  },
+  "globalHintsSection.configureAgents": {
+    "defaultMessage": "AGENTS.md を編集"
+  },
+  "globalHintsSection.configureHints": {
+    "defaultMessage": "グローバルヒントを編集"
+  },
+  "globalHintsSection.description": {
+    "defaultMessage": "ここに保存した指示はすべてのプロジェクトとセッションに適用されます。"
+  },
+  "globalHintsSection.title": {
+    "defaultMessage": "グローバル指示"
+  },
+  "gooseMessage.outputTokenLimitBeforeContent": {
+    "defaultMessage": "コンテンツを返す前に、応答がモデルの出力トークン上限に達しました。"
+  },
+  "gooseMessage.outputTokenLimitIncomplete": {
+    "defaultMessage": "応答がモデルの出力トークン上限に達したため、不完全な可能性があります。"
   },
   "goosehintsModal.close": {
     "defaultMessage": "閉じる"
@@ -1390,6 +1540,9 @@
   },
   "goosehintsSection.description": {
     "defaultMessage": "Crane に追加コンテキストを提供するために、プロジェクトの .goosehints ファイルを設定します"
+  },
+  "goosehintsSection.scope": {
+    "defaultMessage": "Applies to {directory} — the working directory of the current session."
   },
   "goosehintsSection.title": {
     "defaultMessage": "プロジェクトヒント（.goosehints）"
@@ -1531,6 +1684,9 @@
   },
   "importRecipeForm.cancel": {
     "defaultMessage": "キャンセル"
+  },
+  "importRecipeForm.copyExample": {
+    "defaultMessage": "例をコピー"
   },
   "importRecipeForm.deeplinkHint": {
     "defaultMessage": "Crane://recipe?config= で始まるレシピのディープリンクを貼り付けてください"
@@ -1820,11 +1976,17 @@
   "liveVoice.connecting": {
     "defaultMessage": "Connecting Live voice"
   },
+  "liveVoice.disabled": {
+    "defaultMessage": "リアルタイム音声は無効です"
+  },
   "liveVoice.emptyComposerRequired": {
     "defaultMessage": "Clear the message and attachments to use Live voice"
   },
   "liveVoice.error": {
     "defaultMessage": "Live voice failed. Try again"
+  },
+  "liveVoice.invalidEndpoint": {
+    "defaultMessage": "リアルタイム音声のエンドポイントが無効です"
   },
   "liveVoice.live": {
     "defaultMessage": "Stop Live voice"
@@ -1832,8 +1994,14 @@
   "liveVoice.mute": {
     "defaultMessage": "Mute microphone"
   },
+  "liveVoice.requiresAutoMode": {
+    "defaultMessage": "リアルタイム音声には自律モード（Autonomous）が必要です"
+  },
   "liveVoice.returnToActive": {
     "defaultMessage": "Return to active Live voice"
+  },
+  "liveVoice.sessionBusy": {
+    "defaultMessage": "このセッションがビジー状態のため、リアルタイム音声は利用できません"
   },
   "liveVoice.stopping": {
     "defaultMessage": "Stopping Live voice"
@@ -2012,8 +2180,17 @@
   "localModelPicker.useModel": {
     "defaultMessage": "{modelId}を使用"
   },
+  "markdownContent.compactionComplete": {
+    "defaultMessage": "圧縮が完了しました"
+  },
   "markdownContent.copyCode": {
     "defaultMessage": "コードをコピー"
+  },
+  "markdownContent.engineCompactError": {
+    "defaultMessage": "圧縮中にこのエラーが発生しました: {detail}"
+  },
+  "markdownContent.engineError": {
+    "defaultMessage": "このエラーが発生しました: {detail} 一時的または回復可能なエラーだと思われる場合は、再試行してください。"
   },
   "markdownContent.failedToOpenLink": {
     "defaultMessage": "リンクを開けませんでした"
@@ -2057,8 +2234,113 @@
   "mcpAppRenderer.resizePipWindow": {
     "defaultMessage": "ピクチャ・イン・ピクチャウィンドウのサイズを変更"
   },
+  "memoryEpisodes.add": {
+    "defaultMessage": "Add episode"
+  },
+  "memoryEpisodes.added": {
+    "defaultMessage": "Episode added"
+  },
+  "memoryEpisodes.cancelEdit": {
+    "defaultMessage": "Cancel"
+  },
+  "memoryEpisodes.confirmDelete": {
+    "defaultMessage": "Delete the episode \"{title}\"? This cannot be undone."
+  },
+  "memoryEpisodes.delete": {
+    "defaultMessage": "Delete episode"
+  },
+  "memoryEpisodes.deleted": {
+    "defaultMessage": "Episode deleted"
+  },
+  "memoryEpisodes.description": {
+    "defaultMessage": "Keep short notes about what was done so future sessions can recall it. Episodes stay in this scope."
+  },
+  "memoryEpisodes.edit": {
+    "defaultMessage": "Edit episode"
+  },
+  "memoryEpisodes.empty": {
+    "defaultMessage": "No episodes recorded yet."
+  },
+  "memoryEpisodes.failed": {
+    "defaultMessage": "Failed to update episodes"
+  },
+  "memoryEpisodes.invalid": {
+    "defaultMessage": "Add a title and a summary first."
+  },
+  "memoryEpisodes.saveEdit": {
+    "defaultMessage": "Save"
+  },
+  "memoryEpisodes.summaryPlaceholder": {
+    "defaultMessage": "One-line summary of the outcome"
+  },
+  "memoryEpisodes.tagsPlaceholder": {
+    "defaultMessage": "tags, comma separated"
+  },
+  "memoryEpisodes.title": {
+    "defaultMessage": "Recent work (episodes)"
+  },
+  "memoryEpisodes.titlePlaceholder": {
+    "defaultMessage": "What did you work on?"
+  },
+  "memoryEpisodes.updated": {
+    "defaultMessage": "Episode updated"
+  },
   "memorySettings.add": {
     "defaultMessage": "Add"
+  },
+  "memorySettings.addEntry": {
+    "defaultMessage": "Add memory"
+  },
+  "memorySettings.auditContradiction": {
+    "defaultMessage": "潜在的な競合: 「{first}」と「{second}」。"
+  },
+  "memorySettings.auditContradictionNote": {
+    "defaultMessage": "競合は明確に対立する主張がある場合のみ報告されます。曖昧な表現は推測しません。"
+  },
+  "memorySettings.auditDuplicateEpisode": {
+    "defaultMessage": "{count} identical episodes found for \"{title}\"."
+  },
+  "memorySettings.auditDuplicateMemory": {
+    "defaultMessage": "{count} identical memories found in {categories}."
+  },
+  "memorySettings.auditEmpty": {
+    "defaultMessage": "No obvious issues found."
+  },
+  "memorySettings.auditEmptyCategory": {
+    "defaultMessage": "Category \"{category}\" is empty."
+  },
+  "memorySettings.auditExpiryDays": {
+    "defaultMessage": "古いとみなす日数（日）"
+  },
+  "memorySettings.auditFailed": {
+    "defaultMessage": "Memory check failed"
+  },
+  "memorySettings.auditNote": {
+    "defaultMessage": "有効期限はサイドカーファイルに記録された初回検出時刻で判定され、goose のメモリファイルは変更されません。"
+  },
+  "memorySettings.auditRun": {
+    "defaultMessage": "Run check"
+  },
+  "memorySettings.auditShortEntry": {
+    "defaultMessage": "Category \"{category}\" has {count} very short entries."
+  },
+  "memorySettings.auditStaleMemory": {
+    "defaultMessage": "カテゴリ「{category}」に {days} 日より古いエントリが {count} 件あります。"
+  },
+  "memorySettings.auditTitle": {
+    "defaultMessage": "Memory check"
+  },
+  "memorySettings.autoSaveDesc": {
+    "defaultMessage": "After each completed turn, update one compact episode for the session under “This project”."
+  },
+  "memorySettings.autoSaveEpisodes": {
+    "defaultMessage": "Auto-save session episodes"
+  },
+  "memorySettings.autoSaveFailed": {
+    "defaultMessage": "Failed to update the auto-save setting"
+  },
+  "memorySettings.cancelEntryEdit": {
+    "defaultMessage": "Cancel"
   },
   "memorySettings.capabilities": {
     "defaultMessage": "Memory capabilities"
@@ -2069,8 +2351,14 @@
   "memorySettings.confirmDelete": {
     "defaultMessage": "Delete the \"{name}\" memory category? This cannot be undone."
   },
+  "memorySettings.confirmDeleteEntry": {
+    "defaultMessage": "Delete this memory?"
+  },
   "memorySettings.delete": {
     "defaultMessage": "Delete"
+  },
+  "memorySettings.deleteEntry": {
+    "defaultMessage": "Delete entry"
   },
   "memorySettings.deleted": {
     "defaultMessage": "Memory category deleted"
@@ -2078,11 +2366,44 @@
   "memorySettings.description": {
     "defaultMessage": "View and edit what Crane remembers. Global memories apply everywhere; local memories apply only to this project."
   },
+  "memorySettings.editEntry": {
+    "defaultMessage": "Edit"
+  },
   "memorySettings.entries": {
     "defaultMessage": "{count} entries"
   },
+  "memorySettings.entryAdded": {
+    "defaultMessage": "Memory added"
+  },
+  "memorySettings.entryContent": {
+    "defaultMessage": "Memory text"
+  },
+  "memorySettings.entryContentRequired": {
+    "defaultMessage": "A memory needs some text before it can be saved."
+  },
+  "memorySettings.entryDeleted": {
+    "defaultMessage": "Memory deleted"
+  },
+  "memorySettings.entrySaveFailed": {
+    "defaultMessage": "Could not update this memory"
+  },
+  "memorySettings.entryTags": {
+    "defaultMessage": "Tags"
+  },
+  "memorySettings.entryTagsPlaceholder": {
+    "defaultMessage": "Space or comma separated"
+  },
+  "memorySettings.entryUpdated": {
+    "defaultMessage": "Memory updated"
+  },
   "memorySettings.export": {
     "defaultMessage": "Export"
+  },
+  "memorySettings.exportAll": {
+    "defaultMessage": "Export all memories"
+  },
+  "memorySettings.exportAllFailed": {
+    "defaultMessage": "Could not export memories"
   },
   "memorySettings.exportFailed": {
     "defaultMessage": "Export failed"
@@ -2093,11 +2414,23 @@
   "memorySettings.extensionToggled": {
     "defaultMessage": "Setting updated. It will apply to new sessions."
   },
+  "memorySettings.importAll": {
+    "defaultMessage": "メモリをインポート"
+  },
+  "memorySettings.importFailed": {
+    "defaultMessage": "インポートに失敗しました。有効な Crane メモリのバックアップではありません。"
+  },
+  "memorySettings.imported": {
+    "defaultMessage": "メモリのインポートが完了しました"
+  },
   "memorySettings.invalidCategory": {
     "defaultMessage": "Category must be a simple name (letters, numbers, dots, dashes)."
   },
   "memorySettings.loadFailed": {
     "defaultMessage": "Failed to load memories"
+  },
+  "memorySettings.memoryDisabledNotice": {
+    "defaultMessage": "The memory extension is off, so the engine will not read or write these memories."
   },
   "memorySettings.memoryExtension": {
     "defaultMessage": "Remember preferences"
@@ -2108,8 +2441,14 @@
   "memorySettings.newCategory": {
     "defaultMessage": "New category"
   },
+  "memorySettings.newEntryContent": {
+    "defaultMessage": "What should Crane remember?"
+  },
   "memorySettings.noMemories": {
     "defaultMessage": "No memories yet. Crane will create them as you teach it your preferences."
+  },
+  "memorySettings.openCategory": {
+    "defaultMessage": "Open this category"
   },
   "memorySettings.raw": {
     "defaultMessage": "Raw file"
@@ -2129,6 +2468,9 @@
   "memorySettings.save": {
     "defaultMessage": "Save"
   },
+  "memorySettings.saveEntryEdit": {
+    "defaultMessage": "Save"
+  },
   "memorySettings.saved": {
     "defaultMessage": "Memory saved"
   },
@@ -2137,6 +2479,24 @@
   },
   "memorySettings.scopeLocal": {
     "defaultMessage": "This project"
+  },
+  "memorySettings.searchEmpty": {
+    "defaultMessage": "No matches."
+  },
+  "memorySettings.searchFailed": {
+    "defaultMessage": "Search failed"
+  },
+  "memorySettings.searchKindEpisode": {
+    "defaultMessage": "Recent work"
+  },
+  "memorySettings.searchKindMemory": {
+    "defaultMessage": "Memory"
+  },
+  "memorySettings.searchPlaceholder": {
+    "defaultMessage": "Search saved memories and recent work"
+  },
+  "memorySettings.searchTitle": {
+    "defaultMessage": "Search memories"
   },
   "memorySettings.selectCategory": {
     "defaultMessage": "Select a category to view its entries."
@@ -2315,11 +2675,17 @@
   "microphoneSelector.test": {
     "defaultMessage": "テスト"
   },
+  "modeSection.noSandboxWarning": {
+    "defaultMessage": "Crane はユーザー権限でツールを実行し、OS レベルのサンドボックスはありません。承認する前にコマンドを確認してください。"
+  },
   "modeSelectionItem.autonomousDescription": {
     "defaultMessage": "ファイルを自由に編集、作成、削除できる完全なファイル変更権限。"
   },
   "modeSelectionItem.autonomousLabel": {
     "defaultMessage": "自律"
+  },
+  "modeSelectionItem.configurePermissions": {
+    "defaultMessage": "権限を設定"
   },
   "modeSelectionItem.manualDescription": {
     "defaultMessage": "すべてのツール、拡張機能、ファイル変更には人による承認が必要です"
@@ -2350,6 +2716,12 @@
   },
   "modelAndProviderContext.unknownProviderTitle": {
     "defaultMessage": "プロバイダー名の確認"
+  },
+  "modelSettingsPanel.allPlaceholder": {
+    "defaultMessage": "すべて"
+  },
+  "modelSettingsPanel.autoPlaceholder": {
+    "defaultMessage": "自動"
   },
   "modelSettingsPanel.batchSize": {
     "defaultMessage": "バッチサイズ"
@@ -2441,6 +2813,9 @@
   "modelSettingsPanel.presencePenaltyDescription": {
     "defaultMessage": "0.0 = オフ"
   },
+  "modelSettingsPanel.randomPlaceholder": {
+    "defaultMessage": "ランダム"
+  },
   "modelSettingsPanel.repeatPenalty": {
     "defaultMessage": "繰り返しペナルティ"
   },
@@ -2504,6 +2879,9 @@
   "modelSettingsPanel.topP": {
     "defaultMessage": "Top P"
   },
+  "modelSettingsPanel.unlimitedPlaceholder": {
+    "defaultMessage": "無制限"
+  },
   "modelsBottomBar.changeModel": {
     "defaultMessage": "モデルを変更"
   },
@@ -2564,6 +2942,15 @@
   "modelsSection.switchModel": {
     "defaultMessage": "Switch model"
   },
+  "modulesView.assetPlaceholder": {
+    "defaultMessage": "リリースアセット（例: *windows*.zip）"
+  },
+  "modulesView.bridgeMissing": {
+    "defaultMessage": "モジュールブリッジが見つかりません。`pnpm --dir apps/desktop run modules:build` を実行して Crane を再起動してください。想定パス: {path}"
+  },
+  "modulesView.cliMissing": {
+    "defaultMessage": "モジュール CLI が見つからないため、インストールと切り替えは失敗します。`pnpm --dir apps/desktop run modules:build` を実行して Crane を再起動してください。想定パス: {path}"
+  },
   "modulesView.crashedAutoDisabled": {
     "defaultMessage": "Crashed · auto-disabled"
   },
@@ -2579,6 +2966,9 @@
   "modulesView.emptyDescription": {
     "defaultMessage": "Install a module to add tools. Install sources: a GitHub release asset, a URL, or a local zip/directory."
   },
+  "modulesView.githubPlaceholder": {
+    "defaultMessage": "owner/repo"
+  },
   "modulesView.install": {
     "defaultMessage": "Install"
   },
@@ -2590,6 +2980,12 @@
   },
   "modulesView.loadFailed": {
     "defaultMessage": "Failed to load modules"
+  },
+  "modulesView.localPlaceholder": {
+    "defaultMessage": "C:\\path\\to\\module"
+  },
+  "modulesView.openFolder": {
+    "defaultMessage": "フォルダーを開く"
   },
   "modulesView.refresh": {
     "defaultMessage": "Refresh"
@@ -2627,6 +3023,12 @@
   "modulesView.uninstallConfirm": {
     "defaultMessage": "Uninstall module {id}?"
   },
+  "modulesView.urlPlaceholder": {
+    "defaultMessage": "https://…/module.zip"
+  },
+  "modulesView.zipPlaceholder": {
+    "defaultMessage": "C:\\path\\to\\module.zip"
+  },
   "navigation.itemApps": {
     "defaultMessage": "アプリ"
   },
@@ -2656,6 +3058,12 @@
   },
   "navigationPanel.chats": {
     "defaultMessage": "チャット"
+  },
+  "navigationPanel.collapseSidebar": {
+    "defaultMessage": "Collapse sidebar"
+  },
+  "navigationPanel.expandSidebar": {
+    "defaultMessage": "Expand sidebar"
   },
   "navigationPanel.loadingChats": {
     "defaultMessage": "チャットを読み込み中…"
@@ -2837,6 +3245,9 @@
   "permissionModal.close": {
     "defaultMessage": "閉じる"
   },
+  "permissionModal.defaultPermission": {
+    "defaultMessage": "デフォルト（モードに従う）"
+  },
   "permissionModal.failedToLoadTools": {
     "defaultMessage": "ツールの読み込みに失敗しました"
   },
@@ -2864,6 +3275,12 @@
   "permissionRulesModal.extensionRules": {
     "defaultMessage": "拡張機能ルール"
   },
+  "permissionRulesModal.loadError": {
+    "defaultMessage": "拡張機能を読み込めませんでした。"
+  },
+  "permissionRulesModal.retry": {
+    "defaultMessage": "再試行"
+  },
   "permissionRulesModal.title": {
     "defaultMessage": "権限ルール"
   },
@@ -2875,6 +3292,33 @@
   },
   "permissionSetting.permissionRulesDescription": {
     "defaultMessage": "レスポンスの方向づけやコンテキスト追加のためにプロバイダーへ渡される非表示の指示です。"
+  },
+  "previewPanel.closePreview": {
+    "defaultMessage": "プレビューを閉じる"
+  },
+  "previewPanel.collapse": {
+    "defaultMessage": "Collapse preview"
+  },
+  "previewPanel.empty": {
+    "defaultMessage": "Open a file from chat to preview it here."
+  },
+  "previewPanel.expand": {
+    "defaultMessage": "Expand preview"
+  },
+  "previewPanel.loading": {
+    "defaultMessage": "読み込み中…"
+  },
+  "previewPanel.openInSystem": {
+    "defaultMessage": "システムで開く"
+  },
+  "previewPanel.preview": {
+    "defaultMessage": "Preview"
+  },
+  "previewPanel.refresh": {
+    "defaultMessage": "Refresh"
+  },
+  "previewPanel.unsupported": {
+    "defaultMessage": "このファイルはここでプレビューできません。上のボタンからシステムで開いてください。"
   },
   "privacyInfoModal.collectErrors": {
     "defaultMessage": "エラーの種類（例: 「rate_limit」「auth」— 詳細なし）"
@@ -3139,6 +3583,57 @@
   },
   "providerConfigurationModal.signingIn": {
     "defaultMessage": "サインイン中..."
+  },
+  "providerDescription.atomicChat": {
+    "defaultMessage": "Run local models through Atomic Chat’s OpenAI-compatible server."
+  },
+  "providerDescription.claudeCode": {
+    "defaultMessage": "Requires the claude CLI. Does not support MCP; use claude-acp if you need extensions."
+  },
+  "providerDescription.cursorAgent": {
+    "defaultMessage": "Call models through the cursor-agent CLI."
+  },
+  "providerDescription.deepseek": {
+    "defaultMessage": "DeepSeek chat and reasoning models."
+  },
+  "providerDescription.geminiCli": {
+    "defaultMessage": "Requires the gemini CLI. Prefer the Google or Vertex AI provider when possible."
+  },
+  "providerDescription.genericAcp": {
+    "defaultMessage": "A local or subscription-backed model service connected through ACP."
+  },
+  "providerDescription.genericCompatible": {
+    "defaultMessage": "A model service available through an OpenAI-compatible API."
+  },
+  "providerDescription.google": {
+    "defaultMessage": "Gemini models from Google AI."
+  },
+  "providerDescription.groq": {
+    "defaultMessage": "Fast inference on Groq hardware."
+  },
+  "providerDescription.lemonade": {
+    "defaultMessage": "Run local models with the Lemonade server."
+  },
+  "providerDescription.llamaSwap": {
+    "defaultMessage": "Local proxy that hot-swaps llama.cpp and other inference backends behind an OpenAI-compatible API."
+  },
+  "providerDescription.llmman": {
+    "defaultMessage": "Pull and run local models as OCI artifacts from any container registry with llmman."
+  },
+  "providerDescription.lmStudio": {
+    "defaultMessage": "Run local models with LM Studio."
+  },
+  "providerDescription.mistral": {
+    "defaultMessage": "Frontier models from Mistral AI."
+  },
+  "providerDescription.ollamaCloud": {
+    "defaultMessage": "Access hosted models on ollama.com through an OpenAI-compatible API."
+  },
+  "providerDescription.opencodeGo": {
+    "defaultMessage": "OpenCode Go models through an OpenAI-compatible API."
+  },
+  "providerDescription.opencodeZen": {
+    "defaultMessage": "Curated, benchmarked models through the OpenCode Zen gateway."
   },
   "providerGrid.addProvider": {
     "defaultMessage": "プロバイダーを追加"
@@ -3803,6 +4298,9 @@
   "scheduleModal.alreadyScheduledOption": {
     "defaultMessage": "{title}（スケジュール済み）"
   },
+  "scheduleModal.autoModeHint": {
+    "defaultMessage": "スケジュール実行は常に自動で行われ、承認プロンプトは表示されません。"
+  },
   "scheduleModal.browseYaml": {
     "defaultMessage": "YAMLファイルを選択..."
   },
@@ -4130,6 +4628,9 @@
   "sessionActionsHeader.cacheHit": {
     "defaultMessage": "Cache hit"
   },
+  "sessionActionsHeader.cacheHitRate": {
+    "defaultMessage": "キャッシュヒット率"
+  },
   "sessionActionsHeader.cacheRead": {
     "defaultMessage": "Cache read"
   },
@@ -4190,6 +4691,9 @@
   "sessionActionsHeader.loadingJson": {
     "defaultMessage": "JSONを読み込み中..."
   },
+  "sessionActionsHeader.mcpLabel": {
+    "defaultMessage": "MCP"
+  },
   "sessionActionsHeader.modelInteractionsFailed": {
     "defaultMessage": "モデルのやり取りを読み込めませんでした: {error}"
   },
@@ -4199,11 +4703,35 @@
   "sessionActionsHeader.noExtensions": {
     "defaultMessage": "No extensions enabled in this session"
   },
+  "sessionActionsHeader.noMcp": {
+    "defaultMessage": "有効な MCP サーバーはありません"
+  },
+  "sessionActionsHeader.noPlugins": {
+    "defaultMessage": "有効なプラグインはありません"
+  },
   "sessionActionsHeader.noSkills": {
     "defaultMessage": "No skills available"
   },
   "sessionActionsHeader.outputTokens": {
     "defaultMessage": "Output"
+  },
+  "sessionActionsHeader.pluginsLabel": {
+    "defaultMessage": "プラグイン"
+  },
+  "sessionActionsHeader.recipeDraftAssistant": {
+    "defaultMessage": "Assistant"
+  },
+  "sessionActionsHeader.recipeDraftDescription": {
+    "defaultMessage": "Draft generated from session “{title}”. Review and edit before saving."
+  },
+  "sessionActionsHeader.recipeDraftEmpty": {
+    "defaultMessage": "There is no session content to turn into a recipe yet."
+  },
+  "sessionActionsHeader.recipeDraftIntro": {
+    "defaultMessage": "Generated from a Crane session. Review and edit these steps before running."
+  },
+  "sessionActionsHeader.recipeDraftUser": {
+    "defaultMessage": "User"
   },
   "sessionActionsHeader.renameFailed": {
     "defaultMessage": "セッションの名前を変更できませんでした: {error}"
@@ -4223,6 +4751,9 @@
   "sessionActionsHeader.save": {
     "defaultMessage": "保存"
   },
+  "sessionActionsHeader.saveAsRecipe": {
+    "defaultMessage": "Save session as recipe"
+  },
   "sessionActionsHeader.saving": {
     "defaultMessage": "保存中..."
   },
@@ -4231,6 +4762,9 @@
   },
   "sessionActionsHeader.skillsLabel": {
     "defaultMessage": "Skills"
+  },
+  "sessionActionsHeader.togglePreview": {
+    "defaultMessage": "Toggle preview panel"
   },
   "sessionActionsHeader.tokenUsageTitle": {
     "defaultMessage": "Token usage"
@@ -4643,6 +5177,12 @@
   "settings.preventSleep.title": {
     "defaultMessage": "スリープを防止"
   },
+  "settings.screenshot.hideWindow.description": {
+    "defaultMessage": "スクリーンショットの前に Crane のウィンドウを隠し、後で元に戻します"
+  },
+  "settings.screenshot.hideWindow.title": {
+    "defaultMessage": "キャプチャ中は Crane を非表示"
+  },
   "settings.theme.description": {
     "defaultMessage": "Craneの見た目と操作感をカスタマイズします"
   },
@@ -4771,6 +5311,33 @@
   },
   "skillsView.tryAgain": {
     "defaultMessage": "再試行"
+  },
+  "slashCommandDescription.clear": {
+    "defaultMessage": "Clear the conversation history"
+  },
+  "slashCommandDescription.compact": {
+    "defaultMessage": "Compact the conversation history"
+  },
+  "slashCommandDescription.doctor": {
+    "defaultMessage": "Check that your Goose setup is working"
+  },
+  "slashCommandDescription.goal": {
+    "defaultMessage": "Set a goal the agent must satisfy before finishing, or clear with /goal off"
+  },
+  "slashCommandDescription.grind": {
+    "defaultMessage": "Set a goal the agent pursues relentlessly until max_turns, or clear with /grind off"
+  },
+  "slashCommandDescription.prompt": {
+    "defaultMessage": "Execute a prompt or show its info with --info"
+  },
+  "slashCommandDescription.prompts": {
+    "defaultMessage": "List available prompts, optionally filtered by extension"
+  },
+  "slashCommandDescription.skills": {
+    "defaultMessage": "List installed skills and other available sources"
+  },
+  "slashCommandDescription.status": {
+    "defaultMessage": "Show session status: session ID, model, provider, mode, and token usage"
   },
   "spellcheckToggle.description": {
     "defaultMessage": "チャット入力のスペルをチェックします。反映するには再起動が必要です。"
@@ -4961,6 +5528,9 @@
   "switchModelModal.noModelsFound": {
     "defaultMessage": "No models found"
   },
+  "switchModelModal.otherGroup": {
+    "defaultMessage": "その他"
+  },
   "switchModelModal.providerPlaceholder": {
     "defaultMessage": "プロバイダーを選択（入力で検索）"
   },
@@ -5030,6 +5600,12 @@
   "switchModelModal.useOtherProvider": {
     "defaultMessage": "別のプロバイダーを使用"
   },
+  "systemNotification.autoCompacting": {
+    "defaultMessage": "自動圧縮のしきい値 {threshold}k トークンを超えました。自動圧縮を実行しています…"
+  },
+  "systemNotification.compactionComplete": {
+    "defaultMessage": "圧縮が完了しました"
+  },
   "telemetryConsentPrompt.description": {
     "defaultMessage": "Craneの改善のため、匿名の使用状況データを共有しますか？会話、コード、個人データは一切収集しません。"
   },
@@ -5087,11 +5663,32 @@
   "thinkingContent.labelWithSeconds": {
     "defaultMessage": "Thought for {seconds}s"
   },
+  "titleBar.close": {
+    "defaultMessage": "閉じる"
+  },
+  "titleBar.maximizeRestore": {
+    "defaultMessage": "最大化または元に戻す"
+  },
+  "titleBar.minimize": {
+    "defaultMessage": "最小化"
+  },
   "toasts.askCrane": {
     "defaultMessage": "Ask Crane"
   },
   "toasts.copyError": {
     "defaultMessage": "Copy error"
+  },
+  "todoPanel.active": {
+    "defaultMessage": "進行中"
+  },
+  "todoPanel.done": {
+    "defaultMessage": "完了"
+  },
+  "todoPanel.pending": {
+    "defaultMessage": "未着手"
+  },
+  "todoPanel.title": {
+    "defaultMessage": "タスク"
   },
   "toolApprovalButtons.allowOnce": {
     "defaultMessage": "1回のみ許可"
@@ -5126,11 +5723,35 @@
   "toolCallStatusIndicator.toolStatus": {
     "defaultMessage": "ツールのステータス: {status}"
   },
+  "toolCallWithResponse.actionEdit": {
+    "defaultMessage": "編集"
+  },
+  "toolCallWithResponse.actionRead": {
+    "defaultMessage": "読み取り"
+  },
+  "toolCallWithResponse.actionSearch": {
+    "defaultMessage": "検索"
+  },
+  "toolCallWithResponse.actionShell": {
+    "defaultMessage": "コマンドを実行"
+  },
+  "toolCallWithResponse.actionViewImage": {
+    "defaultMessage": "画像を表示"
+  },
+  "toolCallWithResponse.actionWrite": {
+    "defaultMessage": "書き込み"
+  },
   "toolCallWithResponse.activityCount": {
     "defaultMessage": "アクティビティ ({count})"
   },
+  "toolCallWithResponse.approvalRequired": {
+    "defaultMessage": "承認が必要です"
+  },
   "toolCallWithResponse.code": {
     "defaultMessage": "コード"
+  },
+  "toolCallWithResponse.fileFallback": {
+    "defaultMessage": "ファイル"
   },
   "toolCallWithResponse.loadingSpinner": {
     "defaultMessage": "読み込みスピナー"
@@ -5152,6 +5773,9 @@
   },
   "toolConfirmation.allowToolCallWithName": {
     "defaultMessage": "{toolName}の実行を許可しますか？"
+  },
+  "toolConfirmation.approvalRequired": {
+    "defaultMessage": "承認が必要です"
   },
   "toolConfirmation.gooseWouldLikeToCallWithName": {
     "defaultMessage": "Craneが{toolName}を実行しようとしています。許可しますか？"
@@ -5263,578 +5887,5 @@
   },
   "userMessage.removeImageFromEdit": {
     "defaultMessage": "メッセージから画像を削除"
-  },
-  "memoryEpisodes.add": {
-    "defaultMessage": "Add episode"
-  },
-  "memoryEpisodes.added": {
-    "defaultMessage": "Episode added"
-  },
-  "memoryEpisodes.confirmDelete": {
-    "defaultMessage": "Delete the episode \"{title}\"? This cannot be undone."
-  },
-  "memoryEpisodes.delete": {
-    "defaultMessage": "Delete episode"
-  },
-  "memoryEpisodes.deleted": {
-    "defaultMessage": "Episode deleted"
-  },
-  "memoryEpisodes.description": {
-    "defaultMessage": "Keep short notes about what was done so future sessions can recall it. Episodes stay in this scope."
-  },
-  "memoryEpisodes.empty": {
-    "defaultMessage": "No episodes recorded yet."
-  },
-  "memoryEpisodes.failed": {
-    "defaultMessage": "Failed to update episodes"
-  },
-  "memoryEpisodes.invalid": {
-    "defaultMessage": "Add a title and a summary first."
-  },
-  "memoryEpisodes.summaryPlaceholder": {
-    "defaultMessage": "One-line summary of the outcome"
-  },
-  "memoryEpisodes.tagsPlaceholder": {
-    "defaultMessage": "tags, comma separated"
-  },
-  "memoryEpisodes.title": {
-    "defaultMessage": "Recent work (episodes)"
-  },
-  "memoryEpisodes.titlePlaceholder": {
-    "defaultMessage": "What did you work on?"
-  },
-  "memorySettings.autoSaveDesc": {
-    "defaultMessage": "After each completed turn, update one compact episode for the session under “This project”."
-  },
-  "memorySettings.autoSaveEpisodes": {
-    "defaultMessage": "Auto-save session episodes"
-  },
-  "memorySettings.autoSaveFailed": {
-    "defaultMessage": "Failed to update the auto-save setting"
-  },
-  "goosehintsSection.scope": {
-    "defaultMessage": "Applies to {directory} — the working directory of the current session."
-  },
-  "sessionActionsHeader.recipeDraftAssistant": {
-    "defaultMessage": "Assistant"
-  },
-  "sessionActionsHeader.recipeDraftDescription": {
-    "defaultMessage": "Draft generated from session “{title}”. Review and edit before saving."
-  },
-  "sessionActionsHeader.recipeDraftEmpty": {
-    "defaultMessage": "There is no session content to turn into a recipe yet."
-  },
-  "sessionActionsHeader.recipeDraftIntro": {
-    "defaultMessage": "Generated from a Crane session. Review and edit these steps before running."
-  },
-  "sessionActionsHeader.recipeDraftUser": {
-    "defaultMessage": "User"
-  },
-  "sessionActionsHeader.saveAsRecipe": {
-    "defaultMessage": "Save session as recipe"
-  },
-  "baseChat.liveVoiceGreeting": {
-    "defaultMessage": "こんにちは！何をお手伝いしましょうか？"
-  },
-  "globalHintsModal.agentsLabel": {
-    "defaultMessage": "AGENTS.md"
-  },
-  "globalHintsModal.close": {
-    "defaultMessage": "閉じる"
-  },
-  "globalHintsModal.confirmSwitchFile": {
-    "defaultMessage": "保存されていない変更があります。このまま切り替えますか？"
-  },
-  "globalHintsModal.dialogDescription": {
-    "defaultMessage": "これらの指示はすべてのプロジェクトとセッションに適用されます。"
-  },
-  "globalHintsModal.dialogTitle": {
-    "defaultMessage": "グローバル指示を編集"
-  },
-  "globalHintsModal.errorReading": {
-    "defaultMessage": "{filePath} の読み取りエラー: {error}"
-  },
-  "globalHintsModal.failedToAccess": {
-    "defaultMessage": "グローバル指示にアクセスできませんでした"
-  },
-  "globalHintsModal.failedToSave": {
-    "defaultMessage": "グローバル指示を保存できませんでした"
-  },
-  "globalHintsModal.fileCreating": {
-    "defaultMessage": "新しいファイルがここに作成されます: {filePath}"
-  },
-  "globalHintsModal.fileFound": {
-    "defaultMessage": "ファイルが見つかりました: {filePath}"
-  },
-  "globalHintsModal.helpText": {
-    "defaultMessage": "変更は新しいセッションで有効になります。グローバルヒントはプロジェクト指示より先に読み込まれます。"
-  },
-  "globalHintsModal.hintsLabel": {
-    "defaultMessage": "グローバルヒント (.cranehints)"
-  },
-  "globalHintsModal.loading": {
-    "defaultMessage": "読み込み中…"
-  },
-  "globalHintsModal.placeholderAgents": {
-    "defaultMessage": "ここに AGENTS.md の内容を入力…"
-  },
-  "globalHintsModal.placeholderHints": {
-    "defaultMessage": "ここにグローバルヒントを入力…"
-  },
-  "globalHintsModal.save": {
-    "defaultMessage": "保存"
-  },
-  "globalHintsModal.savedSuccessfully": {
-    "defaultMessage": "保存しました"
-  },
-  "globalHintsModal.saving": {
-    "defaultMessage": "保存中…"
-  },
-  "globalHintsSection.configureAgents": {
-    "defaultMessage": "AGENTS.md を編集"
-  },
-  "globalHintsSection.configureHints": {
-    "defaultMessage": "グローバルヒントを編集"
-  },
-  "globalHintsSection.description": {
-    "defaultMessage": "ここに保存した指示はすべてのプロジェクトとセッションに適用されます。"
-  },
-  "globalHintsSection.title": {
-    "defaultMessage": "グローバル指示"
-  },
-  "gooseMessage.outputTokenLimitBeforeContent": {
-    "defaultMessage": "コンテンツを返す前に、応答がモデルの出力トークン上限に達しました。"
-  },
-  "gooseMessage.outputTokenLimitIncomplete": {
-    "defaultMessage": "応答がモデルの出力トークン上限に達したため、不完全な可能性があります。"
-  },
-  "markdownContent.compactionComplete": {
-    "defaultMessage": "圧縮が完了しました"
-  },
-  "markdownContent.engineCompactError": {
-    "defaultMessage": "圧縮中にこのエラーが発生しました: {detail}"
-  },
-  "markdownContent.engineError": {
-    "defaultMessage": "このエラーが発生しました: {detail} 一時的または回復可能なエラーだと思われる場合は、再試行してください。"
-  },
-  "sessionActionsHeader.mcpLabel": {
-    "defaultMessage": "MCP"
-  },
-  "sessionActionsHeader.noMcp": {
-    "defaultMessage": "有効な MCP サーバーはありません"
-  },
-  "sessionActionsHeader.noPlugins": {
-    "defaultMessage": "有効なプラグインはありません"
-  },
-  "sessionActionsHeader.pluginsLabel": {
-    "defaultMessage": "プラグイン"
-  },
-  "systemNotification.autoCompacting": {
-    "defaultMessage": "自動圧縮のしきい値 {threshold}k トークンを超えました。自動圧縮を実行しています…"
-  },
-  "systemNotification.compactionComplete": {
-    "defaultMessage": "圧縮が完了しました"
-  },
-  "toolCallWithResponse.approvalRequired": {
-    "defaultMessage": "承認が必要です"
-  },
-  "toolConfirmation.approvalRequired": {
-    "defaultMessage": "承認が必要です"
-  },
-  "titleBar.minimize": {
-    "defaultMessage": "最小化"
-  },
-  "titleBar.maximizeRestore": {
-    "defaultMessage": "最大化または元に戻す"
-  },
-  "titleBar.close": {
-    "defaultMessage": "閉じる"
-  },
-  "previewPanel.loading": {
-    "defaultMessage": "読み込み中…"
-  },
-  "previewPanel.unsupported": {
-    "defaultMessage": "このファイルはここでプレビューできません。上のボタンからシステムで開いてください。"
-  },
-  "previewPanel.openInSystem": {
-    "defaultMessage": "システムで開く"
-  },
-  "previewPanel.closePreview": {
-    "defaultMessage": "プレビューを閉じる"
-  },
-  "modelSettingsPanel.autoPlaceholder": {
-    "defaultMessage": "自動"
-  },
-  "modelSettingsPanel.unlimitedPlaceholder": {
-    "defaultMessage": "無制限"
-  },
-  "modelSettingsPanel.allPlaceholder": {
-    "defaultMessage": "すべて"
-  },
-  "modelSettingsPanel.randomPlaceholder": {
-    "defaultMessage": "ランダム"
-  },
-  "switchModelModal.otherGroup": {
-    "defaultMessage": "その他"
-  },
-  "importRecipeForm.copyExample": {
-    "defaultMessage": "例をコピー"
-  },
-  "memorySettings.searchEmpty": {
-    "defaultMessage": "No matches."
-  },
-  "memorySettings.searchFailed": {
-    "defaultMessage": "Search failed"
-  },
-  "memorySettings.searchKindEpisode": {
-    "defaultMessage": "Recent work"
-  },
-  "memorySettings.searchKindMemory": {
-    "defaultMessage": "Memory"
-  },
-  "memorySettings.searchPlaceholder": {
-    "defaultMessage": "Search saved memories and recent work"
-  },
-  "memorySettings.searchTitle": {
-    "defaultMessage": "Search memories"
-  },
-  "memorySettings.auditContradiction": {
-    "defaultMessage": "潜在的な競合: 「{first}」と「{second}」。"
-  },
-  "memorySettings.auditContradictionNote": {
-    "defaultMessage": "競合は明確に対立する主張がある場合のみ報告されます。曖昧な表現は推測しません。"
-  },
-  "memorySettings.auditDuplicateEpisode": {
-    "defaultMessage": "{count} identical episodes found for \"{title}\"."
-  },
-  "memorySettings.auditDuplicateMemory": {
-    "defaultMessage": "{count} identical memories found in {categories}."
-  },
-  "memorySettings.auditEmpty": {
-    "defaultMessage": "No obvious issues found."
-  },
-  "memorySettings.auditEmptyCategory": {
-    "defaultMessage": "Category \"{category}\" is empty."
-  },
-  "memorySettings.auditExpiryDays": {
-    "defaultMessage": "古いとみなす日数（日）"
-  },
-  "memorySettings.auditFailed": {
-    "defaultMessage": "Memory check failed"
-  },
-  "memorySettings.auditNote": {
-    "defaultMessage": "有効期限はサイドカーファイルに記録された初回検出時刻で判定され、goose のメモリファイルは変更されません。"
-  },
-  "memorySettings.auditRun": {
-    "defaultMessage": "Run check"
-  },
-  "memorySettings.auditShortEntry": {
-    "defaultMessage": "Category \"{category}\" has {count} very short entries."
-  },
-  "memorySettings.auditStaleMemory": {
-    "defaultMessage": "カテゴリ「{category}」に {days} 日より古いエントリが {count} 件あります。"
-  },
-  "memorySettings.auditTitle": {
-    "defaultMessage": "Memory check"
-  },
-  "permissionModal.defaultPermission": {
-    "defaultMessage": "デフォルト（モードに従う）"
-  },
-  "modeSelectionItem.configurePermissions": {
-    "defaultMessage": "権限を設定"
-  },
-  "scheduleModal.autoModeHint": {
-    "defaultMessage": "スケジュール実行は常に自動で行われ、承認プロンプトは表示されません。"
-  },
-  "contextXray.autoCompactAt": {
-    "defaultMessage": "{tokens} トークンで自動圧縮"
-  },
-  "contextXray.beforeAutoCompact": {
-    "defaultMessage": "自動圧縮まであと {tokens} トークン"
-  },
-  "contextXray.remaining": {
-    "defaultMessage": "残り"
-  },
-  "contextXray.remainingValue": {
-    "defaultMessage": "{tokens} トークン · ウィンドウの {percent}"
-  },
-  "memorySettings.cancelEntryEdit": {
-    "defaultMessage": "Cancel"
-  },
-  "memorySettings.confirmDeleteEntry": {
-    "defaultMessage": "Delete this memory?"
-  },
-  "memorySettings.deleteEntry": {
-    "defaultMessage": "Delete entry"
-  },
-  "memorySettings.editEntry": {
-    "defaultMessage": "Edit"
-  },
-  "memorySettings.entryContent": {
-    "defaultMessage": "Memory text"
-  },
-  "memorySettings.entryContentRequired": {
-    "defaultMessage": "A memory needs some text before it can be saved."
-  },
-  "memorySettings.entryDeleted": {
-    "defaultMessage": "Memory deleted"
-  },
-  "memorySettings.entrySaveFailed": {
-    "defaultMessage": "Could not update this memory"
-  },
-  "memorySettings.entryTags": {
-    "defaultMessage": "Tags"
-  },
-  "memorySettings.entryTagsPlaceholder": {
-    "defaultMessage": "Space or comma separated"
-  },
-  "memorySettings.entryUpdated": {
-    "defaultMessage": "Memory updated"
-  },
-  "memorySettings.saveEntryEdit": {
-    "defaultMessage": "Save"
-  },
-  "memorySettings.openCategory": {
-    "defaultMessage": "Open this category"
-  },
-  "memorySettings.exportAll": {
-    "defaultMessage": "Export all memories"
-  },
-  "memorySettings.exportAllFailed": {
-    "defaultMessage": "Could not export memories"
-  },
-  "memoryEpisodes.edit": {
-    "defaultMessage": "Edit episode"
-  },
-  "memoryEpisodes.saveEdit": {
-    "defaultMessage": "Save"
-  },
-  "memoryEpisodes.cancelEdit": {
-    "defaultMessage": "Cancel"
-  },
-  "memoryEpisodes.updated": {
-    "defaultMessage": "Episode updated"
-  },
-  "memorySettings.memoryDisabledNotice": {
-    "defaultMessage": "The memory extension is off, so the engine will not read or write these memories."
-  },
-  "memorySettings.addEntry": {
-    "defaultMessage": "Add memory"
-  },
-  "memorySettings.newEntryContent": {
-    "defaultMessage": "What should Crane remember?"
-  },
-  "memorySettings.entryAdded": {
-    "defaultMessage": "Memory added"
-  },
-  "modeSection.noSandboxWarning": {
-    "defaultMessage": "Crane はユーザー権限でツールを実行し、OS レベルのサンドボックスはありません。承認する前にコマンドを確認してください。"
-  },
-  "memorySettings.importAll": {
-    "defaultMessage": "メモリをインポート"
-  },
-  "memorySettings.importFailed": {
-    "defaultMessage": "インポートに失敗しました。有効な Crane メモリのバックアップではありません。"
-  },
-  "memorySettings.imported": {
-    "defaultMessage": "メモリのインポートが完了しました"
-  },
-  "settings.screenshot.hideWindow.title": {
-    "defaultMessage": "キャプチャ中は Crane を非表示"
-  },
-  "settings.screenshot.hideWindow.description": {
-    "defaultMessage": "スクリーンショットの前に Crane のウィンドウを隠し、後で元に戻します"
-  },
-  "extensionList.builtinDescription.memory": {
-    "defaultMessage": "使うほどに Crane へ好みを教えられます。"
-  },
-  "extensionList.builtinDescription.chatrecall": {
-    "defaultMessage": "過去の会話を検索して、以前の作業を思い出します。"
-  },
-  "sessionActionsHeader.cacheHitRate": {
-    "defaultMessage": "キャッシュヒット率"
-  },
-  "toolCallWithResponse.actionShell": {
-    "defaultMessage": "コマンドを実行"
-  },
-  "toolCallWithResponse.actionEdit": {
-    "defaultMessage": "編集"
-  },
-  "toolCallWithResponse.actionWrite": {
-    "defaultMessage": "書き込み"
-  },
-  "toolCallWithResponse.actionRead": {
-    "defaultMessage": "読み取り"
-  },
-  "toolCallWithResponse.actionSearch": {
-    "defaultMessage": "検索"
-  },
-  "toolCallWithResponse.actionViewImage": {
-    "defaultMessage": "画像を表示"
-  },
-  "toolCallWithResponse.fileFallback": {
-    "defaultMessage": "ファイル"
-  },
-  "todoPanel.title": {
-    "defaultMessage": "タスク"
-  },
-  "todoPanel.done": {
-    "defaultMessage": "完了"
-  },
-  "todoPanel.active": {
-    "defaultMessage": "進行中"
-  },
-  "todoPanel.pending": {
-    "defaultMessage": "未着手"
-  },
-  "modulesView.githubPlaceholder": {
-    "defaultMessage": "owner/repo"
-  },
-  "modulesView.urlPlaceholder": {
-    "defaultMessage": "https://…/module.zip"
-  },
-  "modulesView.zipPlaceholder": {
-    "defaultMessage": "C:\\path\\to\\module.zip"
-  },
-  "modulesView.localPlaceholder": {
-    "defaultMessage": "C:\\path\\to\\module"
-  },
-  "modulesView.assetPlaceholder": {
-    "defaultMessage": "リリースアセット（例: *windows*.zip）"
-  },
-  "modulesView.openFolder": {
-    "defaultMessage": "フォルダーを開く"
-  },
-  "modulesView.bridgeMissing": {
-    "defaultMessage": "モジュールブリッジが見つかりません。`pnpm --dir apps/desktop run modules:build` を実行して Crane を再起動してください。想定パス: {path}"
-  },
-  "modulesView.cliMissing": {
-    "defaultMessage": "モジュール CLI が見つからないため、インストールと切り替えは失敗します。`pnpm --dir apps/desktop run modules:build` を実行して Crane を再起動してください。想定パス: {path}"
-  },
-  "audioRecorder.dictationNotEnabled": {
-    "defaultMessage": "音声入力が有効になっていません"
-  },
-  "fileDrop.getFilePathFailed": {
-    "defaultMessage": "ファイルパスを取得できませんでした"
-  },
-  "chat.editMessage.failed": {
-    "defaultMessage": "メッセージを編集できませんでした"
-  },
-  "permissionRulesModal.retry": {
-    "defaultMessage": "再試行"
-  },
-  "chat.sendMessage.failed": {
-    "defaultMessage": "メッセージを送信できませんでした"
-  },
-  "fileDrop.loadImageFailed": {
-    "defaultMessage": "画像を読み込めませんでした"
-  },
-  "fileDrop.compressImageFailed": {
-    "defaultMessage": "画像を圧縮できませんでした"
-  },
-  "permissionRulesModal.loadError": {
-    "defaultMessage": "拡張機能を読み込めませんでした。"
-  },
-  "providerDescription.atomicChat": {
-    "defaultMessage": "Run local models through Atomic Chat’s OpenAI-compatible server."
-  },
-  "providerDescription.claudeCode": {
-    "defaultMessage": "Requires the claude CLI. Does not support MCP; use claude-acp if you need extensions."
-  },
-  "providerDescription.cursorAgent": {
-    "defaultMessage": "Call models through the cursor-agent CLI."
-  },
-  "providerDescription.deepseek": {
-    "defaultMessage": "DeepSeek chat and reasoning models."
-  },
-  "providerDescription.geminiCli": {
-    "defaultMessage": "Requires the gemini CLI. Prefer the Google or Vertex AI provider when possible."
-  },
-  "providerDescription.google": {
-    "defaultMessage": "Gemini models from Google AI."
-  },
-  "providerDescription.groq": {
-    "defaultMessage": "Fast inference on Groq hardware."
-  },
-  "providerDescription.lemonade": {
-    "defaultMessage": "Run local models with the Lemonade server."
-  },
-  "providerDescription.llamaSwap": {
-    "defaultMessage": "Local proxy that hot-swaps llama.cpp and other inference backends behind an OpenAI-compatible API."
-  },
-  "providerDescription.llmman": {
-    "defaultMessage": "Pull and run local models as OCI artifacts from any container registry with llmman."
-  },
-  "providerDescription.lmStudio": {
-    "defaultMessage": "Run local models with LM Studio."
-  },
-  "providerDescription.mistral": {
-    "defaultMessage": "Frontier models from Mistral AI."
-  },
-  "providerDescription.ollamaCloud": {
-    "defaultMessage": "Access hosted models on ollama.com through an OpenAI-compatible API."
-  },
-  "providerDescription.opencodeGo": {
-    "defaultMessage": "OpenCode Go models through an OpenAI-compatible API."
-  },
-  "providerDescription.opencodeZen": {
-    "defaultMessage": "Curated, benchmarked models through the OpenCode Zen gateway."
-  },
-  "providerDescription.genericAcp": {
-    "defaultMessage": "A local or subscription-backed model service connected through ACP."
-  },
-  "providerDescription.genericCompatible": {
-    "defaultMessage": "A model service available through an OpenAI-compatible API."
-  },
-  "slashCommandDescription.clear": {
-    "defaultMessage": "Clear the conversation history"
-  },
-  "slashCommandDescription.compact": {
-    "defaultMessage": "Compact the conversation history"
-  },
-  "slashCommandDescription.doctor": {
-    "defaultMessage": "Check that your Goose setup is working"
-  },
-  "slashCommandDescription.goal": {
-    "defaultMessage": "Set a goal the agent must satisfy before finishing, or clear with /goal off"
-  },
-  "slashCommandDescription.grind": {
-    "defaultMessage": "Set a goal the agent pursues relentlessly until max_turns, or clear with /grind off"
-  },
-  "slashCommandDescription.prompt": {
-    "defaultMessage": "Execute a prompt or show its info with --info"
-  },
-  "slashCommandDescription.prompts": {
-    "defaultMessage": "List available prompts, optionally filtered by extension"
-  },
-  "slashCommandDescription.skills": {
-    "defaultMessage": "List installed skills and other available sources"
-  },
-  "slashCommandDescription.status": {
-    "defaultMessage": "Show session status: session ID, model, provider, mode, and token usage"
-  },
-  "previewPanel.collapse": {
-    "defaultMessage": "Collapse preview"
-  },
-  "previewPanel.empty": {
-    "defaultMessage": "Open a file from chat to preview it here."
-  },
-  "previewPanel.expand": {
-    "defaultMessage": "Expand preview"
-  },
-  "previewPanel.preview": {
-    "defaultMessage": "Preview"
-  },
-  "previewPanel.refresh": {
-    "defaultMessage": "Refresh"
-  },
-  "sessionActionsHeader.togglePreview": {
-    "defaultMessage": "Toggle preview panel"
-  },
-  "navigationPanel.collapseSidebar": {
-    "defaultMessage": "Collapse sidebar"
-  },
-  "navigationPanel.expandSidebar": {
-    "defaultMessage": "Expand sidebar"
   }
 }

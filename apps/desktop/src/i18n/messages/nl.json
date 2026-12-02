@@ -80,6 +80,9 @@
   "appsView.title": {
     "defaultMessage": "Apps"
   },
+  "audioRecorder.dictationNotEnabled": {
+    "defaultMessage": "Spraakdictatie is niet ingeschakeld"
+  },
   "authSettings.activeProviderWarning": {
     "defaultMessage": "Dit is de actieve provider. Nieuwe aanvragen kunnen mislukken totdat je andere inloggegevens instelt."
   },
@@ -158,6 +161,9 @@
   "baseChat.goHome": {
     "defaultMessage": "Naar start"
   },
+  "baseChat.liveVoiceGreeting": {
+    "defaultMessage": "Hallo! Waarmee kan ik je helpen?"
+  },
   "baseChat.reconnecting": {
     "defaultMessage": "Verbinding verbroken. Opnieuw verbinden…"
   },
@@ -197,11 +203,17 @@
   "cardButtons.launch": {
     "defaultMessage": "Starten"
   },
+  "chat.editMessage.failed": {
+    "defaultMessage": "Bericht kon niet worden bewerkt"
+  },
   "chat.notification.taskComplete.body": {
     "defaultMessage": "Klik hier om Crane weer naar voren te halen."
   },
   "chat.notification.taskComplete.title": {
     "defaultMessage": "Crane is klaar met de taak."
+  },
+  "chat.sendMessage.failed": {
+    "defaultMessage": "Bericht kon niet worden verzonden"
   },
   "chatInput.attachFile": {
     "defaultMessage": "Bestand bijvoegen"
@@ -350,8 +362,14 @@
   "contextWindowIndicator.open": {
     "defaultMessage": "{used} van {limit} tokens gebruikt. Laat zien wat er in het contextvenster zit"
   },
+  "contextXray.autoCompactAt": {
+    "defaultMessage": "Automatisch comprimeren bij {tokens} tokens"
+  },
   "contextXray.autoCompactionPending": {
     "defaultMessage": "Voorbij de drempel voor automatisch verdichten: het gesprek wordt verdicht voordat het volgende verzoek wordt verstuurd."
+  },
+  "contextXray.beforeAutoCompact": {
+    "defaultMessage": "Nog {tokens} tokens tot automatische compressie"
   },
   "contextXray.category.additionalInstructions": {
     "defaultMessage": "Instructies en hints"
@@ -391,6 +409,12 @@
   },
   "contextXray.refresh": {
     "defaultMessage": "Verversen"
+  },
+  "contextXray.remaining": {
+    "defaultMessage": "Resterend"
+  },
+  "contextXray.remainingValue": {
+    "defaultMessage": "{tokens} tokens · {percent} van het venster"
   },
   "contextXray.retry": {
     "defaultMessage": "Opnieuw proberen"
@@ -1175,6 +1199,51 @@
   "extensionList.builtInExtension": {
     "defaultMessage": "Ingebouwde extensie"
   },
+  "extensionList.builtinDescription.analyze": {
+    "defaultMessage": "Analyseer codestructuur met tree-sitter: overzichten van mappen, bestandsdetails, symbool-aanroepgrafieken"
+  },
+  "extensionList.builtinDescription.apps": {
+    "defaultMessage": "Maak en beheer eigen Crane-apps via chat. Apps zijn HTML/CSS/JavaScript en draaien in sandboxvensters."
+  },
+  "extensionList.builtinDescription.autovisualiser": {
+    "defaultMessage": "Bekijk je gegevens automatisch met deze UI-generatie-extensie."
+  },
+  "extensionList.builtinDescription.chatrecall": {
+    "defaultMessage": "Zoek eerdere gesprekken om eerder werk terug te vinden."
+  },
+  "extensionList.builtinDescription.code_execution": {
+    "defaultMessage": "Crane roept extensies aan via code-uitvoering, wat tokens bespaart"
+  },
+  "extensionList.builtinDescription.computercontroller": {
+    "defaultMessage": "Algemene computerbesturingstools die geen ontwikkelaar of ingenieur vereisen."
+  },
+  "extensionList.builtinDescription.developer": {
+    "defaultMessage": "Bestanden schrijven en bewerken, en shellcommando’s uitvoeren"
+  },
+  "extensionList.builtinDescription.extensionmanager": {
+    "defaultMessage": "Beheerhulpmiddelen om extensies te vinden, in en uit te schakelen"
+  },
+  "extensionList.builtinDescription.memory": {
+    "defaultMessage": "Leer Crane je voorkeuren aan terwijl je het gebruikt."
+  },
+  "extensionList.builtinDescription.scheduler": {
+    "defaultMessage": "Maak en beheer geplande recipe-uitvoeringen"
+  },
+  "extensionList.builtinDescription.summarize": {
+    "defaultMessage": "Laad bestanden/mappen en krijg in één aanroep een LLM-samenvatting"
+  },
+  "extensionList.builtinDescription.summon": {
+    "defaultMessage": "Laad kennis en delegeer taken aan subagenten"
+  },
+  "extensionList.builtinDescription.todo": {
+    "defaultMessage": "Zet een to-dolijst aan zodat Crane kan volgen wat het doet"
+  },
+  "extensionList.builtinDescription.tom": {
+    "defaultMessage": "Injecteert eigen context in elke beurt via de omgevingsvariabelen GOOSE_MOIM_MESSAGE_TEXT en GOOSE_MOIM_MESSAGE_FILE"
+  },
+  "extensionList.builtinDescription.tutorial": {
+    "defaultMessage": "Toegang tot interactieve tutorials en handleidingen"
+  },
   "extensionList.defaultExtensions": {
     "defaultMessage": "Standaardextensies ({count})"
   },
@@ -1307,6 +1376,15 @@
   "externalBackendSection.workingDirPlaceholder": {
     "defaultMessage": "/home/goose/workspace"
   },
+  "fileDrop.compressImageFailed": {
+    "defaultMessage": "Afbeelding kon niet worden gecomprimeerd"
+  },
+  "fileDrop.getFilePathFailed": {
+    "defaultMessage": "Bestandspad kon niet worden opgehaald"
+  },
+  "fileDrop.loadImageFailed": {
+    "defaultMessage": "Afbeelding kon niet worden geladen"
+  },
   "fileDrop.remoteAttachmentUnsupported": {
     "defaultMessage": "Bij een verbinding met een externe backend kunnen alleen afbeeldingen worden bijgevoegd"
   },
@@ -1333,6 +1411,78 @@
   },
   "gitBranchIndicator.uncommittedChanges": {
     "defaultMessage": "Je hebt misschien wijzigingen die nog niet gecommit zijn."
+  },
+  "globalHintsModal.agentsLabel": {
+    "defaultMessage": "AGENTS.md"
+  },
+  "globalHintsModal.close": {
+    "defaultMessage": "Sluiten"
+  },
+  "globalHintsModal.confirmSwitchFile": {
+    "defaultMessage": "Je hebt niet-opgeslagen wijzigingen. Toch wisselen?"
+  },
+  "globalHintsModal.dialogDescription": {
+    "defaultMessage": "Deze instructies gelden voor elk project en elke sessie."
+  },
+  "globalHintsModal.dialogTitle": {
+    "defaultMessage": "Globale instructies bewerken"
+  },
+  "globalHintsModal.errorReading": {
+    "defaultMessage": "Fout bij lezen van {filePath}: {error}"
+  },
+  "globalHintsModal.failedToAccess": {
+    "defaultMessage": "Geen toegang tot globale instructies"
+  },
+  "globalHintsModal.failedToSave": {
+    "defaultMessage": "Globale instructies opslaan mislukt"
+  },
+  "globalHintsModal.fileCreating": {
+    "defaultMessage": "Er wordt een nieuw bestand aangemaakt op: {filePath}"
+  },
+  "globalHintsModal.fileFound": {
+    "defaultMessage": "Bestand gevonden op: {filePath}"
+  },
+  "globalHintsModal.helpText": {
+    "defaultMessage": "Wijzigingen gelden voor nieuwe sessies. Globale hints worden vóór projectinstructies gelezen."
+  },
+  "globalHintsModal.hintsLabel": {
+    "defaultMessage": "Globale hints (.cranehints)"
+  },
+  "globalHintsModal.loading": {
+    "defaultMessage": "Laden…"
+  },
+  "globalHintsModal.placeholderAgents": {
+    "defaultMessage": "Voer hier de inhoud van AGENTS.md in…"
+  },
+  "globalHintsModal.placeholderHints": {
+    "defaultMessage": "Voer hier globale hints in…"
+  },
+  "globalHintsModal.save": {
+    "defaultMessage": "Opslaan"
+  },
+  "globalHintsModal.savedSuccessfully": {
+    "defaultMessage": "Succesvol opgeslagen"
+  },
+  "globalHintsModal.saving": {
+    "defaultMessage": "Opslaan…"
+  },
+  "globalHintsSection.configureAgents": {
+    "defaultMessage": "AGENTS.md bewerken"
+  },
+  "globalHintsSection.configureHints": {
+    "defaultMessage": "Globale hints bewerken"
+  },
+  "globalHintsSection.description": {
+    "defaultMessage": "Instructies die hier worden opgeslagen, gelden voor elk project en elke sessie."
+  },
+  "globalHintsSection.title": {
+    "defaultMessage": "Globale instructies"
+  },
+  "gooseMessage.outputTokenLimitBeforeContent": {
+    "defaultMessage": "Het antwoord bereikte de uitvoertokenlimiet van het model voordat inhoud werd geretourneerd."
+  },
+  "gooseMessage.outputTokenLimitIncomplete": {
+    "defaultMessage": "Het antwoord bereikte de uitvoertokenlimiet van het model en is mogelijk onvolledig."
   },
   "goosehintsModal.close": {
     "defaultMessage": "Sluiten"
@@ -1390,6 +1540,9 @@
   },
   "goosehintsSection.description": {
     "defaultMessage": "Stel het .goosehints-bestand van je project in om Crane extra context te geven"
+  },
+  "goosehintsSection.scope": {
+    "defaultMessage": "Applies to {directory} — the working directory of the current session."
   },
   "goosehintsSection.title": {
     "defaultMessage": "Projecthints (.goosehints)"
@@ -1531,6 +1684,9 @@
   },
   "importRecipeForm.cancel": {
     "defaultMessage": "Annuleren"
+  },
+  "importRecipeForm.copyExample": {
+    "defaultMessage": "Voorbeeld kopiëren"
   },
   "importRecipeForm.deeplinkHint": {
     "defaultMessage": "Plak een recept-deeplink die begint met \"Crane://recipe?config=\""
@@ -1820,11 +1976,17 @@
   "liveVoice.connecting": {
     "defaultMessage": "Bezig met verbinden van Live spraak"
   },
+  "liveVoice.disabled": {
+    "defaultMessage": "Live voice is uitgeschakeld"
+  },
   "liveVoice.emptyComposerRequired": {
     "defaultMessage": "Maak het bericht en de bijlagen leeg om Live spraak te gebruiken"
   },
   "liveVoice.error": {
     "defaultMessage": "Live spraak mislukt. Probeer het opnieuw"
+  },
+  "liveVoice.invalidEndpoint": {
+    "defaultMessage": "Het live voice-eindpunt is ongeldig"
   },
   "liveVoice.live": {
     "defaultMessage": "Live spraak stoppen"
@@ -1832,8 +1994,14 @@
   "liveVoice.mute": {
     "defaultMessage": "Microfoon uit"
   },
+  "liveVoice.requiresAutoMode": {
+    "defaultMessage": "Live voice vereist de autonome modus"
+  },
   "liveVoice.returnToActive": {
     "defaultMessage": "Terug naar de actieve Live spraak"
+  },
+  "liveVoice.sessionBusy": {
+    "defaultMessage": "Live voice is niet beschikbaar terwijl deze sessie bezig is"
   },
   "liveVoice.stopping": {
     "defaultMessage": "Live spraak wordt gestopt"
@@ -2012,8 +2180,17 @@
   "localModelPicker.useModel": {
     "defaultMessage": "{modelId} gebruiken"
   },
+  "markdownContent.compactionComplete": {
+    "defaultMessage": "Compressie voltooid"
+  },
   "markdownContent.copyCode": {
     "defaultMessage": "Code kopiëren"
+  },
+  "markdownContent.engineCompactError": {
+    "defaultMessage": "Deze fout trad op tijdens het comprimeren: {detail}"
+  },
+  "markdownContent.engineError": {
+    "defaultMessage": "Deze fout trad op: {detail} Probeer het opnieuw als je denkt dat dit een tijdelijke of herstelbare fout is."
   },
   "markdownContent.failedToOpenLink": {
     "defaultMessage": "Link openen mislukt"
@@ -2057,8 +2234,113 @@
   "mcpAppRenderer.resizePipWindow": {
     "defaultMessage": "Grootte van beeld-in-beeldvenster aanpassen"
   },
+  "memoryEpisodes.add": {
+    "defaultMessage": "Add episode"
+  },
+  "memoryEpisodes.added": {
+    "defaultMessage": "Episode added"
+  },
+  "memoryEpisodes.cancelEdit": {
+    "defaultMessage": "Cancel"
+  },
+  "memoryEpisodes.confirmDelete": {
+    "defaultMessage": "Delete the episode \"{title}\"? This cannot be undone."
+  },
+  "memoryEpisodes.delete": {
+    "defaultMessage": "Delete episode"
+  },
+  "memoryEpisodes.deleted": {
+    "defaultMessage": "Episode deleted"
+  },
+  "memoryEpisodes.description": {
+    "defaultMessage": "Keep short notes about what was done so future sessions can recall it. Episodes stay in this scope."
+  },
+  "memoryEpisodes.edit": {
+    "defaultMessage": "Edit episode"
+  },
+  "memoryEpisodes.empty": {
+    "defaultMessage": "No episodes recorded yet."
+  },
+  "memoryEpisodes.failed": {
+    "defaultMessage": "Failed to update episodes"
+  },
+  "memoryEpisodes.invalid": {
+    "defaultMessage": "Add a title and a summary first."
+  },
+  "memoryEpisodes.saveEdit": {
+    "defaultMessage": "Save"
+  },
+  "memoryEpisodes.summaryPlaceholder": {
+    "defaultMessage": "One-line summary of the outcome"
+  },
+  "memoryEpisodes.tagsPlaceholder": {
+    "defaultMessage": "tags, comma separated"
+  },
+  "memoryEpisodes.title": {
+    "defaultMessage": "Recent work (episodes)"
+  },
+  "memoryEpisodes.titlePlaceholder": {
+    "defaultMessage": "What did you work on?"
+  },
+  "memoryEpisodes.updated": {
+    "defaultMessage": "Episode updated"
+  },
   "memorySettings.add": {
     "defaultMessage": "Add"
+  },
+  "memorySettings.addEntry": {
+    "defaultMessage": "Add memory"
+  },
+  "memorySettings.auditContradiction": {
+    "defaultMessage": "Mogelijk conflict: \"{first}\" vs \"{second}\"."
+  },
+  "memorySettings.auditContradictionNote": {
+    "defaultMessage": "Conflicten worden alleen gemeld bij expliciet tegengestelde beweringen; dubbelzinnige formuleringen worden niet geraden."
+  },
+  "memorySettings.auditDuplicateEpisode": {
+    "defaultMessage": "{count} identical episodes found for \"{title}\"."
+  },
+  "memorySettings.auditDuplicateMemory": {
+    "defaultMessage": "{count} identical memories found in {categories}."
+  },
+  "memorySettings.auditEmpty": {
+    "defaultMessage": "No obvious issues found."
+  },
+  "memorySettings.auditEmptyCategory": {
+    "defaultMessage": "Category \"{category}\" is empty."
+  },
+  "memorySettings.auditExpiryDays": {
+    "defaultMessage": "Verouderd na (dagen)"
+  },
+  "memorySettings.auditFailed": {
+    "defaultMessage": "Memory check failed"
+  },
+  "memorySettings.auditNote": {
+    "defaultMessage": "Veroudering gebruikt de eerste keer dat een item is gezien uit een sidecar-bestand; goose-geheugenbestanden worden niet gewijzigd."
+  },
+  "memorySettings.auditRun": {
+    "defaultMessage": "Run check"
+  },
+  "memorySettings.auditShortEntry": {
+    "defaultMessage": "Category \"{category}\" has {count} very short entries."
+  },
+  "memorySettings.auditStaleMemory": {
+    "defaultMessage": "Categorie \"{category}\" heeft {count} items ouder dan {days} dagen."
+  },
+  "memorySettings.auditTitle": {
+    "defaultMessage": "Memory check"
+  },
+  "memorySettings.autoSaveDesc": {
+    "defaultMessage": "After each completed turn, update one compact episode for the session under “This project”."
+  },
+  "memorySettings.autoSaveEpisodes": {
+    "defaultMessage": "Auto-save session episodes"
+  },
+  "memorySettings.autoSaveFailed": {
+    "defaultMessage": "Failed to update the auto-save setting"
+  },
+  "memorySettings.cancelEntryEdit": {
+    "defaultMessage": "Cancel"
   },
   "memorySettings.capabilities": {
     "defaultMessage": "Memory capabilities"
@@ -2069,8 +2351,14 @@
   "memorySettings.confirmDelete": {
     "defaultMessage": "Delete the \"{name}\" memory category? This cannot be undone."
   },
+  "memorySettings.confirmDeleteEntry": {
+    "defaultMessage": "Delete this memory?"
+  },
   "memorySettings.delete": {
     "defaultMessage": "Delete"
+  },
+  "memorySettings.deleteEntry": {
+    "defaultMessage": "Delete entry"
   },
   "memorySettings.deleted": {
     "defaultMessage": "Memory category deleted"
@@ -2078,11 +2366,44 @@
   "memorySettings.description": {
     "defaultMessage": "View and edit what Crane remembers. Global memories apply everywhere; local memories apply only to this project."
   },
+  "memorySettings.editEntry": {
+    "defaultMessage": "Edit"
+  },
   "memorySettings.entries": {
     "defaultMessage": "{count} entries"
   },
+  "memorySettings.entryAdded": {
+    "defaultMessage": "Memory added"
+  },
+  "memorySettings.entryContent": {
+    "defaultMessage": "Memory text"
+  },
+  "memorySettings.entryContentRequired": {
+    "defaultMessage": "A memory needs some text before it can be saved."
+  },
+  "memorySettings.entryDeleted": {
+    "defaultMessage": "Memory deleted"
+  },
+  "memorySettings.entrySaveFailed": {
+    "defaultMessage": "Could not update this memory"
+  },
+  "memorySettings.entryTags": {
+    "defaultMessage": "Tags"
+  },
+  "memorySettings.entryTagsPlaceholder": {
+    "defaultMessage": "Space or comma separated"
+  },
+  "memorySettings.entryUpdated": {
+    "defaultMessage": "Memory updated"
+  },
   "memorySettings.export": {
     "defaultMessage": "Export"
+  },
+  "memorySettings.exportAll": {
+    "defaultMessage": "Export all memories"
+  },
+  "memorySettings.exportAllFailed": {
+    "defaultMessage": "Could not export memories"
   },
   "memorySettings.exportFailed": {
     "defaultMessage": "Export failed"
@@ -2093,11 +2414,23 @@
   "memorySettings.extensionToggled": {
     "defaultMessage": "Setting updated. It will apply to new sessions."
   },
+  "memorySettings.importAll": {
+    "defaultMessage": "Herinneringen importeren"
+  },
+  "memorySettings.importFailed": {
+    "defaultMessage": "Importeren mislukt: het bestand is geen geldige Crane-back-up."
+  },
+  "memorySettings.imported": {
+    "defaultMessage": "Importeren van herinneringen voltooid"
+  },
   "memorySettings.invalidCategory": {
     "defaultMessage": "Category must be a simple name (letters, numbers, dots, dashes)."
   },
   "memorySettings.loadFailed": {
     "defaultMessage": "Failed to load memories"
+  },
+  "memorySettings.memoryDisabledNotice": {
+    "defaultMessage": "The memory extension is off, so the engine will not read or write these memories."
   },
   "memorySettings.memoryExtension": {
     "defaultMessage": "Remember preferences"
@@ -2108,8 +2441,14 @@
   "memorySettings.newCategory": {
     "defaultMessage": "New category"
   },
+  "memorySettings.newEntryContent": {
+    "defaultMessage": "What should Crane remember?"
+  },
   "memorySettings.noMemories": {
     "defaultMessage": "No memories yet. Crane will create them as you teach it your preferences."
+  },
+  "memorySettings.openCategory": {
+    "defaultMessage": "Open this category"
   },
   "memorySettings.raw": {
     "defaultMessage": "Raw file"
@@ -2129,6 +2468,9 @@
   "memorySettings.save": {
     "defaultMessage": "Save"
   },
+  "memorySettings.saveEntryEdit": {
+    "defaultMessage": "Save"
+  },
   "memorySettings.saved": {
     "defaultMessage": "Memory saved"
   },
@@ -2137,6 +2479,24 @@
   },
   "memorySettings.scopeLocal": {
     "defaultMessage": "This project"
+  },
+  "memorySettings.searchEmpty": {
+    "defaultMessage": "No matches."
+  },
+  "memorySettings.searchFailed": {
+    "defaultMessage": "Search failed"
+  },
+  "memorySettings.searchKindEpisode": {
+    "defaultMessage": "Recent work"
+  },
+  "memorySettings.searchKindMemory": {
+    "defaultMessage": "Memory"
+  },
+  "memorySettings.searchPlaceholder": {
+    "defaultMessage": "Search saved memories and recent work"
+  },
+  "memorySettings.searchTitle": {
+    "defaultMessage": "Search memories"
   },
   "memorySettings.selectCategory": {
     "defaultMessage": "Select a category to view its entries."
@@ -2315,11 +2675,17 @@
   "microphoneSelector.test": {
     "defaultMessage": "Testen"
   },
+  "modeSection.noSandboxWarning": {
+    "defaultMessage": "Crane voert tools uit met je gebruikersrechten en heeft geen sandbox op OS-niveau. Controleer opdrachten voordat je ze goedkeurt."
+  },
   "modeSelectionItem.autonomousDescription": {
     "defaultMessage": "Mag bestanden vrij bewerken, maken en verwijderen."
   },
   "modeSelectionItem.autonomousLabel": {
     "defaultMessage": "Zelfstandig"
+  },
+  "modeSelectionItem.configurePermissions": {
+    "defaultMessage": "Machtigingen configureren"
   },
   "modeSelectionItem.manualDescription": {
     "defaultMessage": "Alle tools, extensies en wijzigingen in bestanden moeten door een mens worden goedgekeurd"
@@ -2350,6 +2716,12 @@
   },
   "modelAndProviderContext.unknownProviderTitle": {
     "defaultMessage": "Provider opzoeken"
+  },
+  "modelSettingsPanel.allPlaceholder": {
+    "defaultMessage": "Alle"
+  },
+  "modelSettingsPanel.autoPlaceholder": {
+    "defaultMessage": "Automatisch"
   },
   "modelSettingsPanel.batchSize": {
     "defaultMessage": "Batchgrootte"
@@ -2441,6 +2813,9 @@
   "modelSettingsPanel.presencePenaltyDescription": {
     "defaultMessage": "0,0 = uit"
   },
+  "modelSettingsPanel.randomPlaceholder": {
+    "defaultMessage": "Willekeurig"
+  },
   "modelSettingsPanel.repeatPenalty": {
     "defaultMessage": "Repeat penalty"
   },
@@ -2504,6 +2879,9 @@
   "modelSettingsPanel.topP": {
     "defaultMessage": "Top P"
   },
+  "modelSettingsPanel.unlimitedPlaceholder": {
+    "defaultMessage": "Onbeperkt"
+  },
   "modelsBottomBar.changeModel": {
     "defaultMessage": "Model wijzigen"
   },
@@ -2564,6 +2942,15 @@
   "modelsSection.switchModel": {
     "defaultMessage": "Switch model"
   },
+  "modulesView.assetPlaceholder": {
+    "defaultMessage": "Release-asset, bijv. *windows*.zip"
+  },
+  "modulesView.bridgeMissing": {
+    "defaultMessage": "De modulebrug ontbreekt. Voer `pnpm --dir apps/desktop run modules:build` uit en herstart Crane. Verwacht: {path}"
+  },
+  "modulesView.cliMissing": {
+    "defaultMessage": "De module-CLI ontbreekt, dus installaties en schakelaars mislukken. Voer `pnpm --dir apps/desktop run modules:build` uit en herstart Crane. Verwacht: {path}"
+  },
   "modulesView.crashedAutoDisabled": {
     "defaultMessage": "Crashed · auto-disabled"
   },
@@ -2579,6 +2966,9 @@
   "modulesView.emptyDescription": {
     "defaultMessage": "Install a module to add tools. Install sources: a GitHub release asset, a URL, or a local zip/directory."
   },
+  "modulesView.githubPlaceholder": {
+    "defaultMessage": "owner/repo"
+  },
   "modulesView.install": {
     "defaultMessage": "Install"
   },
@@ -2590,6 +2980,12 @@
   },
   "modulesView.loadFailed": {
     "defaultMessage": "Failed to load modules"
+  },
+  "modulesView.localPlaceholder": {
+    "defaultMessage": "C:\\path\\to\\module"
+  },
+  "modulesView.openFolder": {
+    "defaultMessage": "Map openen"
   },
   "modulesView.refresh": {
     "defaultMessage": "Refresh"
@@ -2627,6 +3023,12 @@
   "modulesView.uninstallConfirm": {
     "defaultMessage": "Uninstall module {id}?"
   },
+  "modulesView.urlPlaceholder": {
+    "defaultMessage": "https://…/module.zip"
+  },
+  "modulesView.zipPlaceholder": {
+    "defaultMessage": "C:\\path\\to\\module.zip"
+  },
   "navigation.itemApps": {
     "defaultMessage": "Apps"
   },
@@ -2656,6 +3058,12 @@
   },
   "navigationPanel.chats": {
     "defaultMessage": "Chats"
+  },
+  "navigationPanel.collapseSidebar": {
+    "defaultMessage": "Collapse sidebar"
+  },
+  "navigationPanel.expandSidebar": {
+    "defaultMessage": "Expand sidebar"
   },
   "navigationPanel.loadingChats": {
     "defaultMessage": "Bezig met laden van chats…"
@@ -2837,6 +3245,9 @@
   "permissionModal.close": {
     "defaultMessage": "Sluiten"
   },
+  "permissionModal.defaultPermission": {
+    "defaultMessage": "Standaard (volgt modus)"
+  },
   "permissionModal.failedToLoadTools": {
     "defaultMessage": "Tools laden mislukt"
   },
@@ -2864,6 +3275,12 @@
   "permissionRulesModal.extensionRules": {
     "defaultMessage": "Regels per extensie"
   },
+  "permissionRulesModal.loadError": {
+    "defaultMessage": "Extensies konden niet worden geladen."
+  },
+  "permissionRulesModal.retry": {
+    "defaultMessage": "Opnieuw proberen"
+  },
   "permissionRulesModal.title": {
     "defaultMessage": "Toestemmingsregels"
   },
@@ -2875,6 +3292,33 @@
   },
   "permissionSetting.permissionRulesDescription": {
     "defaultMessage": "Verborgen instructies die naar de provider gaan om je antwoorden te sturen en context te geven."
+  },
+  "previewPanel.closePreview": {
+    "defaultMessage": "Voorbeeld sluiten"
+  },
+  "previewPanel.collapse": {
+    "defaultMessage": "Collapse preview"
+  },
+  "previewPanel.empty": {
+    "defaultMessage": "Open a file from chat to preview it here."
+  },
+  "previewPanel.expand": {
+    "defaultMessage": "Expand preview"
+  },
+  "previewPanel.loading": {
+    "defaultMessage": "Laden…"
+  },
+  "previewPanel.openInSystem": {
+    "defaultMessage": "Openen in systeem"
+  },
+  "previewPanel.preview": {
+    "defaultMessage": "Preview"
+  },
+  "previewPanel.refresh": {
+    "defaultMessage": "Refresh"
+  },
+  "previewPanel.unsupported": {
+    "defaultMessage": "Dit bestand kan hier niet worden voorbeeldweergegeven. Gebruik de knop hierboven om het in het systeem te openen."
   },
   "privacyInfoModal.collectErrors": {
     "defaultMessage": "Soorten fouten (bijv. \"rate_limit\", \"auth\" - zonder details)"
@@ -3139,6 +3583,57 @@
   },
   "providerConfigurationModal.signingIn": {
     "defaultMessage": "Bezig met inloggen..."
+  },
+  "providerDescription.atomicChat": {
+    "defaultMessage": "Run local models through Atomic Chat’s OpenAI-compatible server."
+  },
+  "providerDescription.claudeCode": {
+    "defaultMessage": "Requires the claude CLI. Does not support MCP; use claude-acp if you need extensions."
+  },
+  "providerDescription.cursorAgent": {
+    "defaultMessage": "Call models through the cursor-agent CLI."
+  },
+  "providerDescription.deepseek": {
+    "defaultMessage": "DeepSeek chat and reasoning models."
+  },
+  "providerDescription.geminiCli": {
+    "defaultMessage": "Requires the gemini CLI. Prefer the Google or Vertex AI provider when possible."
+  },
+  "providerDescription.genericAcp": {
+    "defaultMessage": "A local or subscription-backed model service connected through ACP."
+  },
+  "providerDescription.genericCompatible": {
+    "defaultMessage": "A model service available through an OpenAI-compatible API."
+  },
+  "providerDescription.google": {
+    "defaultMessage": "Gemini models from Google AI."
+  },
+  "providerDescription.groq": {
+    "defaultMessage": "Fast inference on Groq hardware."
+  },
+  "providerDescription.lemonade": {
+    "defaultMessage": "Run local models with the Lemonade server."
+  },
+  "providerDescription.llamaSwap": {
+    "defaultMessage": "Local proxy that hot-swaps llama.cpp and other inference backends behind an OpenAI-compatible API."
+  },
+  "providerDescription.llmman": {
+    "defaultMessage": "Pull and run local models as OCI artifacts from any container registry with llmman."
+  },
+  "providerDescription.lmStudio": {
+    "defaultMessage": "Run local models with LM Studio."
+  },
+  "providerDescription.mistral": {
+    "defaultMessage": "Frontier models from Mistral AI."
+  },
+  "providerDescription.ollamaCloud": {
+    "defaultMessage": "Access hosted models on ollama.com through an OpenAI-compatible API."
+  },
+  "providerDescription.opencodeGo": {
+    "defaultMessage": "OpenCode Go models through an OpenAI-compatible API."
+  },
+  "providerDescription.opencodeZen": {
+    "defaultMessage": "Curated, benchmarked models through the OpenCode Zen gateway."
   },
   "providerGrid.addProvider": {
     "defaultMessage": "Provider toevoegen"
@@ -3803,6 +4298,9 @@
   "scheduleModal.alreadyScheduledOption": {
     "defaultMessage": "{title} (al ingepland)"
   },
+  "scheduleModal.autoModeHint": {
+    "defaultMessage": "Geplande uitvoeringen verlopen altijd autonoom; goedkeuringsprompts worden overgeslagen."
+  },
   "scheduleModal.browseYaml": {
     "defaultMessage": "YAML-bestand zoeken..."
   },
@@ -4130,6 +4628,9 @@
   "sessionActionsHeader.cacheHit": {
     "defaultMessage": "Cache hit"
   },
+  "sessionActionsHeader.cacheHitRate": {
+    "defaultMessage": "Cache-trefferpercentage"
+  },
   "sessionActionsHeader.cacheRead": {
     "defaultMessage": "Cache read"
   },
@@ -4190,6 +4691,9 @@
   "sessionActionsHeader.loadingJson": {
     "defaultMessage": "Bezig met laden van de JSON..."
   },
+  "sessionActionsHeader.mcpLabel": {
+    "defaultMessage": "MCP"
+  },
   "sessionActionsHeader.modelInteractionsFailed": {
     "defaultMessage": "Modelaanroepen laden mislukt: {error}"
   },
@@ -4199,11 +4703,35 @@
   "sessionActionsHeader.noExtensions": {
     "defaultMessage": "No extensions enabled in this session"
   },
+  "sessionActionsHeader.noMcp": {
+    "defaultMessage": "Geen MCP-servers ingeschakeld"
+  },
+  "sessionActionsHeader.noPlugins": {
+    "defaultMessage": "Geen plug-ins ingeschakeld"
+  },
   "sessionActionsHeader.noSkills": {
     "defaultMessage": "No skills available"
   },
   "sessionActionsHeader.outputTokens": {
     "defaultMessage": "Output"
+  },
+  "sessionActionsHeader.pluginsLabel": {
+    "defaultMessage": "Plug-ins"
+  },
+  "sessionActionsHeader.recipeDraftAssistant": {
+    "defaultMessage": "Assistant"
+  },
+  "sessionActionsHeader.recipeDraftDescription": {
+    "defaultMessage": "Draft generated from session “{title}”. Review and edit before saving."
+  },
+  "sessionActionsHeader.recipeDraftEmpty": {
+    "defaultMessage": "There is no session content to turn into a recipe yet."
+  },
+  "sessionActionsHeader.recipeDraftIntro": {
+    "defaultMessage": "Generated from a Crane session. Review and edit these steps before running."
+  },
+  "sessionActionsHeader.recipeDraftUser": {
+    "defaultMessage": "User"
   },
   "sessionActionsHeader.renameFailed": {
     "defaultMessage": "Sessie hernoemen mislukt: {error}"
@@ -4223,6 +4751,9 @@
   "sessionActionsHeader.save": {
     "defaultMessage": "Opslaan"
   },
+  "sessionActionsHeader.saveAsRecipe": {
+    "defaultMessage": "Save session as recipe"
+  },
   "sessionActionsHeader.saving": {
     "defaultMessage": "Bezig met opslaan..."
   },
@@ -4231,6 +4762,9 @@
   },
   "sessionActionsHeader.skillsLabel": {
     "defaultMessage": "Skills"
+  },
+  "sessionActionsHeader.togglePreview": {
+    "defaultMessage": "Toggle preview panel"
   },
   "sessionActionsHeader.tokenUsageTitle": {
     "defaultMessage": "Token usage"
@@ -4643,6 +5177,12 @@
   "settings.preventSleep.title": {
     "defaultMessage": "Slaapstand voorkomen"
   },
+  "settings.screenshot.hideWindow.description": {
+    "defaultMessage": "Verberg Crane-vensters voor het maken van een schermafbeelding en herstel ze daarna"
+  },
+  "settings.screenshot.hideWindow.title": {
+    "defaultMessage": "Crane verbergen tijdens vastleggen"
+  },
   "settings.theme.description": {
     "defaultMessage": "Pas aan hoe Crane eruitziet"
   },
@@ -4771,6 +5311,33 @@
   },
   "skillsView.tryAgain": {
     "defaultMessage": "Opnieuw proberen"
+  },
+  "slashCommandDescription.clear": {
+    "defaultMessage": "Clear the conversation history"
+  },
+  "slashCommandDescription.compact": {
+    "defaultMessage": "Compact the conversation history"
+  },
+  "slashCommandDescription.doctor": {
+    "defaultMessage": "Check that your Goose setup is working"
+  },
+  "slashCommandDescription.goal": {
+    "defaultMessage": "Set a goal the agent must satisfy before finishing, or clear with /goal off"
+  },
+  "slashCommandDescription.grind": {
+    "defaultMessage": "Set a goal the agent pursues relentlessly until max_turns, or clear with /grind off"
+  },
+  "slashCommandDescription.prompt": {
+    "defaultMessage": "Execute a prompt or show its info with --info"
+  },
+  "slashCommandDescription.prompts": {
+    "defaultMessage": "List available prompts, optionally filtered by extension"
+  },
+  "slashCommandDescription.skills": {
+    "defaultMessage": "List installed skills and other available sources"
+  },
+  "slashCommandDescription.status": {
+    "defaultMessage": "Show session status: session ID, model, provider, mode, and token usage"
   },
   "spellcheckToggle.description": {
     "defaultMessage": "Controleer de spelling in het chatveld. Werkt pas na een herstart."
@@ -4961,6 +5528,9 @@
   "switchModelModal.noModelsFound": {
     "defaultMessage": "No models found"
   },
+  "switchModelModal.otherGroup": {
+    "defaultMessage": "Overig"
+  },
   "switchModelModal.providerPlaceholder": {
     "defaultMessage": "Provider, typ om te zoeken"
   },
@@ -5030,6 +5600,12 @@
   "switchModelModal.useOtherProvider": {
     "defaultMessage": "Andere provider gebruiken"
   },
+  "systemNotification.autoCompacting": {
+    "defaultMessage": "De automatische compressiedrempel van {threshold}k tokens is overschreden. Automatische compressie wordt uitgevoerd…"
+  },
+  "systemNotification.compactionComplete": {
+    "defaultMessage": "Compressie voltooid"
+  },
   "telemetryConsentPrompt.description": {
     "defaultMessage": "Wil je anonieme gebruiksgegevens delen om Crane beter te maken? We verzamelen nooit je gesprekken, je code of persoonlijke gegevens."
   },
@@ -5087,11 +5663,32 @@
   "thinkingContent.labelWithSeconds": {
     "defaultMessage": "Thought for {seconds}s"
   },
+  "titleBar.close": {
+    "defaultMessage": "Sluiten"
+  },
+  "titleBar.maximizeRestore": {
+    "defaultMessage": "Maximaliseren of herstellen"
+  },
+  "titleBar.minimize": {
+    "defaultMessage": "Minimaliseren"
+  },
   "toasts.askCrane": {
     "defaultMessage": "Ask Crane"
   },
   "toasts.copyError": {
     "defaultMessage": "Copy error"
+  },
+  "todoPanel.active": {
+    "defaultMessage": "in uitvoering"
+  },
+  "todoPanel.done": {
+    "defaultMessage": "voltooid"
+  },
+  "todoPanel.pending": {
+    "defaultMessage": "openstaand"
+  },
+  "todoPanel.title": {
+    "defaultMessage": "Taken"
   },
   "toolApprovalButtons.allowOnce": {
     "defaultMessage": "Eenmalig toestaan"
@@ -5126,11 +5723,35 @@
   "toolCallStatusIndicator.toolStatus": {
     "defaultMessage": "Status van de tool: {status}"
   },
+  "toolCallWithResponse.actionEdit": {
+    "defaultMessage": "Bewerken"
+  },
+  "toolCallWithResponse.actionRead": {
+    "defaultMessage": "Lezen"
+  },
+  "toolCallWithResponse.actionSearch": {
+    "defaultMessage": "Zoeken"
+  },
+  "toolCallWithResponse.actionShell": {
+    "defaultMessage": "Opdracht uitvoeren"
+  },
+  "toolCallWithResponse.actionViewImage": {
+    "defaultMessage": "Afbeelding bekijken"
+  },
+  "toolCallWithResponse.actionWrite": {
+    "defaultMessage": "Schrijven"
+  },
   "toolCallWithResponse.activityCount": {
     "defaultMessage": "Activiteit ({count})"
   },
+  "toolCallWithResponse.approvalRequired": {
+    "defaultMessage": "Goedkeuring vereist"
+  },
   "toolCallWithResponse.code": {
     "defaultMessage": "Code"
+  },
+  "toolCallWithResponse.fileFallback": {
+    "defaultMessage": "bestand"
   },
   "toolCallWithResponse.loadingSpinner": {
     "defaultMessage": "Laad-animatie"
@@ -5152,6 +5773,9 @@
   },
   "toolConfirmation.allowToolCallWithName": {
     "defaultMessage": "{toolName} toestaan?"
+  },
+  "toolConfirmation.approvalRequired": {
+    "defaultMessage": "Goedkeuring vereist"
   },
   "toolConfirmation.gooseWouldLikeToCallWithName": {
     "defaultMessage": "Crane wil {toolName} aanroepen. Toestaan?"
@@ -5263,578 +5887,5 @@
   },
   "userMessage.removeImageFromEdit": {
     "defaultMessage": "Afbeelding uit het bericht halen"
-  },
-  "memoryEpisodes.add": {
-    "defaultMessage": "Add episode"
-  },
-  "memoryEpisodes.added": {
-    "defaultMessage": "Episode added"
-  },
-  "memoryEpisodes.confirmDelete": {
-    "defaultMessage": "Delete the episode \"{title}\"? This cannot be undone."
-  },
-  "memoryEpisodes.delete": {
-    "defaultMessage": "Delete episode"
-  },
-  "memoryEpisodes.deleted": {
-    "defaultMessage": "Episode deleted"
-  },
-  "memoryEpisodes.description": {
-    "defaultMessage": "Keep short notes about what was done so future sessions can recall it. Episodes stay in this scope."
-  },
-  "memoryEpisodes.empty": {
-    "defaultMessage": "No episodes recorded yet."
-  },
-  "memoryEpisodes.failed": {
-    "defaultMessage": "Failed to update episodes"
-  },
-  "memoryEpisodes.invalid": {
-    "defaultMessage": "Add a title and a summary first."
-  },
-  "memoryEpisodes.summaryPlaceholder": {
-    "defaultMessage": "One-line summary of the outcome"
-  },
-  "memoryEpisodes.tagsPlaceholder": {
-    "defaultMessage": "tags, comma separated"
-  },
-  "memoryEpisodes.title": {
-    "defaultMessage": "Recent work (episodes)"
-  },
-  "memoryEpisodes.titlePlaceholder": {
-    "defaultMessage": "What did you work on?"
-  },
-  "memorySettings.autoSaveDesc": {
-    "defaultMessage": "After each completed turn, update one compact episode for the session under “This project”."
-  },
-  "memorySettings.autoSaveEpisodes": {
-    "defaultMessage": "Auto-save session episodes"
-  },
-  "memorySettings.autoSaveFailed": {
-    "defaultMessage": "Failed to update the auto-save setting"
-  },
-  "goosehintsSection.scope": {
-    "defaultMessage": "Applies to {directory} — the working directory of the current session."
-  },
-  "sessionActionsHeader.recipeDraftAssistant": {
-    "defaultMessage": "Assistant"
-  },
-  "sessionActionsHeader.recipeDraftDescription": {
-    "defaultMessage": "Draft generated from session “{title}”. Review and edit before saving."
-  },
-  "sessionActionsHeader.recipeDraftEmpty": {
-    "defaultMessage": "There is no session content to turn into a recipe yet."
-  },
-  "sessionActionsHeader.recipeDraftIntro": {
-    "defaultMessage": "Generated from a Crane session. Review and edit these steps before running."
-  },
-  "sessionActionsHeader.recipeDraftUser": {
-    "defaultMessage": "User"
-  },
-  "sessionActionsHeader.saveAsRecipe": {
-    "defaultMessage": "Save session as recipe"
-  },
-  "baseChat.liveVoiceGreeting": {
-    "defaultMessage": "Hallo! Waarmee kan ik je helpen?"
-  },
-  "globalHintsModal.agentsLabel": {
-    "defaultMessage": "AGENTS.md"
-  },
-  "globalHintsModal.close": {
-    "defaultMessage": "Sluiten"
-  },
-  "globalHintsModal.confirmSwitchFile": {
-    "defaultMessage": "Je hebt niet-opgeslagen wijzigingen. Toch wisselen?"
-  },
-  "globalHintsModal.dialogDescription": {
-    "defaultMessage": "Deze instructies gelden voor elk project en elke sessie."
-  },
-  "globalHintsModal.dialogTitle": {
-    "defaultMessage": "Globale instructies bewerken"
-  },
-  "globalHintsModal.errorReading": {
-    "defaultMessage": "Fout bij lezen van {filePath}: {error}"
-  },
-  "globalHintsModal.failedToAccess": {
-    "defaultMessage": "Geen toegang tot globale instructies"
-  },
-  "globalHintsModal.failedToSave": {
-    "defaultMessage": "Globale instructies opslaan mislukt"
-  },
-  "globalHintsModal.fileCreating": {
-    "defaultMessage": "Er wordt een nieuw bestand aangemaakt op: {filePath}"
-  },
-  "globalHintsModal.fileFound": {
-    "defaultMessage": "Bestand gevonden op: {filePath}"
-  },
-  "globalHintsModal.helpText": {
-    "defaultMessage": "Wijzigingen gelden voor nieuwe sessies. Globale hints worden vóór projectinstructies gelezen."
-  },
-  "globalHintsModal.hintsLabel": {
-    "defaultMessage": "Globale hints (.cranehints)"
-  },
-  "globalHintsModal.loading": {
-    "defaultMessage": "Laden…"
-  },
-  "globalHintsModal.placeholderAgents": {
-    "defaultMessage": "Voer hier de inhoud van AGENTS.md in…"
-  },
-  "globalHintsModal.placeholderHints": {
-    "defaultMessage": "Voer hier globale hints in…"
-  },
-  "globalHintsModal.save": {
-    "defaultMessage": "Opslaan"
-  },
-  "globalHintsModal.savedSuccessfully": {
-    "defaultMessage": "Succesvol opgeslagen"
-  },
-  "globalHintsModal.saving": {
-    "defaultMessage": "Opslaan…"
-  },
-  "globalHintsSection.configureAgents": {
-    "defaultMessage": "AGENTS.md bewerken"
-  },
-  "globalHintsSection.configureHints": {
-    "defaultMessage": "Globale hints bewerken"
-  },
-  "globalHintsSection.description": {
-    "defaultMessage": "Instructies die hier worden opgeslagen, gelden voor elk project en elke sessie."
-  },
-  "globalHintsSection.title": {
-    "defaultMessage": "Globale instructies"
-  },
-  "gooseMessage.outputTokenLimitBeforeContent": {
-    "defaultMessage": "Het antwoord bereikte de uitvoertokenlimiet van het model voordat inhoud werd geretourneerd."
-  },
-  "gooseMessage.outputTokenLimitIncomplete": {
-    "defaultMessage": "Het antwoord bereikte de uitvoertokenlimiet van het model en is mogelijk onvolledig."
-  },
-  "markdownContent.compactionComplete": {
-    "defaultMessage": "Compressie voltooid"
-  },
-  "markdownContent.engineCompactError": {
-    "defaultMessage": "Deze fout trad op tijdens het comprimeren: {detail}"
-  },
-  "markdownContent.engineError": {
-    "defaultMessage": "Deze fout trad op: {detail} Probeer het opnieuw als je denkt dat dit een tijdelijke of herstelbare fout is."
-  },
-  "sessionActionsHeader.mcpLabel": {
-    "defaultMessage": "MCP"
-  },
-  "sessionActionsHeader.noMcp": {
-    "defaultMessage": "Geen MCP-servers ingeschakeld"
-  },
-  "sessionActionsHeader.noPlugins": {
-    "defaultMessage": "Geen plug-ins ingeschakeld"
-  },
-  "sessionActionsHeader.pluginsLabel": {
-    "defaultMessage": "Plug-ins"
-  },
-  "systemNotification.autoCompacting": {
-    "defaultMessage": "De automatische compressiedrempel van {threshold}k tokens is overschreden. Automatische compressie wordt uitgevoerd…"
-  },
-  "systemNotification.compactionComplete": {
-    "defaultMessage": "Compressie voltooid"
-  },
-  "toolCallWithResponse.approvalRequired": {
-    "defaultMessage": "Goedkeuring vereist"
-  },
-  "toolConfirmation.approvalRequired": {
-    "defaultMessage": "Goedkeuring vereist"
-  },
-  "titleBar.minimize": {
-    "defaultMessage": "Minimaliseren"
-  },
-  "titleBar.maximizeRestore": {
-    "defaultMessage": "Maximaliseren of herstellen"
-  },
-  "titleBar.close": {
-    "defaultMessage": "Sluiten"
-  },
-  "previewPanel.loading": {
-    "defaultMessage": "Laden…"
-  },
-  "previewPanel.unsupported": {
-    "defaultMessage": "Dit bestand kan hier niet worden voorbeeldweergegeven. Gebruik de knop hierboven om het in het systeem te openen."
-  },
-  "previewPanel.openInSystem": {
-    "defaultMessage": "Openen in systeem"
-  },
-  "previewPanel.closePreview": {
-    "defaultMessage": "Voorbeeld sluiten"
-  },
-  "modelSettingsPanel.autoPlaceholder": {
-    "defaultMessage": "Automatisch"
-  },
-  "modelSettingsPanel.unlimitedPlaceholder": {
-    "defaultMessage": "Onbeperkt"
-  },
-  "modelSettingsPanel.allPlaceholder": {
-    "defaultMessage": "Alle"
-  },
-  "modelSettingsPanel.randomPlaceholder": {
-    "defaultMessage": "Willekeurig"
-  },
-  "switchModelModal.otherGroup": {
-    "defaultMessage": "Overig"
-  },
-  "importRecipeForm.copyExample": {
-    "defaultMessage": "Voorbeeld kopiëren"
-  },
-  "memorySettings.searchEmpty": {
-    "defaultMessage": "No matches."
-  },
-  "memorySettings.searchFailed": {
-    "defaultMessage": "Search failed"
-  },
-  "memorySettings.searchKindEpisode": {
-    "defaultMessage": "Recent work"
-  },
-  "memorySettings.searchKindMemory": {
-    "defaultMessage": "Memory"
-  },
-  "memorySettings.searchPlaceholder": {
-    "defaultMessage": "Search saved memories and recent work"
-  },
-  "memorySettings.searchTitle": {
-    "defaultMessage": "Search memories"
-  },
-  "memorySettings.auditContradiction": {
-    "defaultMessage": "Mogelijk conflict: \"{first}\" vs \"{second}\"."
-  },
-  "memorySettings.auditContradictionNote": {
-    "defaultMessage": "Conflicten worden alleen gemeld bij expliciet tegengestelde beweringen; dubbelzinnige formuleringen worden niet geraden."
-  },
-  "memorySettings.auditDuplicateEpisode": {
-    "defaultMessage": "{count} identical episodes found for \"{title}\"."
-  },
-  "memorySettings.auditDuplicateMemory": {
-    "defaultMessage": "{count} identical memories found in {categories}."
-  },
-  "memorySettings.auditEmpty": {
-    "defaultMessage": "No obvious issues found."
-  },
-  "memorySettings.auditEmptyCategory": {
-    "defaultMessage": "Category \"{category}\" is empty."
-  },
-  "memorySettings.auditExpiryDays": {
-    "defaultMessage": "Verouderd na (dagen)"
-  },
-  "memorySettings.auditFailed": {
-    "defaultMessage": "Memory check failed"
-  },
-  "memorySettings.auditNote": {
-    "defaultMessage": "Veroudering gebruikt de eerste keer dat een item is gezien uit een sidecar-bestand; goose-geheugenbestanden worden niet gewijzigd."
-  },
-  "memorySettings.auditRun": {
-    "defaultMessage": "Run check"
-  },
-  "memorySettings.auditShortEntry": {
-    "defaultMessage": "Category \"{category}\" has {count} very short entries."
-  },
-  "memorySettings.auditStaleMemory": {
-    "defaultMessage": "Categorie \"{category}\" heeft {count} items ouder dan {days} dagen."
-  },
-  "memorySettings.auditTitle": {
-    "defaultMessage": "Memory check"
-  },
-  "permissionModal.defaultPermission": {
-    "defaultMessage": "Standaard (volgt modus)"
-  },
-  "modeSelectionItem.configurePermissions": {
-    "defaultMessage": "Machtigingen configureren"
-  },
-  "scheduleModal.autoModeHint": {
-    "defaultMessage": "Geplande uitvoeringen verlopen altijd autonoom; goedkeuringsprompts worden overgeslagen."
-  },
-  "contextXray.autoCompactAt": {
-    "defaultMessage": "Automatisch comprimeren bij {tokens} tokens"
-  },
-  "contextXray.beforeAutoCompact": {
-    "defaultMessage": "Nog {tokens} tokens tot automatische compressie"
-  },
-  "contextXray.remaining": {
-    "defaultMessage": "Resterend"
-  },
-  "contextXray.remainingValue": {
-    "defaultMessage": "{tokens} tokens · {percent} van het venster"
-  },
-  "memorySettings.cancelEntryEdit": {
-    "defaultMessage": "Cancel"
-  },
-  "memorySettings.confirmDeleteEntry": {
-    "defaultMessage": "Delete this memory?"
-  },
-  "memorySettings.deleteEntry": {
-    "defaultMessage": "Delete entry"
-  },
-  "memorySettings.editEntry": {
-    "defaultMessage": "Edit"
-  },
-  "memorySettings.entryContent": {
-    "defaultMessage": "Memory text"
-  },
-  "memorySettings.entryContentRequired": {
-    "defaultMessage": "A memory needs some text before it can be saved."
-  },
-  "memorySettings.entryDeleted": {
-    "defaultMessage": "Memory deleted"
-  },
-  "memorySettings.entrySaveFailed": {
-    "defaultMessage": "Could not update this memory"
-  },
-  "memorySettings.entryTags": {
-    "defaultMessage": "Tags"
-  },
-  "memorySettings.entryTagsPlaceholder": {
-    "defaultMessage": "Space or comma separated"
-  },
-  "memorySettings.entryUpdated": {
-    "defaultMessage": "Memory updated"
-  },
-  "memorySettings.saveEntryEdit": {
-    "defaultMessage": "Save"
-  },
-  "memorySettings.openCategory": {
-    "defaultMessage": "Open this category"
-  },
-  "memorySettings.exportAll": {
-    "defaultMessage": "Export all memories"
-  },
-  "memorySettings.exportAllFailed": {
-    "defaultMessage": "Could not export memories"
-  },
-  "memoryEpisodes.edit": {
-    "defaultMessage": "Edit episode"
-  },
-  "memoryEpisodes.saveEdit": {
-    "defaultMessage": "Save"
-  },
-  "memoryEpisodes.cancelEdit": {
-    "defaultMessage": "Cancel"
-  },
-  "memoryEpisodes.updated": {
-    "defaultMessage": "Episode updated"
-  },
-  "memorySettings.memoryDisabledNotice": {
-    "defaultMessage": "The memory extension is off, so the engine will not read or write these memories."
-  },
-  "memorySettings.addEntry": {
-    "defaultMessage": "Add memory"
-  },
-  "memorySettings.newEntryContent": {
-    "defaultMessage": "What should Crane remember?"
-  },
-  "memorySettings.entryAdded": {
-    "defaultMessage": "Memory added"
-  },
-  "modeSection.noSandboxWarning": {
-    "defaultMessage": "Crane voert tools uit met je gebruikersrechten en heeft geen sandbox op OS-niveau. Controleer opdrachten voordat je ze goedkeurt."
-  },
-  "memorySettings.importAll": {
-    "defaultMessage": "Herinneringen importeren"
-  },
-  "memorySettings.importFailed": {
-    "defaultMessage": "Importeren mislukt: het bestand is geen geldige Crane-back-up."
-  },
-  "memorySettings.imported": {
-    "defaultMessage": "Importeren van herinneringen voltooid"
-  },
-  "settings.screenshot.hideWindow.title": {
-    "defaultMessage": "Crane verbergen tijdens vastleggen"
-  },
-  "settings.screenshot.hideWindow.description": {
-    "defaultMessage": "Verberg Crane-vensters voor het maken van een schermafbeelding en herstel ze daarna"
-  },
-  "extensionList.builtinDescription.memory": {
-    "defaultMessage": "Leer Crane gaandeweg je voorkeuren."
-  },
-  "extensionList.builtinDescription.chatrecall": {
-    "defaultMessage": "Doorzoek eerdere gesprekken om eerder werk terug te vinden."
-  },
-  "sessionActionsHeader.cacheHitRate": {
-    "defaultMessage": "Cache-trefferpercentage"
-  },
-  "toolCallWithResponse.actionShell": {
-    "defaultMessage": "Opdracht uitvoeren"
-  },
-  "toolCallWithResponse.actionEdit": {
-    "defaultMessage": "Bewerken"
-  },
-  "toolCallWithResponse.actionWrite": {
-    "defaultMessage": "Schrijven"
-  },
-  "toolCallWithResponse.actionRead": {
-    "defaultMessage": "Lezen"
-  },
-  "toolCallWithResponse.actionSearch": {
-    "defaultMessage": "Zoeken"
-  },
-  "toolCallWithResponse.actionViewImage": {
-    "defaultMessage": "Afbeelding bekijken"
-  },
-  "toolCallWithResponse.fileFallback": {
-    "defaultMessage": "bestand"
-  },
-  "todoPanel.title": {
-    "defaultMessage": "Taken"
-  },
-  "todoPanel.done": {
-    "defaultMessage": "voltooid"
-  },
-  "todoPanel.active": {
-    "defaultMessage": "in uitvoering"
-  },
-  "todoPanel.pending": {
-    "defaultMessage": "openstaand"
-  },
-  "modulesView.githubPlaceholder": {
-    "defaultMessage": "owner/repo"
-  },
-  "modulesView.urlPlaceholder": {
-    "defaultMessage": "https://…/module.zip"
-  },
-  "modulesView.zipPlaceholder": {
-    "defaultMessage": "C:\\path\\to\\module.zip"
-  },
-  "modulesView.localPlaceholder": {
-    "defaultMessage": "C:\\path\\to\\module"
-  },
-  "modulesView.assetPlaceholder": {
-    "defaultMessage": "Release-asset, bijv. *windows*.zip"
-  },
-  "modulesView.openFolder": {
-    "defaultMessage": "Map openen"
-  },
-  "modulesView.bridgeMissing": {
-    "defaultMessage": "De modulebrug ontbreekt. Voer `pnpm --dir apps/desktop run modules:build` uit en herstart Crane. Verwacht: {path}"
-  },
-  "modulesView.cliMissing": {
-    "defaultMessage": "De module-CLI ontbreekt, dus installaties en schakelaars mislukken. Voer `pnpm --dir apps/desktop run modules:build` uit en herstart Crane. Verwacht: {path}"
-  },
-  "audioRecorder.dictationNotEnabled": {
-    "defaultMessage": "Spraakdictatie is niet ingeschakeld"
-  },
-  "fileDrop.getFilePathFailed": {
-    "defaultMessage": "Bestandspad kon niet worden opgehaald"
-  },
-  "chat.editMessage.failed": {
-    "defaultMessage": "Bericht kon niet worden bewerkt"
-  },
-  "permissionRulesModal.retry": {
-    "defaultMessage": "Opnieuw proberen"
-  },
-  "chat.sendMessage.failed": {
-    "defaultMessage": "Bericht kon niet worden verzonden"
-  },
-  "fileDrop.loadImageFailed": {
-    "defaultMessage": "Afbeelding kon niet worden geladen"
-  },
-  "fileDrop.compressImageFailed": {
-    "defaultMessage": "Afbeelding kon niet worden gecomprimeerd"
-  },
-  "permissionRulesModal.loadError": {
-    "defaultMessage": "Extensies konden niet worden geladen."
-  },
-  "providerDescription.atomicChat": {
-    "defaultMessage": "Run local models through Atomic Chat’s OpenAI-compatible server."
-  },
-  "providerDescription.claudeCode": {
-    "defaultMessage": "Requires the claude CLI. Does not support MCP; use claude-acp if you need extensions."
-  },
-  "providerDescription.cursorAgent": {
-    "defaultMessage": "Call models through the cursor-agent CLI."
-  },
-  "providerDescription.deepseek": {
-    "defaultMessage": "DeepSeek chat and reasoning models."
-  },
-  "providerDescription.geminiCli": {
-    "defaultMessage": "Requires the gemini CLI. Prefer the Google or Vertex AI provider when possible."
-  },
-  "providerDescription.google": {
-    "defaultMessage": "Gemini models from Google AI."
-  },
-  "providerDescription.groq": {
-    "defaultMessage": "Fast inference on Groq hardware."
-  },
-  "providerDescription.lemonade": {
-    "defaultMessage": "Run local models with the Lemonade server."
-  },
-  "providerDescription.llamaSwap": {
-    "defaultMessage": "Local proxy that hot-swaps llama.cpp and other inference backends behind an OpenAI-compatible API."
-  },
-  "providerDescription.llmman": {
-    "defaultMessage": "Pull and run local models as OCI artifacts from any container registry with llmman."
-  },
-  "providerDescription.lmStudio": {
-    "defaultMessage": "Run local models with LM Studio."
-  },
-  "providerDescription.mistral": {
-    "defaultMessage": "Frontier models from Mistral AI."
-  },
-  "providerDescription.ollamaCloud": {
-    "defaultMessage": "Access hosted models on ollama.com through an OpenAI-compatible API."
-  },
-  "providerDescription.opencodeGo": {
-    "defaultMessage": "OpenCode Go models through an OpenAI-compatible API."
-  },
-  "providerDescription.opencodeZen": {
-    "defaultMessage": "Curated, benchmarked models through the OpenCode Zen gateway."
-  },
-  "providerDescription.genericAcp": {
-    "defaultMessage": "A local or subscription-backed model service connected through ACP."
-  },
-  "providerDescription.genericCompatible": {
-    "defaultMessage": "A model service available through an OpenAI-compatible API."
-  },
-  "slashCommandDescription.clear": {
-    "defaultMessage": "Clear the conversation history"
-  },
-  "slashCommandDescription.compact": {
-    "defaultMessage": "Compact the conversation history"
-  },
-  "slashCommandDescription.doctor": {
-    "defaultMessage": "Check that your Goose setup is working"
-  },
-  "slashCommandDescription.goal": {
-    "defaultMessage": "Set a goal the agent must satisfy before finishing, or clear with /goal off"
-  },
-  "slashCommandDescription.grind": {
-    "defaultMessage": "Set a goal the agent pursues relentlessly until max_turns, or clear with /grind off"
-  },
-  "slashCommandDescription.prompt": {
-    "defaultMessage": "Execute a prompt or show its info with --info"
-  },
-  "slashCommandDescription.prompts": {
-    "defaultMessage": "List available prompts, optionally filtered by extension"
-  },
-  "slashCommandDescription.skills": {
-    "defaultMessage": "List installed skills and other available sources"
-  },
-  "slashCommandDescription.status": {
-    "defaultMessage": "Show session status: session ID, model, provider, mode, and token usage"
-  },
-  "previewPanel.collapse": {
-    "defaultMessage": "Collapse preview"
-  },
-  "previewPanel.empty": {
-    "defaultMessage": "Open a file from chat to preview it here."
-  },
-  "previewPanel.expand": {
-    "defaultMessage": "Expand preview"
-  },
-  "previewPanel.preview": {
-    "defaultMessage": "Preview"
-  },
-  "previewPanel.refresh": {
-    "defaultMessage": "Refresh"
-  },
-  "sessionActionsHeader.togglePreview": {
-    "defaultMessage": "Toggle preview panel"
-  },
-  "navigationPanel.collapseSidebar": {
-    "defaultMessage": "Collapse sidebar"
-  },
-  "navigationPanel.expandSidebar": {
-    "defaultMessage": "Expand sidebar"
   }
 }
