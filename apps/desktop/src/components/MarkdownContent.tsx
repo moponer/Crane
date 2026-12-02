@@ -32,6 +32,7 @@ import { BLOCKED_PROTOCOLS } from '../utils/urlSecurity';
 import { getTextDirection } from '../utils/textDirection';
 import { defineMessages, useIntl } from '../i18n';
 import { getInitialWorkingDir } from '../utils/workingDir';
+import { usePreviewBase } from '../contexts/PreviewBaseContext';
 
 const i18n = defineMessages({
   copyCode: {
@@ -359,6 +360,7 @@ const MarkdownCode = memo(
     { inline, className, children, ...props }: CodeProps,
     ref: React.Ref<HTMLElement>
   ) {
+    const previewBase = usePreviewBase();
     const match = /language-(\w+)/.exec(className || '');
     const codeContent = String(children ?? '');
 
@@ -385,11 +387,13 @@ const MarkdownCode = memo(
           title={trimmed}
           onClick={async (event) => {
             event.stopPropagation();
-            let base = '';
-            try {
-              base = await getInitialWorkingDir();
-            } catch {
-              /* 取不到工作目录时按绝对路径处理 */
+            let base = previewBase ?? '';
+            if (!base) {
+              try {
+                base = await getInitialWorkingDir();
+              } catch {
+                /* 取不到工作目录时按绝对路径处理 */
+              }
             }
             window.dispatchEvent(
               new CustomEvent('crane:preview-file', { detail: { path: trimmed, base } })

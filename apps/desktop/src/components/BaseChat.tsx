@@ -33,6 +33,7 @@ import {
 import { useAutoSubmit } from '../hooks/useAutoSubmit';
 import SessionActionsHeader from './SessionActionsHeader';
 import PreviewPanel from './PreviewPanel';
+import { PreviewBaseContext } from '../contexts/PreviewBaseContext';
 import { isAcpRecovering, subscribeToAcpRecovery } from '../acp/acpConnection';
 import type { LiveVoiceAvailabilityResponse_unstable } from '@aaif/goose-acp-client';
 import { acpGetLiveVoiceAvailability } from '../acp/liveVoice';
@@ -463,6 +464,7 @@ export default function BaseChat({
     <div className="h-full flex flex-col min-h-0">
       <MainPanelLayout backgroundColor={'bg-background-primary'} removeTopPadding={true}>
         <div className="flex flex-1 min-h-0 flex-row">
+          <PreviewBaseContext.Provider value={session?.working_dir}>
           <div className="flex flex-1 min-w-0 min-h-0 flex-col">
             {/* Chat container with sticky recipe header */}
             <div className="flex flex-col flex-1 min-h-0 relative">
@@ -610,6 +612,7 @@ export default function BaseChat({
           </>
         )}
           </div>
+          </PreviewBaseContext.Provider>
           <PreviewPanel />
         </div>
       </MainPanelLayout>
