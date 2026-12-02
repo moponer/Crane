@@ -984,6 +984,14 @@ pub fn get_usage(usage: &Value) -> Usage {
                 .get("prompt_tokens_details")
                 .and_then(|d| d.get("cached_tokens"))
                 .and_then(|v| v.as_i64())
+        })
+        // DeepSeek-style field name (prompt_cache_hit_tokens /
+        // prompt_cache_miss_tokens); common in OpenAI-compatible gateways
+        // proxying DeepSeek models.
+        .or_else(|| {
+            usage
+                .get("prompt_cache_hit_tokens")
+                .and_then(|v| v.as_i64())
         });
 
     let cache_write_input_tokens = usage
@@ -3951,6 +3959,23 @@ data: [DONE]
         assert_eq!(usage.output_tokens, Some(30));
         assert_eq!(usage.total_tokens, Some(150));
         assert_eq!(usage.cache_read_input_tokens, Some(80));
+        assert_eq!(usage.cache_write_input_tokens, None);
+    }
+
+    #[test]
+    fn test_get_usage_reads_deepseek_style_cache_fields() {
+        let usage = get_usage(&json!({
+            "prompt_tokens": 25,
+            "prompt_cache_hit_tokens": 5000,
+            "prompt_cache_miss_tokens": 25,
+            "completion_tokens": 123,
+            "total_tokens": 148
+        }));
+
+        assert_eq!(usage.input_tokens, Some(25));
+        assert_eq!(usage.output_tokens, Some(123));
+        assert_eq!(usage.total_tokens, Some(148));
+        assert_eq!(usage.cache_read_input_tokens, Some(5000));
         assert_eq!(usage.cache_write_input_tokens, None);
     }
 
