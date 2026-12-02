@@ -20,13 +20,18 @@ const i18n = defineMessages({
 interface ThinkingContentProps {
   content: string;
   isStreaming?: boolean;
+  durationSec?: number | null;
 }
 
-export default function ThinkingContent({ content, isStreaming = false }: ThinkingContentProps) {
+export default function ThinkingContent({
+  content,
+  isStreaming = false,
+  durationSec = null,
+}: ThinkingContentProps) {
   const intl = useIntl();
   const [showThinking, setShowThinking] = useState<ShowThinking | null>(null);
   const [manualToggle, setManualToggle] = useState<boolean | null>(null);
-  const [elapsedSec, setElapsedSec] = useState<number | null>(null);
+  const [elapsedSec, setElapsedSec] = useState<number | null>(durationSec);
   const startedRef = useRef<number>(Date.now());
 
   useEffect(() => {
@@ -42,7 +47,7 @@ export default function ThinkingContent({ content, isStreaming = false }: Thinki
     };
   }, []);
 
-  // 流式思考时计时；流结束后停在最后一次读数（历史消息没有计时，只显示“思考”）。
+  // 流式思考时计时；流结束后停在最后一次读数。
   useEffect(() => {
     if (!isStreaming) return undefined;
     startedRef.current = Date.now();
@@ -51,6 +56,13 @@ export default function ThinkingContent({ content, isStreaming = false }: Thinki
     }, 500);
     return () => window.clearInterval(timer);
   }, [isStreaming]);
+
+  // 历史消息/重新挂载时没有本地计时，用消息 usage 里的耗时补上。
+  useEffect(() => {
+    if (!isStreaming && durationSec != null) {
+      setElapsedSec(durationSec);
+    }
+  }, [isStreaming, durationSec]);
 
   // Wait for the setting so 'never' and 'always' do not flash a collapsed block.
   if (showThinking === null || showThinking === 'never') {

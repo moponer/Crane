@@ -78,6 +78,11 @@ function GooseMessage({
   const displayText = isOutputTokenLimitFallback ? '' : textContent;
   const imagePaths = isOutputTokenLimitFallback ? [] : allImagePaths;
   const thinkingContent = isOutputTokenLimitFallback ? null : getThinkingContent(message);
+  const thinkingElapsedMs = message.metadata.usage?.elapsedMs;
+  const thinkingDurationSec =
+    thinkingContent && !isStreaming && thinkingElapsedMs && thinkingElapsedMs > 0
+      ? Math.max(1, Math.round(thinkingElapsedMs / 1000))
+      : null;
 
   const timestamp = useMemo(() => formatMessageTimestamp(message.created), [message.created]);
   const toolRequests = getToolRequests(message);
@@ -115,7 +120,11 @@ function GooseMessage({
       <div className="flex flex-col w-full min-w-0">
         {thinkingContent && (
           <div className="group">
-            <ThinkingContent content={thinkingContent} isStreaming={isStreaming} />
+            <ThinkingContent
+              content={thinkingContent}
+              isStreaming={isStreaming}
+              durationSec={thinkingDurationSec}
+            />
             {!displayText.trim() && imagePaths.length === 0 && toolRequests.length === 0 && (
               <div className="relative flex items-center justify-between">
                 <div
