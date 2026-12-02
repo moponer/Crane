@@ -395,7 +395,7 @@ const MarkdownCode = memo(
               new CustomEvent('crane:preview-file', { detail: { path: trimmed, base } })
             );
           }}
-          className="break-all whitespace-pre-wrap bg-inline-code font-mono text-text-info underline decoration-text-info/40 underline-offset-2 hover:decoration-text-info"
+          className="break-all whitespace-pre-wrap font-mono text-sky-500 transition-colors hover:text-sky-400 dark:text-sky-400 dark:hover:text-sky-300"
         >
           {children}
         </button>

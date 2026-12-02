@@ -38,6 +38,8 @@ export type ProviderMetadata = {
 
 export type ProviderDetails = {
   is_configured: boolean;
+  /** 是否真的保存过配置字段；用于区分“仅靠默认值”与“用户已配置”。 */
+  has_stored_config?: boolean;
   is_available: boolean;
   is_refreshing?: boolean;
   last_refresh_error?: string | null;

@@ -988,15 +988,6 @@
   "dirSwitcher.currentDirectory": {
     "defaultMessage": "目前目錄"
   },
-  "dirSwitcher.enterPath": {
-    "defaultMessage": "Enter path"
-  },
-  "dirSwitcher.enterPathInvalid": {
-    "defaultMessage": "Working directory must be an absolute path"
-  },
-  "dirSwitcher.enterPathPlaceholder": {
-    "defaultMessage": "輸入絕對路徑（例如 /home/crane/workspace）"
-  },
   "dirSwitcher.failedToUpdateWorkingDir": {
     "defaultMessage": "無法更新工作目錄"
   },
@@ -3094,7 +3085,7 @@
     "defaultMessage": "正在登入..."
   },
   "providerConfigurationModal.addApiKeyDescription": {
-    "defaultMessage": "新增此提供者的 API 金鑰以整合至 Crane"
+    "defaultMessage": "填寫此提供商的設定以接入 Crane"
   },
   "providerConfigurationModal.browserWindowHint": {
     "defaultMessage": "將開啟瀏覽器視窗供您完成登入。"
@@ -5785,5 +5776,56 @@
   },
   "permissionRulesModal.loadError": {
     "defaultMessage": "載入擴充功能失敗。"
+  },
+  "providerDescription.atomicChat": {
+    "defaultMessage": "透過 Atomic Chat 的 OpenAI 相容服務執行本機模型。"
+  },
+  "providerDescription.claudeCode": {
+    "defaultMessage": "需要安裝 claude CLI；不支援 MCP，需要擴充能力請改用 claude-acp。"
+  },
+  "providerDescription.cursorAgent": {
+    "defaultMessage": "透過 cursor-agent CLI 呼叫模型。"
+  },
+  "providerDescription.deepseek": {
+    "defaultMessage": "DeepSeek 對話與推理模型。"
+  },
+  "providerDescription.geminiCli": {
+    "defaultMessage": "需要安裝 gemini CLI；建議優先使用 Google 或 Vertex AI 供應商。"
+  },
+  "providerDescription.google": {
+    "defaultMessage": "來自 Google AI 的 Gemini 模型。"
+  },
+  "providerDescription.groq": {
+    "defaultMessage": "基於 Groq 硬體的快速推理。"
+  },
+  "providerDescription.lemonade": {
+    "defaultMessage": "透過 Lemonade 服務執行本機模型。"
+  },
+  "providerDescription.llamaSwap": {
+    "defaultMessage": "本機代理，可在 OpenAI 相容 API 後面視需求熱切換 llama.cpp 等推理後端。"
+  },
+  "providerDescription.llmman": {
+    "defaultMessage": "透過 llmman 從任意容器映像倉庫拉取並執行本機模型。"
+  },
+  "providerDescription.lmStudio": {
+    "defaultMessage": "透過 LM Studio 執行本機模型。"
+  },
+  "providerDescription.mistral": {
+    "defaultMessage": "Mistral AI 的前沿模型。"
+  },
+  "providerDescription.ollamaCloud": {
+    "defaultMessage": "透過 OpenAI 相容 API 存取 ollama.com 上的託管模型。"
+  },
+  "providerDescription.opencodeGo": {
+    "defaultMessage": "透過 OpenAI 相容 API 使用 OpenCode Go 模型。"
+  },
+  "providerDescription.opencodeZen": {
+    "defaultMessage": "透過 OpenCode Zen 閘道使用精選、基準測試過的模型。"
+  },
+  "providerDescription.genericAcp": {
+    "defaultMessage": "通过 ACP 接入的本地或订阅模型服务。"
+  },
+  "providerDescription.genericCompatible": {
+    "defaultMessage": "通过 OpenAI 兼容接口接入的模型服务。"
   }
 }

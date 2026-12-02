@@ -103,13 +103,11 @@ export default function DefaultProviderSetupForm({
       const values: { [k: string]: ConfigInput } = {};
 
       let fields: Awaited<ReturnType<typeof acpReadProviderConfig>> = [];
-      let readFailed = false;
       try {
         fields = await acpReadProviderConfig(provider.name);
       } catch {
-        // A failed read cannot be distinguished from "nothing is stored", so
-        // seeding defaults here would submit them over values already on disk.
-        readFailed = true;
+        // A failed read cannot be distinguished from "nothing is stored";
+        // leave the fields empty rather than inventing values.
       }
       const fieldByKey = new Map(fields.map((field) => [field.key, field]));
 
@@ -123,9 +121,9 @@ export default function DefaultProviderSetupForm({
             ? { maskedValue: field.value }
             : field.value;
           values[parameter.name] = { serverValue };
-        } else if (!readFailed && parameter.default !== undefined && parameter.default !== null) {
-          values[parameter.name] = { value: parameter.default };
         }
+        // 注意：不把 parameter.default 塞进输入框。默认值只作为 placeholder，
+        // 否则会让人误以为“已经配置”，删掉再提交又会被必填校验挡住。
       }
 
       setConfigValues((prev) => ({

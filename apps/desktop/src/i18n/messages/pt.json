@@ -986,15 +986,6 @@
   "dirSwitcher.currentDirectory": {
     "defaultMessage": "Diretório atual"
   },
-  "dirSwitcher.enterPath": {
-    "defaultMessage": "Enter path"
-  },
-  "dirSwitcher.enterPathInvalid": {
-    "defaultMessage": "Working directory must be an absolute path"
-  },
-  "dirSwitcher.enterPathPlaceholder": {
-    "defaultMessage": "Enter an absolute path (e.g. /home/goose/workspace)"
-  },
   "dirSwitcher.failedToUpdateWorkingDir": {
     "defaultMessage": "Falha ao atualizar o diretório de trabalho"
   },
@@ -5749,5 +5740,56 @@
   },
   "permissionRulesModal.loadError": {
     "defaultMessage": "Falha ao carregar as extensões."
+  },
+  "providerDescription.atomicChat": {
+    "defaultMessage": "Run local models through Atomic Chat’s OpenAI-compatible server."
+  },
+  "providerDescription.claudeCode": {
+    "defaultMessage": "Requires the claude CLI. Does not support MCP; use claude-acp if you need extensions."
+  },
+  "providerDescription.cursorAgent": {
+    "defaultMessage": "Call models through the cursor-agent CLI."
+  },
+  "providerDescription.deepseek": {
+    "defaultMessage": "DeepSeek chat and reasoning models."
+  },
+  "providerDescription.geminiCli": {
+    "defaultMessage": "Requires the gemini CLI. Prefer the Google or Vertex AI provider when possible."
+  },
+  "providerDescription.google": {
+    "defaultMessage": "Gemini models from Google AI."
+  },
+  "providerDescription.groq": {
+    "defaultMessage": "Fast inference on Groq hardware."
+  },
+  "providerDescription.lemonade": {
+    "defaultMessage": "Run local models with the Lemonade server."
+  },
+  "providerDescription.llamaSwap": {
+    "defaultMessage": "Local proxy that hot-swaps llama.cpp and other inference backends behind an OpenAI-compatible API."
+  },
+  "providerDescription.llmman": {
+    "defaultMessage": "Pull and run local models as OCI artifacts from any container registry with llmman."
+  },
+  "providerDescription.lmStudio": {
+    "defaultMessage": "Run local models with LM Studio."
+  },
+  "providerDescription.mistral": {
+    "defaultMessage": "Frontier models from Mistral AI."
+  },
+  "providerDescription.ollamaCloud": {
+    "defaultMessage": "Access hosted models on ollama.com through an OpenAI-compatible API."
+  },
+  "providerDescription.opencodeGo": {
+    "defaultMessage": "OpenCode Go models through an OpenAI-compatible API."
+  },
+  "providerDescription.opencodeZen": {
+    "defaultMessage": "Curated, benchmarked models through the OpenCode Zen gateway."
+  },
+  "providerDescription.genericAcp": {
+    "defaultMessage": "A local or subscription-backed model service connected through ACP."
+  },
+  "providerDescription.genericCompatible": {
+    "defaultMessage": "A model service available through an OpenAI-compatible API."
   }
 }

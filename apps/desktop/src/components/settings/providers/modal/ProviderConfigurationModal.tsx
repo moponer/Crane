@@ -29,6 +29,8 @@ import { useProviderDeviceCode } from '../../../../hooks/useProviderDeviceCode';
 import AcpReadinessPanel from '../AcpReadinessPanel';
 import { defineMessages, useIntl } from '../../../../i18n';
 import HuggingFaceSignInPrompt from '../../auth/HuggingFaceSignInPrompt';
+import { isProviderConfigured } from '../../../../utils/providers';
+import { formatProviderDescription } from '../../../../utils/providerDescriptions';
 
 const i18n = defineMessages({
   deleteConfigHeader: {
@@ -54,7 +56,7 @@ const i18n = defineMessages({
   },
   addApiKeyDescription: {
     id: 'providerConfigurationModal.addApiKeyDescription',
-    defaultMessage: 'Add your API key(s) for this provider to integrate into Crane',
+    defaultMessage: 'Fill in this provider’s configuration to connect it to Crane',
   },
   oauthLoginFailed: {
     id: 'providerConfigurationModal.oauthLoginFailed',
@@ -202,7 +204,7 @@ export default function ProviderConfigurationModal({
   const hasDeviceCodeFlow = provider.metadata.config_keys.some((key) => key.device_code_flow);
   const isHuggingFaceProvider = provider.name === 'huggingface';
 
-  const isConfigured = provider.is_configured;
+  const isConfigured = isProviderConfigured(provider);
   const headerText = showDeleteConfirmation
     ? intl.formatMessage(i18n.deleteConfigHeader, { providerName: provider.metadata.display_name })
     : intl.formatMessage(i18n.configureHeader, { providerName: provider.metadata.display_name });
@@ -222,7 +224,7 @@ export default function ProviderConfigurationModal({
           providerName: provider.metadata.display_name,
         })
       : isExternalSetup
-        ? provider.metadata.description
+        ? formatProviderDescription(provider, intl)
         : intl.formatMessage(i18n.addApiKeyDescription);
 
   const handleOAuthLogin = async () => {
@@ -266,11 +268,17 @@ export default function ProviderConfigurationModal({
     const errors: Record<string, string> = {};
 
     parameters.forEach((parameter) => {
-      if (
-        parameter.required &&
-        !configValues[parameter.name]?.value &&
-        !configValues[parameter.name]?.serverValue
-      ) {
+      const entry = configValues[parameter.name];
+      const hasValue = Boolean(entry?.value);
+      const hasServerValue =
+        entry?.serverValue != null &&
+        (typeof entry.serverValue === 'string' || 'maskedValue' in entry.serverValue);
+      const untouchedDefault =
+        entry === undefined &&
+        parameter.default !== undefined &&
+        parameter.default !== null &&
+        parameter.default.trim() !== '';
+      if (parameter.required && !hasValue && !hasServerValue && !untouchedDefault) {
         errors[parameter.name] = intl.formatMessage(i18n.parameterRequired, {
           paramName: parameter.name,
         });
@@ -282,17 +290,26 @@ export default function ProviderConfigurationModal({
       return;
     }
 
-    const toSubmit = Object.fromEntries(
-      Object.entries(configValues)
-        .filter(
-          ([_k, entry]) =>
-            !!entry.value || (entry.serverValue != null && typeof entry.serverValue === 'string')
-        )
-        .map(([k, entry]) => [
-          k,
-          entry.value ?? (typeof entry.serverValue === 'string' ? entry.serverValue : ''),
-        ])
-    );
+    const toSubmit: Record<string, string> = {};
+    for (const [key, entry] of Object.entries(configValues)) {
+      if (entry.value) {
+        toSubmit[key] = entry.value;
+      } else if (typeof entry.serverValue === 'string' && entry.serverValue) {
+        toSubmit[key] = entry.serverValue;
+      }
+    }
+    // 没动过的必填字段：把默认值显式保存下来，这样“配置”是一次真实动作，
+    // 而不是因为引擎把默认值当成了已配置。
+    for (const parameter of parameters) {
+      if (
+        parameter.required &&
+        configValues[parameter.name] === undefined &&
+        parameter.default != null &&
+        parameter.default.trim() !== ''
+      ) {
+        toSubmit[parameter.name] = parameter.default;
+      }
+    }
 
     try {
       await providerConfigSubmitHandler(provider, toSubmit);
@@ -525,9 +542,8 @@ export default function ProviderConfigurationModal({
                       provider={provider}
                       validationErrors={validationErrors}
                     />
-                    {primaryParameters.length > 0 && provider.metadata.config_keys.length > 0 && (
-                      <SecureStorageNotice />
-                    )}
+                    {primaryParameters.some((parameter) => parameter.secret) &&
+                      provider.metadata.config_keys.length > 0 && <SecureStorageNotice />}
                   </>
                 )}
               </>

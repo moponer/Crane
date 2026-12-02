@@ -122,7 +122,7 @@ export default function PreviewPanel() {
   };
 
   return (
-    <aside className="absolute inset-y-0 right-0 z-40 flex w-[46%] max-w-[760px] flex-col border-l border-border-primary bg-background-primary shadow-xl">
+    <aside className="relative z-30 flex h-full w-[44%] min-w-[320px] max-w-[760px] shrink-0 flex-col overflow-hidden border-l border-border-primary bg-background-primary">
       <header className="flex shrink-0 items-center gap-2 border-b border-border-primary px-4 py-2">
         <span className="min-w-0 flex-1 truncate font-mono text-xs text-text-secondary" title={data?.path}>
           {data?.path ?? ''}

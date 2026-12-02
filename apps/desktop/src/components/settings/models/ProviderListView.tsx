@@ -4,6 +4,8 @@ import { Button } from '../../ui/button';
 import { Input } from '../../ui/input';
 import { defineMessages, useIntl } from '../../../i18n';
 import type { ProviderDetails } from '../../../types/providers';
+import { isProviderConfigured } from '../../../utils/providers';
+import { formatProviderDescription } from '../../../utils/providerDescriptions';
 
 const i18n = defineMessages({
   searchPlaceholder: {
@@ -81,7 +83,7 @@ function providerSubtitle(provider: ProviderDetails, intl: ReturnType<typeof use
     }
     return parts.join(' · ');
   }
-  return provider.metadata.description;
+  return formatProviderDescription(provider, intl);
 }
 
 function ProviderRow({
@@ -97,6 +99,7 @@ function ProviderRow({
 }) {
   const intl = useIntl();
   const isCustom = provider.provider_type === CUSTOM_PROVIDER_TYPE;
+  const configured = isProviderConfigured(provider);
 
   return (
     <div
@@ -114,7 +117,7 @@ function ProviderRow({
             </Badge>
           )}
           {isCustom && <Badge>{intl.formatMessage(i18n.custom)}</Badge>}
-          {provider.is_configured && !isCurrent && (
+          {configured && !isCurrent && (
             <Badge tone="success" dot>
               {intl.formatMessage(i18n.configured)}
             </Badge>
@@ -125,7 +128,7 @@ function ProviderRow({
         </div>
       </div>
       <div className="flex shrink-0 items-center gap-1">
-        {provider.is_configured && (
+        {configured && (
           <Button size="xs" variant="ghost" onClick={() => onUse(provider)}>
             <Zap />
             {intl.formatMessage(i18n.use)}
@@ -133,11 +136,11 @@ function ProviderRow({
         )}
         <Button
           size="xs"
-          variant={provider.is_configured ? 'ghost' : 'outline'}
+          variant={configured ? 'ghost' : 'outline'}
           onClick={() => onConfigure(provider)}
         >
           <Settings2 />
-          {intl.formatMessage(provider.is_configured ? i18n.edit : i18n.configure)}
+          {intl.formatMessage(configured ? i18n.edit : i18n.configure)}
         </Button>
       </div>
     </div>
@@ -179,7 +182,7 @@ export default function ProviderListView({
     .filter(matches)
     .sort(
       (a, b) =>
-        Number(b.is_configured) - Number(a.is_configured) ||
+        Number(isProviderConfigured(b)) - Number(isProviderConfigured(a)) ||
         a.metadata.display_name.localeCompare(b.metadata.display_name)
     );
 

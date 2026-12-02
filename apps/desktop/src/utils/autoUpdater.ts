@@ -754,7 +754,7 @@ function updateTrayIcon(hasUpdate: boolean) {
     iconPath = path.join(imagesDir, 'icon.png');
   }
 
-  trayRef.setToolTip(hasUpdate ? 'Crane - Update Available' : 'Crane');
+  trayRef.setToolTip(hasUpdate ? 'Crane - 有可用更新' : 'Crane');
 
   const icon = nativeImage.createFromPath(iconPath);
   if (process.platform === 'darwin') {
@@ -788,21 +788,21 @@ export function updateTrayMenu(hasUpdate: boolean) {
   // Add update menu item if update is available
   if (hasUpdate) {
     menuItems.push({
-      label: 'Update Available...',
+      label: '有可用更新…',
       click: openUpdateSettings,
     });
   }
 
   menuItems.push(
     {
-      label: 'Take Screenshot',
+      label: '截图',
       click: () => {
         ipcMain.emit('screenshot:start');
       },
     },
     { type: 'separator' },
     {
-      label: 'Show Window',
+      label: '显示窗口',
       click: async () => {
         const windows = BrowserWindow.getAllWindows().filter((win) => !isScreenshotWindow(win));
         if (windows.length === 0) {
@@ -841,13 +841,13 @@ export function updateTrayMenu(hasUpdate: boolean) {
       },
     },
     {
-      label: 'Check for Updates…',
+      label: '检查更新…',
       click: () => {
         ipcMain.emit('check-github-update-ui');
       },
     },
     { type: 'separator' },
-    { label: 'Quit', click: () => app.quit() }
+    { label: '退出', click: () => app.quit() }
   );
 
   const contextMenu = Menu.buildFromTemplate(menuItems);

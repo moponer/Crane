@@ -462,17 +462,18 @@ export default function BaseChat({
   return (
     <div className="h-full flex flex-col min-h-0">
       <MainPanelLayout backgroundColor={'bg-background-primary'} removeTopPadding={true}>
-        {/* Chat container with sticky recipe header */}
-        <div className="flex flex-col flex-1 min-h-0 relative">
-          <SessionActionsHeader
-            session={session}
-            onSessionChange={updateSession}
-            tokenState={tokenState}
-            messages={messages}
-          />
-          <PreviewPanel />
+        <div className="flex flex-1 min-h-0 flex-row">
+          <div className="flex flex-1 min-w-0 min-h-0 flex-col">
+            {/* Chat container with sticky recipe header */}
+            <div className="flex flex-col flex-1 min-h-0 relative">
+              <SessionActionsHeader
+                session={session}
+                onSessionChange={updateSession}
+                tokenState={tokenState}
+                messages={messages}
+              />
 
-          <ScrollArea
+              <ScrollArea
             ref={scrollRef}
             className={`flex-1 min-h-0 relative ${contentClassName}`}
             autoScroll
@@ -608,6 +609,9 @@ export default function BaseChat({
           </ChatInputCard>
           </>
         )}
+          </div>
+          <PreviewPanel />
+        </div>
       </MainPanelLayout>
     </div>
   );

@@ -15,9 +15,11 @@ import {
   acpDeleteCustomProvider,
   acpGetCustomProvider,
   acpListSettingsProviderDetails,
+  acpReadProviderConfig,
   acpUpdateCustomProviderFromRequest,
 } from '../../../acp/providers';
 import type { ProviderDetails, UpdateCustomProviderRequest } from '../../../types/providers';
+import { isProviderConfigured } from '../../../utils/providers';
 import { defineMessages, useIntl } from '../../../i18n';
 import type { View } from '../../../utils/navigationUtils';
 
@@ -127,7 +129,29 @@ export default function ModelsSection({ setView }: ModelsSectionProps) {
     try {
       const result = await acpListSettingsProviderDetails();
       if (result) {
-        setProviders(result);
+        // 引擎的 configured 会把“有默认值”也算进去；再读一次已保存字段，
+        // 避免默认命令/默认 URL 让供应商看起来已经配置。
+        const enriched = await Promise.all(
+          result.map(async (provider) => {
+            if (
+              !provider.is_configured ||
+              provider.provider_type === 'Custom' ||
+              provider.metadata.config_keys.length === 0
+            ) {
+              return provider;
+            }
+            try {
+              const fields = await acpReadProviderConfig(provider.name);
+              return {
+                ...provider,
+                has_stored_config: fields.some((field) => field.isSet),
+              };
+            } catch {
+              return { ...provider, has_stored_config: false };
+            }
+          })
+        );
+        setProviders(enriched);
         initialLoadDone.current = true;
       }
     } catch (error) {
@@ -175,7 +199,7 @@ export default function ModelsSection({ setView }: ModelsSectionProps) {
   );
 
   const configuredCount = useMemo(
-    () => providers.filter((provider) => provider.is_configured).length,
+    () => providers.filter((provider) => isProviderConfigured(provider)).length,
     [providers]
   );
 
@@ -228,7 +252,7 @@ export default function ModelsSection({ setView }: ModelsSectionProps) {
 
   const handleUseProvider = useCallback(
     (provider: ProviderDetails) => {
-      if (!provider.is_configured) {
+      if (!isProviderConfigured(provider)) {
         handleConfigureProvider(provider);
         return;
       }

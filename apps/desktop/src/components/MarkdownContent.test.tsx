@@ -456,8 +456,8 @@ Another very long URL: https://www.example.com/very/long/path/with/many/segments
         return element as HTMLButtonElement;
       });
 
-      expect(link).toHaveClass('text-text-info');
-      expect(link).toHaveClass('underline');
+      expect(link).toHaveClass('text-sky-500');
+      expect(link).not.toHaveClass('underline');
     });
   });
 
