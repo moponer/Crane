@@ -1081,6 +1081,8 @@ function rendererReadRoots(windowId: number): string[] {
     os.homedir(),
     desktopFileAccess.getWorkingDirectory(windowId),
     sessionMemoryDirectories.get(windowId) ?? null,
+    // 开发态额外允许仓库根目录：旧会话里的相对路径常指向当前仓库。
+    app.isPackaged ? null : path.resolve(process.cwd(), '..', '..'),
   ].filter((root): root is string => Boolean(root));
 }
 
@@ -2186,9 +2188,23 @@ ipcMain.handle('preview:read', async (event, filePath: string, baseDir?: string)
     if (typeof filePath !== 'string' || filePath.length === 0) {
       return { kind: 'error', path: String(filePath), message: 'A file path is required' };
     }
-    const target = path.isAbsolute(filePath)
-      ? filePath
-      : path.resolve(typeof baseDir === 'string' && baseDir ? baseDir : app.getPath('home'), filePath);
+    const target = (() => {
+      const resolved = path.isAbsolute(filePath)
+        ? filePath
+        : path.resolve(
+            typeof baseDir === 'string' && baseDir ? baseDir : app.getPath('home'),
+            filePath
+          );
+      if (path.isAbsolute(filePath) || fsSync.existsSync(resolved)) return resolved;
+      // 旧会话可能把相对路径记在另一个 workingDir 下；开发态回退到仓库根，
+      // 避免 F:\spiker\hermix-next 的文件被解析成当前目录下的同名路径。
+      if (!app.isPackaged) {
+        const repoRoot = path.resolve(process.cwd(), '..', '..');
+        const fromRepo = path.resolve(repoRoot, filePath);
+        if (fsSync.existsSync(fromRepo)) return fromRepo;
+      }
+      return resolved;
+    })();
     if (
       !isPathInsideAny(target, rendererReadRoots(senderWindow.id)) &&
       !isGrantedRendererPath(senderWindow.id, target)
