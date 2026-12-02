@@ -1,7 +1,7 @@
 import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { isAbsoluteGoosePath, resolveGoosePathRoot, sanitizeGoosePathRoot } from './pathUtils';
+import { isAbsoluteGoosePath, resolveGoosePathRoot, sanitizeGoosePathRoot, stripWindowsExtendedPath } from './pathUtils';
 
 describe('resolveGoosePathRoot', () => {
   it('rejects empty and relative values', () => {
@@ -31,5 +31,13 @@ describe('resolveGoosePathRoot', () => {
     expect(isAbsoluteGoosePath('C:goose\\root', 'win32')).toBe(false);
     expect(isAbsoluteGoosePath('\\goose\\root', 'win32')).toBe(false);
     expect(isAbsoluteGoosePath('/goose/root', 'win32')).toBe(false);
+  });
+
+  it('strips Windows extended-length prefixes for display', () => {
+    expect(stripWindowsExtendedPath('\\\\?\\C:\\Users\\Administrator\\.bailian\\skills\\x')).toBe(
+      'C:\\Users\\Administrator\\.bailian\\skills\\x'
+    );
+    expect(stripWindowsExtendedPath('\\\\?\\UNC\\server\\share\\x')).toBe('\\\\server\\share\\x');
+    expect(stripWindowsExtendedPath('C:\\normal\\path')).toBe('C:\\normal\\path');
   });
 });

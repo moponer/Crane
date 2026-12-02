@@ -46,6 +46,23 @@ export function isAbsoluteGoosePath(
   return path.win32.isAbsolute(filePath) && root.length > 1;
 }
 
+/**
+ * Rust's canonicalize() often returns Windows extended-length paths
+ * (`\\?\C:\...`). Strip the prefix for display and for APIs that expect a
+ * normal absolute path.
+ */
+export function stripWindowsExtendedPath(filePath: string): string {
+  if (!filePath) return filePath;
+  if (filePath.startsWith('\\\\?\\')) {
+    const rest = filePath.slice(4);
+    return rest.startsWith('UNC\\') ? `\\\\${rest.slice(4)}` : rest;
+  }
+  if (filePath.startsWith('\\\\.\\')) {
+    return filePath.slice(4);
+  }
+  return filePath;
+}
+
 export function sanitizeGoosePathRoot(env: { GOOSE_PATH_ROOT?: string }): string | undefined {
   const pathRoot = resolveGoosePathRoot(env.GOOSE_PATH_ROOT);
   if (pathRoot) {

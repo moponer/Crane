@@ -1,5 +1,6 @@
 import type { SourceEntry, SourceType } from '@aaif/goose-acp-client';
 import { getAcpClient } from './acpConnection';
+import { stripWindowsExtendedPath } from '../utils/pathUtils';
 
 const SKILL_SOURCE_TYPES: SourceType[] = ['skill', 'builtinSkill'];
 const inFlightSkillSourceLoads = new Map<string, Promise<SourceEntry[]>>();
@@ -35,6 +36,7 @@ async function loadSkillSources(projectDir: string): Promise<SourceEntry[]> {
 
   return responses
     .flatMap((response) => response.sources)
+    .map((source) => ({ ...source, path: stripWindowsExtendedPath(source.path) }))
     .sort(
       (a, b) =>
         a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }) ||

@@ -7,6 +7,7 @@ import { EmptyState, ErrorState, LoadingState } from '../ui/state';
 import { Switch } from '../ui/switch';
 import { errorMessage } from '../../utils/conversionUtils';
 import { getInitialWorkingDir } from '../../utils/workingDir';
+import { stripWindowsExtendedPath } from '../../utils/pathUtils';
 import { defineMessages, useIntl } from '../../i18n';
 import { SearchView } from '../conversation/SearchView';
 import { getSearchShortcutText } from '../../utils/keyboardShortcuts';
@@ -213,7 +214,7 @@ export default function SkillsView() {
                           : intl.formatMessage(i18n.scopeProject)}
                     </Badge>
                   }
-                  meta={skill.path}
+                  meta={stripWindowsExtendedPath(skill.path)}
                   showActions="always"
                   actions={
                     <Switch
@@ -249,7 +250,7 @@ export default function SkillsView() {
                   title={<span className="text-text-tertiary">{record.name}</span>}
                   subtitle={record.description || '—'}
                   badges={<Badge tone="neutral">{intl.formatMessage(i18n.groupDisabled)}</Badge>}
-                  meta={record.dir}
+                  meta={stripWindowsExtendedPath(record.dir)}
                   showActions="always"
                   actions={
                     <Switch
