@@ -31,7 +31,11 @@ pub const SUBDIR_HINTS_HEADING_PREFIX: &str = "### Subdirectory Hints (";
 /// [`parse_subdir_hint_dirs`] so emitted coverage can be read back from the
 /// conversation.
 pub fn format_subdir_hint_block(directory: &Path, content: &str) -> String {
-    format!("{SUBDIR_HINTS_HEADING_PREFIX}{})\n{}", directory.display(), content)
+    format!(
+        "{SUBDIR_HINTS_HEADING_PREFIX}{})\n{}",
+        directory.display(),
+        content
+    )
 }
 
 /// Reads back the directories covered by previously emitted hint blocks.
@@ -137,16 +141,11 @@ impl SubdirectoryHintTracker {
                 if !self.loaded_hint_dirs.insert(hint_dir.clone()) {
                     continue;
                 }
-                if let Some(content) = load_hints_from_directory(
-                    &hint_dir,
-                    &working_dir,
-                    &self.hints_filenames,
-                ) {
+                if let Some(content) =
+                    load_hints_from_directory(&hint_dir, &working_dir, &self.hints_filenames)
+                {
                     let key = format!("subdir_hints:{}", hint_dir.display());
-                    results.push((
-                        key,
-                        format_subdir_hint_block(&hint_dir, &content),
-                    ));
+                    results.push((key, format_subdir_hint_block(&hint_dir, &content)));
                 }
             }
         }
@@ -186,13 +185,8 @@ fn load_hints_from_directory(
         let hints_path = directory.join(hints_filename);
         if hints_path.is_file() {
             let mut visited = HashSet::new();
-            let expanded = read_referenced_files(
-                &hints_path,
-                import_boundary,
-                &mut visited,
-                0,
-                &gitignore,
-            );
+            let expanded =
+                read_referenced_files(&hints_path, import_boundary, &mut visited, 0, &gitignore);
             if !expanded.is_empty() {
                 contents.push(expanded);
             }
@@ -933,8 +927,11 @@ End of hints"#;
         let temp_dir = TempDir::new().unwrap();
         let project_root = temp_dir.path().to_path_buf();
         fs::create_dir_all(project_root.join("sub/deep")).unwrap();
-        fs::write(project_root.join("sub").join(GOOSE_HINTS_FILENAME), "parent hints")
-            .unwrap();
+        fs::write(
+            project_root.join("sub").join(GOOSE_HINTS_FILENAME),
+            "parent hints",
+        )
+        .unwrap();
         fs::write(
             project_root.join("sub/deep").join(GOOSE_HINTS_FILENAME),
             "deep hints",
@@ -988,10 +985,7 @@ End of hints"#;
         );
         assert_eq!(
             parse_subdir_hint_dirs(&joined),
-            vec![
-                PathBuf::from(r"C:\wd\common"),
-                PathBuf::from(r"C:\wd\sub"),
-            ]
+            vec![PathBuf::from(r"C:\wd\common"), PathBuf::from(r"C:\wd\sub"),]
         );
     }
 

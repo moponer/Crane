@@ -63,3 +63,55 @@ pnpm --dir apps/desktop run engine:build
 | 子目录 hints 块数 | 9 | 1 |
 | 子目录 hints tokens | 8,977 | ~2,729 |
 | 系统提示词总 tokens | 14,481 | ~8,200（估算） |
+
+## 追加：尾随消息改造后的两个集成修复（2026-12-02）
+
+subdir hints 从系统提示词 extras 改为「尾随 agent-only user 消息 +
+conversation 回读去重」后，发现并修复两个缺陷：
+
+### 压缩后 hints 永久丢失（选方案 b：归档后重发）
+
+- 现象：hint 事件消息作为 conversation effect 持久化，但压缩判定
+  `is_archived`（oi-kit-agent/compaction/mod.rs）只豁免 `turn_context`；
+  压缩后 hint 消息 `agent_visible=false`，模型看不到，而
+  `emitted_hint_dirs` 不看可见性 → 目录被记为「已发射」永不重发。
+- **方案选择**：任务倾向 a（`is_archived` 豁免 `is_subdir_hints()`），但读码发现
+  主路径 `compacted_conversation`（compaction/layout.rs）通过
+  `ReplaceConversation` 把**所有**消息（含 turn_context）置为 agent 不可见，
+  而不是仅靠 `is_archived` 过滤的 SetMessageVisibility 效果；豁免
+  `is_archived` 只能覆盖 abandon/standalone 兜底路径，覆盖不了主路径。
+  改 oi-kit 压缩主路径属大改，故选 **b**：`emitted_hint_dirs` 加
+  `.filter(|m| m.is_agent_visible())`，归档后的目录自动重新发射，
+  最小 diff 且与 0014「hints 全会话生效」意图一致（丢失即重发，幂等）。
+- 改动：`ops_subdirectory_hints.rs::emitted_hint_dirs` 增加
+  `message.is_agent_visible()` 过滤。
+
+### 已发射目录从消息 metadata 读取（防伪造）
+
+- 现象：`emitted_hint_dirs` 原按行匹配 `### Subdirectory Hints (<dir>)` 从
+  消息正文反解目录集合；hint 文件内容里出现同格式标题行即可抑制该目录
+  真实 hints 注入（提示注入面）。
+- 修复：`subdir_hints_event` 构造消息时把覆盖目录写入既有 operation note
+  通道（`MessageMetadata::set_operation_note`，key
+  `subdirectory_hints`/`dirs`），复用 `MessageMetadata.operations`——与
+  compaction 等操作现用的 metadata 机制一致，conversation effect 持久化时
+  metadata 随消息整体下沉（Message 序列化含 metadata 字段）。
+  `emitted_hint_dirs` 优先读 metadata note，正文解析仅作存量会话（无
+  note）的 legacy 回退。
+- 回归：存量会话消息无 note → 走正文回退路径，行为与旧版一致；且存量消息
+  若已被压缩归档，`agent_visible` 过滤使其目录重发，与修复 1 语义一致。
+
+### 验证（2026-12-02）
+
+```powershell
+cd engine/goose
+$env:GOOSE_DISABLE_KEYRING = "1"
+cargo check -p goose --all-targets        # 通过
+cargo test -p goose --lib hints::         # 53 passed
+cargo test -p goose --lib ops_subdirectory_hints  # 7 passed（含 4 个新增用例）
+```
+
+新增用例：`hints_event_records_dirs_in_metadata`（note 写入与回读）、
+`metadata_dirs_win_over_spoofed_body_headings`（伪造标题行不生效）、
+`archived_hint_messages_re_emit_their_dirs`（归档重发）、
+`emitted_hint_dirs_read_back_from_history` 改标注为 legacy 回退路径。

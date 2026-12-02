@@ -804,7 +804,10 @@ mod tests {
         fs::write(memory_dir.join("project.txt"), entries).unwrap();
 
         let block = project_memory_block(working_dir.path()).unwrap();
-        let kept = block.lines().filter(|line| line.starts_with("- 条目")).count();
+        let kept = block
+            .lines()
+            .filter(|line| line.starts_with("- 条目"))
+            .count();
         // One entry is 240+ chars over its label, so the budget fits
         // ~15 entries; byte counting would keep only ~5.
         assert!(kept >= 12, "kept only {kept} entries");
