@@ -452,12 +452,22 @@ let windowAtScript: string | null | undefined;
 
 async function resolveWindowAtScript(): Promise<string | null> {
   if (windowAtScript !== undefined) return windowAtScript;
-  const candidates = [
-    process.resourcesPath ? path.join(process.resourcesPath, 'bin', 'screenshot-window-at.ps1') : '',
-    path.join(app.getAppPath(), 'src', 'bin', 'screenshot-window-at.ps1'),
-    path.join(process.cwd(), 'src', 'bin', 'screenshot-window-at.ps1'),
-    path.join(__dirname, '..', 'bin', 'screenshot-window-at.ps1'),
-  ].filter(Boolean);
+  // 打包态只信任 resourcesPath 下的资源目录；process.cwd()（安装器/快捷方式
+  // 启动时通常是系统目录）与源码布局候选仅用于非打包（开发）环境。
+  const candidates = app.isPackaged
+    ? [
+        process.resourcesPath
+          ? path.join(process.resourcesPath, 'bin', 'screenshot-window-at.ps1')
+          : '',
+      ].filter(Boolean)
+    : [
+        process.resourcesPath
+          ? path.join(process.resourcesPath, 'bin', 'screenshot-window-at.ps1')
+          : '',
+        path.join(app.getAppPath(), 'src', 'bin', 'screenshot-window-at.ps1'),
+        path.join(process.cwd(), 'src', 'bin', 'screenshot-window-at.ps1'),
+        path.join(__dirname, '..', 'bin', 'screenshot-window-at.ps1'),
+      ].filter(Boolean);
   for (const candidate of candidates) {
     try {
       await fs.access(candidate);

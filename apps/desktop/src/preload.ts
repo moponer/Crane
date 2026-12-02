@@ -278,6 +278,29 @@ type AppConfigAPI = {
   getAll: () => Record<string, unknown>;
 };
 
+// 渲染层通用事件通道白名单：只允许订阅/触发主进程主动推送的具名事件。
+// 新增主进程 -> 渲染层事件时必须把通道名加进来（大小写完全匹配）。
+const allowedEventChannels = new Set([
+  'system-resume',
+  'fatal-error',
+  'set-view',
+  'new-chat',
+  'focus-input',
+  'set-initial-message',
+  'theme-changed',
+  'add-extension',
+  'find-command',
+  'find-next',
+  'find-previous',
+  'use-selection-find',
+  'mouse-back-button-clicked',
+  'toggle-navigation',
+  'fullscreen-change',
+]);
+
+const isAllowedEventChannel = (channel: string): boolean =>
+  allowedEventChannels.has(channel);
+
 const electronAPI: ElectronAPI = {
   platform: process.platform,
   arch: process.arch,
@@ -438,15 +461,27 @@ const electronAPI: ElectronAPI = {
     channel: string,
     callback: (event: Electron.IpcRendererEvent, ...args: unknown[]) => void
   ) => {
+    if (!isAllowedEventChannel(channel)) {
+      console.warn(`[preload] Rejected event channel subscription: ${channel}`);
+      return;
+    }
     ipcRenderer.on(channel, callback);
   },
   off: (
     channel: string,
     callback: (event: Electron.IpcRendererEvent, ...args: unknown[]) => void
   ) => {
+    if (!isAllowedEventChannel(channel)) {
+      console.warn(`[preload] Rejected event channel unsubscription: ${channel}`);
+      return;
+    }
     ipcRenderer.off(channel, callback);
   },
   emit: (channel: string, ...args: unknown[]) => {
+    if (!isAllowedEventChannel(channel)) {
+      console.warn(`[preload] Rejected event channel emission: ${channel}`);
+      return;
+    }
     ipcRenderer.emit(channel, ...args);
   },
   broadcastThemeChange: (themeData: {

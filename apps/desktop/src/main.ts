@@ -244,6 +244,16 @@ function isValidLanguageSetting(value: unknown): value is Settings['language'] {
   return typeof value === 'string' && validLanguageSettings.has(value as Settings['language']);
 }
 
+/**
+ * 原子写文件：先写同目录 .tmp，再 rename 覆盖目标。
+ * Windows 上 libuv 的 rename 对已存在目标保证覆盖语义；.tmp 崩溃残留可接受。
+ */
+function atomicWriteFileSync(file: string, data: string): void {
+  const tmpFile = `${file}.tmp`;
+  fsSync.writeFileSync(tmpFile, data);
+  fsSync.renameSync(tmpFile, file);
+}
+
 function getSettings(): Settings {
   if (fsSync.existsSync(SETTINGS_FILE)) {
     let stored: Partial<Settings>;
@@ -275,7 +285,7 @@ function getSettings(): Settings {
 function updateSettings(modifier: (settings: Settings) => void): void {
   const settings = getSettings();
   modifier(settings);
-  fsSync.writeFileSync(SETTINGS_FILE, JSON.stringify(settings, null, 2));
+  atomicWriteFileSync(SETTINGS_FILE, JSON.stringify(settings, null, 2));
 }
 
 /**
@@ -1615,18 +1625,21 @@ const createChat = async (
     }
   }
 
-  // Set up local keyboard shortcuts that only work when the window is focused
-  mainWindow.webContents.on('before-input-event', (event, input) => {
-    if (input.key === 'r' && input.meta) {
-      mainWindow.reload();
-      event.preventDefault();
-    }
+  // Set up local keyboard shortcuts that only work when the window is focused.
+  // Dev-only: 生产包禁用 reload / devtools 快捷键，避免用户误触发。
+  if (!app.isPackaged) {
+    mainWindow.webContents.on('before-input-event', (event, input) => {
+      if (input.key === 'r' && input.meta) {
+        mainWindow.reload();
+        event.preventDefault();
+      }
 
-    if (input.key === 'i' && input.alt && input.meta) {
-      mainWindow.webContents.openDevTools();
-      event.preventDefault();
-    }
-  });
+      if (input.key === 'i' && input.alt && input.meta) {
+        mainWindow.webContents.openDevTools();
+        event.preventDefault();
+      }
+    });
+  }
 
   mainWindow.on('app-command', (e, cmd) => {
     if (cmd === 'browser-backward') {
@@ -2044,7 +2057,7 @@ function readDisabledSkills(): DisabledSkillRecord[] {
 }
 
 function writeDisabledSkills(records: DisabledSkillRecord[]) {
-  fsSync.writeFileSync(DISABLED_SKILLS_FILE, JSON.stringify(records, null, 2));
+  atomicWriteFileSync(DISABLED_SKILLS_FILE, JSON.stringify(records, null, 2));
 }
 
 ipcMain.handle('skills:list-disabled', () =>
@@ -2298,7 +2311,7 @@ ipcMain.handle('set-setting', (_event, key: SettingKey, value: unknown) => {
   const settings = getSettings();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (settings as any)[key] = value;
-  fsSync.writeFileSync(SETTINGS_FILE, JSON.stringify(settings, null, 2));
+  atomicWriteFileSync(SETTINGS_FILE, JSON.stringify(settings, null, 2));
 
   if (key === 'language') {
     appConfig.GOOSE_LOCALE = getConfiguredGooseLocale();
