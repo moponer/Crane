@@ -1,4 +1,4 @@
-import { ipcMain, app, BrowserWindow } from 'electron';
+import { ipcMain, app } from 'electron';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'crypto';
@@ -38,9 +38,6 @@ ipcMain.handle('record-recipe-hash', async (_event, recipe) => {
   return true;
 });
 
-ipcMain.on('close-window', () => {
-  const currentWindow = BrowserWindow.getFocusedWindow();
-  if (currentWindow) {
-    currentWindow.close();
-  }
-});
+// 注：这里曾有一个 'close-window' 监听（关闭 getFocusedWindow()），与
+// main.ts 里按 sender 关闭的版本重复注册且语义更宽（可能关错窗口），
+// 已删除；close-window 统一走 main.ts 的 sender 版本。

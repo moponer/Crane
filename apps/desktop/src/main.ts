@@ -36,6 +36,12 @@ import { getLoginShellPath } from './loginShellPath';
 import { GooseServeLeaseRegistry, type GooseServeLease } from './gooseServeLeaseRegistry';
 import { normalizeAcpHttpBaseUrl } from './acp/url';
 import { expandTilde, sanitizeGoosePathRoot } from './utils/pathUtils';
+import {
+  defaultFileScanRoot,
+  isPathInsideAny,
+  isSafePreviewOpenExtension,
+  normalizePathKey,
+} from './utils/rendererPathPolicy';
 import log from './utils/logger';
 import { ensureWinShims } from './utils/winShims';
 import { addRecentDir, loadRecentDirs } from './utils/recentDirs';
@@ -1028,6 +1034,54 @@ const windowMap = new Map<number, BrowserWindow>();
 const appWindows = new Map<string, BrowserWindow>();
 const desktopFileAccess = new DesktopFileAccess();
 
+// 渲染层文件操作的许可根：用户在原生对话框（保存 / 选择）里显式选过的
+// 路径按窗口记录，允许 write-file / preview 等作用其上或其内。
+const explicitlyGrantedPaths = new Map<number, Set<string>>();
+
+function grantRendererPath(
+  windowId: number | undefined,
+  ...paths: Array<string | null | undefined>
+): void {
+  if (!windowId) return;
+  let granted = explicitlyGrantedPaths.get(windowId);
+  if (!granted) {
+    granted = new Set<string>();
+    explicitlyGrantedPaths.set(windowId, granted);
+  }
+  for (const candidate of paths) {
+    if (typeof candidate === 'string' && candidate.length > 0) {
+      granted.add(normalizePathKey(candidate));
+    }
+  }
+}
+
+function isGrantedRendererPath(windowId: number, target: string): boolean {
+  const granted = explicitlyGrantedPaths.get(windowId);
+  if (!granted) return false;
+  const key = normalizePathKey(target);
+  return [...granted].some(
+    (grantedKey) => key === grantedKey || key.startsWith(grantedKey.endsWith(path.sep) ? grantedKey : grantedKey + path.sep)
+  );
+}
+
+/** 渲染层只读操作（preview:read / list-files）的许可根。 */
+function rendererReadRoots(windowId: number): string[] {
+  return [
+    app.getPath('userData'),
+    os.homedir(),
+    desktopFileAccess.getWorkingDirectory(windowId),
+    sessionMemoryDirectories.get(windowId) ?? null,
+  ].filter((root): root is string => Boolean(root));
+}
+
+/** 渲染层写操作（write-file / ensure-directory）的许可根，比读更窄。 */
+function rendererWriteRoots(windowId: number): string[] {
+  return [
+    app.getPath('userData'),
+    desktopFileAccess.getWorkingDirectory(windowId),
+  ].filter((root): root is string => Boolean(root));
+}
+
 function requireRegularRendererWindow(event: IpcMainInvokeEvent): BrowserWindow {
   const senderWindow = BrowserWindow.fromWebContents(event.sender);
   const senderFrame = event.senderFrame;
@@ -1527,6 +1581,8 @@ const createChat = async (
   mainWindow.on('closed', () => {
     windowMap.delete(windowId);
     desktopFileAccess.unbindWindow(windowId);
+    explicitlyGrantedPaths.delete(windowId);
+    sessionMemoryDirectories.delete(windowId);
 
     pendingInitialMessages.delete(windowId);
     pendingDeepLinks.delete(windowId);
@@ -2033,9 +2089,28 @@ ipcMain.handle(
 );
 
 ipcMain.handle('preview:open', async (event, filePath: string) => {
-  requireRegularRendererWindow(event);
+  const senderWindow = requireRegularRendererWindow(event);
   if (typeof filePath !== 'string' || filePath.length === 0) {
     throw new Error('preview:open requires a file path');
+  }
+  // 许可根之外、或扩展名不在预览安全白名单内的一律拒绝：openPath 走
+  // ShellExecute 的 "open" 动词，对脚本/可执行文件等于直接执行。
+  if (
+    !isPathInsideAny(filePath, rendererReadRoots(senderWindow.id)) &&
+    !isGrantedRendererPath(senderWindow.id, filePath)
+  ) {
+    return 'blocked: path is outside the allowed directories';
+  }
+  try {
+    const stat = await fs.stat(filePath);
+    if (stat.isDirectory()) {
+      return shell.openPath(filePath);
+    }
+  } catch {
+    return 'blocked: path does not exist';
+  }
+  if (!isSafePreviewOpenExtension(filePath)) {
+    return 'blocked: this file type cannot be opened from the preview panel';
   }
   return shell.openPath(filePath);
 });
@@ -2093,7 +2168,7 @@ const PREVIEW_TEXT_EXT = new Set([
 ]);
 
 ipcMain.handle('preview:read', async (event, filePath: string, baseDir?: string) => {
-  requireRegularRendererWindow(event);
+  const senderWindow = requireRegularRendererWindow(event);
   try {
     if (typeof filePath !== 'string' || filePath.length === 0) {
       return { kind: 'error', path: String(filePath), message: 'A file path is required' };
@@ -2101,6 +2176,12 @@ ipcMain.handle('preview:read', async (event, filePath: string, baseDir?: string)
     const target = path.isAbsolute(filePath)
       ? filePath
       : path.resolve(typeof baseDir === 'string' && baseDir ? baseDir : app.getPath('home'), filePath);
+    if (
+      !isPathInsideAny(target, rendererReadRoots(senderWindow.id)) &&
+      !isGrantedRendererPath(senderWindow.id, target)
+    ) {
+      return { kind: 'error', path: target, message: 'Path is outside the allowed directories' };
+    }
     const stat = await fs.stat(target);
     if (!stat.isFile()) return { kind: 'unsupported', path: target };
     if (stat.size > 20 * 1024 * 1024) return { kind: 'too-large', path: target };
@@ -2143,11 +2224,16 @@ ipcMain.handle('open-external', async (event, url: string) => {
   return openExternalUrl(url, senderWindow, getConfiguredGooseLocale());
 });
 
-ipcMain.handle('directory-chooser', async () => {
-  return dialog.showOpenDialog({
+ipcMain.handle('directory-chooser', async (event) => {
+  const result = await dialog.showOpenDialog({
     properties: ['openDirectory', 'createDirectory'],
     defaultPath: os.homedir(),
   });
+  if (!result.canceled && result.filePaths.length > 0) {
+    // 用户显式选定的目录记入许可集（整棵子树可读）。
+    grantRendererPath(BrowserWindow.fromWebContents(event.sender)?.id, result.filePaths[0]);
+  }
+  return result;
 });
 
 ipcMain.handle('add-recent-dir', (_event, dir: string) => {
@@ -2164,7 +2250,12 @@ ipcMain.handle('list-git-worktree-dirs', async (_event, dir: string) => {
   return await listGitWorktreeDirs(dir);
 });
 
-ipcMain.handle('get-setting', (_event, key: SettingKey) => {
+ipcMain.handle('get-setting', (event, key: SettingKey) => {
+  // externalGoosed 携带后端共享密钥，只允许已注册的常规聊天窗口读取
+  // （launcher / standalone-app 等未注册窗口仍可读主题等普通设置）。
+  if (key === 'externalGoosed') {
+    requireRegularRendererWindow(event);
+  }
   const settings = getSettings();
   return settings[key];
 });
@@ -2438,7 +2529,7 @@ ipcMain.handle('get-is-fullscreen', (event) => {
 });
 
 // Add file/directory selection handler
-ipcMain.handle('select-file-or-directory', async (_event, defaultPath?: string) => {
+ipcMain.handle('select-file-or-directory', async (event, defaultPath?: string) => {
   const dialogOptions: OpenDialogOptions = {
     properties: process.platform === 'darwin' ? ['openFile', 'openDirectory'] : ['openFile'],
   };
@@ -2467,6 +2558,8 @@ ipcMain.handle('select-file-or-directory', async (_event, defaultPath?: string) 
   const result = (await dialog.showOpenDialog(dialogOptions)) as unknown as OpenDialogReturnValue;
 
   if (!result.canceled && result.filePaths.length > 0) {
+    // 用户显式选定的路径记入许可集（preview 等可读）。
+    grantRendererPath(BrowserWindow.fromWebContents(event.sender)?.id, result.filePaths[0]);
     return result.filePaths[0];
   }
   return null;
@@ -2741,11 +2834,18 @@ ipcMain.handle(
 );
 
 ipcMain.handle('write-file', async (event, filePath, content) => {
-  requireRegularRendererWindow(event);
+  const senderWindow = requireRegularRendererWindow(event);
   if (typeof filePath !== 'string' || typeof content !== 'string') return false;
   try {
     // Expand tilde to home directory
     const expandedPath = expandTilde(filePath);
+    if (
+      !isPathInsideAny(expandedPath, rendererWriteRoots(senderWindow.id)) &&
+      !isGrantedRendererPath(senderWindow.id, expandedPath)
+    ) {
+      console.error('Rejected write outside allowed directories:', expandedPath);
+      return false;
+    }
     await fs.writeFile(expandedPath, content, { encoding: 'utf8' });
     return true;
   } catch (error) {
@@ -2756,11 +2856,18 @@ ipcMain.handle('write-file', async (event, filePath, content) => {
 
 // Enhanced file operations
 ipcMain.handle('ensure-directory', async (event, dirPath) => {
-  requireRegularRendererWindow(event);
+  const senderWindow = requireRegularRendererWindow(event);
   if (typeof dirPath !== 'string') return false;
   try {
     // Expand tilde to home directory
     const expandedPath = expandTilde(dirPath);
+    if (
+      !isPathInsideAny(expandedPath, rendererWriteRoots(senderWindow.id)) &&
+      !isGrantedRendererPath(senderWindow.id, expandedPath)
+    ) {
+      console.error('Rejected directory creation outside allowed directories:', expandedPath);
+      return false;
+    }
 
     await fs.mkdir(expandedPath, { recursive: true });
     return true;
@@ -2771,11 +2878,21 @@ ipcMain.handle('ensure-directory', async (event, dirPath) => {
 });
 
 ipcMain.handle('list-files', async (event, dirPath, extension) => {
-  requireRegularRendererWindow(event);
+  const senderWindow = requireRegularRendererWindow(event);
   if (typeof dirPath !== 'string') return [];
   try {
     // Expand tilde to home directory
     const expandedPath = expandTilde(dirPath);
+    // 只读列举，许可根比写宽：还包含 home 的父目录（@ 文件扫描在
+    // 没有工作目录时的兜底起点），但仍然挡住系统目录与其它盘符。
+    if (
+      !isPathInsideAny(expandedPath, [
+        ...rendererReadRoots(senderWindow.id),
+        defaultFileScanRoot(),
+      ])
+    ) {
+      return [];
+    }
 
     const files = await fs.readdir(expandedPath);
     if (typeof extension === 'string' && extension) {
@@ -2792,8 +2909,13 @@ ipcMain.handle('show-message-box', async (_event, options) => {
   return dialog.showMessageBox(options);
 });
 
-ipcMain.handle('show-save-dialog', async (_event, options) => {
-  return dialog.showSaveDialog(options);
+ipcMain.handle('show-save-dialog', async (event, options) => {
+  const result = await dialog.showSaveDialog(options);
+  // 用户在保存对话框里显式选定的路径记入许可集（write-file 等可写）。
+  if (!result.canceled && result.filePath) {
+    grantRendererPath(BrowserWindow.fromWebContents(event.sender)?.id, result.filePath);
+  }
+  return result;
 });
 
 ipcMain.handle('get-allowed-extensions', async () => {
@@ -2927,12 +3049,16 @@ async function appMain() {
     'fullscreen',
     'pointerLock',
   ]);
-  session.defaultSession.setPermissionCheckHandler((_webContents, permission) =>
-    allowedPermissions.has(permission)
-  );
-  session.defaultSession.setPermissionRequestHandler((_webContents, permission, callback) => {
-    callback(allowedPermissions.has(permission));
-  });
+  // 挂到所有实际承载渲染层的 session：窗口统一用 persist:goose 分区，
+  // 之前只设置 defaultSession 导致白名单对真实 UI 完全不生效。
+  for (const targetSession of [session.defaultSession, rendererSession]) {
+    targetSession.setPermissionCheckHandler((_webContents, permission) =>
+      allowedPermissions.has(permission)
+    );
+    targetSession.setPermissionRequestHandler((_webContents, permission, callback) => {
+      callback(allowedPermissions.has(permission));
+    });
+  }
 
   // Add CSP headers to the renderer's own documents, recomputed on every
   // response so external backend settings take effect without restarting the app.
@@ -2979,10 +3105,15 @@ async function appMain() {
   // Let the main window paint before mounting hidden overlay renderers.
   setTimeout(() => prewarmScreenshotOverlays(), 1500);
 
-  session.defaultSession.webRequest.onBeforeSendHeaders((details, callback) => {
-    details.requestHeaders['Origin'] = 'http://localhost:5173';
-    callback({ cancel: false, requestHeaders: details.requestHeaders });
-  });
+  if (MAIN_WINDOW_VITE_DEV_SERVER_URL) {
+    // dev-only 的 Origin 补丁（goose serve 对 dev server 的 CORS 检查）。
+    // 渲染层窗口用的是 persist:goose 分区，生产构建下不注入。
+    const devOrigin = new URL(MAIN_WINDOW_VITE_DEV_SERVER_URL).origin;
+    session.defaultSession.webRequest.onBeforeSendHeaders((details, callback) => {
+      details.requestHeaders['Origin'] = devOrigin;
+      callback({ cancel: false, requestHeaders: details.requestHeaders });
+    });
+  }
 
   if (settings.showMenuBarIcon) {
     createTray();
@@ -3036,17 +3167,23 @@ async function appMain() {
   if (appMenu?.submenu) {
     appMenu.submenu.insert(1, new MenuItem({ type: 'separator' }));
     if (shortcuts.settings) {
-      appMenu.submenu.insert(
-        1,
-        new MenuItem({
-          label: menuT('Settings'),
-          accelerator: shortcuts.settings,
-          click() {
-            const focusedWindow = BrowserWindow.getFocusedWindow();
-            if (focusedWindow) focusedWindow.webContents.send('set-view', 'settings');
-          },
-        })
-      );
+      // getKeyboardShortcuts 已过滤非法 accelerator，这里再兜一层 try/catch，
+      // 避免菜单构建失败导致整个应用启动中断。
+      try {
+        appMenu.submenu.insert(
+          1,
+          new MenuItem({
+            label: menuT('Settings'),
+            accelerator: shortcuts.settings,
+            click() {
+              const focusedWindow = BrowserWindow.getFocusedWindow();
+              if (focusedWindow) focusedWindow.webContents.send('set-view', 'settings');
+            },
+          })
+        );
+      } catch (error) {
+        log.error('Failed to add Settings menu item:', error);
+      }
     }
     appMenu.submenu.insert(1, new MenuItem({ type: 'separator' }));
   }
@@ -3182,15 +3319,19 @@ async function appMain() {
     }
 
     if (shortcuts.screenshot) {
-      fileMenu.submenu.append(
-        new MenuItem({
-          label: menuT('Screenshot'),
-          accelerator: shortcuts.screenshot,
-          click() {
-            void startScreenshotCapture();
-          },
-        })
-      );
+      try {
+        fileMenu.submenu.append(
+          new MenuItem({
+            label: menuT('Screenshot'),
+            accelerator: shortcuts.screenshot,
+            click() {
+              void startScreenshotCapture();
+            },
+          })
+        );
+      } catch (error) {
+        log.error('Failed to add Screenshot menu item:', error);
+      }
     }
   }
 
@@ -3465,9 +3606,20 @@ async function appMain() {
     event.returnValue = getConfiguredGooseLocale();
   });
 
-  ipcMain.handle('open-directory-in-explorer', async (_event, path: string) => {
+  ipcMain.handle('open-directory-in-explorer', async (event, directoryPath: string) => {
+    requireRegularRendererWindow(event);
+    if (typeof directoryPath !== 'string' || directoryPath.length === 0) {
+      return false;
+    }
     try {
-      return !!(await shell.openPath(path));
+      // openPath 对文件走 ShellExecute（.exe/.bat 等会被直接执行），这里只
+      // 放行确认存在的目录。
+      const stat = await fs.stat(directoryPath);
+      if (!stat.isDirectory()) {
+        console.error('open-directory-in-explorer target is not a directory:', directoryPath);
+        return false;
+      }
+      return !!(await shell.openPath(directoryPath));
     } catch (error) {
       console.error('Error opening directory in explorer:', error);
       return false;
