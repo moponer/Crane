@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import { AudioLines, ChevronDown, ChevronRight, PanelLeftClose } from 'lucide-react';
+import { AudioLines, ChevronDown, ChevronRight, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useNavigationContext } from './NavigationContext';
 import { useConfig } from '../ConfigContext';
@@ -89,6 +89,10 @@ const i18n = defineMessages({
     id: 'navigationPanel.collapseSidebar',
     defaultMessage: 'Collapse sidebar',
   },
+  expandSidebar: {
+    id: 'navigationPanel.expandSidebar',
+    defaultMessage: 'Expand sidebar',
+  },
 });
 
 const navItemClass = (active: boolean) =>
@@ -152,9 +156,11 @@ const RailButton: React.FC<RailButtonProps> = ({ item, active, onClick }) => {
 };
 
 export const NavigationRail: React.FC = () => {
+  const intl = useIntl();
   const location = useLocation();
   const navigate = useNavigate();
   const { extensionsList } = useConfig();
+  const { setIsNavExpanded } = useNavigationContext();
 
   const appsExtensionEnabled = !!extensionsList.find((ext) => ext.name === 'apps')?.enabled;
   const items = useMemo<NavItem[]>(
@@ -163,15 +169,31 @@ export const NavigationRail: React.FC = () => {
   );
 
   return (
-    <div className="flex h-full flex-col items-center gap-1 pb-3 pt-14">
-      {items.map((item) => (
-        <RailButton
-          key={item.id}
-          item={item}
-          active={location.pathname === item.path}
-          onClick={() => navigate(item.path)}
-        />
-      ))}
+    <div className="flex h-full flex-col items-center gap-1 pb-3 pt-2">
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <button
+            type="button"
+            onClick={() => setIsNavExpanded(true)}
+            aria-label={intl.formatMessage(i18n.expandSidebar)}
+            title={intl.formatMessage(i18n.expandSidebar)}
+            className="no-drag grid h-10 w-10 place-items-center rounded-lg text-text-secondary transition-colors hover:bg-background-tertiary/70 hover:text-text-primary"
+          >
+            <PanelLeftOpen className="h-5 w-5" />
+          </button>
+        </TooltipTrigger>
+        <TooltipContent side="right">{intl.formatMessage(i18n.expandSidebar)}</TooltipContent>
+      </Tooltip>
+      <div className="mt-1 flex flex-col items-center gap-1">
+        {items.map((item) => (
+          <RailButton
+            key={item.id}
+            item={item}
+            active={location.pathname === item.path}
+            onClick={() => navigate(item.path)}
+          />
+        ))}
+      </div>
       <div className="mt-auto">
         <RailButton
           item={SETTINGS_NAV_ITEM}
@@ -381,6 +403,17 @@ export const Navigation: React.FC<{
 
   const [isChatsExpanded, setIsChatsExpanded] = useState(true);
   const [collapsedProjects, setCollapsedProjects] = useState<Set<string>>(new Set());
+
+  // 默认只展开最顶部（最近活跃）的项目分组，其余收起；只在分组列表首次
+  // 加载时初始化一次，之后用户的展开/收起操作不被会话刷新覆盖。
+  const projectCollapseInitializedRef = useRef(false);
+  useEffect(() => {
+    if (projectCollapseInitializedRef.current || recentSessionsByProject.length === 0) return;
+    projectCollapseInitializedRef.current = true;
+    setCollapsedProjects(
+      new Set(recentSessionsByProject.slice(1).map((group) => group.path))
+    );
+  }, [recentSessionsByProject]);
 
   const toggleProjectCollapsed = useCallback((path: string) => {
     setCollapsedProjects((prev) => {

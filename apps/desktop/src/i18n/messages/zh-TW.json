@@ -5869,5 +5869,8 @@
   },
   "navigationPanel.collapseSidebar": {
     "defaultMessage": "收合側欄"
+  },
+  "navigationPanel.expandSidebar": {
+    "defaultMessage": "展開側欄"
   }
 }

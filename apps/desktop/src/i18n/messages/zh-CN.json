@@ -5869,5 +5869,8 @@
   },
   "navigationPanel.collapseSidebar": {
     "defaultMessage": "收起侧栏"
+  },
+  "navigationPanel.expandSidebar": {
+    "defaultMessage": "展开侧栏"
   }
 }

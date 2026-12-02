@@ -3011,6 +3011,9 @@
   "navigationPanel.collapseSidebar": {
     "defaultMessage": "Collapse sidebar"
   },
+  "navigationPanel.expandSidebar": {
+    "defaultMessage": "Expand sidebar"
+  },
   "navigationPanel.loadingChats": {
     "defaultMessage": "Loading chats…"
   },

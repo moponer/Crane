@@ -5833,5 +5833,8 @@
   },
   "navigationPanel.collapseSidebar": {
     "defaultMessage": "Collapse sidebar"
+  },
+  "navigationPanel.expandSidebar": {
+    "defaultMessage": "Expand sidebar"
   }
 }
