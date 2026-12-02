@@ -115,3 +115,20 @@ cargo test -p goose --lib ops_subdirectory_hints  # 7 passed（含 4 个新增�
 `metadata_dirs_win_over_spoofed_body_headings`（伪造标题行不生效）、
 `archived_hint_messages_re_emit_their_dirs`（归档重发）、
 `emitted_hint_dirs_read_back_from_history` 改标注为 legacy 回退路径。
+
+### 安全加固：首发射注入扫描（2026-12-02 追加）
+
+- `subdir_hints_event` 发射前对每个目录的 hint 块文本复用
+  `security::patterns::PatternMatcher::scan_for_patterns`；命中 Critical/High
+  风险模式的整块丢弃，不进入 agent-visible 消息（scanner.rs:382-386 的
+  `is_subdir_hints` 豁免因此有了前置防线）。
+- 丢弃可观测：每个被丢弃的目录在消息 `metadata.operation_logs` 记一条
+  `subdirectory_hints: dropped hints for <dir>: security pattern ... (risk ...)`
+  告警，并输出 `tracing::warn`（`security.event_type = "subdir_hints_scan"`）。
+- 被丢弃的目录不计入 metadata 覆盖集合 → hint 文件后续去掉恶意内容后该目录
+  会重新发射（非永久抑制）。
+- 全部块被丢弃时不产生消息（`subdir_hints_event` 返回 None）。
+- 新增用例：`hints_event_drops_blocks_matching_security_patterns`（注入块丢弃、
+  干净块保留、告警落日志、目录不计覆盖）、`hints_event_all_blocked_yields_no_message`。
+- 验证：`cargo test -p goose --lib subdir` 15 passed、`hints::` 55 passed、
+  `security::` 50 passed；`cargo check -p goose --all-targets` 通过。
