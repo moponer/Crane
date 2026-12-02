@@ -88,7 +88,9 @@ export const defaultSettings: Settings = {
   enableWakelock: false,
   enableNotifications: true,
   spellcheckEnabled: true,
-  keyboardShortcuts: defaultKeyboardShortcuts,
+  // Spread-copy so consumers mutating their shortcuts object cannot pollute
+  // the shared defaults (values are all string|null, a shallow copy suffices).
+  keyboardShortcuts: { ...defaultKeyboardShortcuts },
   externalGoosed: {
     enabled: false,
     url: '',

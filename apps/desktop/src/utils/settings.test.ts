@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   defaultKeyboardShortcuts,
+  defaultSettings,
   getKeyboardShortcuts,
   isValidElectronAccelerator,
   type Settings,
@@ -103,5 +104,15 @@ describe('getKeyboardShortcuts', () => {
     const result = getKeyboardShortcuts(settings);
     expect(result.focusWindow).toBe(defaultKeyboardShortcuts.focusWindow);
     expect(result.quickLauncher).toBe(defaultKeyboardShortcuts.quickLauncher);
+  });
+});
+
+describe('defaultSettings', () => {
+  it('gives each consumer an independent keyboardShortcuts object', () => {
+    // Mutating one consumer's shortcuts must not pollute the shared defaults.
+    defaultSettings.keyboardShortcuts.screenshot = 'Ctrl+Alt+S';
+    expect(defaultSettings.keyboardShortcuts).not.toBe(defaultKeyboardShortcuts);
+    expect(defaultSettings.keyboardShortcuts.screenshot).toBe('Ctrl+Alt+S');
+    expect(defaultKeyboardShortcuts.screenshot).toBe('CommandOrControl+Shift+A');
   });
 });

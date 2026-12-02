@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { ProviderDeviceCodeNotification_unstable } from '@aaif/goose-acp-client';
 
 export function useProviderDeviceCode(providerId: string) {
@@ -17,8 +17,10 @@ export function useProviderDeviceCode(providerId: string) {
     return () => window.removeEventListener('goose:device-code', handler);
   }, [providerId]);
 
+  const clearDeviceCode = useCallback(() => setDeviceCode(null), []);
+
   return {
     deviceCode: deviceCode?.providerId === providerId ? deviceCode : null,
-    clearDeviceCode: () => setDeviceCode(null),
+    clearDeviceCode,
   };
 }
