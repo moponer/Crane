@@ -18,6 +18,7 @@ export interface MainDialogStrings {
   craneFailedToStartTitle: string;
   backendFailedToStart: string;
   backendDetailLabel: string;
+  backendName: string;
   readinessCheckDetailLabel: string;
   startupErrorDetailLabel: string;
   selectWorkflowTitle: string;
@@ -46,6 +47,7 @@ const en: MainDialogStrings = {
   craneFailedToStartTitle: 'Crane Failed to Start',
   backendFailedToStart: 'The backend server failed to start.',
   backendDetailLabel: 'Backend',
+  backendName: 'Crane engine',
   readinessCheckDetailLabel: 'Readiness check',
   startupErrorDetailLabel: 'Startup error',
   selectWorkflowTitle: 'Select a workflow',
@@ -72,6 +74,7 @@ const zhCN: MainDialogStrings = {
   craneFailedToStartTitle: 'Crane 启动失败',
   backendFailedToStart: '后端服务启动失败。',
   backendDetailLabel: '后端',
+  backendName: 'Crane 引擎',
   readinessCheckDetailLabel: '就绪检查',
   startupErrorDetailLabel: '启动错误',
   selectWorkflowTitle: '选择工作流',
@@ -98,6 +101,7 @@ const zhTW: MainDialogStrings = {
   craneFailedToStartTitle: 'Crane 啟動失敗',
   backendFailedToStart: '後端服務啟動失敗。',
   backendDetailLabel: '後端',
+  backendName: 'Crane 引擎',
   readinessCheckDetailLabel: '就緒檢查',
   startupErrorDetailLabel: '啟動錯誤',
   selectWorkflowTitle: '選擇工作流程',

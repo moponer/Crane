@@ -348,7 +348,7 @@ export const startGooseServe = async ({
   const startupDiagnosticsPath = startupTrace?.diagnosticsPath ?? null;
   const secretKey = serverSecret.trim();
   if (!secretKey) {
-    const message = 'GOOSE_SERVER__SECRET_KEY is required for goose serve';
+    const message = 'GOOSE_SERVER__SECRET_KEY is required for the Crane engine';
     startupTrace?.record('configuration_error', { message });
     throw new Error(withStartupDiagnosticsPath(message, startupDiagnosticsPath));
   }
@@ -566,7 +566,7 @@ export const startGooseServe = async ({
     const stderrDetails = errorLog.length ? ` Stderr: ${errorLog.join('\n')}` : '';
     throw new Error(
       withStartupDiagnosticsPath(
-        `goose serve did not become ready on ${statusUrl}.${exitDetails}${stderrDetails}`,
+        `Crane engine did not become ready on ${statusUrl}.${exitDetails}${stderrDetails}`,
         startupDiagnosticsPath
       )
     );
@@ -590,7 +590,7 @@ export const startGooseServe = async ({
       });
       throw new Error(
         withStartupDiagnosticsPath(
-          `goose serve did not emit TLS certificate fingerprint on ${statusUrl}.${exitDetails}${stderrDetails}`,
+          `Crane engine did not emit TLS certificate fingerprint on ${statusUrl}.${exitDetails}${stderrDetails}`,
           startupDiagnosticsPath
         )
       );

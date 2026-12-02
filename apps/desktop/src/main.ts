@@ -1318,7 +1318,7 @@ const createChat = async (
       if (!gooseServeResult.certFingerprint) {
         await gooseServeResult.cleanup();
         throw new Error(
-          'goose serve started with TLS but did not return a certificate fingerprint'
+          'Crane engine started with TLS but did not return a certificate fingerprint'
         );
       }
 
@@ -1328,7 +1328,7 @@ const createChat = async (
         localCertificateTrust.trust.fingerprint !== localCertFingerprint
       ) {
         await gooseServeResult.cleanup();
-        throw new Error('goose serve TLS certificate fingerprint did not match readiness probe');
+        throw new Error('Crane engine TLS certificate fingerprint did not match readiness probe');
       }
       localCertificateTrust.trust.fingerprint = localCertFingerprint;
     } catch (error) {
@@ -1339,7 +1339,7 @@ const createChat = async (
         title: strings.craneFailedToStartTitle,
         message: strings.backendFailedToStart,
         detail: [
-          `${strings.backendDetailLabel}: goose serve`,
+          `${strings.backendDetailLabel}: ${strings.backendName}`,
           `${strings.readinessCheckDetailLabel}: HTTPS GET /status`,
           `${strings.startupErrorDetailLabel}:\n${errorMessage(error)}`,
         ].join('\n\n'),
