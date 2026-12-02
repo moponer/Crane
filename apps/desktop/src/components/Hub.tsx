@@ -225,7 +225,7 @@ export default function Hub({
   };
 
   return (
-    <div className="flex h-full min-h-0 items-center justify-center px-6">
+    <div className="relative flex h-full min-h-0 items-center justify-center px-6">
       <div className="w-full max-w-3xl">
         <div className="hero-enter mb-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-3">
           <CraneAnimated size={96} className="hero-mark dark:invert" />
