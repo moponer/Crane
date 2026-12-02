@@ -3,7 +3,7 @@ import { applyThemeTokens, buildMcpHostStyles, themes } from '../theme/theme-tok
 import type { ThemeId, ThemeVariant } from '../theme/theme-tokens';
 import type { McpUiHostStyles } from '@modelcontextprotocol/ext-apps/app-bridge';
 
-type ThemePreference = 'light' | 'dark' | 'aura' | 'system';
+type ThemePreference = 'light' | 'dark' | 'system';
 type ResolvedTheme = ThemeVariant;
 
 interface ThemeContextValue {
@@ -21,7 +21,7 @@ function getSystemTheme(): ResolvedTheme {
 }
 
 // Resolve a user preference to a concrete theme id. 'system' picks the light or
-// dark built-in from the OS; named themes (light/dark/aura) map to themselves.
+// dark built-in from the OS; named themes (light/dark) map to themselves.
 function resolveThemeId(preference: ThemePreference): ThemeId {
   if (preference === 'system') {
     return getSystemTheme();
@@ -55,7 +55,11 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
           window.electron.getSetting('theme'),
         ]);
 
-        const preference: ThemePreference = useSystemTheme ? 'system' : savedTheme;
+        const preference: ThemePreference = useSystemTheme
+          ? 'system'
+          : savedTheme === 'light'
+            ? 'light'
+            : 'dark';
 
         setUserThemePreferenceState(preference);
         setResolvedThemeId(resolveThemeId(preference));

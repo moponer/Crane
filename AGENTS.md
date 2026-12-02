@@ -54,7 +54,7 @@ pnpm --dir apps/desktop run engine:check
 
 ## 5. 前端约定
 
-- **主题令牌唯一来源**：`apps/desktop/src/theme/theme-tokens.ts`（light / dark / aura 三套）。
+- **主题令牌唯一来源**：`apps/desktop/src/theme/theme-tokens.ts`（light / dark 两套）。
   不要在组件里写死色值；语义 token 已经注册在 `styles/main.css` 的 `@theme inline` 里，
   直接用 `bg-background-info`、`text-text-primary` 这类工具类。
 - **字体**：正文 Inter（`src/assets/fonts/InterVariable.ttf`），代码 IBM Plex Mono；

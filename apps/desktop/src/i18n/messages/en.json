@@ -5573,9 +5573,6 @@
   "telemetrySettings.updateError": {
     "defaultMessage": "Failed to update telemetry settings."
   },
-  "themeSelector.aura": {
-    "defaultMessage": "Aura"
-  },
   "themeSelector.dark": {
     "defaultMessage": "Dark"
   },

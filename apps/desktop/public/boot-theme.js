@@ -8,9 +8,11 @@
       const useSystemTheme = localStorage.getItem('use_system_theme') === 'true';
       const savedTheme = localStorage.getItem('theme');
       if (useSystemTheme) return systemPrefersDark ? 'dark' : 'light';
-      if (savedTheme === 'aura' || savedTheme === 'dark' || savedTheme === 'light') {
+      if (savedTheme === 'dark' || savedTheme === 'light') {
         return savedTheme;
       }
+      // Legacy "aura" (purple theme removed) falls back to dark.
+      if (savedTheme === 'aura') return 'dark';
       return systemPrefersDark ? 'dark' : 'light';
     } catch {
       return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';

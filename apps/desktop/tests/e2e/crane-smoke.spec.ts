@@ -201,7 +201,7 @@ test('Permission default clears an override and restores config', async ({ goose
   }
 });
 
-test('Theme tokens render in dark and aura', async ({ goosePage }) => {
+test('Theme tokens render in dark', async ({ goosePage }) => {
   const page = goosePage;
   await page.waitForFunction(() => document.getElementById('root')?.children.length, {
     timeout: 45000,
@@ -225,7 +225,7 @@ test('Theme tokens render in dark and aura', async ({ goosePage }) => {
 
   try {
     await openAppSettings();
-    for (const theme of ['dark', 'aura']) {
+    for (const theme of ['dark']) {
       await page.click(`[data-testid="${theme}-mode-button"]`);
       await page.waitForTimeout(600);
       await page.evaluate(() => {

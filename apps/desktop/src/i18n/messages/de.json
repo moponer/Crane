@@ -5069,9 +5069,6 @@
   "telemetrySettings.updateError": {
     "defaultMessage": "Telemetrie-Einstellungen konnten nicht aktualisiert werden."
   },
-  "themeSelector.aura": {
-    "defaultMessage": "Aura"
-  },
   "themeSelector.dark": {
     "defaultMessage": "Dunkel"
   },
