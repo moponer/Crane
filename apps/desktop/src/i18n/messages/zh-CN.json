@@ -4277,9 +4277,6 @@
     "id": "sessionActionsHeader.skillsLabel",
     "defaultMessage": "技能"
   },
-  "sessionActionsHeader.toggleSidebar": {
-    "defaultMessage": "切换侧边栏"
-  },
   "sessionActionsHeader.tokenUsageTitle": {
     "id": "sessionActionsHeader.tokenUsageTitle",
     "defaultMessage": "Token 用量"
@@ -5851,5 +5848,23 @@
   },
   "slashCommandDescription.status": {
     "defaultMessage": "查看会话状态：会话 ID、模型、提供商、模式和 token 用量"
+  },
+  "previewPanel.collapse": {
+    "defaultMessage": "收起预览"
+  },
+  "previewPanel.empty": {
+    "defaultMessage": "从对话中打开文件后，会在这里预览。"
+  },
+  "previewPanel.expand": {
+    "defaultMessage": "展开预览"
+  },
+  "previewPanel.preview": {
+    "defaultMessage": "预览"
+  },
+  "previewPanel.refresh": {
+    "defaultMessage": "刷新"
+  },
+  "sessionActionsHeader.togglePreview": {
+    "defaultMessage": "切换预览侧栏"
   }
 }

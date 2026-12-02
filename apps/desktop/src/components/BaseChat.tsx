@@ -34,6 +34,7 @@ import { useAutoSubmit } from '../hooks/useAutoSubmit';
 import SessionActionsHeader from './SessionActionsHeader';
 import PreviewPanel from './PreviewPanel';
 import { PreviewBaseContext } from '../contexts/PreviewBaseContext';
+import { PreviewPanelProvider } from '../contexts/PreviewPanelContext';
 import { isAcpRecovering, subscribeToAcpRecovery } from '../acp/acpConnection';
 import type { LiveVoiceAvailabilityResponse_unstable } from '@aaif/goose-acp-client';
 import { acpGetLiveVoiceAvailability } from '../acp/liveVoice';
@@ -463,6 +464,7 @@ export default function BaseChat({
   return (
     <div className="h-full flex flex-col min-h-0">
       <MainPanelLayout backgroundColor={'bg-background-primary'} removeTopPadding={true}>
+        <PreviewPanelProvider>
         <div className="flex flex-1 min-h-0 flex-row">
           <PreviewBaseContext.Provider value={session?.working_dir}>
           <div className="flex flex-1 min-w-0 min-h-0 flex-col">
@@ -615,6 +617,7 @@ export default function BaseChat({
           </PreviewBaseContext.Provider>
           <PreviewPanel />
         </div>
+        </PreviewPanelProvider>
       </MainPanelLayout>
     </div>
   );

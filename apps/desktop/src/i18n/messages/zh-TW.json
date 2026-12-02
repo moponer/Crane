@@ -4277,9 +4277,6 @@
     "id": "sessionActionsHeader.skillsLabel",
     "defaultMessage": "技能"
   },
-  "sessionActionsHeader.toggleSidebar": {
-    "defaultMessage": "切換側邊欄"
-  },
   "sessionActionsHeader.tokenUsageTitle": {
     "id": "sessionActionsHeader.tokenUsageTitle",
     "defaultMessage": "Token 用量"
@@ -5851,5 +5848,23 @@
   },
   "slashCommandDescription.status": {
     "defaultMessage": "查看會話狀態：會話 ID、模型、供應商、模式和 token 用量"
+  },
+  "previewPanel.collapse": {
+    "defaultMessage": "收合預覽"
+  },
+  "previewPanel.empty": {
+    "defaultMessage": "從對話中開啟檔案後，會在這裡預覽。"
+  },
+  "previewPanel.expand": {
+    "defaultMessage": "展開預覽"
+  },
+  "previewPanel.preview": {
+    "defaultMessage": "預覽"
+  },
+  "previewPanel.refresh": {
+    "defaultMessage": "重新整理"
+  },
+  "sessionActionsHeader.togglePreview": {
+    "defaultMessage": "切換預覽側欄"
   }
 }

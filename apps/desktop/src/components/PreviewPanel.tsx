@@ -1,11 +1,29 @@
-import { useEffect, useRef, useState } from 'react';
-import { ExternalLink, X } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  FolderOpen,
+  Maximize2,
+  Minimize2,
+  PanelRightClose,
+  RefreshCw,
+  X,
+} from 'lucide-react';
 import * as pdfjsLib from 'pdfjs-dist';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import MarkdownContent from './MarkdownContent';
+import { FileTypeIcon } from './ui/file-change';
 import { defineMessages, useIntl } from '../i18n';
+import { cn } from '../utils';
+import { usePreviewPanel } from '../contexts/PreviewPanelContext';
 
 const i18n = defineMessages({
+  preview: {
+    id: 'previewPanel.preview',
+    defaultMessage: 'Preview',
+  },
+  empty: {
+    id: 'previewPanel.empty',
+    defaultMessage: 'Open a file from chat to preview it here.',
+  },
   loading: {
     id: 'previewPanel.loading',
     defaultMessage: 'Loading…',
@@ -17,6 +35,18 @@ const i18n = defineMessages({
   openInSystem: {
     id: 'previewPanel.openInSystem',
     defaultMessage: 'Open in system',
+  },
+  refresh: {
+    id: 'previewPanel.refresh',
+    defaultMessage: 'Refresh',
+  },
+  expand: {
+    id: 'previewPanel.expand',
+    defaultMessage: 'Expand preview',
+  },
+  collapse: {
+    id: 'previewPanel.collapse',
+    defaultMessage: 'Collapse preview',
   },
   closePreview: {
     id: 'previewPanel.closePreview',
@@ -37,34 +67,54 @@ interface PreviewData {
 
 const PREVIEW_EVENT = 'crane:preview-file';
 
+function baseName(filePath: string): string {
+  return filePath.split(/[\\/]/).pop() || filePath;
+}
+
+function languageLabel(data: PreviewData): string {
+  if (data.kind === 'markdown') return 'Markdown';
+  if (data.kind === 'image') return 'Image';
+  if (data.kind === 'pdf') return 'PDF';
+  const language = data.language?.trim();
+  return language ? language.toUpperCase() : '';
+}
+
 export default function PreviewPanel() {
   const intl = useIntl();
-  const [open, setOpen] = useState(false);
+  const { isOpen, setOpen } = usePreviewPanel();
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState<PreviewData | null>(null);
+  const [isWide, setIsWide] = useState(false);
+  const lastRequest = useRef<{ path: string; base?: string } | null>(null);
   const pdfHostRef = useRef<HTMLDivElement>(null);
+
+  const loadPreview = useCallback(
+    async (path: string, base?: string) => {
+      lastRequest.current = { path, base };
+      setOpen(true);
+      setLoading(true);
+      setData(null);
+      try {
+        const result = await window.electron.preview.read(path, base);
+        setData(result);
+      } catch (error) {
+        setData({ kind: 'error', path, message: String(error) });
+      } finally {
+        setLoading(false);
+      }
+    },
+    [setOpen]
+  );
 
   useEffect(() => {
     const handler = (event: Event) => {
       const detail = (event as CustomEvent<{ path?: string; base?: string }>).detail;
       if (!detail?.path) return;
-      setOpen(true);
-      setLoading(true);
-      setData(null);
-      window.electron.preview
-        .read(detail.path, detail.base)
-        .then((result) => {
-          setData(result);
-          setLoading(false);
-        })
-        .catch((error) => {
-          setData({ kind: 'error', path: detail.path ?? '', message: String(error) });
-          setLoading(false);
-        });
+      void loadPreview(detail.path, detail.base);
     };
     window.addEventListener(PREVIEW_EVENT, handler);
     return () => window.removeEventListener(PREVIEW_EVENT, handler);
-  }, []);
+  }, [loadPreview]);
 
   useEffect(() => {
     if (!data || data.kind !== 'pdf' || !data.dataUrl || !pdfHostRef.current) return undefined;
@@ -93,11 +143,17 @@ export default function PreviewPanel() {
     };
   }, [data]);
 
-  if (!open) return null;
+  if (!isOpen) return null;
 
   const renderBody = () => {
     if (loading) return <p className="text-xs text-text-secondary">{intl.formatMessage(i18n.loading)}</p>;
-    if (!data) return null;
+    if (!data) {
+      return (
+        <div className="grid h-full place-items-center px-6 text-center text-xs text-text-secondary">
+          {intl.formatMessage(i18n.empty)}
+        </div>
+      );
+    }
     if (data.kind === 'error' || data.kind === 'unsupported' || data.kind === 'too-large') {
       return (
         <p className="text-xs text-text-secondary">
@@ -116,36 +172,90 @@ export default function PreviewPanel() {
     }
     if (data.kind === 'code' && data.text !== undefined) {
       const language = (data.language || 'text').replace(/[^a-z0-9]/gi, '') || 'text';
-      return <MarkdownContent content={'```' + language + '\\n' + data.text + '\\n```'} />;
+      return <MarkdownContent content={'```' + language + '\n' + data.text + '\n```'} />;
     }
     return null;
   };
 
   return (
-    <aside className="relative z-30 flex h-full w-[44%] min-w-[320px] max-w-[760px] shrink-0 flex-col overflow-hidden border-l border-border-primary bg-background-primary">
-      <header className="flex shrink-0 items-center gap-2 border-b border-border-primary px-4 py-2">
-        <span className="min-w-0 flex-1 truncate font-mono text-xs text-text-secondary" title={data?.path}>
-          {data?.path ?? ''}
-        </span>
+    <aside
+      className={cn(
+        'relative z-30 flex h-full min-w-[320px] shrink-0 flex-col overflow-hidden border-l border-border-primary bg-background-primary',
+        isWide ? 'w-[60%] max-w-[960px]' : 'w-[44%] max-w-[760px]'
+      )}
+    >
+      <header className="flex shrink-0 items-center gap-1 border-b border-border-primary px-2 py-1.5">
+        <div className="flex min-w-0 flex-1 items-center gap-1.5 rounded-md bg-background-secondary px-2 py-1">
+          {data ? (
+            <FileTypeIcon path={data.path} />
+          ) : (
+            <span className="grid size-[18px] shrink-0 place-items-center rounded-[4px] bg-background-tertiary font-mono text-[9px] font-bold text-text-secondary">
+              PV
+            </span>
+          )}
+          <span className="min-w-0 flex-1 truncate text-xs text-text-primary">
+            {data ? baseName(data.path) : intl.formatMessage(i18n.preview)}
+          </span>
+          <button
+            type="button"
+            aria-label={intl.formatMessage(i18n.closePreview)}
+            title={intl.formatMessage(i18n.closePreview)}
+            className="grid size-5 shrink-0 place-items-center rounded text-text-tertiary hover:bg-background-tertiary hover:text-text-primary"
+            onClick={() => setOpen(false)}
+          >
+            <X className="size-3.5" />
+          </button>
+        </div>
         <button
           type="button"
-          aria-label={intl.formatMessage(i18n.openInSystem)}
-          title={intl.formatMessage(i18n.openInSystem)}
-          className="grid size-7 place-items-center rounded-md text-text-secondary hover:bg-background-secondary hover:text-text-primary"
-          onClick={() => data && window.electron.preview.open(data.path)}
+          aria-label={intl.formatMessage(isWide ? i18n.collapse : i18n.expand)}
+          title={intl.formatMessage(isWide ? i18n.collapse : i18n.expand)}
+          className="grid size-7 shrink-0 place-items-center rounded-md text-text-secondary hover:bg-background-secondary hover:text-text-primary"
+          onClick={() => setIsWide((wide) => !wide)}
         >
-          <ExternalLink className="size-4" />
+          {isWide ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
         </button>
         <button
           type="button"
           aria-label={intl.formatMessage(i18n.closePreview)}
           title={intl.formatMessage(i18n.closePreview)}
-          className="grid size-7 place-items-center rounded-md text-text-secondary hover:bg-background-secondary hover:text-text-primary"
+          className="grid size-7 shrink-0 place-items-center rounded-md text-text-secondary hover:bg-background-secondary hover:text-text-primary"
           onClick={() => setOpen(false)}
         >
-          <X className="size-4" />
+          <PanelRightClose className="size-4" />
         </button>
       </header>
+
+      <div className="flex shrink-0 items-center gap-2 border-b border-border-primary px-3 py-1 text-[11px] text-text-secondary">
+        <span className="min-w-0 flex-1 truncate font-mono" title={data?.path}>
+          {data?.path ?? ''}
+        </span>
+        {data ? <span className="shrink-0">{languageLabel(data)}</span> : null}
+        <button
+          type="button"
+          aria-label={intl.formatMessage(i18n.refresh)}
+          title={intl.formatMessage(i18n.refresh)}
+          className="grid size-6 shrink-0 place-items-center rounded text-text-secondary hover:bg-background-secondary hover:text-text-primary disabled:opacity-40"
+          disabled={!lastRequest.current}
+          onClick={() => {
+            const request = lastRequest.current;
+            if (request) void loadPreview(request.path, request.base);
+          }}
+        >
+          <RefreshCw className="size-3.5" />
+        </button>
+        <button
+          type="button"
+          aria-label={intl.formatMessage(i18n.openInSystem)}
+          title={intl.formatMessage(i18n.openInSystem)}
+          className="grid size-6 shrink-0 place-items-center rounded text-text-secondary hover:bg-background-secondary hover:text-text-primary disabled:opacity-40"
+          disabled={!data}
+          onClick={() => data && window.electron.preview.open(data.path)}
+        >
+          <FolderOpen className="size-3.5" />
+        </button>
+      </div>
+
       <div className="min-h-0 flex-1 overflow-auto p-4">{renderBody()}</div>
     </aside>
   );

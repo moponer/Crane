@@ -9,7 +9,7 @@ import {
   FileJson,
   LoaderCircle,
   MoreHorizontal,
-  PanelLeft,
+  PanelRight,
   Puzzle,
   Server,
   Sparkles,
@@ -23,7 +23,7 @@ import { getSessionDisplayName } from '../sessions';
 import { getConfiguredExtensions, setConfigExtensionEnabled, type ConfiguredExtensionEntry } from '../acp/extensions';
 import { listSkillSources } from '../acp/sources';
 import SessionModeMenu from './sessions/SessionModeMenu';
-import { useNavigationContextSafe } from './Layout/NavigationContext';
+import { usePreviewPanel } from '../contexts/PreviewPanelContext';
 import type { Session } from '../types/session';
 import type { TokenState } from '../types/chat';
 import type { Message } from '../types/message';
@@ -252,9 +252,9 @@ const i18n = defineMessages({
     id: 'sessionActionsHeader.contextLoading',
     defaultMessage: 'Loading…',
   },
-  toggleSidebar: {
-    id: 'sessionActionsHeader.toggleSidebar',
-    defaultMessage: 'Toggle sidebar',
+  togglePreview: {
+    id: 'sessionActionsHeader.togglePreview',
+    defaultMessage: 'Toggle preview panel',
   },
   copiedText: {
     id: 'sessionActionsHeader.copiedText',
@@ -548,7 +548,7 @@ export default function SessionActionsHeader({
   messages,
 }: SessionActionsHeaderProps) {
   const intl = useIntl();
-  const navigation = useNavigationContextSafe();
+  const previewPanel = usePreviewPanel();
   const [isRenameOpen, setIsRenameOpen] = useState(false);
   const [renameValue, setRenameValue] = useState('');
   const [isRenaming, setIsRenaming] = useState(false);
@@ -1132,18 +1132,16 @@ export default function SessionActionsHeader({
               )}
             </DropdownMenuContent>
           </DropdownMenu>
-          {navigation ? (
-            <button
-              type="button"
-              className="no-drag grid size-7 shrink-0 place-items-center rounded-md text-text-secondary transition-colors hover:bg-background-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring-info"
-              title={intl.formatMessage(i18n.toggleSidebar)}
-              aria-label={intl.formatMessage(i18n.toggleSidebar)}
-              aria-pressed={navigation.isNavExpanded}
-              onClick={() => navigation.setIsNavExpanded(!navigation.isNavExpanded)}
-            >
-              <PanelLeft className="size-3.5" />
-            </button>
-          ) : null}
+          <button
+            type="button"
+            className="no-drag grid size-7 shrink-0 place-items-center rounded-md text-text-secondary transition-colors hover:bg-background-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring-info"
+            title={intl.formatMessage(i18n.togglePreview)}
+            aria-label={intl.formatMessage(i18n.togglePreview)}
+            aria-pressed={previewPanel.isOpen}
+            onClick={previewPanel.toggle}
+          >
+            <PanelRight className="size-3.5" />
+          </button>
         </div>
       </div>
 

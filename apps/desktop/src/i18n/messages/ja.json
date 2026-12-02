@@ -5429,9 +5429,6 @@
   "sessionActionsHeader.pluginsLabel": {
     "defaultMessage": "プラグイン"
   },
-  "sessionActionsHeader.toggleSidebar": {
-    "defaultMessage": "サイドバーを切り替え"
-  },
   "systemNotification.autoCompacting": {
     "defaultMessage": "自動圧縮のしきい値 {threshold}k トークンを超えました。自動圧縮を実行しています…"
   },
@@ -5815,5 +5812,23 @@
   },
   "slashCommandDescription.status": {
     "defaultMessage": "Show session status: session ID, model, provider, mode, and token usage"
+  },
+  "previewPanel.collapse": {
+    "defaultMessage": "Collapse preview"
+  },
+  "previewPanel.empty": {
+    "defaultMessage": "Open a file from chat to preview it here."
+  },
+  "previewPanel.expand": {
+    "defaultMessage": "Expand preview"
+  },
+  "previewPanel.preview": {
+    "defaultMessage": "Preview"
+  },
+  "previewPanel.refresh": {
+    "defaultMessage": "Refresh"
+  },
+  "sessionActionsHeader.togglePreview": {
+    "defaultMessage": "Toggle preview panel"
   }
 }
