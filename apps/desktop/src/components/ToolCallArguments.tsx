@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Expand from './ui/Expand';
+import MarkdownContent from './MarkdownContent';
 
 export type ToolCallArgumentValue =
   | string
@@ -19,6 +20,25 @@ function formatValue(value: ToolCallArgumentValue): string {
   return String(value);
 }
 
+function valueTone(value: ToolCallArgumentValue): string {
+  if (typeof value === 'number') return 'text-text-info';
+  if (typeof value === 'boolean') return 'text-text-warning';
+  if (value === null) return 'text-text-tertiary';
+  return 'text-text-primary';
+}
+
+function languageForArgument(key: string, value: ToolCallArgumentValue): string {
+  if (value !== null && typeof value === 'object') return 'json';
+  if (typeof value !== 'string') return 'text';
+  const lower = key.toLowerCase();
+  if (/(^|_)(command|cmd|script|shell)(_|$)/.test(lower)) return 'bash';
+  if (/json/.test(lower)) return 'json';
+  if (/(^|_)(content|body|text|payload)(_|$)/.test(lower)) return 'text';
+  if (/(^|_)(code|source)(_|$)/.test(lower)) return 'javascript';
+  if (/(^|_)(path|file|filename|dir|directory)(_|$)/.test(lower)) return 'text';
+  return 'text';
+}
+
 export function ToolCallArguments({ args }: ToolCallArgumentsProps) {
   const [expandedKeys, setExpandedKeys] = useState<Record<string, boolean>>({});
 
@@ -30,25 +50,50 @@ export function ToolCallArguments({ args }: ToolCallArgumentsProps) {
     const text = formatValue(value).trim();
     const needsExpansion = text.length > 60 || text.includes('\n');
     const isExpanded = expandedKeys[key];
+    const language = languageForArgument(key, value);
+    const showCode = isExpanded && (language !== 'text' || text.includes('\n'));
 
     return (
-      <div className="font-sans text-sm mb-2">
-        <div className={`flex flex-row items-stretch ${!isExpanded && needsExpansion ? 'truncate min-w-0' : ''}`}>
+      <div className="mb-2 font-sans text-sm">
+        <div
+          className={`flex flex-row items-stretch ${
+            !isExpanded && needsExpansion ? 'min-w-0 truncate' : ''
+          }`}
+        >
           <button
             onClick={() => needsExpansion && toggleKey(key)}
-            className={`flex text-left text-text-secondary min-w-[140px] ${needsExpansion ? 'cursor-pointer' : 'cursor-default'}`}
+            className={`flex min-w-[140px] text-left text-text-secondary ${
+              needsExpansion ? 'cursor-pointer' : 'cursor-default'
+            }`}
           >
-            <span>{key}</span>
+            <span className="font-medium text-text-info/80">{key}</span>
           </button>
-          <div className={`w-full flex items-stretch ${!isExpanded && needsExpansion ? 'truncate min-w-0' : ''}`}>
+          <div
+            className={`flex w-full items-stretch ${
+              !isExpanded && needsExpansion ? 'min-w-0 truncate' : ''
+            }`}
+          >
             {isExpanded ? (
-              <pre className="font-mono text-xs text-text-secondary whitespace-pre-wrap max-w-full overflow-x-auto">
-                {text}
-              </pre>
+              showCode ? (
+                <div className="min-w-0 flex-1 overflow-hidden rounded-md">
+                  <MarkdownContent
+                    content={'```' + language + '\n' + text + '\n```'}
+                    className="max-w-full overflow-x-auto"
+                  />
+                </div>
+              ) : (
+                <pre
+                  className={`max-w-full overflow-x-auto whitespace-pre-wrap font-mono text-xs ${valueTone(value)}`}
+                >
+                  {text}
+                </pre>
+              )
             ) : (
               <button
                 onClick={() => needsExpansion && toggleKey(key)}
-                className={`text-left text-text-secondary font-mono text-xs ${needsExpansion ? 'truncate min-w-0 cursor-pointer' : 'cursor-default'}`}
+                className={`text-left font-mono text-xs ${valueTone(value)} ${
+                  needsExpansion ? 'min-w-0 cursor-pointer truncate' : 'cursor-default'
+                }`}
               >
                 {text.split('\n')[0]}
               </button>
@@ -56,7 +101,7 @@ export function ToolCallArguments({ args }: ToolCallArgumentsProps) {
             {needsExpansion && (
               <button
                 onClick={() => toggleKey(key)}
-                className="flex flex-row items-stretch grow text-text-secondary pr-2"
+                className="flex grow flex-row items-stretch pr-2 text-text-secondary"
               >
                 <div className="min-w-2 grow" />
                 <Expand size={5} isExpanded={isExpanded} />

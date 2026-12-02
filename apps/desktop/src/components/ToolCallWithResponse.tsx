@@ -1023,6 +1023,20 @@ function LiveOutputView({ output }: { output: string }) {
   );
 }
 
+function looksLikeMarkdown(text: string): boolean {
+  const sample = text.slice(0, 4000);
+  if (/^@@ .*@@/m.test(sample)) return false;
+  const signals = [
+    /^#{1,6}\s+\S/m,
+    /^\s*[-*]\s+\S/m,
+    /^\s*\d+[.)]\s+\S/m,
+    /```/,
+    /`[^`\n]+`/,
+    /\*\*[^*\n]+\*\*/,
+  ].filter((pattern) => pattern.test(sample)).length;
+  return signals >= 2;
+}
+
 function ToolResultContent({
   toolCall,
   result,
@@ -1051,7 +1065,9 @@ function ToolResultContent({
   return (
     <div className="text-text-primary">
       {hasText(result) &&
-        (isShell ? (
+        (looksLikeMarkdown(result.text) ? (
+          <MarkdownContent content={result.text} />
+        ) : isShell ? (
           <CommandOutput text={result.text} />
         ) : isGrep ? (
           <GrepOutput text={result.text} />
