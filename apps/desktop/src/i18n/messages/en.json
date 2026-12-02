@@ -3008,6 +3008,9 @@
   "navigationPanel.chats": {
     "defaultMessage": "Chats"
   },
+  "navigationPanel.collapseSidebar": {
+    "defaultMessage": "Collapse sidebar"
+  },
   "navigationPanel.loadingChats": {
     "defaultMessage": "Loading chats…"
   },

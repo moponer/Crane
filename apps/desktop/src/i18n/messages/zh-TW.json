@@ -5866,5 +5866,8 @@
   },
   "sessionActionsHeader.togglePreview": {
     "defaultMessage": "切換預覽側欄"
+  },
+  "navigationPanel.collapseSidebar": {
+    "defaultMessage": "收合側欄"
   }
 }

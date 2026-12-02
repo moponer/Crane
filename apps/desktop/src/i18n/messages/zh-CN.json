@@ -5866,5 +5866,8 @@
   },
   "sessionActionsHeader.togglePreview": {
     "defaultMessage": "切换预览侧栏"
+  },
+  "navigationPanel.collapseSidebar": {
+    "defaultMessage": "收起侧栏"
   }
 }

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import { AudioLines, ChevronDown, ChevronRight } from 'lucide-react';
+import { AudioLines, ChevronDown, ChevronRight, PanelLeftClose } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useNavigationContext } from './NavigationContext';
 import { useConfig } from '../ConfigContext';
@@ -84,6 +84,10 @@ const i18n = defineMessages({
   returnToActiveLiveVoice: {
     id: 'liveVoice.returnToActive',
     defaultMessage: 'Return to active Live voice',
+  },
+  collapseSidebar: {
+    id: 'navigationPanel.collapseSidebar',
+    defaultMessage: 'Collapse sidebar',
   },
 });
 
@@ -308,7 +312,7 @@ export const Navigation: React.FC<{
   activeLiveVoiceSessionId: string | null;
 }> = ({ activeLiveVoiceSessionId }) => {
   const intl = useIntl();
-  const { isNavExpanded } = useNavigationContext();
+  const { isNavExpanded, setIsNavExpanded } = useNavigationContext();
   const location = useLocation();
   const { extensionsList } = useConfig();
 
@@ -392,6 +396,8 @@ export const Navigation: React.FC<{
 
   if (!isNavExpanded) return null;
 
+  const appVersion = window.electron?.getVersion?.()?.replace(/^v/, '') ?? '';
+
   return (
     <motion.div
       ref={navFocusRef}
@@ -402,7 +408,20 @@ export const Navigation: React.FC<{
       transition={{ duration: 0.15 }}
       className="bg-background-secondary outline-none flex flex-col h-full"
     >
-      <div className="h-[44px] flex-shrink-0" />
+      <div className="flex h-[44px] flex-shrink-0 items-center justify-between px-4">
+        <span className="text-[11px] font-medium text-text-tertiary">
+          {appVersion ? `v${appVersion}` : ''}
+        </span>
+        <button
+          type="button"
+          onClick={() => setIsNavExpanded(false)}
+          title={intl.formatMessage(i18n.collapseSidebar)}
+          aria-label={intl.formatMessage(i18n.collapseSidebar)}
+          className="grid size-7 place-items-center rounded-md text-text-tertiary transition-colors hover:bg-background-tertiary hover:text-text-primary"
+        >
+          <PanelLeftClose className="size-4" />
+        </button>
+      </div>
 
       <div className="px-2 flex flex-col gap-0.5">
         {visibleItems.map((item) => (

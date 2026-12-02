@@ -5830,5 +5830,8 @@
   },
   "sessionActionsHeader.togglePreview": {
     "defaultMessage": "Toggle preview panel"
+  },
+  "navigationPanel.collapseSidebar": {
+    "defaultMessage": "Collapse sidebar"
   }
 }
