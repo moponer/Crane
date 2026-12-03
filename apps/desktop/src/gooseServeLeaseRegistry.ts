@@ -113,6 +113,27 @@ export class GooseServeLeaseRegistry {
     return lease.secretKey;
   }
 
+  /**
+   * Returns the loopback ACP URL of the first live lease.
+   *
+   * The Remote Host has no window of its own; in P0 it attaches to the first
+   * running `crane-engine serve` instance. Multi-engine routing is a later
+   * concern.
+   */
+  getAnyAcpUrl(): string | null {
+    for (const lease of this.uniqueLeases()) {
+      if (!lease.exited && !lease.cleanedUp) return lease.acpUrl;
+    }
+    return null;
+  }
+
+  /** Live engine URLs, used for account-wide provider sync. */
+  liveAcpUrls(): string[] {
+    return this.uniqueLeases()
+      .filter((lease) => !lease.exited && !lease.cleanedUp)
+      .map((lease) => lease.acpUrl);
+  }
+
   attachWindow(windowId: number, lease: GooseServeLease) {
     lease.windowIds.add(windowId);
     this.leasesByWindowId.set(windowId, lease);

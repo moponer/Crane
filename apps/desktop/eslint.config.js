@@ -35,6 +35,9 @@ const noWindowLocationHref = {
 };
 
 module.exports = [
+  // Vendored, verbatim upstream sources: linted by their upstream project,
+  // not by Crane's renderer-oriented rules.
+  { ignores: ['src/remote-host/vendor/**'] },
   js.configs.recommended,
   {
     ignores: ['src/api/**'],

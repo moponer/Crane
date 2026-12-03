@@ -1,0 +1,555 @@
+import { app, safeStorage } from 'electron';
+
+import { parseWalletBalance, parseWalletCurrency, signInOrSignUp } from './remote-host/accountAuth';
+import type { RemoteHostConfig } from './remote-host/config';
+import { normalizeBaseUrl } from './remote-host/config';
+import { RemoteHostService, type RemoteHostStatus } from './remote-host/hostService';
+import { correlationRef, createConsoleLogger, type RemoteHostLogger } from './remote-host/logger';
+import { RemoteServerApi, ServerApiError } from './remote-host/serverApi';
+import { EncryptedFileSecretStore, type SecretCipher } from './remote-host/secrets';
+import type { RemoteHostSettings } from './utils/settings';
+
+export interface RemoteHostConfigurePatch {
+  enabled?: boolean;
+  baseUrl?: string;
+  deviceName?: string;
+  workspaceRoots?: string[];
+}
+
+export interface RemoteHostLoginInput {
+  baseUrl: string;
+  email: string;
+  password: string;
+  deviceName: string;
+  workspaceRoots: string[];
+}
+
+export interface AccountStatus {
+  isLoggedIn: boolean;
+  nickname?: string;
+  email?: string;
+  /** Yuan balance, or null when the cloud does not expose a wallet yet. */
+  balance?: number | null;
+  /** ISO 4217 code reported by the wallet. */
+  currency?: string;
+}
+
+export interface AccountLoginInput {
+  email: string;
+  password: string;
+}
+
+export interface RemoteHostRuntimeOptions {
+  version: string;
+  getSettings: () => { remoteHost: RemoteHostSettings };
+  updateSettings: (patch: Partial<RemoteHostSettings>) => void;
+  /** Loopback ACP URL of the running crane-engine, if any. */
+  getAcpUrl: () => string | null;
+  /** Fallback folders when the user has not chosen any (recent project/cwd). */
+  defaultWorkspaceRoots?: () => string[];
+  /** Default desktop name when settings do not specify one (OS hostname). */
+  defaultDeviceName?: () => string;
+  log?: RemoteHostLogger;
+}
+
+const safeStorageCipher: SecretCipher = {
+  available: () => safeStorage.isEncryptionAvailable(),
+  encrypt: (plaintext) => safeStorage.encryptString(plaintext),
+  decrypt: (payload) => safeStorage.decryptString(payload),
+};
+
+/**
+ * Owns the Remote Host lifecycle inside the Electron main process.
+ *
+ * Nothing here is exposed as a data-plane API to the renderer: the renderer only
+ * gets status, a minimal configuration patch and revoke.
+ */
+export class RemoteHostRuntime {
+  private service: RemoteHostService | undefined;
+  private starting: Promise<RemoteHostService | undefined> | undefined;
+  private readonly log: RemoteHostLogger;
+  private readonly listeners = new Set<(status: RemoteHostStatus) => void>();
+  private lastStatus: RemoteHostStatus = {
+    enabled: false,
+    state: 'disabled',
+    backend: 'crane',
+    peers: [],
+    updatedAt: Date.now(),
+  };
+  private unsubscribe: (() => void) | undefined;
+  /** Account credentials entered in the UI; memory only, never persisted. */
+  private bootstrap: { email: string; password: string; token?: string; name?: string } | undefined;
+  private store: EncryptedFileSecretStore | undefined;
+  private accountApi: RemoteServerApi | undefined;
+  private readonly accountListeners = new Set<(status: AccountStatus) => void>();
+
+  constructor(private readonly options: RemoteHostRuntimeOptions) {
+    this.log = options.log ?? createConsoleLogger();
+  }
+
+  getStatus(): RemoteHostStatus {
+    return this.service?.getStatus() ?? { ...this.lastStatus, peers: [...this.lastStatus.peers] };
+  }
+
+  async accountOverview(): Promise<{
+    signedIn: boolean;
+    email?: string;
+    models?: unknown;
+    usage?: unknown;
+    error?: string;
+  }> {
+    if (this.service === undefined) return { signedIn: false };
+    return this.service.accountOverview();
+  }
+
+  /**
+   * Material for the engine-side account provider. The token never leaves the
+   * main process; only the engine's secret store receives it.
+   */
+  async accountProviderConfig(): Promise<{
+    baseUrl: string;
+    token: string;
+    defaultModelId: string | null;
+    models: string[];
+  } | null> {
+    const session = (await this.getStore().load()).accountSession;
+    if (session === undefined) return null;
+    const api = this.getAccountApi();
+    let catalog: unknown;
+    try {
+      catalog = await api.accountModels(session.token);
+    } catch {
+      return null;
+    }
+    const record =
+      typeof catalog === 'object' && catalog !== null
+        ? (catalog as { defaultModelId?: unknown; items?: unknown })
+        : {};
+    const items = Array.isArray(record.items) ? record.items : [];
+    const models = items
+      .map((item) =>
+        typeof item === 'object' && item !== null && typeof (item as { id?: unknown }).id === 'string'
+          ? (item as { id: string }).id
+          : undefined
+      )
+      .filter((id): id is string => id !== undefined && id.trim() !== '');
+    if (models.length === 0) return null;
+    return {
+      baseUrl: api.baseUrl,
+      token: session.token,
+      defaultModelId: typeof record.defaultModelId === 'string' ? record.defaultModelId : null,
+      models,
+    };
+  }
+
+  subscribeAccount(listener: (status: AccountStatus) => void): () => void {
+    this.accountListeners.add(listener);
+    return () => this.accountListeners.delete(listener);
+  }
+
+  /** Login state exposed to the renderer: never includes tokens. */
+  async accountStatus(): Promise<AccountStatus> {
+    const secrets = await this.getStore().load();
+    const session = secrets.accountSession;
+    if (session === undefined) return { isLoggedIn: false };
+    const api = this.getAccountApi();
+    let profile: { email?: string; name?: string } | undefined;
+    let models: unknown;
+    try {
+      [profile, models] = await Promise.all([
+        api.session(session.token),
+        api.accountModels(session.token),
+      ]);
+    } catch (error) {
+      if (
+        error instanceof ServerApiError &&
+        (error.status === 401 || error.status === 403 || error.code === 'AUTH_INVALID')
+      ) {
+        return { isLoggedIn: false };
+      }
+    }
+    const balance = parseWalletBalance(models);
+    const currency = parseWalletCurrency(models);
+    const email = profile?.email ?? session.email;
+    const nickname =
+      profile?.name ?? session.name ?? (email ? email.split('@')[0] : 'Crane');
+    return {
+      isLoggedIn: true,
+      nickname,
+      ...(email ? { email } : {}),
+      balance,
+      currency,
+    };
+  }
+
+  /**
+   * Account-first login used by the sidebar. Tries sign-in, then sign-up, and
+   * enables the Remote Host automatically (no separate remote configuration).
+   */
+  async loginAccount(input: AccountLoginInput): Promise<AccountStatus> {
+    const email = input.email.trim();
+    const password = input.password;
+    if (email === '' || password === '') {
+      throw new Error('ACCOUNT_CREDENTIALS_REQUIRED');
+    }
+    const settings = this.options.getSettings().remoteHost;
+    const baseUrl = normalizeBaseUrl(
+      (process.env.CRANE_REMOTE_BASE_URL ?? settings.baseUrl ?? 'https://hermix.cssso.com').trim(),
+      process.env.CRANE_REMOTE_ALLOW_INSECURE_HTTP === '1'
+    );
+    const api = this.getAccountApi(baseUrl);
+    const origin = process.env.CRANE_REMOTE_AUTH_ORIGIN ?? new URL(baseUrl).origin;
+
+    // Switching accounts must not reuse the previous account's device
+    // identity: the coordinator rejects the same deviceId under a new owner.
+    const store = this.getStore();
+    const before = await store.load();
+    const previousEmail =
+      before.accountSession?.email ?? before.credentials?.account ?? before.lastAccountEmail;
+    const accountChanged =
+      previousEmail !== undefined && previousEmail.toLowerCase() !== email.toLowerCase();
+    // If the previous owner is unknown (e.g. account session was cleared but a
+    // device credential/identity remains), rotate the identity rather than risk
+    // registering an existing deviceId under a different account.
+    const unknownPrevious =
+      previousEmail === undefined &&
+      (before.identity !== undefined || before.credentials !== undefined);
+    if (accountChanged || unknownPrevious) {
+      if (this.service !== undefined) {
+        await this.service.revoke().catch(() => undefined);
+        await this.stopService('account switch');
+      } else {
+        if (before.credentials !== undefined) {
+          await api.revokeSelf(before.credentials.accessToken).catch(() => undefined);
+        }
+        await store.save({
+          ...before,
+          identity: undefined,
+          credentials: undefined,
+          accountSession: undefined,
+        });
+      }
+    }
+
+    const signIn = await signInOrSignUp(api, email, password, origin);
+    this.bootstrap = { email, password, token: signIn.token, name: signIn.name };
+    this.options.updateSettings({ enabled: true, baseUrl });
+    // Persist the account session even if the Host cannot start yet, so the
+    // sidebar reflects a successful login immediately.
+    const secrets = await store.load();
+    await store.save({
+      ...secrets,
+      accountSession: {
+        token: signIn.token,
+        savedAt: Date.now(),
+        ...(signIn.account ?? email ? { email: signIn.account ?? email } : {}),
+        ...(signIn.name ? { name: signIn.name } : {}),
+      },
+    });
+    if (this.service !== undefined) {
+      await this.service.clearCredentials().catch(() => undefined);
+    }
+    await this.restart();
+    const status = await this.accountStatus();
+    this.emitAccount(status);
+    return status;
+  }
+
+  /** Clears the account session and disconnects the Remote Host. */
+  async logoutAccount(): Promise<AccountStatus> {
+    this.bootstrap = undefined;
+    const store = this.getStore();
+    const before = await store.load();
+    const lastEmail =
+      before.accountSession?.email ?? before.credentials?.account ?? before.lastAccountEmail;
+    const service = this.service;
+    if (service !== undefined) {
+      // Sign-out clears credentials but keeps the Noise identity, so re-login
+      // under the same account reuses this device instead of adding a record.
+      await service.logoutLocal().catch(() => undefined);
+      await this.stopService('logout');
+    }
+    const secrets = await store.load();
+    await store.save({
+      ...secrets,
+      // The stopped service must not erase the Noise identity; keeping it lets
+      // a later same-account login reuse this device record.
+      identity: before.identity ?? secrets.identity,
+      credentials: undefined,
+      accountSession: undefined,
+      ...(lastEmail ? { lastAccountEmail: lastEmail } : {}),
+    });
+    this.options.updateSettings({ enabled: false });
+    const status = { isLoggedIn: false } satisfies AccountStatus;
+    this.emitAccount(status);
+    return status;
+  }
+
+  private getStore(): EncryptedFileSecretStore {
+    this.store ??= new EncryptedFileSecretStore(app.getPath('userData'), safeStorageCipher);
+    return this.store;
+  }
+
+  private getAccountApi(baseUrl?: string): RemoteServerApi {
+    const configured = (
+      baseUrl ??
+      process.env.CRANE_REMOTE_BASE_URL ??
+      this.options.getSettings().remoteHost.baseUrl ??
+      'https://hermix.cssso.com'
+    ).trim();
+    let normalized = 'https://hermix.cssso.com';
+    try {
+      normalized = normalizeBaseUrl(
+        configured || 'https://hermix.cssso.com',
+        process.env.CRANE_REMOTE_ALLOW_INSECURE_HTTP === '1'
+      );
+    } catch {
+      // Invalid stored URL: fall back to the production endpoint for account
+      // calls; the Remote Host itself still reports the configuration error.
+    }
+    if (this.accountApi === undefined || this.accountApi.baseUrl !== normalized) {
+      this.accountApi = new RemoteServerApi(normalized);
+    }
+    return this.accountApi;
+  }
+
+  private emitAccount(status: AccountStatus): void {
+    for (const listener of this.accountListeners) {
+      try {
+        listener(status);
+      } catch {
+        // Account listeners must not break the runtime.
+      }
+    }
+  }
+
+  subscribe(listener: (status: RemoteHostStatus) => void): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+
+  /**
+   * Starts, stops or leaves the host alone according to persisted settings and
+   * environment overrides. Safe to call repeatedly (for example after the
+   * engine lease becomes available).
+   */
+  async reconcile(): Promise<void> {
+    const resolved = this.resolveConfig();
+    if (resolved.kind === 'disabled') {
+      await this.stopService('disabled');
+      return;
+    }
+    if (resolved.kind === 'invalid') {
+      // Never silently fall back to a permissive default (e.g. home dir).
+      await this.stopService('invalid');
+      this.lastStatus = {
+        enabled: true,
+        state: 'error',
+        backend: 'crane',
+        peers: [],
+        lastErrorCode: resolved.code,
+        updatedAt: Date.now(),
+      };
+      this.emit(this.lastStatus);
+      return;
+    }
+    if (this.service !== undefined) return;
+    if (this.starting !== undefined) {
+      await this.starting.catch(() => undefined);
+      return;
+    }
+    this.starting = this.start(resolved.config);
+    await this.starting;
+    this.starting = undefined;
+  }
+
+  async configure(patch: RemoteHostConfigurePatch): Promise<RemoteHostStatus> {
+    this.options.updateSettings({
+      ...(patch.enabled === undefined ? {} : { enabled: patch.enabled }),
+      ...(patch.baseUrl === undefined ? {} : { baseUrl: patch.baseUrl.trim() }),
+      ...(patch.deviceName === undefined ? {} : { deviceName: patch.deviceName.trim() }),
+      ...(patch.workspaceRoots === undefined
+        ? {}
+        : { workspaceRoots: patch.workspaceRoots.map((root) => root.trim()).filter(Boolean) }),
+    });
+    await this.restart();
+    return this.getStatus();
+  }
+
+  async restart(): Promise<RemoteHostStatus> {
+    await this.stopService('restarting');
+    await this.reconcile();
+    return this.getStatus();
+  }
+
+  /**
+   * Account sign-in from the desktop UI. The password stays in memory only and
+   * is used to obtain a Better Auth Bearer for device registration; the issued
+   * device credentials are persisted by the Host secret store.
+   */
+  async login(input: RemoteHostLoginInput): Promise<RemoteHostStatus> {
+    const email = input.email.trim();
+    const baseUrl = input.baseUrl.trim();
+    if (email === '' || input.password === '') {
+      this.lastStatus = {
+        ...this.lastStatus,
+        enabled: true,
+        state: 'auth-required',
+        lastErrorCode: 'ACCOUNT_CREDENTIALS_REQUIRED',
+        updatedAt: Date.now(),
+      };
+      this.emit(this.lastStatus);
+      return this.getStatus();
+    }
+    this.bootstrap = { email, password: input.password };
+    this.options.updateSettings({
+      enabled: true,
+      baseUrl,
+      deviceName: input.deviceName.trim() || 'Crane Desktop',
+      workspaceRoots: input.workspaceRoots.map((root) => root.trim()).filter(Boolean),
+    });
+    if (this.service !== undefined) {
+      // A fresh sign-in is an explicit re-authorization boundary: discard the
+      // old device token pair and let the new account bootstrap re-register.
+      await this.service.clearCredentials().catch(() => undefined);
+    }
+    await this.restart();
+    return this.getStatus();
+  }
+
+  async revoke(): Promise<RemoteHostStatus> {
+    this.bootstrap = undefined;
+    if (this.service !== undefined) {
+      await this.service.revoke();
+      this.lastStatus = this.service.getStatus();
+    }
+    return this.getStatus();
+  }
+
+  async stop(): Promise<void> {
+    await this.stopService('stopped');
+  }
+
+  private async stopService(_reason: string): Promise<void> {
+    if (this.service === undefined) return;
+    const service = this.service;
+    this.service = undefined;
+    this.unsubscribe?.();
+    this.unsubscribe = undefined;
+    await service.stop().catch((error) => {
+      this.log.warn('remote host stop failed', {
+        code: error instanceof Error ? 'STOP_FAILED' : 'UNKNOWN',
+      });
+    });
+    this.lastStatus = {
+      enabled: false,
+      state: 'disabled',
+      backend: 'crane',
+      peers: [],
+      updatedAt: Date.now(),
+    };
+    this.emit(this.lastStatus);
+  }
+
+  private async start(config: RemoteHostConfig): Promise<RemoteHostService | undefined> {
+    try {
+      const secrets = this.getStore();
+      const service = await RemoteHostService.create({
+        config,
+        secrets,
+        log: this.log,
+        version: this.options.version,
+        reconnectMaxDelayMs: 30_000,
+        resolveAcpUrl: async () => this.options.getAcpUrl() ?? undefined,
+      });
+      this.service = service;
+      this.unsubscribe = service.subscribe((status) => {
+        this.lastStatus = status;
+        this.emit(status);
+      });
+      await service.start();
+      this.lastStatus = service.getStatus();
+      this.emit(this.lastStatus);
+      this.log.info('remote host started', {
+        backend: 'crane',
+        device: correlationRef(this.lastStatus.device?.deviceId),
+      });
+      return service;
+    } catch (error) {
+      this.lastStatus = {
+        enabled: config.enabled,
+        state: error instanceof Error && /AUTH|authorization|credential/i.test(error.message)
+          ? 'auth-required'
+          : 'error',
+        backend: 'crane',
+        peers: [],
+        lastErrorCode: classifyStartError(error),
+        updatedAt: Date.now(),
+      };
+      this.emit(this.lastStatus);
+      this.log.warn('remote host failed to start', { code: this.lastStatus.lastErrorCode });
+      return undefined;
+    }
+  }
+
+  private resolveConfig():
+    | { kind: 'disabled' }
+    | { kind: 'invalid'; code: string }
+    | { kind: 'config'; config: RemoteHostConfig } {
+    const settings = this.options.getSettings().remoteHost;
+    const baseUrl = (process.env.CRANE_REMOTE_BASE_URL ?? settings.baseUrl ?? '').trim();
+    const enabled = process.env.CRANE_REMOTE_ENABLED === '1' ? true : settings.enabled;
+    if (!enabled) return { kind: 'disabled' };
+    if (baseUrl.length === 0) return { kind: 'invalid', code: 'REMOTE_BASE_URL_MISSING' };
+    const roots =
+      settings.workspaceRoots.length > 0
+        ? settings.workspaceRoots
+        : (this.options.defaultWorkspaceRoots?.() ?? []);
+    if (roots.length === 0) {
+      return { kind: 'invalid', code: 'REMOTE_WORKSPACE_ROOTS_MISSING' };
+    }
+    const deviceName =
+      settings.deviceName && settings.deviceName !== 'Crane Desktop'
+        ? settings.deviceName
+        : (this.options.defaultDeviceName?.() ?? settings.deviceName) || 'Crane Desktop';
+    const accountAccessToken = this.bootstrap?.token ?? process.env.CRANE_REMOTE_ACCOUNT_TOKEN;
+    const accountEmail = this.bootstrap?.email ?? process.env.CRANE_REMOTE_ACCOUNT_EMAIL;
+    const accountPassword = this.bootstrap?.password ?? process.env.CRANE_REMOTE_ACCOUNT_PASSWORD;
+    return {
+      kind: 'config',
+      config: {
+        enabled: true,
+        baseUrl,
+        deviceName,
+        workspaceRoots: roots,
+        ...(accountAccessToken ? { accountAccessToken } : {}),
+        ...(accountEmail ? { accountEmail } : {}),
+        ...(accountPassword ? { accountPassword } : {}),
+        ...(process.env.CRANE_REMOTE_AUTH_ORIGIN
+          ? { authOrigin: process.env.CRANE_REMOTE_AUTH_ORIGIN }
+          : {}),
+        ...(process.env.CRANE_REMOTE_ALLOW_INSECURE_HTTP === '1'
+          ? { allowInsecureHttp: true }
+          : {}),
+      },
+    };
+  }
+
+  private emit(status: RemoteHostStatus): void {
+    for (const listener of this.listeners) {
+      try {
+        listener(status);
+      } catch {
+        // Status listeners must never break the host.
+      }
+    }
+  }
+}
+
+function classifyStartError(error: unknown): string {  if (error instanceof Error) {
+    if (/secure storage/i.test(error.message)) return 'SECURE_STORAGE_UNAVAILABLE';
+    if (/workspace root/i.test(error.message)) return 'WORKSPACE_ROOTS_INVALID';
+    if (/REMOTE_BASE_URL|Base URL|URL/i.test(error.message)) return 'REMOTE_BASE_URL_INVALID';
+  }
+  return 'START_FAILED';
+}

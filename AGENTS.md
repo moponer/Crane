@@ -72,6 +72,8 @@ pnpm --dir apps/desktop run engine:check
   `permission.yaml`，不是会话级；`tools/permissions/set` 的 `default` 表示清除覆盖。
 - 记忆：设置 → Memory；引擎侧常驻注入在 `engine/goose/crates/goose/src/agents/prompt_manager.rs`。
 - 上下文透视（Xray）：`src/components/context_xray/`，分类文案与颜色在 `categories.ts`。
+- Remote Host：`src/remote-host/`（桌面主动出站 Relay + loopback ACP，backend 固定 `crane`），
+  接入配置与契约见该目录 `README.md`；主进程装配在 `src/remoteHostRuntime.ts`。
 
 ## 6. 引擎与底座
 

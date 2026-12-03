@@ -100,6 +100,55 @@ export interface CreateChatWindowOptions {
 }
 
 // Define the API types in a single place
+type RemoteHostStatusView = {
+  enabled: boolean;
+  state:
+    | 'disabled'
+    | 'starting'
+    | 'connecting'
+    | 'online'
+    | 'reconnecting'
+    | 'auth-required'
+    | 'revoked'
+    | 'error';
+  backend: 'crane';
+  device?: { deviceId: string; name: string; account?: string };
+  peers: Array<{ peer: string; transport: 'Relay' }>;
+  lastErrorCode?: string;
+  updatedAt: number;
+};
+
+type RemoteHostConfigureView = {
+  enabled?: boolean;
+  baseUrl?: string;
+  deviceName?: string;
+  workspaceRoots?: string[];
+};
+
+type RemoteHostLoginView = {
+  baseUrl: string;
+  email: string;
+  password: string;
+  deviceName: string;
+  workspaceRoots: string[];
+};
+
+type RemoteHostAccountView = {
+  signedIn: boolean;
+  email?: string;
+  models?: unknown;
+  usage?: unknown;
+  error?: string;
+};
+
+type AccountStatusView = {
+  isLoggedIn: boolean;
+  nickname?: string;
+  email?: string;
+  balance?: number | null;
+  currency?: string;
+};
+
 type ElectronAPI = {
   platform: string;
   arch: string;
@@ -202,6 +251,25 @@ type ElectronAPI = {
     maximizeToggle: () => void;
     close: () => void;
   };
+  /**
+   * Minimal Remote Host diagnostics/control surface. P0 intentionally does not
+   * ship a full settings UI; callers read status and may enable/revoke.
+   */
+  remoteHost: {
+    status: () => Promise<RemoteHostStatusView>;
+    account: () => Promise<RemoteHostAccountView>;
+    configure: (patch: RemoteHostConfigureView) => Promise<RemoteHostStatusView>;
+    login: (input: RemoteHostLoginView) => Promise<RemoteHostStatusView>;
+    revoke: () => Promise<RemoteHostStatusView>;
+    restart: () => Promise<RemoteHostStatusView>;
+    onStatus: (callback: (status: RemoteHostStatusView) => void) => () => void;
+  };
+  account: {
+    status: () => Promise<AccountStatusView>;
+    login: (input: { email: string; password: string }) => Promise<AccountStatusView>;
+    logout: () => Promise<AccountStatusView>;
+    onStatus: (callback: (status: AccountStatusView) => void) => () => void;
+  };
   screenshot: {
     /** Frozen-frame payload for the overlay window that is asking. */
     getPayload: () => Promise<ScreenshotDisplayPayload | null>;
@@ -283,6 +351,7 @@ type AppConfigAPI = {
 // 新增主进程 -> 渲染层事件时必须把通道名加进来（大小写完全匹配）。
 const allowedEventChannels = new Set([
   'system-resume',
+  'account:models-updated',
   'fatal-error',
   'set-view',
   'new-chat',
@@ -428,6 +497,31 @@ const electronAPI: ElectronAPI = {
     minimize: () => ipcRenderer.send('window-controls:minimize'),
     maximizeToggle: () => ipcRenderer.send('window-controls:maximize-toggle'),
     close: () => ipcRenderer.send('window-controls:close'),
+  },
+  remoteHost: {
+    status: () => ipcRenderer.invoke('remote-host:status'),
+    account: () => ipcRenderer.invoke('remote-host:account'),
+    configure: (patch) => ipcRenderer.invoke('remote-host:configure', patch),
+    login: (input) => ipcRenderer.invoke('remote-host:login', input),
+    revoke: () => ipcRenderer.invoke('remote-host:revoke'),
+    restart: () => ipcRenderer.invoke('remote-host:restart'),
+    onStatus: (callback) => {
+      const listener = (_event: Electron.IpcRendererEvent, status: RemoteHostStatusView) =>
+        callback(status);
+      ipcRenderer.on('remote-host:status', listener);
+      return () => ipcRenderer.removeListener('remote-host:status', listener);
+    },
+  },
+  account: {
+    status: () => ipcRenderer.invoke('account:status'),
+    login: (input) => ipcRenderer.invoke('account:login', input),
+    logout: () => ipcRenderer.invoke('account:logout'),
+    onStatus: (callback) => {
+      const listener = (_event: Electron.IpcRendererEvent, status: AccountStatusView) =>
+        callback(status);
+      ipcRenderer.on('account:status', listener);
+      return () => ipcRenderer.removeListener('account:status', listener);
+    },
   },
   screenshot: {
     getPayload: () => ipcRenderer.invoke('screenshot:get-payload'),

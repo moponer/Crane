@@ -35,6 +35,14 @@ import { registerModulesIpc } from './modulesSystem';
 import { MODULES_ENABLED } from './featureFlags';
 import { getLoginShellPath } from './loginShellPath';
 import { GooseServeLeaseRegistry, type GooseServeLease } from './gooseServeLeaseRegistry';
+import { RemoteHostRuntime } from './remoteHostRuntime';
+import {
+  ACCOUNT_PROVIDER_NAME,
+  readAcpDefaults,
+  removeAccountProvider,
+  syncAccountProvider,
+} from './accountProvider';
+import { createLogger as createRemoteHostLogger } from './remote-host/logger';
 import { normalizeAcpHttpBaseUrl } from './acp/url';
 import { expandTilde, sanitizeGoosePathRoot } from './utils/pathUtils';
 import {
@@ -145,6 +153,7 @@ const MENU_TRANSLATIONS_ZH_CN: Record<string, string> = {
   'Always on Top': '窗口置顶',
   'Toggle Navigation': '切换导航',
   'About Crane': '关于 Crane',
+  'Remote Host Status': '远程主机状态',
   // Electron's default role-based labels we want to translate as well.
   // (The menu role itself still provides the correct behaviour; only the
   // display string is overridden.)
@@ -277,6 +286,10 @@ function getSettings(): Settings {
       keyboardShortcuts: {
         ...defaultSettings.keyboardShortcuts,
         ...(stored.keyboardShortcuts ?? {}),
+      },
+      remoteHost: {
+        ...defaultSettings.remoteHost,
+        ...(stored.remoteHost ?? {}),
       },
     };
   }
@@ -1135,6 +1148,220 @@ function getRegularWindows(): BrowserWindow[] {
 
 const gooseServeLeases = new GooseServeLeaseRegistry(log);
 
+const remoteHostRuntime = new RemoteHostRuntime({
+  version: app.getVersion(),
+  getSettings: () => getSettings(),
+  updateSettings: (patch) => {
+    updateSettings((settings) => {
+      settings.remoteHost = { ...settings.remoteHost, ...patch };
+    });
+  },
+  getAcpUrl: () => gooseServeLeases.getAnyAcpUrl(),
+  defaultWorkspaceRoots: () => {
+    const recent = loadRecentDirs();
+    return recent.length > 0 ? [recent[0]] : [process.cwd()];
+  },
+  defaultDeviceName: () => os.hostname() || 'Crane Desktop',
+  log: createRemoteHostLogger((level, message, fields) => {
+    const line = `[remote-host] ${message}`;
+    const payload = Object.keys(fields).length > 0 ? fields : '';
+    if (level === 'debug') log.debug(line, payload);
+    else if (level === 'info') log.info(line, payload);
+    else if (level === 'warn') log.warn(line, payload);
+    else log.error(line, payload);
+  }),
+});
+
+remoteHostRuntime.subscribe((status) => {
+  for (const window of BrowserWindow.getAllWindows()) {
+    if (!window.isDestroyed()) window.webContents.send('remote-host:status', status);
+  }
+});
+
+ipcMain.handle('remote-host:status', () => remoteHostRuntime.getStatus());
+ipcMain.handle('remote-host:account', () => remoteHostRuntime.accountOverview());
+ipcMain.handle('account:status', () => remoteHostRuntime.accountStatus());
+
+// The account's model catalog becomes an OpenAI-compatible engine provider so
+// signed-in chats use the cloud models instead of a locally configured route.
+let previousAccountDefaults: { providerId: string; modelId: string | null } | null = null;
+let activeAccountProviderId: string | null = null;
+
+function broadcastAccountModelsUpdated(): void {
+  for (const window of BrowserWindow.getAllWindows()) {
+    if (!window.isDestroyed()) window.webContents.send('account:models-updated');
+  }
+}
+
+async function syncAccountModelsToEngines(
+  acpUrls: string[] = gooseServeLeases.liveAcpUrls()
+): Promise<void> {
+  if (acpUrls.length === 0) return;
+  const config = await remoteHostRuntime.accountProviderConfig().catch(() => null);
+  if (config === null) return;
+  if (previousAccountDefaults === null) {
+    const current = await readAcpDefaults(acpUrls[0]).catch(() => null);
+    if (
+      current !== null &&
+      current.providerName !== ACCOUNT_PROVIDER_NAME &&
+      (activeAccountProviderId === null || current.providerId !== activeAccountProviderId)
+    ) {
+      previousAccountDefaults = current;
+    }
+  }
+  const results = await Promise.allSettled(
+    acpUrls.map((acpUrl) =>
+      syncAccountProvider(acpUrl, {
+        baseUrl: config.baseUrl,
+        token: config.token,
+        models: config.models,
+        defaultModelId: config.defaultModelId,
+        logger: log,
+      })
+    )
+  );
+  for (const result of results) {
+    if (result.status === 'fulfilled' && result.value !== null) {
+      activeAccountProviderId = result.value;
+    } else if (result.status === 'rejected') {
+      log.warn('[account-provider] sync failed', result.reason);
+    }
+  }
+  broadcastAccountModelsUpdated();
+}
+
+async function clearAccountProviderFromEngines(): Promise<void> {
+  const acpUrls = gooseServeLeases.liveAcpUrls();
+  const previous = previousAccountDefaults;
+  previousAccountDefaults = null;
+  activeAccountProviderId = null;
+  if (acpUrls.length === 0) return;
+  const results = await Promise.allSettled(
+    acpUrls.map((acpUrl) => removeAccountProvider(acpUrl, previous, log))
+  );
+  for (const result of results) {
+    if (result.status === 'rejected') {
+      log.warn('[account-provider] removal failed', result.reason);
+    }
+  }
+  broadcastAccountModelsUpdated();
+}
+
+ipcMain.handle('account:login', async (_event, input: unknown) => {
+  if (!isAccountLogin(input)) throw new Error('Invalid account login payload.');
+  const status = await remoteHostRuntime.loginAccount(input);
+  if (status.isLoggedIn) void syncAccountModelsToEngines();
+  return status;
+});
+ipcMain.handle('account:logout', async () => {
+  const status = await remoteHostRuntime.logoutAccount();
+  await clearAccountProviderFromEngines();
+  return status;
+});
+
+remoteHostRuntime.subscribeAccount((status) => {
+  for (const window of BrowserWindow.getAllWindows()) {
+    if (!window.isDestroyed()) window.webContents.send('account:status', status);
+  }
+});
+
+function isAccountLogin(value: unknown): value is { email: string; password: string } {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
+  const input = value as Record<string, unknown>;
+  return typeof input.email === 'string' && typeof input.password === 'string';
+}
+ipcMain.handle('remote-host:configure', (_event, patch: unknown) =>
+  remoteHostRuntime.configure(isRemoteHostPatch(patch) ? patch : {})
+);
+ipcMain.handle('remote-host:login', (_event, input: unknown) => {
+  if (!isRemoteHostLogin(input)) {
+    throw new Error('Invalid Remote Host login payload.');
+  }
+  return remoteHostRuntime.login(input);
+});
+ipcMain.handle('remote-host:revoke', () => remoteHostRuntime.revoke());
+ipcMain.handle('remote-host:restart', () => remoteHostRuntime.restart());
+
+function isRemoteHostSettings(value: unknown): value is {
+  enabled: boolean;
+  baseUrl: string;
+  deviceName: string;
+  workspaceRoots: string[];
+} {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
+  const settings = value as Record<string, unknown>;
+  return (
+    typeof settings.enabled === 'boolean' &&
+    typeof settings.baseUrl === 'string' &&
+    typeof settings.deviceName === 'string' &&
+    Array.isArray(settings.workspaceRoots) &&
+    settings.workspaceRoots.every((item) => typeof item === 'string')
+  );
+}
+
+function isRemoteHostLogin(value: unknown): value is {
+  baseUrl: string;
+  email: string;
+  password: string;
+  deviceName: string;
+  workspaceRoots: string[];
+} {  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
+  const input = value as Record<string, unknown>;
+  return (
+    typeof input.baseUrl === 'string' &&
+    typeof input.email === 'string' &&
+    typeof input.password === 'string' &&
+    typeof input.deviceName === 'string' &&
+    Array.isArray(input.workspaceRoots) &&
+    input.workspaceRoots.every((item) => typeof item === 'string')
+  );
+}
+
+function isRemoteHostPatch(value: unknown): value is {
+  enabled?: boolean;
+  baseUrl?: string;
+  deviceName?: string;
+  workspaceRoots?: string[];
+} {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
+  const patch = value as Record<string, unknown>;
+  return (
+    (patch.enabled === undefined || typeof patch.enabled === 'boolean') &&
+    (patch.baseUrl === undefined || typeof patch.baseUrl === 'string') &&
+    (patch.deviceName === undefined || typeof patch.deviceName === 'string') &&
+    (patch.workspaceRoots === undefined ||
+      (Array.isArray(patch.workspaceRoots) &&
+        patch.workspaceRoots.every((item) => typeof item === 'string')))
+  );
+}
+
+/**
+ * Minimal diagnostics dialog. It deliberately shows no tokens, keys or
+ * workspace paths; configuration stays in settings.json/env for P0.
+ */
+async function showRemoteHostStatusDialog(): Promise<void> {
+  const status = remoteHostRuntime.getStatus();
+  const lines = [
+    `State: ${status.state}`,
+    `Backend: ${status.backend}`,
+    status.device
+      ? `Device: ${status.device.name} (${status.device.deviceId})`
+      : 'Device: not registered',
+    status.device?.account ? `Account: ${status.device.account}` : undefined,
+    `Peers: ${status.peers.length}${
+      status.peers.length > 0 ? ` (${status.peers.map((peer) => peer.transport).join(', ')})` : ''
+    }`,
+    status.lastErrorCode ? `Last error: ${status.lastErrorCode}` : undefined,
+  ].filter((line): line is string => line !== undefined);
+  await dialog.showMessageBox({
+    type: 'info',
+    title: menuT('Remote Host Status'),
+    message: menuT('Remote Host Status'),
+    detail: lines.join('\n'),
+    buttons: ['OK'],
+  });
+}
+
 const windowPowerSaveBlockers = new Map<number, number>(); // windowId -> blockerId
 // Track pending initial messages per window
 const pendingInitialMessages = new Map<number, string>(); // windowId -> initialMessage
@@ -1459,8 +1686,13 @@ const createChat = async (
       void gooseServeLeases.releaseWindow(mainWindow.id);
     });
     gooseServeLeases.attachWindow(mainWindow.id, lease);
+    void syncAccountModelsToEngines([lease.acpUrl]);
     gooseServeLease = null;
   }
+
+  // The Remote Host needs a live loopback engine; start it once the first
+  // window has a lease. Repeated calls are no-ops while it is running.
+  void remoteHostRuntime.reconcile();
 
   if (!app.isPackaged) {
     installExtension(REACT_DEVELOPER_TOOLS, {
@@ -2327,6 +2559,7 @@ const validSettingKeys: Set<string> = new Set([
   'autoSaveEpisodes',
   'memoryExpiryDays',
   'hideWindowOnScreenshot',
+  'remoteHost',
 ]);
 
 ipcMain.handle('set-setting', (_event, key: SettingKey, value: unknown) => {
@@ -2338,6 +2571,11 @@ ipcMain.handle('set-setting', (_event, key: SettingKey, value: unknown) => {
 
   if (key === 'language' && !isValidLanguageSetting(value)) {
     console.error(`Invalid language setting rejected: ${String(value)}`);
+    return;
+  }
+
+  if (key === 'remoteHost' && !isRemoteHostSettings(value)) {
+    console.error('Invalid Remote Host settings rejected');
     return;
   }
 
@@ -2756,6 +2994,7 @@ async function restartLocalBackendForWindow(
 
     const lease = gooseServeLeases.create(result, GENERATED_SECRET);
     gooseServeLeases.attachWindow(windowId, lease);
+    void syncAccountModelsToEngines([lease.acpUrl]);
     return { ok: true };
   } catch (error) {
     localCertificateTrust.release();
@@ -3556,6 +3795,16 @@ async function appMain() {
         helpMenu.submenu.append(new MenuItem({ type: 'separator' }));
       }
 
+      // Minimal P0 diagnostics: state, device, peers and last error only.
+      helpMenu.submenu.append(
+        new MenuItem({
+          label: menuT('Remote Host Status'),
+          click: () => {
+            void showRemoteHostStatusDialog();
+          },
+        })
+      );
+
       // Create the About Crane menu item with a submenu
       const aboutGooseMenuItem = new MenuItem({
         label: menuT('About Crane'),
@@ -3902,6 +4151,7 @@ async function getAllowList(): Promise<string[] | null> {
 }
 
 app.on('will-quit', async () => {
+  void remoteHostRuntime.stop();
   const gooseServeLeaseCount = gooseServeLeases.activeLeaseCount();
   if (gooseServeLeaseCount > 0) {
     log.info(`App quitting, cleaning up ${gooseServeLeaseCount} backend lease(s)`);

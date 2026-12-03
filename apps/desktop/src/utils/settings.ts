@@ -37,6 +37,15 @@ export type LanguageSetting =
 
 export type ShowThinking = 'always' | 'collapsed' | 'never';
 
+export interface RemoteHostSettings {
+  enabled: boolean;
+  /** Remote coordinator base URL, e.g. https://remote.example.com */
+  baseUrl: string;
+  deviceName: string;
+  /** Absolute directories that a Remote Client may address. */
+  workspaceRoots: string[];
+}
+
 export interface Settings {
   // Desktop app settings
   showMenuBarIcon: boolean;
@@ -61,6 +70,7 @@ export interface Settings {
   autoSaveEpisodes: boolean;
   memoryExpiryDays: number;
   hideWindowOnScreenshot: boolean;
+  remoteHost: RemoteHostSettings;
 }
 
 export type SettingKey = keyof Settings;
@@ -108,6 +118,12 @@ export const defaultSettings: Settings = {
   autoSaveEpisodes: false,
   memoryExpiryDays: 30,
   hideWindowOnScreenshot: false,
+  remoteHost: {
+    enabled: false,
+    baseUrl: '',
+    deviceName: 'Crane Desktop',
+    workspaceRoots: [],
+  },
 };
 
 // Electron accelerator 的合法形态：若干修饰键（大小写不敏感）+ 一个键。
