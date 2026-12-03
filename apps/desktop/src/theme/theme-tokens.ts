@@ -153,8 +153,8 @@ const lightColorTokens: ColorTokens = {
 // Dark theme — colors & shadows
 // ---------------------------------------------------------------------------
 // Crane dark palette — ink-black surfaces (chrome darker than content),
-// warm gray text, emerald accent (#34d399; 浅色用 TS 品牌蓝，深色底上蓝色
-// 不够好看，按用户要求改为绿色强调).
+// warm gray text, calm green accent (#3fb950，GitHub dark 风格的沉稳绿；
+// 第一版 #34d399 在深色底上偏荧光，观感刺眼，降饱和处理).
 const darkColorTokens: ColorTokens = {
   // Backgrounds — Notion 深色：内容 #191919，栏架略亮 #202020
   '--color-background-primary': '#191919',
@@ -162,7 +162,7 @@ const darkColorTokens: ColorTokens = {
   '--color-background-tertiary': '#2f2f2f',
   '--color-background-inverse': '#e6e6e5',
   '--color-background-ghost': 'transparent',
-  '--color-background-info': '#34d399',
+  '--color-background-info': '#3fb950',
   '--color-background-danger': '#ff7369',
   '--color-background-success': '#5aa974',
   '--color-background-warning': '#cfae44',
@@ -174,7 +174,7 @@ const darkColorTokens: ColorTokens = {
   '--color-text-tertiary': '#6f6f6f',
   '--color-text-inverse': '#191919',
   '--color-text-ghost': '#6f6f6f',
-  '--color-text-info': '#34d399',
+  '--color-text-info': '#3fb950',
   '--color-text-danger': '#ff7369',
   '--color-text-success': '#5aa974',
   '--color-text-warning': '#cfae44',
@@ -186,7 +186,7 @@ const darkColorTokens: ColorTokens = {
   '--color-border-tertiary': '#444444',
   '--color-border-inverse': '#e6e6e5',
   '--color-border-ghost': 'transparent',
-  '--color-border-info': '#34d399',
+  '--color-border-info': '#3fb950',
   '--color-border-danger': '#ff7369',
   '--color-border-success': '#5aa974',
   '--color-border-warning': '#cfae44',
@@ -196,7 +196,7 @@ const darkColorTokens: ColorTokens = {
   '--color-ring-primary': '#373737',
   '--color-ring-secondary': '#2a2a2a',
   '--color-ring-inverse': '#191919',
-  '--color-ring-info': '#34d399',
+  '--color-ring-info': '#3fb950',
   '--color-ring-danger': '#ff7369',
   '--color-ring-success': '#5aa974',
   '--color-ring-warning': '#cfae44',

@@ -1552,7 +1552,7 @@ export default function ChatInput({
 
   return (
     <div
-      className={`flex flex-col relative h-auto p-4 transition-colors ${
+      className={`flex flex-col relative h-auto px-4 pt-4 pb-0 transition-colors ${
         disableAnimation ? '' : 'page-transition'
       } ${
         isFocused
@@ -1748,7 +1748,7 @@ export default function ChatInput({
           extensions, diagnostics, attach, mic, send. When the bar is narrow
           (e.g. on a small window), the secondary controls drop out so the
           model selector + send button always stay visible. */}
-      <div ref={bottomBarRef} className="flex flex-row items-center gap-2 px-3 pt-1.5 pb-1.5 relative">
+      <div ref={bottomBarRef} className="flex flex-row items-center gap-2 px-3 pt-1.5 pb-1 relative">
         {/* Left: model selector */}
         <Tooltip>
           <div>
