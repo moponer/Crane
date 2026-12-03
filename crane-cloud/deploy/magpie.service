@@ -1,0 +1,22 @@
+[Unit]
+Description=Magpie Model Gateway (server)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=magpie-cloud
+Group=magpie-cloud
+Environment=HOME=/var/lib/magpie
+Environment=PATH=/www/server/nodejs/v22.16.0/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+Environment=MAGPIE_ADDR=127.0.0.1:3904
+EnvironmentFile=/etc/crane-cloud/magpie.env
+ExecStart=/usr/local/bin/magpie serve --web=127.0.0.1:3905
+Restart=always
+RestartSec=3
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

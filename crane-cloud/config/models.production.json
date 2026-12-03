@@ -1,0 +1,50 @@
+[
+  {
+    "id": "beam-free",
+    "name": "Crane Free Smart Route",
+    "providerModel": "opencode-zen-free/big-pickle",
+    "description": "Magpie smart routing across free providers.",
+    "enabled": true,
+    "free": true,
+    "capabilities": ["text", "reasoning", "tools"],
+    "inputPriceMicrosPerMillion": 0,
+    "outputPriceMicrosPerMillion": 0,
+    "sortOrder": 0
+  },
+  {
+    "id": "deepseek-v4.1-flash-free",
+    "name": "DeepSeek V4.1 Flash Free",
+    "providerModel": "free-pi/deepseek-v4.1-flash",
+    "description": "DeepSeek V4.1 Flash free tier via Magpie.",
+    "enabled": true,
+    "free": true,
+    "capabilities": ["text", "reasoning", "tools"],
+    "inputPriceMicrosPerMillion": 0,
+    "outputPriceMicrosPerMillion": 0,
+    "sortOrder": 1
+  },
+  {
+    "id": "glm-5.3-flash-free",
+    "name": "GLM 5.3 Flash Free",
+    "providerModel": "free-pi/glm-5.3-flash",
+    "description": "GLM 5.3 Flash free tier via Magpie.",
+    "enabled": true,
+    "free": true,
+    "capabilities": ["text", "reasoning", "tools"],
+    "inputPriceMicrosPerMillion": 0,
+    "outputPriceMicrosPerMillion": 0,
+    "sortOrder": 2
+  },
+  {
+    "id": "big-pickle-free",
+    "name": "Big Pickle Free",
+    "providerModel": "opencode-zen-free/big-pickle",
+    "description": "Big Pickle via OpenCode Zen Free.",
+    "enabled": true,
+    "free": true,
+    "capabilities": ["text", "reasoning", "tools"],
+    "inputPriceMicrosPerMillion": 0,
+    "outputPriceMicrosPerMillion": 0,
+    "sortOrder": 3
+  }
+]

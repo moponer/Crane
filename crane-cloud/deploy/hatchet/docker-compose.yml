@@ -1,0 +1,57 @@
+# Hatchet 最小部署：engine + 独立 PostgreSQL。
+#
+# 服务器 3.5GB 内存（已开 2GB swap），只跑 engine，不部署 dashboard/worker 镜像。
+# 只监听回环，Worker 在本机直连 gRPC。
+#
+# 已核实的事实（hatchet-engine v0.120.24）：
+# - 镜像 entrypoint 是 `/bin/sh -c /hatchet/hatchet-${SERVER_TARGET}`，
+#   所以 **必须** 设 `SERVER_TARGET=engine`，否则容器直接退出。
+# - 镜像内只有 `hatchet-engine` 二进制，没有 migrate 工具；
+#   engine 启动时会自己检查并创建表（连不上库会报 "could not load server config"）。
+# - 默认连 127.0.0.1:5431，所以必须用 `DATABASE_URL` 指向 postgres 服务。
+name: hatchet
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: hatchet-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: hatchet
+      POSTGRES_PASSWORD: ${HATCHET_POSTGRES_PASSWORD:?set HATCHET_POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: hatchet
+    volumes:
+      - hatchet-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U hatchet -d hatchet']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    mem_limit: 384m
+    # 只给 compose 网络用，不发布到主机，避免和系统 PostgreSQL 抢端口。
+    expose:
+      - '5432'
+
+  engine:
+    image: ghcr.io/hatchet-dev/hatchet/hatchet-engine:latest
+    container_name: hatchet-engine
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SERVER_TARGET: engine
+      DATABASE_URL: postgres://hatchet:${HATCHET_POSTGRES_PASSWORD}@postgres:5432/hatchet?sslmode=disable
+      SERVER_GRPC_BIND_ADDRESS: 0.0.0.0
+      SERVER_GRPC_PORT: '7077'
+      SERVER_GRPC_INSECURE: 'true'
+      SERVER_QUEUE_KIND: postgres
+      SERVER_AUTH_COOKIE_SECRET: ${HATCHET_COOKIE_SECRET:?set HATCHET_COOKIE_SECRET in .env}
+      SERVER_ENCRYPTION_KEK: ${HATCHET_ENCRYPTION_KEK:?set HATCHET_ENCRYPTION_KEK in .env}
+      SERVER_ENCRYPTION_JWT_ROOT_KEY: ${HATCHET_JWT_ROOT_KEY:?set HATCHET_JWT_ROOT_KEY in .env}
+    ports:
+      - '127.0.0.1:7077:7077'
+    mem_limit: 640m
+
+volumes:
+  hatchet-pgdata:

@@ -1,0 +1,14 @@
+[
+  {
+    "id": "free-default",
+    "name": "Crane Free",
+    "providerModel": "REPLACE_WITH_MAGPIE_MODEL_ID",
+    "description": "Replace providerModel with a model enabled in Magpie before enabling this entry.",
+    "enabled": false,
+    "free": true,
+    "capabilities": ["text", "reasoning", "tools"],
+    "inputPriceMicrosPerMillion": 0,
+    "outputPriceMicrosPerMillion": 0,
+    "sortOrder": 0
+  }
+]

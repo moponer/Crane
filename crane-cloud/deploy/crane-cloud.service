@@ -1,0 +1,22 @@
+[Unit]
+Description=Crane Cloud API (native Node.js)
+After=network-online.target postgresql.service
+Wants=network-online.target
+Requires=postgresql.service
+
+[Service]
+Type=simple
+User=crane-cloud
+Group=crane-cloud
+WorkingDirectory=/www/wwwroot/crane-cloud/current/app
+EnvironmentFile=/www/wwwroot/crane-cloud/.env
+ExecStart=/www/server/nodejs/v22.16.0/bin/node dist/main.js
+Restart=always
+RestartSec=3
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

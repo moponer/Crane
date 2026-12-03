@@ -1,0 +1,25 @@
+{
+  "name": "@crane/contracts",
+  "version": "0.1.0",
+  "description": "Crane Cloud shared contracts: Remote Protocol v1 (vendored @dsh-remote/protocol) + Crane business schemas (workflow, API error)",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@dsh-remote/protocol": "workspace:*",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.3",
+    "vitest": "^3.0.0"
+  }
+}

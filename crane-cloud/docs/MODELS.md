@@ -1,0 +1,60 @@
+# 模型路由与配置
+
+## 客户端接口
+
+| 接口 | 用途 |
+|---|---|
+| `GET /v1/models` | OpenAI 兼容模型列表 |
+| `POST /v1/chat/completions` | OpenAI 兼容聊天，支持 SSE stream |
+| `GET /v1/config/models` | Crane 模型目录、默认模型和免费额度 |
+| `PUT /v1/config/models` | 设置账号默认模型及是否允许付费模型 |
+| `GET /v1/config/models/usage` | 当前账号最近 100 条以内用量记录 |
+
+所有接口使用 Crane 账号 Bearer token，不使用设备 access token。
+
+桌面 OpenAI-compatible provider 配置：
+
+```text
+Base URL: https://hermix.cssso.com/v1
+API Key:  Crane 账号 Bearer token
+Model:    /v1/config/models 返回的公共模型 id
+```
+
+## 服务端配置
+
+生产环境使用服务器上独立运行的 Magpie：`127.0.0.1:3904`，不依赖用户本机 Magpie。
+本机配置通过 Magpie 加密备份迁移，详见 `deploy/MAGPIE.md`。
+
+`.env`：
+
+```dotenv
+MAGPIE_BASE_URL=https://magpie.example.com/v1
+MAGPIE_API_KEY=仅服务器持有的密钥
+MODEL_CATALOG_FILE=/www/wwwroot/crane-cloud/models.json
+FREE_DAILY_TOKEN_QUOTA=100000
+```
+
+`MAGPIE_BASE_URL` 应包含上游 `/v1` 前缀（如果 Magpie 使用该前缀）。
+密钥只存在服务器环境文件，不写模型目录、日志或客户端响应。
+
+`models.json` 格式见 `config/models.example.json`。公共 `id` 暴露给客户端，
+`providerModel` 才是发送给 Magpie 的模型 ID。修改目录后重启 `crane-cloud`。
+
+## 额度与计费边界
+
+- 免费模型按 UTC 日期记录请求数和 token；
+- 默认每账号每天 100,000 tokens；
+- 模型调用必须返回 usage；缺失 usage 会记录 `MODEL_USAGE_MISSING`；
+- 不保存 prompt、消息正文或 SSE 内容；
+- 付费模型配置已保留，但钱包结算完成前统一返回 `BILLING_NOT_ENABLED`；
+- 免费额度是 P0 配额控制，不是高并发展期计费系统，不能替代钱包事务。
+
+## 运维
+
+```bash
+systemctl restart crane-cloud
+journalctl -u crane-cloud -n 100 --no-pager
+```
+
+排障码：`MODEL_ROUTER_NOT_CONFIGURED`、`MODEL_NOT_FOUND`、
+`FREE_QUOTA_EXHAUSTED`、`MODEL_UPSTREAM_UNAVAILABLE`、`MODEL_USAGE_MISSING`。

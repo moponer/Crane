@@ -1,0 +1,88 @@
+import { z } from 'zod'
+
+const envSchema = z.object({
+  DATABASE_URL: z.string().min(1),
+  BETTER_AUTH_SECRET: z.string().min(32),
+  BETTER_AUTH_URL: z.url(),
+  PUBLIC_URL: z.url(),
+  HOST: z.string().min(1).default('127.0.0.1'),
+  PORT: z.coerce.number().int().min(1).max(65535).default(8080),
+  TRUSTED_ORIGINS: z.string().default(''),
+  ACCESS_TOKEN_TTL_SECONDS: z.coerce.number().int().min(60).max(86400).default(900),
+  REFRESH_TOKEN_TTL_SECONDS: z.coerce.number().int().min(3600).max(31536000).default(2592000),
+  LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
+  TRUST_PROXY: z.enum(['true', 'false']).default('false'),
+  MAGPIE_BASE_URL: z.string().default(''),
+  MAGPIE_API_KEY: z.string().default(''),
+  MODEL_CATALOG_FILE: z.string().default(''),
+  FREE_DAILY_TOKEN_QUOTA: z.coerce.number().int().min(0).max(1000000000).default(100000),
+  ADMIN_API_KEY: z.string().default(''),
+  MAGPIE_WEB_KEY: z.string().default(''),
+  ADMIN_USER: z.string().default(''),
+  ADMIN_PASSWORD: z.string().default(''),
+  /**
+   * 登录失败锁定。默认开启；联调期可用 `LOGIN_LOCKOUT=off` 关闭。
+   * 关闭后仍保留每分钟 20 次的通用限流，防止被打爆。
+   */
+  LOGIN_LOCKOUT: z.enum(['on', 'off']).default('on'),
+})
+
+export type AppConfig = Readonly<{
+  databaseUrl: string
+  authSecret: string
+  authUrl: string
+  publicUrl: string
+  host: string
+  port: number
+  trustedOrigins: string[]
+  accessTokenTtlMs: number
+  refreshTokenTtlMs: number
+  logLevel: 'fatal' | 'error' | 'warn' | 'info' | 'debug' | 'trace'
+  trustProxy: boolean
+  magpieBaseUrl: string | undefined
+  magpieApiKey: string | undefined
+  modelCatalogFile: string | undefined
+  freeDailyTokenQuota: number
+  adminApiKey: string | undefined
+  magpieWebKey: string | undefined
+  adminUser: string | undefined
+  adminPassword: string | undefined
+  loginLockout: boolean
+}>
+
+export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
+  const parsed = envSchema.parse(env)
+  const publicUrl = new URL(parsed.PUBLIC_URL)
+  if (!['http:', 'https:'].includes(publicUrl.protocol) || publicUrl.pathname !== '/' || publicUrl.search || publicUrl.hash || publicUrl.username || publicUrl.password) {
+    throw new Error('PUBLIC_URL must be an HTTP(S) origin without credentials, path, query or fragment.')
+  }
+  const magpieBaseUrl = parsed.MAGPIE_BASE_URL ? new URL(parsed.MAGPIE_BASE_URL) : undefined
+  if (magpieBaseUrl && (!['http:', 'https:'].includes(magpieBaseUrl.protocol) || magpieBaseUrl.username || magpieBaseUrl.password)) {
+    throw new Error('MAGPIE_BASE_URL must be an HTTP(S) URL without embedded credentials.')
+  }
+  if (Boolean(magpieBaseUrl) !== Boolean(parsed.MAGPIE_API_KEY)) {
+    throw new Error('MAGPIE_BASE_URL and MAGPIE_API_KEY must be configured together.')
+  }
+  return Object.freeze({
+    databaseUrl: parsed.DATABASE_URL,
+    authSecret: parsed.BETTER_AUTH_SECRET,
+    authUrl: parsed.BETTER_AUTH_URL,
+    publicUrl: publicUrl.origin,
+    host: parsed.HOST,
+    port: parsed.PORT,
+    trustedOrigins: parsed.TRUSTED_ORIGINS.split(',').map(value => value.trim()).filter(Boolean),
+    accessTokenTtlMs: parsed.ACCESS_TOKEN_TTL_SECONDS * 1000,
+    refreshTokenTtlMs: parsed.REFRESH_TOKEN_TTL_SECONDS * 1000,
+    logLevel: parsed.LOG_LEVEL,
+    trustProxy: parsed.TRUST_PROXY === 'true',
+    magpieBaseUrl: magpieBaseUrl?.toString().replace(/\/$/, ''),
+    magpieApiKey: parsed.MAGPIE_API_KEY || undefined,
+    modelCatalogFile: parsed.MODEL_CATALOG_FILE || undefined,
+    freeDailyTokenQuota: parsed.FREE_DAILY_TOKEN_QUOTA,
+    adminApiKey: parsed.ADMIN_API_KEY || undefined,
+    magpieWebKey: parsed.MAGPIE_WEB_KEY || undefined,
+    adminUser: parsed.ADMIN_USER || undefined,
+    adminPassword: parsed.ADMIN_PASSWORD || undefined,
+    loginLockout: parsed.LOGIN_LOCKOUT === 'on',
+  })
+}
