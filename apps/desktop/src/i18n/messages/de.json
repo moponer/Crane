@@ -1,4 +1,67 @@
 {
+  "accountMenu.accountBalance": {
+    "defaultMessage": "Account & balance"
+  },
+  "accountMenu.balance": {
+    "defaultMessage": "Balance {balance}"
+  },
+  "accountMenu.balanceUnknown": {
+    "defaultMessage": "Balance --"
+  },
+  "accountMenu.cancel": {
+    "defaultMessage": "Cancel"
+  },
+  "accountMenu.configure": {
+    "defaultMessage": "Configure"
+  },
+  "accountMenu.dark": {
+    "defaultMessage": "Dark"
+  },
+  "accountMenu.email": {
+    "defaultMessage": "Email"
+  },
+  "accountMenu.language": {
+    "defaultMessage": "Language"
+  },
+  "accountMenu.light": {
+    "defaultMessage": "Light"
+  },
+  "accountMenu.login": {
+    "defaultMessage": "Sign in / Sign up"
+  },
+  "accountMenu.loginDescription": {
+    "defaultMessage": "Sign in once; this desktop connects automatically for your phone."
+  },
+  "accountMenu.loginFailed": {
+    "defaultMessage": "Sign-in failed. Check the email and password."
+  },
+  "accountMenu.loginTitle": {
+    "defaultMessage": "Sign in to Crane"
+  },
+  "accountMenu.logout": {
+    "defaultMessage": "Sign out"
+  },
+  "accountMenu.moreLanguages": {
+    "defaultMessage": "More languages…"
+  },
+  "accountMenu.password": {
+    "defaultMessage": "Password"
+  },
+  "accountMenu.settings": {
+    "defaultMessage": "Settings"
+  },
+  "accountMenu.submit": {
+    "defaultMessage": "Sign in / Sign up"
+  },
+  "accountMenu.submitting": {
+    "defaultMessage": "Signing in..."
+  },
+  "accountMenu.system": {
+    "defaultMessage": "System"
+  },
+  "accountMenu.theme": {
+    "defaultMessage": "Theme"
+  },
   "acpReadinessPanel.adapterFound": {
     "defaultMessage": "ACP-Adapter gefunden"
   },
@@ -3050,9 +3113,6 @@
   "navigation.itemSessions": {
     "defaultMessage": "Sitzungsverlauf"
   },
-  "navigation.itemSettings": {
-    "defaultMessage": "Einstellungen"
-  },
   "navigation.itemSkills": {
     "defaultMessage": "Skills"
   },
@@ -4123,6 +4183,120 @@
   },
   "recipesView.yamlFiles": {
     "defaultMessage": "YAML-Dateien"
+  },
+  "remoteHost.account": {
+    "defaultMessage": "Account email"
+  },
+  "remoteHost.actionFailed": {
+    "defaultMessage": "Account action failed"
+  },
+  "remoteHost.addWorkspace": {
+    "defaultMessage": "Add folder"
+  },
+  "remoteHost.advanced": {
+    "defaultMessage": "Advanced"
+  },
+  "remoteHost.apiUnavailable": {
+    "defaultMessage": "The Remote Host bridge is not loaded. Fully restart Crane (not just reload the window)."
+  },
+  "remoteHost.baseUrl": {
+    "defaultMessage": "Remote service URL"
+  },
+  "remoteHost.defaultModel": {
+    "defaultMessage": "Default model"
+  },
+  "remoteHost.description": {
+    "defaultMessage": "Sign in once. This desktop connects automatically so your phone can send tasks here; no remote configuration is needed."
+  },
+  "remoteHost.deviceId": {
+    "defaultMessage": "Device ID"
+  },
+  "remoteHost.disable": {
+    "defaultMessage": "Disable"
+  },
+  "remoteHost.hostName": {
+    "defaultMessage": "Desktop name"
+  },
+  "remoteHost.loginFailed": {
+    "defaultMessage": "Sign-in failed"
+  },
+  "remoteHost.noWorkspaces": {
+    "defaultMessage": "Defaults to the most recent project folder."
+  },
+  "remoteHost.paidDisabled": {
+    "defaultMessage": "Free models only"
+  },
+  "remoteHost.paidEnabled": {
+    "defaultMessage": "Paid models allowed"
+  },
+  "remoteHost.password": {
+    "defaultMessage": "Password"
+  },
+  "remoteHost.peers": {
+    "defaultMessage": "{count,plural,one{1 connected device} other{# connected devices} =0{No connected devices}}"
+  },
+  "remoteHost.quota": {
+    "defaultMessage": "Free quota today"
+  },
+  "remoteHost.quotaValue": {
+    "defaultMessage": "{remaining} of {daily} tokens left ({used} used)"
+  },
+  "remoteHost.reconnect": {
+    "defaultMessage": "Reconnect"
+  },
+  "remoteHost.revoke": {
+    "defaultMessage": "Sign out and revoke"
+  },
+  "remoteHost.revokeConfirm": {
+    "defaultMessage": "Sign out this desktop? The device credentials are deleted and the phone loses access."
+  },
+  "remoteHost.signIn": {
+    "defaultMessage": "Sign in"
+  },
+  "remoteHost.signedInAs": {
+    "defaultMessage": "Signed in as {account}"
+  },
+  "remoteHost.signingIn": {
+    "defaultMessage": "Signing in..."
+  },
+  "remoteHost.state.authRequired": {
+    "defaultMessage": "Sign-in required"
+  },
+  "remoteHost.state.connecting": {
+    "defaultMessage": "Connecting"
+  },
+  "remoteHost.state.disabled": {
+    "defaultMessage": "Disabled"
+  },
+  "remoteHost.state.error": {
+    "defaultMessage": "Error"
+  },
+  "remoteHost.state.online": {
+    "defaultMessage": "Ready for your phone"
+  },
+  "remoteHost.state.reconnecting": {
+    "defaultMessage": "Reconnecting"
+  },
+  "remoteHost.state.revoked": {
+    "defaultMessage": "Signed out"
+  },
+  "remoteHost.status": {
+    "defaultMessage": "Desktop status"
+  },
+  "remoteHost.title": {
+    "defaultMessage": "Crane account"
+  },
+  "remoteHost.usageEmpty": {
+    "defaultMessage": "No usage yet."
+  },
+  "remoteHost.usageLine": {
+    "defaultMessage": "{model}: {tokens} tokens"
+  },
+  "remoteHost.usageTitle": {
+    "defaultMessage": "Recent usage"
+  },
+  "remoteHost.workspaces": {
+    "defaultMessage": "Allowed workspaces"
   },
   "resetProviderSection.resetButton": {
     "defaultMessage": "Anbieter und Modell zurücksetzen"
@@ -5225,6 +5399,9 @@
   "settingsView.tabPrompts": {
     "defaultMessage": "Prompts"
   },
+  "settingsView.tabRemote": {
+    "defaultMessage": "Account"
+  },
   "settingsView.title": {
     "defaultMessage": "Einstellungen"
   },
@@ -5887,5 +6064,26 @@
   },
   "userMessage.removeImageFromEdit": {
     "defaultMessage": "Bild aus Nachricht entfernen"
+  },
+  "remoteHost.balance": {
+    "defaultMessage": "Balance"
+  },
+  "remoteHost.modelsTitle": {
+    "defaultMessage": "Models from your account"
+  },
+  "remoteHost.modelFree": {
+    "defaultMessage": "Free"
+  },
+  "remoteHost.modelDefault": {
+    "defaultMessage": "Default"
+  },
+  "remoteHost.modelUnavailable": {
+    "defaultMessage": "Insufficient balance"
+  },
+  "remoteHost.modelPrice": {
+    "defaultMessage": "¥{input} / M input · ¥{output} / M output"
+  },
+  "remoteHost.modelEmpty": {
+    "defaultMessage": "No models available."
   }
 }

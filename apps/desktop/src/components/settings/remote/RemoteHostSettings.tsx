@@ -1,0 +1,564 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Globe2, Loader2, LogIn, Plus, RefreshCw, Trash2, X } from 'lucide-react';
+import { toast } from 'react-toastify';
+
+import { defineMessages, useIntl } from '../../../i18n';
+import { Badge } from '../../ui/badge';
+import { Button } from '../../ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../ui/card';
+import { Input } from '../../ui/input';
+
+type RemoteHostStatusView = Awaited<ReturnType<typeof window.electron.remoteHost.status>>;
+type RemoteHostAccountView = Awaited<ReturnType<typeof window.electron.remoteHost.account>>;
+
+type ModelsView = {
+  defaultModelId?: string | null;
+  allowPaid?: boolean;
+  freeQuota?: { dailyTokens: number; usedTokens: number; remainingTokens: number };
+  wallet?: { availableMicros?: number; balanceMicros?: number; currency?: string };
+  items?: Array<{
+    id: string;
+    name?: string;
+    description?: string;
+    free?: boolean;
+    available?: boolean;
+    capabilities?: string[];
+    pricing?: { inputMicrosPerMillion?: number; outputMicrosPerMillion?: number };
+  }>;
+};
+type UsageView = {
+  items?: Array<{
+    model_id?: string;
+    status?: string;
+    total_tokens?: number;
+    cost_micros?: number;
+    created_at?: string;
+  }>;
+};
+
+const i18n = defineMessages({
+  title: { id: 'remoteHost.title', defaultMessage: 'Crane account' },
+  description: {
+    id: 'remoteHost.description',
+    defaultMessage:
+      'Sign in once. This desktop connects automatically so your phone can send tasks here; no remote configuration is needed.',
+  },
+  account: { id: 'remoteHost.account', defaultMessage: 'Account email' },
+  password: { id: 'remoteHost.password', defaultMessage: 'Password' },
+  hostName: { id: 'remoteHost.hostName', defaultMessage: 'Desktop name' },
+  baseUrl: { id: 'remoteHost.baseUrl', defaultMessage: 'Remote service URL' },
+  workspaces: { id: 'remoteHost.workspaces', defaultMessage: 'Allowed workspaces' },
+  addWorkspace: { id: 'remoteHost.addWorkspace', defaultMessage: 'Add folder' },
+  noWorkspaces: {
+    id: 'remoteHost.noWorkspaces',
+    defaultMessage: 'Defaults to the most recent project folder.',
+  },
+  signIn: { id: 'remoteHost.signIn', defaultMessage: 'Sign in' },
+  signingIn: { id: 'remoteHost.signingIn', defaultMessage: 'Signing in...' },
+  disable: { id: 'remoteHost.disable', defaultMessage: 'Disable' },
+  revoke: { id: 'remoteHost.revoke', defaultMessage: 'Sign out and revoke' },
+  reconnect: { id: 'remoteHost.reconnect', defaultMessage: 'Reconnect' },
+  status: { id: 'remoteHost.status', defaultMessage: 'Desktop status' },
+  deviceId: { id: 'remoteHost.deviceId', defaultMessage: 'Device ID' },
+  signedInAs: { id: 'remoteHost.signedInAs', defaultMessage: 'Signed in as {account}' },
+  stateDisabled: { id: 'remoteHost.state.disabled', defaultMessage: 'Disabled' },
+  stateConnecting: { id: 'remoteHost.state.connecting', defaultMessage: 'Connecting' },
+  stateOnline: { id: 'remoteHost.state.online', defaultMessage: 'Ready for your phone' },
+  stateReconnecting: { id: 'remoteHost.state.reconnecting', defaultMessage: 'Reconnecting' },
+  stateAuth: { id: 'remoteHost.state.authRequired', defaultMessage: 'Sign-in required' },
+  stateRevoked: { id: 'remoteHost.state.revoked', defaultMessage: 'Signed out' },
+  stateError: { id: 'remoteHost.state.error', defaultMessage: 'Error' },
+  peers: {
+    id: 'remoteHost.peers',
+    defaultMessage: '{count, plural, =0 {No connected devices} one {1 connected device} other {# connected devices}}',
+  },
+  loginFailed: { id: 'remoteHost.loginFailed', defaultMessage: 'Sign-in failed' },
+  actionFailed: { id: 'remoteHost.actionFailed', defaultMessage: 'Account action failed' },
+  revokeConfirm: {
+    id: 'remoteHost.revokeConfirm',
+    defaultMessage:
+      'Sign out this desktop? The device credentials are deleted and the phone loses access.',
+  },
+  apiUnavailable: {
+    id: 'remoteHost.apiUnavailable',
+    defaultMessage:
+      'The Remote Host bridge is not loaded. Fully restart Crane (not just reload the window).',
+  },
+  quota: { id: 'remoteHost.quota', defaultMessage: 'Free quota today' },
+  balance: { id: 'remoteHost.balance', defaultMessage: 'Balance' },
+  modelsTitle: { id: 'remoteHost.modelsTitle', defaultMessage: 'Models from your account' },
+  modelFree: { id: 'remoteHost.modelFree', defaultMessage: 'Free' },
+  modelDefault: { id: 'remoteHost.modelDefault', defaultMessage: 'Default' },
+  modelUnavailable: {
+    id: 'remoteHost.modelUnavailable',
+    defaultMessage: 'Insufficient balance',
+  },
+  modelPrice: {
+    id: 'remoteHost.modelPrice',
+    defaultMessage: '¥{input} / M input · ¥{output} / M output',
+  },
+  modelEmpty: { id: 'remoteHost.modelEmpty', defaultMessage: 'No models available.' },
+  quotaValue: {
+    id: 'remoteHost.quotaValue',
+    defaultMessage: '{remaining} of {daily} tokens left ({used} used)',
+  },
+  defaultModel: { id: 'remoteHost.defaultModel', defaultMessage: 'Default model' },
+  paidEnabled: { id: 'remoteHost.paidEnabled', defaultMessage: 'Paid models allowed' },
+  paidDisabled: { id: 'remoteHost.paidDisabled', defaultMessage: 'Free models only' },
+  usageTitle: { id: 'remoteHost.usageTitle', defaultMessage: 'Recent usage' },
+  usageEmpty: { id: 'remoteHost.usageEmpty', defaultMessage: 'No usage yet.' },
+  usageLine: {
+    id: 'remoteHost.usageLine',
+    defaultMessage: '{model}: {tokens} tokens',
+  },
+  advanced: { id: 'remoteHost.advanced', defaultMessage: 'Advanced' },
+});
+
+function stateLabel(status: RemoteHostStatusView | null, intl: ReturnType<typeof useIntl>) {
+  switch (status?.state) {
+    case 'online':
+      return intl.formatMessage(i18n.stateOnline);
+    case 'connecting':
+    case 'starting':
+      return intl.formatMessage(i18n.stateConnecting);
+    case 'reconnecting':
+      return intl.formatMessage(i18n.stateReconnecting);
+    case 'auth-required':
+      return intl.formatMessage(i18n.stateAuth);
+    case 'revoked':
+      return intl.formatMessage(i18n.stateRevoked);
+    case 'error':
+      return intl.formatMessage(i18n.stateError);
+    default:
+      return intl.formatMessage(i18n.stateDisabled);
+  }
+}
+
+export default function RemoteHostSettings() {
+  const intl = useIntl();
+  const remoteHost = window.electron?.remoteHost;
+  const [status, setStatus] = useState<RemoteHostStatusView | null>(null);
+  const [account, setAccount] = useState<RemoteHostAccountView | null>(null);
+  const [baseUrl, setBaseUrl] = useState('https://hermix.cssso.com');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [deviceName, setDeviceName] = useState('');
+  const [workspaces, setWorkspaces] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+
+  const loadAccount = useCallback(async () => {
+    if (!remoteHost) return;
+    try {
+      setAccount(await remoteHost.account());
+    } catch {
+      setAccount({ signedIn: false });
+    }
+  }, [remoteHost]);
+
+  const refresh = useCallback(async () => {
+    if (!remoteHost) return;
+    try {
+      setStatus(await remoteHost.status());
+    } catch {
+      // Status is best-effort; the card shows the default state.
+    }
+  }, [remoteHost]);
+
+  useEffect(() => {
+    if (!remoteHost) return;
+    void refresh();
+    void window.electron
+      .getSetting('remoteHost')
+      .then((settings) => {
+        if (settings.baseUrl) setBaseUrl(settings.baseUrl);
+        if (settings.deviceName && settings.deviceName !== 'Crane Desktop') {
+          setDeviceName(settings.deviceName);
+        }
+        if (settings.workspaceRoots?.length) setWorkspaces(settings.workspaceRoots);
+      })
+      .catch(() => undefined);
+    return remoteHost.onStatus((next) => {
+      setStatus(next);
+      if (next.state === 'online') void loadAccount();
+    });
+  }, [refresh, loadAccount, remoteHost]);
+
+  useEffect(() => {
+    if (status?.state === 'online') void loadAccount();
+  }, [status?.state, loadAccount]);
+
+  const addWorkspace = async () => {
+    const result = await window.electron.directoryChooser();
+    if (result.canceled || result.filePaths.length === 0) return;
+    setWorkspaces((current) => [...new Set([...current, ...result.filePaths])]);
+  };
+
+  const signIn = async () => {
+    if (!remoteHost) return;
+    setBusy(true);
+    try {
+      const next = await remoteHost.login({
+        baseUrl,
+        email,
+        password,
+        deviceName,
+        workspaceRoots: workspaces,
+      });
+      setStatus(next);
+      setPassword('');
+      if (next.state === 'online') {
+        toast.success(intl.formatMessage(i18n.stateOnline));
+        void loadAccount();
+      } else if (next.lastErrorCode) {
+        toast.error(`${intl.formatMessage(i18n.loginFailed)} (${next.lastErrorCode})`);
+      }
+    } catch (error) {
+      toast.error(
+        `${intl.formatMessage(i18n.loginFailed)}: ${error instanceof Error ? error.message : String(error)}`
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const disable = async () => {
+    if (!remoteHost) return;
+    setBusy(true);
+    try {
+      setStatus(await remoteHost.configure({ enabled: false }));
+      setAccount({ signedIn: false });
+    } catch {
+      toast.error(intl.formatMessage(i18n.actionFailed));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const reconnect = async () => {
+    if (!remoteHost) return;
+    setBusy(true);
+    try {
+      setStatus(
+        await remoteHost.configure({
+          enabled: true,
+          baseUrl,
+          deviceName,
+          workspaceRoots: workspaces,
+        })
+      );
+      void loadAccount();
+    } catch {
+      toast.error(intl.formatMessage(i18n.actionFailed));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const revoke = async () => {
+    if (!remoteHost) return;
+    if (!window.confirm(intl.formatMessage(i18n.revokeConfirm))) return;
+    setBusy(true);
+    try {
+      setStatus(await remoteHost.revoke());
+      setAccount({ signedIn: false });
+    } catch {
+      toast.error(intl.formatMessage(i18n.actionFailed));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const signedIn = account?.signedIn === true;
+  const models = (account?.models ?? undefined) as ModelsView | undefined;
+  const usage = (account?.usage ?? undefined) as UsageView | undefined;
+  const quota = models?.freeQuota;
+  const tokenCount = (value: unknown) =>
+    typeof value === 'number' && Number.isFinite(value) ? value : 0;
+  const usageItems = Array.isArray(usage?.items) ? usage.items : [];
+  const modelItems = Array.isArray(models?.items) ? models.items : [];
+  const priceText = (micros: number | undefined) =>
+    typeof micros === 'number' && Number.isFinite(micros)
+      ? (micros / 1_000_000).toFixed(2)
+      : '0.00';
+  const walletMicros =
+    typeof models?.wallet?.availableMicros === 'number'
+      ? models.wallet.availableMicros
+      : typeof models?.wallet?.balanceMicros === 'number'
+        ? models.wallet.balanceMicros
+        : undefined;
+  const walletBalance =
+    walletMicros === undefined ? null : (walletMicros / 1_000_000).toFixed(2);
+  const needsLogin = !signedIn || status?.state === 'revoked' || status?.state === 'auth-required';
+  const registered = status?.device !== undefined;
+
+  return (
+    <div className="space-y-4 pb-8">
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Globe2 className="h-5 w-5 text-text-secondary" />
+            {intl.formatMessage(i18n.title)}
+          </CardTitle>
+          <CardDescription>{intl.formatMessage(i18n.description)}</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {!remoteHost && (
+            <div className="rounded-md border border-border-warning/40 bg-background-warning/10 px-3 py-2 text-sm text-text-warning">
+              {intl.formatMessage(i18n.apiUnavailable)}
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="text-text-secondary">{intl.formatMessage(i18n.status)}:</span>
+            <Badge tone={status?.state === 'online' ? 'success' : 'neutral'}>
+              {stateLabel(status, intl)}
+            </Badge>
+            {status?.lastErrorCode && (
+              <span className="text-xs text-text-secondary">{status.lastErrorCode}</span>
+            )}
+            <span className="text-text-secondary">
+              {intl.formatMessage(i18n.peers, { count: status?.peers.length ?? 0 })}
+            </span>
+          </div>
+
+          {needsLogin ? (
+            <div className="grid max-w-md gap-3">
+              <label className="grid gap-1 text-sm">
+                <span className="text-text-secondary">{intl.formatMessage(i18n.account)}</span>
+                <Input
+                  type="email"
+                  autoComplete="username"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                />
+              </label>
+              <label className="grid gap-1 text-sm">
+                <span className="text-text-secondary">{intl.formatMessage(i18n.password)}</span>
+                <Input
+                  type="password"
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                />
+              </label>
+              <Button
+                type="button"
+                disabled={!remoteHost || busy || !email || !password}
+                onClick={() => void signIn()}
+              >
+                {busy ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <LogIn className="h-4 w-4" />
+                )}
+                {intl.formatMessage(busy ? i18n.signingIn : i18n.signIn)}
+              </Button>
+            </div>
+          ) : (
+            <div className="space-y-3 text-sm">
+              {account?.email && (
+                <div className="text-text-secondary">
+                  {intl.formatMessage(i18n.signedInAs, { account: account.email })}
+                </div>
+              )}
+              {registered && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-text-secondary">{intl.formatMessage(i18n.deviceId)}:</span>
+                  <code className="rounded bg-background-tertiary px-1 text-xs">
+                    {status.device?.deviceId}
+                  </code>
+                  <span className="text-text-secondary">{status.device?.name}</span>
+                </div>
+              )}
+              {walletBalance !== null && (
+                <div>
+                  <span className="text-text-secondary">{intl.formatMessage(i18n.balance)}: </span>¥
+                  {walletBalance}
+                </div>
+              )}
+              {quota && (
+                <div className="space-y-1">
+                  <div className="text-text-secondary">{intl.formatMessage(i18n.quota)}</div>
+                  <div>
+                    {intl.formatMessage(i18n.quotaValue, {
+                      remaining: tokenCount(quota.remainingTokens).toLocaleString(),
+                      daily: tokenCount(quota.dailyTokens).toLocaleString(),
+                      used: tokenCount(quota.usedTokens).toLocaleString(),
+                    })}
+                  </div>
+                </div>
+              )}
+              <div className="flex flex-wrap gap-4">
+                {models?.defaultModelId && (
+                  <div>
+                    <span className="text-text-secondary">
+                      {intl.formatMessage(i18n.defaultModel)}:{' '}
+                    </span>
+                    {models.defaultModelId}
+                  </div>
+                )}
+                {models && (
+                  <div className="text-text-secondary">
+                    {intl.formatMessage(models.allowPaid ? i18n.paidEnabled : i18n.paidDisabled)}
+                  </div>
+                )}
+              </div>
+              <div className="space-y-1" data-testid="account-model-list">
+                <div className="text-text-secondary">
+                  {intl.formatMessage(i18n.modelsTitle)}
+                </div>
+                {modelItems.length > 0 ? (
+                  <ul className="space-y-1">
+                    {modelItems.map((item) => (
+                      <li
+                        key={item.id}
+                        className="flex flex-wrap items-center gap-2 rounded-md border px-2 py-1 text-xs"
+                      >
+                        <span className="font-medium text-text-primary">
+                          {item.name || item.id}
+                        </span>
+                        <code className="rounded bg-background-tertiary px-1 text-[11px] text-text-secondary">
+                          {item.id}
+                        </code>
+                        {item.id === models?.defaultModelId && (
+                          <Badge tone="info">{intl.formatMessage(i18n.modelDefault)}</Badge>
+                        )}
+                        {item.free ? (
+                          <Badge tone="success">{intl.formatMessage(i18n.modelFree)}</Badge>
+                        ) : (
+                          <span className="text-text-secondary">
+                            {intl.formatMessage(i18n.modelPrice, {
+                              input: priceText(item.pricing?.inputMicrosPerMillion),
+                              output: priceText(item.pricing?.outputMicrosPerMillion),
+                            })}
+                          </span>
+                        )}
+                        {item.available === false && (
+                          <Badge tone="warning">
+                            {intl.formatMessage(i18n.modelUnavailable)}
+                          </Badge>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <div className="text-xs text-text-secondary">
+                    {intl.formatMessage(i18n.modelEmpty)}
+                  </div>
+                )}
+              </div>
+              <div className="space-y-1">
+                <div className="text-text-secondary">{intl.formatMessage(i18n.usageTitle)}</div>
+                {usageItems.length > 0 ? (
+                  usageItems.map((item, index) => (
+                    <div key={`${item.created_at ?? index}`} className="text-xs">
+                      {intl.formatMessage(i18n.usageLine, {
+                        model: item.model_id ?? 'model',
+                        tokens: tokenCount(item.total_tokens).toLocaleString(),
+                      })}
+                      {typeof item.cost_micros === 'number' && item.cost_micros > 0
+                        ? ` · $${(item.cost_micros / 1_000_000).toFixed(4)}`
+                        : ''}
+                    </div>
+                  ))
+                ) : (
+                  <div className="text-xs text-text-secondary">
+                    {intl.formatMessage(i18n.usageEmpty)}
+                  </div>
+                )}
+              </div>
+              {account?.error && (
+                <div className="text-xs text-text-warning">
+                  {intl.formatMessage(i18n.actionFailed)}: {account.error}
+                </div>
+              )}
+            </div>
+          )}
+
+          <details className="rounded-md border px-3 py-2 text-sm">
+            <summary className="cursor-pointer text-text-secondary">
+              {intl.formatMessage(i18n.advanced)}
+            </summary>
+            <div className="mt-3 grid gap-3">
+              <label className="grid gap-1">
+                <span className="text-text-secondary">{intl.formatMessage(i18n.baseUrl)}</span>
+                <Input value={baseUrl} onChange={(event) => setBaseUrl(event.target.value)} />
+              </label>
+              <label className="grid gap-1">
+                <span className="text-text-secondary">{intl.formatMessage(i18n.hostName)}</span>
+                <Input
+                  value={deviceName}
+                  onChange={(event) => setDeviceName(event.target.value)}
+                  placeholder="desktop-home"
+                />
+              </label>
+              <div className="grid gap-2">
+                <span className="text-text-secondary">
+                  {intl.formatMessage(i18n.workspaces)}
+                </span>
+                {workspaces.length === 0 && (
+                  <span className="text-xs text-text-secondary">
+                    {intl.formatMessage(i18n.noWorkspaces)}
+                  </span>
+                )}
+                {workspaces.map((root) => (
+                  <div
+                    key={root}
+                    className="flex items-center justify-between gap-2 rounded-md border px-2 py-1"
+                  >
+                    <code className="truncate text-xs">{root}</code>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      aria-label={intl.formatMessage(i18n.revoke)}
+                      onClick={() =>
+                        setWorkspaces((current) => current.filter((item) => item !== root))
+                      }
+                    >
+                      <X className="h-4 w-4" />
+                    </Button>
+                  </div>
+                ))}
+                <Button type="button" variant="outline" size="sm" onClick={() => void addWorkspace()}>
+                  <Plus className="h-4 w-4" />
+                  {intl.formatMessage(i18n.addWorkspace)}
+                </Button>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {registered && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={!remoteHost || busy}
+                    onClick={() => void reconnect()}
+                  >
+                    <RefreshCw className="h-4 w-4" />
+                    {intl.formatMessage(i18n.reconnect)}
+                  </Button>
+                )}
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={!remoteHost || busy}
+                  onClick={() => void disable()}
+                >
+                  {intl.formatMessage(i18n.disable)}
+                </Button>
+                <Button
+                  type="button"
+                  variant="destructive"
+                  disabled={!remoteHost || busy}
+                  onClick={() => void revoke()}
+                >
+                  <Trash2 className="h-4 w-4" />
+                  {intl.formatMessage(i18n.revoke)}
+                </Button>
+              </div>
+            </div>
+          </details>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

@@ -1,4 +1,67 @@
 {
+  "accountMenu.accountBalance": {
+    "defaultMessage": "账户与余额"
+  },
+  "accountMenu.balance": {
+    "defaultMessage": "余额 {balance}"
+  },
+  "accountMenu.balanceUnknown": {
+    "defaultMessage": "余额 --"
+  },
+  "accountMenu.cancel": {
+    "defaultMessage": "取消"
+  },
+  "accountMenu.configure": {
+    "defaultMessage": "配置"
+  },
+  "accountMenu.dark": {
+    "defaultMessage": "深色"
+  },
+  "accountMenu.email": {
+    "defaultMessage": "邮箱"
+  },
+  "accountMenu.language": {
+    "defaultMessage": "语言"
+  },
+  "accountMenu.light": {
+    "defaultMessage": "浅色"
+  },
+  "accountMenu.login": {
+    "defaultMessage": "登录 / 注册"
+  },
+  "accountMenu.loginDescription": {
+    "defaultMessage": "登录一次，此桌面会自动连接，手机即可使用。"
+  },
+  "accountMenu.loginFailed": {
+    "defaultMessage": "登录失败，请检查邮箱和密码。"
+  },
+  "accountMenu.loginTitle": {
+    "defaultMessage": "登录 Crane"
+  },
+  "accountMenu.logout": {
+    "defaultMessage": "退出登录"
+  },
+  "accountMenu.moreLanguages": {
+    "defaultMessage": "更多语言…"
+  },
+  "accountMenu.password": {
+    "defaultMessage": "密码"
+  },
+  "accountMenu.settings": {
+    "defaultMessage": "设置"
+  },
+  "accountMenu.submit": {
+    "defaultMessage": "登录 / 注册"
+  },
+  "accountMenu.submitting": {
+    "defaultMessage": "正在登录..."
+  },
+  "accountMenu.system": {
+    "defaultMessage": "跟随系统"
+  },
+  "accountMenu.theme": {
+    "defaultMessage": "主题"
+  },
   "acpReadinessPanel.adapterFound": {
     "defaultMessage": "已找到 ACP 适配器"
   },
@@ -3072,9 +3135,6 @@
   "navigation.itemSessions": {
     "defaultMessage": "会话历史"
   },
-  "navigation.itemSettings": {
-    "defaultMessage": "设置"
-  },
   "navigation.itemSkills": {
     "defaultMessage": "技能"
   },
@@ -4145,6 +4205,120 @@
   },
   "recipesView.yamlFiles": {
     "defaultMessage": "YAML 文件"
+  },
+  "remoteHost.account": {
+    "defaultMessage": "账号邮箱"
+  },
+  "remoteHost.actionFailed": {
+    "defaultMessage": "账号操作失败"
+  },
+  "remoteHost.addWorkspace": {
+    "defaultMessage": "添加文件夹"
+  },
+  "remoteHost.advanced": {
+    "defaultMessage": "高级"
+  },
+  "remoteHost.apiUnavailable": {
+    "defaultMessage": "远程主机桥接未加载。请完全退出并重启 Crane（不是只刷新窗口）。"
+  },
+  "remoteHost.baseUrl": {
+    "defaultMessage": "服务地址"
+  },
+  "remoteHost.defaultModel": {
+    "defaultMessage": "默认模型"
+  },
+  "remoteHost.description": {
+    "defaultMessage": "登录一次即可。此桌面会自动连接，手机可以直接向这里发送任务，无需配置“远程”。"
+  },
+  "remoteHost.deviceId": {
+    "defaultMessage": "设备 ID"
+  },
+  "remoteHost.disable": {
+    "defaultMessage": "停用"
+  },
+  "remoteHost.hostName": {
+    "defaultMessage": "桌面名称"
+  },
+  "remoteHost.loginFailed": {
+    "defaultMessage": "登录失败"
+  },
+  "remoteHost.noWorkspaces": {
+    "defaultMessage": "默认使用最近打开的项目文件夹。"
+  },
+  "remoteHost.paidDisabled": {
+    "defaultMessage": "仅免费模型"
+  },
+  "remoteHost.paidEnabled": {
+    "defaultMessage": "允许付费模型"
+  },
+  "remoteHost.password": {
+    "defaultMessage": "密码"
+  },
+  "remoteHost.peers": {
+    "defaultMessage": "{count, plural, =0 {暂无已连接设备} one {1 台已连接设备} other {# 台已连接设备}}"
+  },
+  "remoteHost.quota": {
+    "defaultMessage": "今日免费额度"
+  },
+  "remoteHost.quotaValue": {
+    "defaultMessage": "剩余 {remaining} / {daily} tokens（已用 {used}）"
+  },
+  "remoteHost.reconnect": {
+    "defaultMessage": "重新连接"
+  },
+  "remoteHost.revoke": {
+    "defaultMessage": "退出登录并撤销"
+  },
+  "remoteHost.revokeConfirm": {
+    "defaultMessage": "退出并撤销此桌面？设备凭据将被删除，手机将失去访问权限。"
+  },
+  "remoteHost.signIn": {
+    "defaultMessage": "登录"
+  },
+  "remoteHost.signedInAs": {
+    "defaultMessage": "已登录：{account}"
+  },
+  "remoteHost.signingIn": {
+    "defaultMessage": "正在登录..."
+  },
+  "remoteHost.state.authRequired": {
+    "defaultMessage": "需要登录"
+  },
+  "remoteHost.state.connecting": {
+    "defaultMessage": "连接中"
+  },
+  "remoteHost.state.disabled": {
+    "defaultMessage": "已停用"
+  },
+  "remoteHost.state.error": {
+    "defaultMessage": "错误"
+  },
+  "remoteHost.state.online": {
+    "defaultMessage": "手机可用"
+  },
+  "remoteHost.state.reconnecting": {
+    "defaultMessage": "重新连接中"
+  },
+  "remoteHost.state.revoked": {
+    "defaultMessage": "已退出"
+  },
+  "remoteHost.status": {
+    "defaultMessage": "桌面状态"
+  },
+  "remoteHost.title": {
+    "defaultMessage": "Crane 账号"
+  },
+  "remoteHost.usageEmpty": {
+    "defaultMessage": "暂无用量。"
+  },
+  "remoteHost.usageLine": {
+    "defaultMessage": "{model}：{tokens} tokens"
+  },
+  "remoteHost.usageTitle": {
+    "defaultMessage": "最近用量"
+  },
+  "remoteHost.workspaces": {
+    "defaultMessage": "允许的工作区"
   },
   "resetProviderSection.resetButton": {
     "defaultMessage": "重置提供商和模型"
@@ -5261,6 +5435,9 @@
   "settingsView.tabPrompts": {
     "defaultMessage": "提示词"
   },
+  "settingsView.tabRemote": {
+    "defaultMessage": "账号"
+  },
   "settingsView.title": {
     "defaultMessage": "设置"
   },
@@ -5923,5 +6100,26 @@
   },
   "userMessage.removeImageFromEdit": {
     "defaultMessage": "从消息中移除图片"
+  },
+  "remoteHost.balance": {
+    "defaultMessage": "余额"
+  },
+  "remoteHost.modelsTitle": {
+    "defaultMessage": "账号可用模型"
+  },
+  "remoteHost.modelFree": {
+    "defaultMessage": "免费"
+  },
+  "remoteHost.modelDefault": {
+    "defaultMessage": "默认"
+  },
+  "remoteHost.modelUnavailable": {
+    "defaultMessage": "余额不足"
+  },
+  "remoteHost.modelPrice": {
+    "defaultMessage": "¥{input} / 百万输入 · ¥{output} / 百万输出"
+  },
+  "remoteHost.modelEmpty": {
+    "defaultMessage": "暂无可用模型"
   }
 }

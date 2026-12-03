@@ -8,6 +8,7 @@ import AppSettingsSection from './app/AppSettingsSection';
 import ConfigSettings from './config/ConfigSettings';
 import MemorySettingsSection from './memory/MemorySettingsSection';
 import PromptsSettingsSection from './PromptsSettingsSection';
+import RemoteHostSettings from './remote/RemoteHostSettings';
 import type { ExtensionConfig } from '../../types/extensions';
 import {
   Bot,
@@ -19,6 +20,7 @@ import {
   HardDrive,
   KeyRound,
   Brain,
+  Globe2,
 } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import ChatSettingsSection from './chat/ChatSettingsSection';
@@ -73,6 +75,10 @@ const i18n = defineMessages({
     id: 'settingsView.tabMemory',
     defaultMessage: 'Memory',
   },
+  tabRemote: {
+    id: 'settingsView.tabRemote',
+    defaultMessage: 'Account',
+  },
 });
 
 const settingsTabClass =
@@ -109,6 +115,7 @@ export default function SettingsView({
     auth: intl.formatMessage(i18n.tabAuth),
     app: intl.formatMessage(i18n.tabApp),
     memory: intl.formatMessage(i18n.tabMemory),
+    remote: intl.formatMessage(i18n.tabRemote),
   }[activeTab];
 
   const handleTabChange = (tab: string) => {
@@ -135,6 +142,7 @@ export default function SettingsView({
         auth: 'auth',
         memory: 'memory',
         'local-inference': 'local-inference',
+        remote: 'remote',
       };
 
       const targetTab = sectionToTab[viewOptions.section];
@@ -260,6 +268,14 @@ export default function SettingsView({
                 <Brain className="h-5 w-5 text-text-secondary" />
                 {intl.formatMessage(i18n.tabMemory)}
               </TabsTrigger>
+              <TabsTrigger
+                value="remote"
+                className={settingsTabClass}
+                data-testid="settings-remote-tab"
+              >
+                <Globe2 className="h-5 w-5 text-text-secondary" />
+                {intl.formatMessage(i18n.tabRemote)}
+              </TabsTrigger>
               <TabsTrigger value="app" className={settingsTabClass} data-testid="settings-app-tab">
                 <Monitor className="h-5 w-5 text-text-secondary" />
                 {intl.formatMessage(i18n.tabApp)}
@@ -338,6 +354,13 @@ export default function SettingsView({
                 className="mt-0 focus-visible:outline-none focus-visible:ring-0"
               >
                 <MemorySettingsSection />
+              </TabsContent>
+
+              <TabsContent
+                value="remote"
+                className="mt-0 focus-visible:outline-none focus-visible:ring-0"
+              >
+                <RemoteHostSettings />
               </TabsContent>
 
               <TabsContent

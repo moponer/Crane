@@ -1,4 +1,67 @@
 {
+  "accountMenu.accountBalance": {
+    "defaultMessage": "帳號與餘額"
+  },
+  "accountMenu.balance": {
+    "defaultMessage": "餘額 {balance}"
+  },
+  "accountMenu.balanceUnknown": {
+    "defaultMessage": "餘額 --"
+  },
+  "accountMenu.cancel": {
+    "defaultMessage": "取消"
+  },
+  "accountMenu.configure": {
+    "defaultMessage": "設定"
+  },
+  "accountMenu.dark": {
+    "defaultMessage": "深色"
+  },
+  "accountMenu.email": {
+    "defaultMessage": "電子郵件"
+  },
+  "accountMenu.language": {
+    "defaultMessage": "語言"
+  },
+  "accountMenu.light": {
+    "defaultMessage": "淺色"
+  },
+  "accountMenu.login": {
+    "defaultMessage": "登入 / 註冊"
+  },
+  "accountMenu.loginDescription": {
+    "defaultMessage": "登入一次，此桌面會自動連線，手機即可使用。"
+  },
+  "accountMenu.loginFailed": {
+    "defaultMessage": "登入失敗，請檢查電子郵件與密碼。"
+  },
+  "accountMenu.loginTitle": {
+    "defaultMessage": "登入 Crane"
+  },
+  "accountMenu.logout": {
+    "defaultMessage": "登出"
+  },
+  "accountMenu.moreLanguages": {
+    "defaultMessage": "更多語言…"
+  },
+  "accountMenu.password": {
+    "defaultMessage": "密碼"
+  },
+  "accountMenu.settings": {
+    "defaultMessage": "設定"
+  },
+  "accountMenu.submit": {
+    "defaultMessage": "登入 / 註冊"
+  },
+  "accountMenu.submitting": {
+    "defaultMessage": "正在登入..."
+  },
+  "accountMenu.system": {
+    "defaultMessage": "跟隨系統"
+  },
+  "accountMenu.theme": {
+    "defaultMessage": "主題"
+  },
   "acpReadinessPanel.adapterFound": {
     "defaultMessage": "已找到 ACP 轉接器"
   },
@@ -3072,9 +3135,6 @@
   "navigation.itemSessions": {
     "defaultMessage": "工作階段紀錄"
   },
-  "navigation.itemSettings": {
-    "defaultMessage": "設定"
-  },
   "navigation.itemSkills": {
     "defaultMessage": "技能"
   },
@@ -4145,6 +4205,120 @@
   },
   "recipesView.yamlFiles": {
     "defaultMessage": "YAML 檔案"
+  },
+  "remoteHost.account": {
+    "defaultMessage": "帳號電子郵件"
+  },
+  "remoteHost.actionFailed": {
+    "defaultMessage": "帳號操作失敗"
+  },
+  "remoteHost.addWorkspace": {
+    "defaultMessage": "新增資料夾"
+  },
+  "remoteHost.advanced": {
+    "defaultMessage": "進階"
+  },
+  "remoteHost.apiUnavailable": {
+    "defaultMessage": "遠端主機橋接未載入。請完全結束並重新啟動 Crane（不是只重新整理視窗）。"
+  },
+  "remoteHost.baseUrl": {
+    "defaultMessage": "服務位址"
+  },
+  "remoteHost.defaultModel": {
+    "defaultMessage": "預設模型"
+  },
+  "remoteHost.description": {
+    "defaultMessage": "登入一次即可。此桌面會自動連線，手機可以直接向這裡傳送任務，無需設定「遠端」。"
+  },
+  "remoteHost.deviceId": {
+    "defaultMessage": "裝置 ID"
+  },
+  "remoteHost.disable": {
+    "defaultMessage": "停用"
+  },
+  "remoteHost.hostName": {
+    "defaultMessage": "桌面名稱"
+  },
+  "remoteHost.loginFailed": {
+    "defaultMessage": "登入失敗"
+  },
+  "remoteHost.noWorkspaces": {
+    "defaultMessage": "預設使用最近開啟的專案資料夾。"
+  },
+  "remoteHost.paidDisabled": {
+    "defaultMessage": "僅免費模型"
+  },
+  "remoteHost.paidEnabled": {
+    "defaultMessage": "允許付費模型"
+  },
+  "remoteHost.password": {
+    "defaultMessage": "密碼"
+  },
+  "remoteHost.peers": {
+    "defaultMessage": "{count, plural, =0 {尚無已連線裝置} one {1 台已連線裝置} other {# 台已連線裝置}}"
+  },
+  "remoteHost.quota": {
+    "defaultMessage": "今日免費額度"
+  },
+  "remoteHost.quotaValue": {
+    "defaultMessage": "剩餘 {remaining} / {daily} tokens（已用 {used}）"
+  },
+  "remoteHost.reconnect": {
+    "defaultMessage": "重新連線"
+  },
+  "remoteHost.revoke": {
+    "defaultMessage": "登出並撤銷"
+  },
+  "remoteHost.revokeConfirm": {
+    "defaultMessage": "登出並撤銷此桌面？裝置憑證將被刪除，手機將失去存取權限。"
+  },
+  "remoteHost.signIn": {
+    "defaultMessage": "登入"
+  },
+  "remoteHost.signedInAs": {
+    "defaultMessage": "已登入：{account}"
+  },
+  "remoteHost.signingIn": {
+    "defaultMessage": "正在登入..."
+  },
+  "remoteHost.state.authRequired": {
+    "defaultMessage": "需要登入"
+  },
+  "remoteHost.state.connecting": {
+    "defaultMessage": "連線中"
+  },
+  "remoteHost.state.disabled": {
+    "defaultMessage": "已停用"
+  },
+  "remoteHost.state.error": {
+    "defaultMessage": "錯誤"
+  },
+  "remoteHost.state.online": {
+    "defaultMessage": "手機可用"
+  },
+  "remoteHost.state.reconnecting": {
+    "defaultMessage": "重新連線中"
+  },
+  "remoteHost.state.revoked": {
+    "defaultMessage": "已登出"
+  },
+  "remoteHost.status": {
+    "defaultMessage": "桌面狀態"
+  },
+  "remoteHost.title": {
+    "defaultMessage": "Crane 帳號"
+  },
+  "remoteHost.usageEmpty": {
+    "defaultMessage": "尚無用量。"
+  },
+  "remoteHost.usageLine": {
+    "defaultMessage": "{model}：{tokens} tokens"
+  },
+  "remoteHost.usageTitle": {
+    "defaultMessage": "最近用量"
+  },
+  "remoteHost.workspaces": {
+    "defaultMessage": "允許的工作區"
   },
   "resetProviderSection.resetButton": {
     "defaultMessage": "重設供應商與模型"
@@ -5261,6 +5435,9 @@
   "settingsView.tabPrompts": {
     "defaultMessage": "提示"
   },
+  "settingsView.tabRemote": {
+    "defaultMessage": "帳號"
+  },
   "settingsView.title": {
     "defaultMessage": "設定"
   },
@@ -5923,5 +6100,26 @@
   },
   "userMessage.removeImageFromEdit": {
     "defaultMessage": "從訊息中移除圖片"
+  },
+  "remoteHost.balance": {
+    "defaultMessage": "余额"
+  },
+  "remoteHost.modelsTitle": {
+    "defaultMessage": "帳號可用模型"
+  },
+  "remoteHost.modelFree": {
+    "defaultMessage": "免費"
+  },
+  "remoteHost.modelDefault": {
+    "defaultMessage": "預設"
+  },
+  "remoteHost.modelUnavailable": {
+    "defaultMessage": "餘額不足"
+  },
+  "remoteHost.modelPrice": {
+    "defaultMessage": "¥{input} / 百萬輸入 · ¥{output} / 百萬輸出"
+  },
+  "remoteHost.modelEmpty": {
+    "defaultMessage": "尚無可用模型"
   }
 }

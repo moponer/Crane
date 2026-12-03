@@ -7,13 +7,13 @@ import { useConfig } from '../ConfigContext';
 import { useNavigationSessions } from '../../hooks/useNavigationSessions';
 import {
   NAV_ITEMS,
-  SETTINGS_NAV_ITEM,
   getNavItemLabel,
   type NavItem,
 } from '../../hooks/useNavigationItems';
 import { AppEvents } from '../../constants/events';
 import { InlineEditText } from '../common/InlineEditText';
 import { SessionIndicators } from '../SessionIndicators';
+import AccountMenu from './AccountMenu';
 import { acpRenameSession, type SessionListItem } from '../../acp/sessions';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/Tooltip';
 import { formatMessageTimestamp } from '../../utils/timeUtils';
@@ -195,11 +195,7 @@ export const NavigationRail: React.FC = () => {
         ))}
       </div>
       <div className="mt-auto">
-        <RailButton
-          item={SETTINGS_NAV_ITEM}
-          active={location.pathname === SETTINGS_NAV_ITEM.path}
-          onClick={() => navigate(SETTINGS_NAV_ITEM.path)}
-        />
+        <AccountMenu collapsed />
       </div>
     </div>
   );
@@ -542,11 +538,7 @@ export const Navigation: React.FC<{
       </div>
 
       <div className="px-2 pt-2 pb-2 border-t border-border-secondary">
-        <NavRow
-          item={SETTINGS_NAV_ITEM}
-          active={isActive(SETTINGS_NAV_ITEM.path)}
-          onClick={() => handleNavClick(SETTINGS_NAV_ITEM.path)}
-        />
+        <AccountMenu />
       </div>
     </motion.div>
   );

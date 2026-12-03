@@ -230,6 +230,16 @@ export const ModelAndProviderProvider: React.FC<ModelAndProviderProviderProps> =
     refreshCurrentModelAndProvider();
   }, [refreshCurrentModelAndProvider]);
 
+  // Account login/logout rewrites the engine's default provider. Re-read it so
+  // the composer reflects the newly active model without a window reload.
+  useEffect(() => {
+    const handler = () => {
+      void refreshCurrentModelAndProvider();
+    };
+    window.electron.on('account:models-updated', handler);
+    return () => window.electron.off('account:models-updated', handler);
+  }, [refreshCurrentModelAndProvider]);
+
   const contextValue = useMemo(
     () => ({
       currentModel,

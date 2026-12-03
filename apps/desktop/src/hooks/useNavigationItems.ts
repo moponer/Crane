@@ -6,7 +6,6 @@ import {
   History,
   MessageSquarePlus,
   Puzzle,
-  Settings,
   Zap,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -36,14 +35,6 @@ const ALL_NAV_ITEMS: NavItem[] = [
 export const NAV_ITEMS: NavItem[] = ALL_NAV_ITEMS.filter(
   (item) => MODULES_ENABLED || item.id !== 'modules'
 );
-
-/** Settings is rendered separately, pinned to the bottom of the sidebar. */
-export const SETTINGS_NAV_ITEM: NavItem = {
-  id: 'settings',
-  path: '/settings',
-  label: 'Settings',
-  icon: Settings,
-};
 
 // Translation descriptors for nav labels. Kept here next to NAV_ITEMS so the two
 // stay in sync.
@@ -79,10 +70,6 @@ const navItemMessages = defineMessages({
   sessions: {
     id: 'navigation.itemSessions',
     defaultMessage: 'Session History',
-  },
-  settings: {
-    id: 'navigation.itemSettings',
-    defaultMessage: 'Settings',
   },
 });
 

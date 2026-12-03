@@ -128,7 +128,9 @@ export default function ModelsBottomBar({
   const loadingModelLabel = intl.formatMessage(i18n.loadingModel);
   const triggerLabel = isModelLoading ? loadingModelLabel : displayModel;
   const triggerProvider =
-    currentProvider && (currentModel || providerDefaultModel) ? currentProvider : null;
+    currentProvider && (currentModel || providerDefaultModel)
+      ? (displayProvider ?? currentProvider)
+      : null;
   const triggerTitle = triggerProvider ? `${triggerProvider}/${triggerLabel}` : triggerLabel;
   const menuModelLabel = isModelLoading ? loadingModelLabel : displayModelName;
 
