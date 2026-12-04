@@ -99,3 +99,11 @@ pnpm --dir apps/desktop run engine:check
 - 回复、提交信息、文档默认中文；代码与路径保持原文。
 - 提交信息用 conventional commits（`feat:` / `fix:` / `chore:` / `docs:`），一个提交一件事。
 - 没有验证过的结论不要说成已验证；猜测要标成猜测。
+
+## 9. 工具与检索
+
+- 递归搜索文件内容用 grep 工具（走 ripgrep，自动跳过 `node_modules/`、`target/`、
+  `vendor/`）；找文件用 glob。**不要在仓库根或大目录用
+  `Get-ChildItem -Recurse` + `Select-String`**，几十万文件必然超时。
+- PowerShell 只用于小范围、已知目录的操作，以及进程/服务/端口/环境变量查询。
+- 搜索 `crane-cloud/`、`engine/goose/` 这类大目录时同样优先用 grep/glob。
