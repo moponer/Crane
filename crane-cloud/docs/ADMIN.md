@@ -7,8 +7,16 @@
 
 两处共用 Crane 管理页自带的登录组件和安全会话 Cookie。Magpie 的 Web Key 仅用于服务器内部换票，浏览器不需要知道或输入第二份凭据。Magpie 管理界面直接嵌入 Crane 后台，不需要跳转。
 
-本机凭据文件：`F:\spiker\ops-mcp\.local\crane-admin.credentials.json`。
-该文件包含管理员密码和 Magpie 管理链接，只在本地保存，不提交、不转发。
+凭据保存在本地，不在仓库里。路径由 `CRANE_ADMIN_CREDENTIALS` 环境变量指定，
+文件内容为 `{ "username": "...", "password": "..." }`。
+该文件只在本地保存，不提交、不转发。
+
+`scripts/verify-admin-browser.mjs` 用同一份文件验证后台登录与 Magpie 内嵌：
+
+```bash
+CRANE_ADMIN_CREDENTIALS=/path/to/crane-admin.credentials.json \
+  node scripts/verify-admin-browser.mjs
+```
 
 ## Crane 管理功能
 

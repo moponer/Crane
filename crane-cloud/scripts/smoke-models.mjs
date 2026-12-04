@@ -1,7 +1,7 @@
 const base = (process.env.SMOKE_BASE_URL ?? 'https://hermix.cssso.com').replace(/\/$/, '')
 const email = process.env.SMOKE_EMAIL ?? 'smoke-models@crane.local'
 const password = process.env.SMOKE_PASSWORD
-if (!password || password.length < 12) throw new Error('SMOKE_PASSWORD with at least 12 characters is required')
+if (!password || password.length < 8) throw new Error('SMOKE_PASSWORD with at least 8 characters is required')
 
 async function api(path, { method = 'GET', token, body } = {}) {
   const response = await fetch(base + path, {

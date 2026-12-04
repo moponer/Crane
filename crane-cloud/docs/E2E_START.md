@@ -47,11 +47,12 @@ wss://hermix.cssso.com/ws/v1/connect
 
 ## E2E 账号
 
-共享测试账号保存在本机：
+共享测试账号保存在本地，不提交仓库。各脚本按自己的方式读取：
 
-`F:\spiker\ops-mcp\.local\crane-e2e.credentials.json`
+- `scripts/verify-relay-live.mjs`：`node scripts/verify-relay-live.mjs <email> <password>`
+- `scripts/smoke-models.mjs` / `scripts/smoke-remote.mjs`：环境变量 `SMOKE_EMAIL` 与 `SMOKE_PASSWORD`
 
-把该文件安全交给联调人员，不提交仓库，不贴到群聊。完成验收后由云端负责人删除该账号和测试设备。
+把凭据安全交给联调人员，不贴到群聊。完成验收后由云端负责人删除该账号和测试设备。
 
 ## 桌面端启动
 

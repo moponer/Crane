@@ -7,7 +7,10 @@
  * 不要求 Host 在线：connect.request 对不在线 Host 会被拒绝，
  * 这里只验证"hello + 协议版本 + 鉴权"这一段是通的。
  *
- *   node scripts/verify-relay-live.mjs <email> <password>
+ *   CRANE_EMAIL=... CRANE_PASSWORD=... node scripts/verify-relay-live.mjs
+ *   node scripts/verify-relay-live.mjs <email> <password>   # 兼容旧用法
+ *
+ * 优先读环境变量：密码走命令行会留在 shell 历史与进程列表里。
  */
 import { WebSocket } from 'ws'
 import {
@@ -20,10 +23,10 @@ import { generateKeyPair } from '../packages/remote-client/dist/crypto.js'
 const BASE = 'https://hermix.cssso.com'
 const WS_URL = 'wss://hermix.cssso.com/ws/v1/connect'
 
-const email = process.argv[2]
-const password = process.argv[3]
+const email = process.env.CRANE_EMAIL ?? process.argv[2]
+const password = process.env.CRANE_PASSWORD ?? process.argv[3]
 if (!email || !password) {
-  console.error('usage: node verify-relay-live.mjs <email> <password>')
+  console.error('usage: CRANE_EMAIL=... CRANE_PASSWORD=... node verify-relay-live.mjs')
   process.exit(1)
 }
 
