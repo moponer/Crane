@@ -9,7 +9,7 @@
     "build_command": "cargo build --release -p goose-cli --bin goose --no-default-features --features \"rustls-tls,acp-http,scheduler,platform-apps,bundled-mcp,code-mode,tree-sitter,system-keyring,chat-recall,telemetry,otel,online-model-meta,live-voice\"",
     "build_excludes": "local-inference（需 LLVM/libclang 与 whisper bindgen）、aws-providers、update（goose 自更新）、cuda/vulkan",
     "size_bytes": 145042432,
-    "sha256": "600723ca3f43f83b53275e1f479c27a8f59538b8de48274641676b72c6e7e2a0",
+    "sha256": "8c24c2d6ecc1586ce5a56dfc0ed0b4e1d65c9a86daf610ec5fbdd67ae30537c1",
     "verify": {
       "--version": "crane 1.61.1",
       "serve --help": "Start ACP server over HTTP and WebSocket",
