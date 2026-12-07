@@ -89,7 +89,9 @@ export function parseTodoContent(content: string): TodoItem[] {
 }
 
 /** Find the newest todo_write tool call in the conversation. */
-export function latestTodoContent(messages: Message[]): string | null {
+export function latestTodoEntry(
+  messages: Message[]
+): { content: string; messageIndex: number } | null {
   for (let index = messages.length - 1; index >= 0; index -= 1) {
     const requests = getToolRequests(messages[index]);
     for (let requestIndex = requests.length - 1; requestIndex >= 0; requestIndex -= 1) {
@@ -104,10 +106,31 @@ export function latestTodoContent(messages: Message[]): string | null {
       if (!name.toLowerCase().includes('todo_write')) continue;
       const args = call.arguments as Record<string, unknown> | undefined;
       const content = args?.content;
-      if (typeof content === 'string' && content.trim()) return content;
+      if (typeof content === 'string' && content.trim()) {
+        return { content, messageIndex: index };
+      }
     }
   }
   return null;
+}
+
+export function latestTodoContent(messages: Message[]): string | null {
+  return latestTodoEntry(messages)?.content ?? null;
+}
+
+/**
+ * Hide a completed checklist once the user starts a new turn. The panel stays
+ * visible while the final answer is being written, then disappears on the next
+ * user message unless a new todo_write replaces it.
+ */
+export function shouldHideCompletedTodo(messages: Message[]): boolean {
+  const entry = latestTodoEntry(messages);
+  if (entry === null) return false;
+  const items = parseTodoContent(entry.content);
+  if (items.length === 0 || !items.every((item) => item.status === 'done')) return false;
+  return messages
+    .slice(entry.messageIndex + 1)
+    .some((message) => message.role === 'user');
 }
 
 export default function TodoPanel({
@@ -121,8 +144,10 @@ export default function TodoPanel({
   const content = useMemo(() => latestTodoContent(messages), [messages]);
   const items = useMemo(() => (content ? parseTodoContent(content) : []), [content]);
   const displayItems = useMemo(() => withRunningStatus(items, running), [items, running]);
+  const hideCompleted = useMemo(() => shouldHideCompletedTodo(messages), [messages]);
   const [open, setOpen] = useState(true);
 
+  if (hideCompleted) return null;
   if (displayItems.length === 0) return null;
 
   const done = displayItems.filter((item) => item.status === 'done').length;

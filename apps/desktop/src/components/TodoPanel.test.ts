@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { Message } from '../types/message';
-import { latestTodoContent, parseTodoContent, withRunningStatus } from './TodoPanel';
+import {
+  latestTodoContent,
+  latestTodoEntry,
+  parseTodoContent,
+  shouldHideCompletedTodo,
+  withRunningStatus,
+} from './TodoPanel';
 
 function todoMessage(name: string, content: string | null): Message {
   return {
@@ -68,6 +74,55 @@ describe('latestTodoContent', () => {
 
   it('returns null when no todo tool was called', () => {
     expect(latestTodoContent([todoMessage('developer__shell', 'x')])).toBeNull();
+  });
+
+  it('returns the message index of the newest todo', () => {
+    const messages = [
+      todoMessage('todo__todo_write', '- [ ] first'),
+      todoMessage('developer__shell', 'ignored'),
+      todoMessage('todo__todo_write', '- [x] second'),
+    ];
+    expect(latestTodoEntry(messages)).toEqual({
+      content: '- [x] second',
+      messageIndex: 2,
+    });
+  });
+});
+
+function textMessage(role: 'user' | 'assistant', text: string): Message {
+  return {
+    role,
+    created: 0,
+    metadata: { userVisible: true, agentVisible: true },
+    content: [{ type: 'text', text }],
+  } as Message;
+}
+
+describe('shouldHideCompletedTodo', () => {
+  it('hides a fully completed todo after the next user message', () => {
+    const messages = [
+      todoMessage('todo__todo_write', '- [x] first\n- [x] second'),
+      textMessage('assistant', '完成'),
+      textMessage('user', '继续下一件事'),
+    ];
+    expect(shouldHideCompletedTodo(messages)).toBe(true);
+  });
+
+  it('keeps the completed todo visible during the final answer', () => {
+    const messages = [
+      todoMessage('todo__todo_write', '- [x] first\n- [x] second'),
+      textMessage('assistant', '完成'),
+    ];
+    expect(shouldHideCompletedTodo(messages)).toBe(false);
+  });
+
+  it('keeps an unfinished todo visible', () => {
+    const messages = [
+      todoMessage('todo__todo_write', '- [x] first\n- [ ] second'),
+      textMessage('assistant', '处理中'),
+      textMessage('user', '继续'),
+    ];
+    expect(shouldHideCompletedTodo(messages)).toBe(false);
   });
 });
 
