@@ -241,7 +241,7 @@ function SpreadsheetPreview({ dataUrl }: { dataUrl: string }) {
                       colSpan={cell.colSpan}
                       rowSpan={cell.rowSpan}
                       className={cn(
-                        'max-w-[220px] whitespace-pre-wrap break-words px-2 py-1 align-top',
+                        'max-w-[220px] whitespace-pre-wrap break-words border-r border-border-primary px-2 py-1 align-top last:border-r-0',
                         rowIndex === 0
                           ? 'bg-background-secondary font-medium text-text-primary'
                           : 'text-text-secondary'
