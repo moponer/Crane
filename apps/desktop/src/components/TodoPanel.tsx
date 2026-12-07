@@ -184,7 +184,7 @@ export default function TodoPanel({
                   className={cn(
                     'min-w-0 break-words',
                     item.status === 'done'
-                      ? 'text-text-success line-through'
+                      ? 'text-text-secondary'
                       : item.status === 'active'
                         ? 'font-medium text-text-primary'
                         : item.status === 'failed'
