@@ -7,6 +7,7 @@ import {
   type SessionNotification,
 } from '@agentclientprotocol/sdk/unstable';
 import { createWebSocketStream, type WebSocketConstructor } from '@agentclientprotocol/sdk/experimental/ws-client';
+import { WebSocket as NodeWebSocket } from 'ws';
 
 import type { RemoteHostLogger } from '../logger';
 
@@ -184,7 +185,9 @@ export class LoopbackAcpAgent implements AcpAgent {
 
   private async open(): Promise<void> {
     const webSocket =
-      this.options.webSocket ?? (globalThis.WebSocket as unknown as WebSocketConstructor | undefined);
+      this.options.webSocket ??
+      loopbackWebSocket(this.options.wsUrl) ??
+      (globalThis.WebSocket as unknown as WebSocketConstructor | undefined);
     if (typeof webSocket !== 'function') {
       throw new Error('No WebSocket implementation is available for the loopback ACP client.');
     }
@@ -248,6 +251,31 @@ export class LoopbackAcpAgent implements AcpAgent {
     this.resolveClosed();
     this.log.warn('loopback ACP connection closed');
   }
+}
+
+/**
+ * The local crane-engine serves ACP over TLS with a self-signed loopback
+ * certificate. Node's global WebSocket verifies it and closes immediately, so
+ * use ws with verification disabled only for loopback ACP URLs.
+ */
+function loopbackWebSocket(url: string): WebSocketConstructor | undefined {
+  let host: string;
+  try {
+    host = new URL(url).hostname;
+  } catch {
+    return undefined;
+  }
+  if (!['127.0.0.1', 'localhost', '::1', '[::1]'].includes(host)) return undefined;
+  class LoopbackWebSocket extends NodeWebSocket {
+    constructor(
+      address: string,
+      protocols?: string | string[],
+      options?: { headers?: Record<string, string> }
+    ) {
+      super(address, protocols, { ...options, rejectUnauthorized: false });
+    }
+  }
+  return LoopbackWebSocket as unknown as WebSocketConstructor;
 }
 
 function withTimeout<T>(promise: Promise<T>, timeoutMs: number, message: string): Promise<T> {
