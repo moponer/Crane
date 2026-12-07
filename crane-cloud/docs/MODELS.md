@@ -40,14 +40,37 @@ FREE_DAILY_TOKEN_QUOTA=10000000
 `models.json` 格式见 `config/models.example.json`。公共 `id` 暴露给客户端，
 `providerModel` 才是发送给 Magpie 的模型 ID。修改目录后重启 `crane-cloud`。
 
+## 模型定价
+
+价格字段是**整数微元 / 百万 token**（1 元 = 1,000,000 微元）：
+
+| 字段 | 含义 |
+|---|---|
+| `inputPriceMicrosPerMillion` | 输入价格，微元 / 百万 token |
+| `outputPriceMicrosPerMillion` | 输出价格，微元 / 百万 token |
+| `free` | 为 `true` 时不扣余额，只消耗每日免费额度 |
+
+**管理后台的输入框用「元 / 百万 token」**，提交时前端换算成微元，
+回填时再换算回元。这样管理员填 `1.5` 就是每百万 token 收 1.5 元。
+
+计费公式（服务端）：
+
+```
+charge = ceil((输入价 × prompt_tokens + 输出价 × completion_tokens) / 1_000_000)
+```
+
+实测校验：输入价 1,500,000、输出价 2,000,000、prompt 239 / completion 10
+→ `ceil((1500000×239 + 2000000×10)/1000000) = 379` 微元，与实际扣款一致。
+
 ## 额度与计费边界
 
-- 免费模型按 UTC 日期记录请求数和 token；
-- 默认每账号每天 100,000 tokens；
+- 免费模型按 UTC+8 自然日记录 token；
+- 默认每账号每天 10,000,000 tokens（`FREE_DAILY_TOKEN_QUOTA`），
+  账号级 `daily_free_tokens` 覆盖优先；
 - 模型调用必须返回 usage；缺失 usage 会记录 `MODEL_USAGE_MISSING`；
 - 不保存 prompt、消息正文或 SSE 内容；
-- 付费模型配置已保留，但钱包结算完成前统一返回 `BILLING_NOT_ENABLED`；
-- 免费额度是 P0 配额控制，不是高并发展期计费系统，不能替代钱包事务。
+- 付费模型走钱包：reserve → settle → release，失败自动退款；
+- 余额不足返回 402 `INSUFFICIENT_BALANCE`，带 `requiredMicros` 等明细。
 
 ## 运维
 
