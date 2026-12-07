@@ -458,6 +458,7 @@ Another very long URL: https://www.example.com/very/long/path/with/many/segments
 
       expect(link).toHaveClass('text-text-info');
       expect(link).not.toHaveClass('underline');
+      expect(link.textContent).toBe('2026-12-01-handoff.md');
     });
 
     it('renders Windows paths containing Chinese characters and spaces', async () => {
@@ -475,6 +476,29 @@ Another very long URL: https://www.example.com/very/long/path/with/many/segments
       });
 
       expect(link).toHaveClass('text-text-info');
+    });
+
+    it('auto-links plain delivery paths for office documents', async () => {
+      const xlsx =
+        'G:\\2026年安全管理\\3-管理部门任务部署\\事故警示教育及应急处置专项学习-线上\\危化品运输企业安全自查表.xlsx';
+      const docx =
+        'G:\\2026年安全管理\\3-管理部门任务部署\\事故警示教育及应急处置专项学习-线上\\危化品运输企业安全生产隐患排查整治自查行动计划.docx';
+      const { container } = renderWithIntl(
+        <MarkdownContent content={`- ${xlsx}\n- ${docx}`} />
+      );
+
+      await waitFor(() => {
+        const titles = Array.from(container.querySelectorAll<HTMLButtonElement>('button')).map(
+          (candidate) => candidate.title
+        );
+        expect(titles).toContain(xlsx);
+        expect(titles).toContain(docx);
+      });
+      const texts = Array.from(container.querySelectorAll<HTMLButtonElement>('button')).map(
+        (candidate) => candidate.textContent
+      );
+      expect(texts).toContain('危化品运输企业安全自查表.xlsx');
+      expect(texts).toContain('危化品运输企业安全生产隐患排查整治自查行动计划.docx');
     });
   });
 

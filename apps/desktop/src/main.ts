@@ -2379,6 +2379,62 @@ ipcMain.handle('preview:open', async (event, filePath: string) => {
   return shell.openPath(filePath);
 });
 
+ipcMain.handle('preview:show-in-folder', async (event, filePath: string, baseDir?: string) => {
+  const senderWindow = requireRegularRendererWindow(event);
+  if (typeof filePath !== 'string' || filePath.length === 0) {
+    return 'blocked: a file path is required';
+  }
+  const target = resolvePreviewTarget(filePath, baseDir);
+  if (
+    (!isPathInsideAny(target, rendererReadRoots(senderWindow.id)) &&
+      !isGrantedRendererPath(senderWindow.id, target)) ||
+    !fsSync.existsSync(target)
+  ) {
+    return 'blocked: path is not available';
+  }
+  shell.showItemInFolder(target);
+  return '';
+});
+
+ipcMain.handle(
+  'preview:context-menu',
+  async (
+    event,
+    filePath: string,
+    baseDir: string | undefined,
+    labels: { openFolder?: string; openFile?: string } | undefined
+  ) => {
+    const senderWindow = requireRegularRendererWindow(event);
+    if (typeof filePath !== 'string' || filePath.length === 0) return;
+    const target = resolvePreviewTarget(filePath, baseDir);
+    if (
+      (!isPathInsideAny(target, rendererReadRoots(senderWindow.id)) &&
+        !isGrantedRendererPath(senderWindow.id, target)) ||
+      !fsSync.existsSync(target)
+    ) {
+      return;
+    }
+
+    const menu = Menu.buildFromTemplate([
+      {
+        label: labels?.openFolder || 'Open containing folder',
+        click: () => shell.showItemInFolder(target),
+      },
+      {
+        label: labels?.openFile || 'Open with default app',
+        click: () => {
+          if (isSafePreviewOpenExtension(target)) {
+            void shell.openPath(target);
+          } else {
+            shell.showItemInFolder(target);
+          }
+        },
+      },
+    ]);
+    menu.popup({ window: senderWindow });
+  }
+);
+
 const PREVIEW_IMAGE_MIME: Record<string, string> = {
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
@@ -2389,8 +2445,7 @@ const PREVIEW_IMAGE_MIME: Record<string, string> = {
   '.bmp': 'image/bmp',
 };
 
-const PREVIEW_TEXT_EXT = new Set([
-  '.md',
+const PREVIEW_TEXT_EXT = new Set([  '.md',
   '.markdown',
   '.txt',
   '.log',
@@ -2431,29 +2486,70 @@ const PREVIEW_TEXT_EXT = new Set([
   '.svelte',
 ]);
 
+const PREVIEW_BINARY_EXT = new Set([
+  '.xlsx',
+  '.xlsm',
+  '.xls',
+  '.docx',
+  '.docm',
+  '.doc',
+  '.pptx',
+  '.pptm',
+  '.ppt',
+  '.odt',
+  '.ods',
+  '.odp',
+  '.zip',
+  '.7z',
+  '.rar',
+  '.gz',
+  '.tar',
+  '.exe',
+  '.dll',
+  '.bin',
+  '.mp4',
+  '.mp3',
+  '.wav',
+  '.mov',
+  '.avi',
+  '.mkv',
+  '.webm',
+  '.ttf',
+  '.otf',
+  '.woff',
+  '.woff2',
+  '.sqlite',
+  '.db',
+]);
+
+function resolvePreviewTarget(
+  filePath: string,
+  baseDir?: string
+): string {
+  const resolved = path.isAbsolute(filePath)
+    ? filePath
+    : path.resolve(
+        typeof baseDir === 'string' && baseDir ? baseDir : app.getPath('home'),
+        filePath
+      );
+  if (path.isAbsolute(filePath) || fsSync.existsSync(resolved)) return resolved;
+  // 旧会话可能把相对路径记在另一个 workingDir 下；开发态回退到仓库根，
+  // 避免 F:\spiker\hermix-next 的文件被解析成当前目录下的同名路径。
+  if (!app.isPackaged) {
+    const repoRoot = path.resolve(process.cwd(), '..', '..');
+    const fromRepo = path.resolve(repoRoot, filePath);
+    if (fsSync.existsSync(fromRepo)) return fromRepo;
+  }
+  return resolved;
+}
+
 ipcMain.handle('preview:read', async (event, filePath: string, baseDir?: string) => {
   const senderWindow = requireRegularRendererWindow(event);
   try {
     if (typeof filePath !== 'string' || filePath.length === 0) {
       return { kind: 'error', path: String(filePath), message: 'A file path is required' };
     }
-    const target = (() => {
-      const resolved = path.isAbsolute(filePath)
-        ? filePath
-        : path.resolve(
-            typeof baseDir === 'string' && baseDir ? baseDir : app.getPath('home'),
-            filePath
-          );
-      if (path.isAbsolute(filePath) || fsSync.existsSync(resolved)) return resolved;
-      // 旧会话可能把相对路径记在另一个 workingDir 下；开发态回退到仓库根，
-      // 避免 F:\spiker\hermix-next 的文件被解析成当前目录下的同名路径。
-      if (!app.isPackaged) {
-        const repoRoot = path.resolve(process.cwd(), '..', '..');
-        const fromRepo = path.resolve(repoRoot, filePath);
-        if (fsSync.existsSync(fromRepo)) return fromRepo;
-      }
-      return resolved;
-    })();
+    const target = resolvePreviewTarget(filePath, baseDir);
     if (
       !isPathInsideAny(target, rendererReadRoots(senderWindow.id)) &&
       !isGrantedRendererPath(senderWindow.id, target)
@@ -2482,8 +2578,14 @@ ipcMain.handle('preview:read', async (event, filePath: string, baseDir?: string)
         dataUrl: `data:application/pdf;base64,${bytes.toString('base64')}`,
       };
     }
+    if (PREVIEW_BINARY_EXT.has(ext)) {
+      return { kind: 'binary', path: target };
+    }
     if (PREVIEW_TEXT_EXT.has(ext) || stat.size < 512 * 1024) {
-      const text = await fs.readFile(target, 'utf8');
+      const bytes = await fs.readFile(target);
+      // Unknown small files can still be binary; never render null bytes as text.
+      if (bytes.includes(0)) return { kind: 'binary', path: target };
+      const text = bytes.toString('utf8');
       return {
         kind: ext === '.md' || ext === '.markdown' ? 'markdown' : 'code',
         path: target,

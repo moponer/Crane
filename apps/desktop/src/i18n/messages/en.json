@@ -2261,6 +2261,12 @@
   "markdownContent.noApplicationFound": {
     "defaultMessage": "No application found to open this link."
   },
+  "markdownContent.openFile": {
+    "defaultMessage": "Open with default app"
+  },
+  "markdownContent.openFolder": {
+    "defaultMessage": "Open containing folder"
+  },
   "mcpAppRenderer.appFallbackTitle": {
     "defaultMessage": "App"
   },
@@ -3353,6 +3359,9 @@
   "permissionSetting.permissionRulesDescription": {
     "defaultMessage": "Hidden instructions that will be passed to the provider to help direct and add context to your responses."
   },
+  "previewPanel.binaryUnavailable": {
+    "defaultMessage": "This file format cannot be previewed inline."
+  },
   "previewPanel.closePreview": {
     "defaultMessage": "Close preview"
   },
@@ -3367,6 +3376,9 @@
   },
   "previewPanel.loading": {
     "defaultMessage": "Loading…"
+  },
+  "previewPanel.openFolder": {
+    "defaultMessage": "Open containing folder"
   },
   "previewPanel.openInSystem": {
     "defaultMessage": "Open in system"

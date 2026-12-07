@@ -11,6 +11,7 @@ import * as pdfjsLib from 'pdfjs-dist';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import MarkdownContent from './MarkdownContent';
 import { FileTypeIcon } from './ui/file-change';
+import { Button } from './ui/button';
 import { defineMessages, useIntl } from '../i18n';
 import { cn } from '../utils';
 import { usePreviewPanel } from '../contexts/PreviewPanelContext';
@@ -35,6 +36,14 @@ const i18n = defineMessages({
   openInSystem: {
     id: 'previewPanel.openInSystem',
     defaultMessage: 'Open in system',
+  },
+  openFolder: {
+    id: 'previewPanel.openFolder',
+    defaultMessage: 'Open containing folder',
+  },
+  binaryUnavailable: {
+    id: 'previewPanel.binaryUnavailable',
+    defaultMessage: 'This file format cannot be previewed inline.',
   },
   refresh: {
     id: 'previewPanel.refresh',
@@ -154,7 +163,32 @@ export default function PreviewPanel() {
         </div>
       );
     }
-    if (data.kind === 'error' || data.kind === 'unsupported' || data.kind === 'too-large') {
+    if (data.kind === 'binary' || data.kind === 'unsupported') {
+      return (
+        <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
+          <FileTypeIcon path={data.path} />
+          <div className="max-w-full break-all text-sm font-medium text-text-primary">
+            {baseName(data.path)}
+          </div>
+          <p className="text-xs text-text-secondary">
+            {data.message ?? intl.formatMessage(i18n.binaryUnavailable)}
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <Button size="sm" onClick={() => void window.electron.preview.open(data.path)}>
+              {intl.formatMessage(i18n.openInSystem)}
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => void window.electron.preview.showInFolder(data.path)}
+            >
+              {intl.formatMessage(i18n.openFolder)}
+            </Button>
+          </div>
+        </div>
+      );
+    }
+    if (data.kind === 'error' || data.kind === 'too-large') {
       return (
         <p className="text-xs text-text-secondary">
           {data.message ?? intl.formatMessage(i18n.unsupported)}
@@ -246,11 +280,11 @@ export default function PreviewPanel() {
         </button>
         <button
           type="button"
-          aria-label={intl.formatMessage(i18n.openInSystem)}
-          title={intl.formatMessage(i18n.openInSystem)}
+          aria-label={intl.formatMessage(i18n.openFolder)}
+          title={intl.formatMessage(i18n.openFolder)}
           className="grid size-6 shrink-0 place-items-center rounded text-text-secondary hover:bg-background-secondary hover:text-text-primary disabled:opacity-40"
           disabled={!data}
-          onClick={() => data && window.electron.preview.open(data.path)}
+          onClick={() => data && void window.electron.preview.showInFolder(data.path)}
         >
           <FolderOpen className="size-3.5" />
         </button>

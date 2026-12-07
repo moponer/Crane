@@ -6088,5 +6088,17 @@
   },
   "todoPanel.failed": {
     "defaultMessage": "failed"
+  },
+  "markdownContent.openFolder": {
+    "defaultMessage": "Open containing folder"
+  },
+  "markdownContent.openFile": {
+    "defaultMessage": "Open with default app"
+  },
+  "previewPanel.openFolder": {
+    "defaultMessage": "Open containing folder"
+  },
+  "previewPanel.binaryUnavailable": {
+    "defaultMessage": "This file format cannot be previewed inline."
   }
 }

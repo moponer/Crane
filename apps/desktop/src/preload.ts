@@ -245,6 +245,12 @@ type ElectronAPI = {
       message?: string;
     }>;
     open: (filePath: string) => Promise<string>;
+    showInFolder: (filePath: string, baseDir?: string) => Promise<string>;
+    contextMenu: (
+      filePath: string,
+      baseDir: string | undefined,
+      labels: { openFolder?: string; openFile?: string }
+    ) => Promise<void>;
   };
   windowControls: {
     minimize: () => void;
@@ -492,6 +498,10 @@ const electronAPI: ElectronAPI = {
     read: (filePath: string, baseDir?: string) =>
       ipcRenderer.invoke('preview:read', filePath, baseDir),
     open: (filePath: string) => ipcRenderer.invoke('preview:open', filePath),
+    showInFolder: (filePath: string, baseDir?: string) =>
+      ipcRenderer.invoke('preview:show-in-folder', filePath, baseDir),
+    contextMenu: (filePath, baseDir, labels) =>
+      ipcRenderer.invoke('preview:context-menu', filePath, baseDir, labels),
   },
   windowControls: {
     minimize: () => ipcRenderer.send('window-controls:minimize'),

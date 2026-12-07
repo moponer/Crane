@@ -6124,5 +6124,17 @@
   },
   "todoPanel.failed": {
     "defaultMessage": "失败"
+  },
+  "markdownContent.openFolder": {
+    "defaultMessage": "打开所在文件夹"
+  },
+  "markdownContent.openFile": {
+    "defaultMessage": "用默认应用打开"
+  },
+  "previewPanel.openFolder": {
+    "defaultMessage": "打开所在文件夹"
+  },
+  "previewPanel.binaryUnavailable": {
+    "defaultMessage": "此格式无法内嵌预览，请用系统默认应用打开。"
   }
 }

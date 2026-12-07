@@ -4,6 +4,7 @@ import remarkGfm from 'remark-gfm';
 import remarkBreaks from 'remark-breaks';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
+import { SKIP, visit } from 'unist-util-visit';
 import 'katex/dist/katex.min.css';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism';
@@ -34,6 +35,69 @@ import { defineMessages, useIntl } from '../i18n';
 import { getInitialWorkingDir } from '../utils/workingDir';
 import { usePreviewBase } from '../contexts/PreviewBaseContext';
 
+const FILE_PATH_EXTENSIONS =
+  'mdx?|txt|log|json|jsonc|ya?ml|toml|ini|env|css|scss|less|html?|xml|jsx?|mjs|cjs|tsx?|py|rs|go|java|c|h|cpp|hpp|cs|sh|bash|ps1|sql|graphql|vue|svelte|pdf|png|jpe?g|gif|webp|svg|bmp|xlsx?|docx?|pptx?|csv|rtf|odt|ods|odp|epub|zip|7z|rar|mp4|mp3|wav|mov|avi|mkv|webm';
+
+const INLINE_FILE_PATH_RE = new RegExp(
+  `^(?:[A-Za-z]:[\\\\/]|\\.{1,2}[\\\\/]|~[\\\\/]|[\\\\/]|[\\p{L}\\p{N}@._-]+[\\\\/])[^\`\\r\\n]*\\.(?:${FILE_PATH_EXTENSIONS})$`,
+  'iu'
+);
+
+// Plain absolute paths inside bullets/tables/paragraphs: Windows drive paths,
+// POSIX home/system paths and ~ paths. The path may contain Chinese, spaces and
+// parentheses; the trailing boundary keeps sentence punctuation out of the link.
+const PLAIN_FILE_PATH_RE = new RegExp(
+  `(?:[A-Za-z]:[\\\\/]|\\/(?:Users|home|root|tmp|var|opt|mnt|Volumes)\\/|~[\\\\/])[^\`\\r\\n<>|]*?\\.(?:${FILE_PATH_EXTENSIONS})(?=$|[\\s，。；、,.;:!?)\\]}*_》）】》])`,
+  'giu'
+);
+
+/**
+ * Wrap plain local file paths in inline code so the existing MarkdownCode
+ * renderer turns them into clickable preview links. Code spans, links and
+ * fenced blocks are already typed nodes and are skipped.
+ */
+function remarkLocalFilePaths() {
+  return (tree: unknown) => {
+    visit(tree as never, 'text', (node: never, index, parent) => {
+      const textNode = node as { value?: unknown };
+      const value = typeof textNode.value === 'string' ? textNode.value : '';
+      if (!value.includes('/') && !value.includes('\\')) return;
+
+      const parentNode = parent as { type?: string; children?: unknown[] } | undefined;
+      if (
+        !parentNode ||
+        index === undefined ||
+        parentNode.type === 'link' ||
+        parentNode.type === 'linkReference' ||
+        !Array.isArray(parentNode.children)
+      ) {
+        return;
+      }
+
+      const matches = [...value.matchAll(new RegExp(PLAIN_FILE_PATH_RE.source, 'giu'))];
+      if (matches.length === 0) return;
+
+      const children: unknown[] = [];
+      let lastIndex = 0;
+      for (const match of matches) {
+        const start = match.index ?? 0;
+        const end = start + match[0].length;
+        if (start > lastIndex) {
+          children.push({ type: 'text', value: value.slice(lastIndex, start) });
+        }
+        children.push({ type: 'inlineCode', value: match[0] });
+        lastIndex = end;
+      }
+      if (lastIndex < value.length) {
+        children.push({ type: 'text', value: value.slice(lastIndex) });
+      }
+
+      parentNode.children.splice(index, 1, ...children);
+      return [SKIP, index + children.length] as never;
+    });
+  };
+}
+
 const i18n = defineMessages({
   copyCode: {
     id: 'markdownContent.copyCode',
@@ -46,6 +110,14 @@ const i18n = defineMessages({
   noApplicationFound: {
     id: 'markdownContent.noApplicationFound',
     defaultMessage: 'No application found to open this link.',
+  },
+  openFolder: {
+    id: 'markdownContent.openFolder',
+    defaultMessage: 'Open containing folder',
+  },
+  openFile: {
+    id: 'markdownContent.openFile',
+    defaultMessage: 'Open with default app',
   },
   engineError: {
     id: 'markdownContent.engineError',
@@ -354,6 +426,7 @@ const MarkdownCode = memo(
     ref: React.Ref<HTMLElement>
   ) {
     const previewBase = usePreviewBase();
+    const intl = useIntl();
     const match = /language-(\w+)/.exec(className || '');
     const codeContent = String(children ?? '');
 
@@ -366,35 +439,35 @@ const MarkdownCode = memo(
     // 点击后在右侧预览面板打开。
     // react-markdown v9+ 不再传 `inline`，块级代码以结尾换行区分。
     const trimmed = codeContent.trim();
-    const isFilePath =
-      !isBlockLevelCode &&
-      /^(?:[A-Za-z]:[\\/]|\.{1,2}[\\/]|~[\\/]|[\\/]|[\p{L}\p{N}@._-]+[\\/])[^`\r\n]*\.(?:mdx?|txt|log|json|jsonc|ya?ml|toml|ini|env|css|scss|less|html?|xml|jsx?|mjs|cjs|tsx?|py|rs|go|java|c|h|cpp|hpp|cs|sh|bash|ps1|sql|graphql|vue|svelte|pdf|png|jpe?g|gif|webp|svg|bmp)$/iu.test(
-        trimmed
-      );
+    const isFilePath = !isBlockLevelCode && INLINE_FILE_PATH_RE.test(trimmed);
 
     if (isFilePath) {
+      const fileName = trimmed.split(/[\\/]/).pop() || trimmed;
+      const resolveBase = () => previewBase || getInitialWorkingDir();
       return (
         <button
           type="button"
           dir="ltr"
           title={trimmed}
-          onClick={async (event) => {
+          onClick={(event) => {
             event.stopPropagation();
-            let base = previewBase ?? '';
-            if (!base) {
-              try {
-                base = await getInitialWorkingDir();
-              } catch {
-                /* 取不到工作目录时按绝对路径处理 */
-              }
-            }
             window.dispatchEvent(
-              new CustomEvent('crane:preview-file', { detail: { path: trimmed, base } })
+              new CustomEvent('crane:preview-file', {
+                detail: { path: trimmed, base: resolveBase() },
+              })
             );
+          }}
+          onContextMenu={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            void window.electron.preview.contextMenu(trimmed, resolveBase(), {
+              openFolder: intl.formatMessage(i18n.openFolder),
+              openFile: intl.formatMessage(i18n.openFile),
+            });
           }}
           className="break-all whitespace-pre-wrap font-mono text-text-info transition-opacity hover:opacity-80"
         >
-          {children}
+          {fileName}
         </button>
       );
     }
@@ -506,7 +579,7 @@ const MarkdownContent = memo(function MarkdownContent({
     >
       <ReactMarkdown
         urlTransform={customUrlTransform}
-        remarkPlugins={[remarkGfm, remarkBreaks, [remarkMath, { singleDollarTextMath: false }]]}
+        remarkPlugins={[remarkGfm, remarkBreaks, remarkLocalFilePaths, [remarkMath, { singleDollarTextMath: false }]]}
         rehypePlugins={[
           [
             rehypeKatex,
