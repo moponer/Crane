@@ -89,7 +89,13 @@ export async function createCloudApp(pool: Pool, config: AppConfig): Promise<Clo
 
   const store = new PostgresRemoteStore(pool, config)
   const auth = createAuth(pool, config)
-  const gateway = new RemoteGateway(fastify.server, store, config.publicUrl, accountId => isAccountSuspended(pool, accountId))
+  const gateway = new RemoteGateway(
+    fastify.server,
+    store,
+    config.publicUrl,
+    accountId => isAccountSuspended(pool, accountId),
+    { warn: (message, fields) => fastify.log.warn(fields ?? {}, message) },
+  )
   const wallet = new WalletService(pool)
   const models = new ModelService(pool, config, undefined, wallet)
   registerModelRoutes(fastify, auth, models, config, pool)

@@ -49,6 +49,8 @@ export class RemoteGateway {
     private readonly publicOrigin: string,
     /** 账号停用后必须拒绝建立新的 Remote 连接。 */
     private readonly isAccountSuspended?: (accountId: string) => Promise<boolean>,
+    /** 可选日志：断连原因必须可观测，否则线上只能靠猜。 */
+    private readonly log?: { warn: (message: string, fields?: Record<string, unknown>) => void },
   ) {
     store.onInvalidate = id => this.disconnect(id, 'DEVICE_REVOKED')
     server.on('upgrade', (request, socket, head) => {
@@ -87,10 +89,22 @@ export class RemoteGateway {
   disconnect(deviceId: string, code: string): void {
     const peer = this.peers.get(deviceId)
     this.peers.delete(deviceId)
+    let dropped = 0
     for (const link of [...this.links.values()]) {
-      if (link.host === deviceId || link.client === deviceId) this.dropLink(link, code)
+      if (link.host === deviceId || link.client === deviceId) {
+        this.dropLink(link, code)
+        dropped += 1
+      }
     }
     if (!peer) return
+    // 断连必须留痕：否则"设备显示在线但连不上"这类问题在服务端完全不可观测。
+    this.log?.warn('gateway disconnect', {
+      device: deviceId.slice(0, 8),
+      role: peer.role,
+      code,
+      linksDropped: dropped,
+      idleMs: Date.now() - peer.lastPong,
+    })
     const closeCode = code === 'CONNECTION_REPLACED' ? 4003 : code === 'DEVICE_REVOKED' ? 4004 : 4001
     peer.ws.close(closeCode, code)
     const timer = setTimeout(() => peer.ws.terminate(), 2000)

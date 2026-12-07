@@ -199,7 +199,8 @@ describe('CraneRemoteStepTransport', () => {
       const listRpc = channel.rpcIdOf('dsh/workspaceList')
       if (listRpc && !answered.has('list')) {
         answered.add('list')
-        channel.inject(createRpcResponse(listRpc, { workspaces: [{ workspaceId: 'crane:cwd:from-host' }] }))
+        // 桌面端真实返回裸数组，不是 { workspaces: [...] }。
+        channel.inject(createRpcResponse(listRpc, [{ workspaceId: 'crane:cwd:from-host', path: 'crane:cwd:from-host', title: 'repo' }]))
         return
       }
       const newRpc = channel.rpcIdOf('session/new')

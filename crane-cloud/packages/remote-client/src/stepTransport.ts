@@ -86,15 +86,26 @@ export class CraneRemoteStepTransport {
     }
   }
 
-  /** 从 Host 的工作区列表里取第一个可用的 `crane:cwd:` id。 */
+  /**
+   * 从 Host 的工作区列表里取第一个可用的 id。
+   *
+   * 桌面端 `dsh/workspaceList` 直接返回**裸数组**
+   * （见 apps/desktop/src/remote-host/acp/host.ts 的 workspaceList），
+   * 不是 `{ workspaces: [...] }`。两种形状都兼容，避免再次因为外层包装而取不到值。
+   */
   private async firstWorkspaceId(client: AcpClient, timeoutMs: number): Promise<string | undefined> {
     try {
-      const listed = await client.call('dsh/workspaceList', { backend: 'crane' }, { timeoutMs }) as {
-        workspaces?: Array<{ workspaceId?: unknown; path?: unknown }>
+      const listed = await client.call('dsh/workspaceList', { backend: 'crane' }, { timeoutMs })
+      const items = Array.isArray(listed)
+        ? listed
+        : (listed as { workspaces?: unknown } | undefined)?.workspaces
+      if (!Array.isArray(items)) return undefined
+      for (const item of items) {
+        const entry = item as { workspaceId?: unknown; path?: unknown }
+        const id = entry?.workspaceId ?? entry?.path
+        if (typeof id === 'string' && id.length > 0) return id
       }
-      const first = listed?.workspaces?.[0]
-      const id = first?.workspaceId ?? first?.path
-      return typeof id === 'string' && id.length > 0 ? id : undefined
+      return undefined
     } catch {
       return undefined
     }
