@@ -368,7 +368,7 @@ const MarkdownCode = memo(
     const trimmed = codeContent.trim();
     const isFilePath =
       !isBlockLevelCode &&
-      /^(?:[A-Za-z]:[\\/]|\.{1,2}[\\/]|~[\\/]|[\w@.-]+[\\/])[\w\s.@#%+\-/\\]*\.(?:mdx?|txt|log|json|jsonc|ya?ml|toml|ini|env|css|scss|less|html?|xml|jsx?|mjs|cjs|tsx?|py|rs|go|java|c|h|cpp|hpp|cs|sh|bash|ps1|sql|graphql|vue|svelte|pdf|png|jpe?g|gif|webp|svg|bmp)$/i.test(
+      /^(?:[A-Za-z]:[\\/]|\.{1,2}[\\/]|~[\\/]|[\\/]|[\p{L}\p{N}@._-]+[\\/])[^`\r\n]*\.(?:mdx?|txt|log|json|jsonc|ya?ml|toml|ini|env|css|scss|less|html?|xml|jsx?|mjs|cjs|tsx?|py|rs|go|java|c|h|cpp|hpp|cs|sh|bash|ps1|sql|graphql|vue|svelte|pdf|png|jpe?g|gif|webp|svg|bmp)$/iu.test(
         trimmed
       );
 

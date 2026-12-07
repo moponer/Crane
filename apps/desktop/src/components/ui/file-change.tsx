@@ -221,7 +221,14 @@ export const FileChangeCard: React.FC<FileChangeCardProps> = ({
         />
       </button>
 
-      {error ? <p className="px-3 pb-2 text-xs text-text-danger">{error}</p> : null}
+      {error ? (
+        <pre
+          role="alert"
+          className="mx-3 mb-2 max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-md bg-background-danger/10 px-2.5 py-2 font-mono text-[11px] leading-4 text-text-danger"
+        >
+          {error}
+        </pre>
+      ) : null}
 
       {expanded ? (
         <div className="max-h-[420px] overflow-auto rounded-md bg-background-tertiary py-1">

@@ -459,6 +459,23 @@ Another very long URL: https://www.example.com/very/long/path/with/many/segments
       expect(link).toHaveClass('text-text-info');
       expect(link).not.toHaveClass('underline');
     });
+
+    it('renders Windows paths containing Chinese characters and spaces', async () => {
+      const path = 'G:\\2026年安全管理\\3-管理部门任务部署\\事故警示教育培训文档.md';
+      const { container } = renderWithIntl(
+        <MarkdownContent content={`交付文件：\`${path}\`。`} />
+      );
+
+      const link = await waitFor(() => {
+        const element = Array.from(container.querySelectorAll<HTMLButtonElement>('button')).find(
+          (candidate) => candidate.title === path
+        );
+        expect(element).toBeInTheDocument();
+        return element as HTMLButtonElement;
+      });
+
+      expect(link).toHaveClass('text-text-info');
+    });
   });
 
   describe('KaTeX Math Rendering - singleDollarTextMath: false', () => {
