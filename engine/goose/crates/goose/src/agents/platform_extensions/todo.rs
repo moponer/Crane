@@ -40,11 +40,12 @@ impl TodoClient {
                 indoc! {r#"
                 Your todo content is automatically available in your context.
 
-                Use it as brief planning notes for yourself:
-                - When given a multi-step task, you may jot a short plan
-                - Update it only if your plan changes
-                - Items never need to be checked off, closed out, or verified
-                - Never redo or re-verify completed work because of these notes
+                Maintain it as a live checklist for multi-step work:
+                - One item per line, using `- [ ] pending`, `- [>] in progress`, `- [x] done`, `- [!] failed`
+                - Keep at most one `[>]` item; move it forward as steps start, finish, or fail
+                - Update the entire list when status changes so the desktop shows accurate progress
+
+                Do not redo completed work just because it is listed here.
             "#}
                 .to_string(),
             );
@@ -101,9 +102,14 @@ impl TodoClient {
             indoc! {r#"
                     Overwrite the entire TODO content.
 
-                    The content persists across conversation turns and compaction. Use this for:
-                    - A short plan for a multi-step task, rewritten only when the plan changes
-                    - Durable notes and reminders you want to keep in view
+                    Write it as a markdown checklist so progress is visible:
+                    - `- [ ]` pending
+                    - `- [>]` in progress (keep at most one)
+                    - `- [x]` done
+                    - `- [!]` failed
+
+                    Update the list whenever an item starts, completes, or fails. The content
+                    persists across turns and compaction.
 
                     WARNING: This operation completely replaces the existing content. Always include
                     all content you want to keep, not just the changes.
@@ -163,7 +169,7 @@ impl PlatformExtension for TodoClient {
 
         match extension_data::TodoState::from_extension_data(&metadata.extension_data) {
             Some(state) if !state.content.trim().is_empty() => Some(format!(
-                "Planning notes (for your reference; items need not be closed out):\n{}\n",
+                "Task status (keep it current; use [ ] / [>] / [x] / [!]):\n{}\n",
                 state.content
             )),
             _ => Some("Current tasks and notes:\n(none)\n".to_string()),
