@@ -113,7 +113,8 @@ async function dataUrlToArrayBuffer(dataUrl: string): Promise<ArrayBuffer> {
 const MAX_SHEET_ROWS = 200;
 const MAX_SHEET_COLUMNS = 30;
 
-type SheetTable = { name: string; rows: string[][] };
+type SheetCell = { text: string; colSpan: number; rowSpan: number; covered: boolean };
+type SheetTable = { name: string; rows: SheetCell[][]; columnCount: number };
 
 function SpreadsheetPreview({ dataUrl }: { dataUrl: string }) {
   const intl = useIntl();
@@ -140,15 +141,50 @@ function SpreadsheetPreview({ dataUrl }: { dataUrl: string }) {
             defval: '',
             raw: false,
           });
-          const rows = raw.slice(0, MAX_SHEET_ROWS).map((row) =>
-            (Array.isArray(row) ? row : [])
-              .slice(0, MAX_SHEET_COLUMNS)
-              .map((cell) => (cell == null ? '' : String(cell)))
+          const rowCount = Math.min(raw.length, MAX_SHEET_ROWS);
+          const columnCount = Math.min(
+            raw.reduce(
+              (max, row) => Math.max(max, Array.isArray(row) ? row.length : 0),
+              0
+            ),
+            MAX_SHEET_COLUMNS
           );
-          return { name, rows };
+          const cells: SheetCell[][] = Array.from({ length: rowCount }, () =>
+            Array.from({ length: columnCount }, () => ({
+              text: '',
+              colSpan: 1,
+              rowSpan: 1,
+              covered: false,
+            }))
+          );
+          for (let rowIndex = 0; rowIndex < rowCount; rowIndex += 1) {
+            const row = Array.isArray(raw[rowIndex]) ? raw[rowIndex] : [];
+            for (let columnIndex = 0; columnIndex < columnCount; columnIndex += 1) {
+              const value = row[columnIndex];
+              cells[rowIndex][columnIndex].text = value == null ? '' : String(value);
+            }
+          }
+          for (const merge of sheet['!merges'] ?? []) {
+            const startRow = Math.max(0, merge.s.r);
+            const endRow = Math.min(rowCount - 1, merge.e.r);
+            const startColumn = Math.max(0, merge.s.c);
+            const endColumn = Math.min(columnCount - 1, merge.e.c);
+            if (startRow > endRow || startColumn > endColumn) continue;
+            const anchor = cells[startRow][startColumn];
+            anchor.colSpan = endColumn - startColumn + 1;
+            anchor.rowSpan = endRow - startRow + 1;
+            for (let rowIndex = startRow; rowIndex <= endRow; rowIndex += 1) {
+              for (let columnIndex = startColumn; columnIndex <= endColumn; columnIndex += 1) {
+                if (rowIndex !== startRow || columnIndex !== startColumn) {
+                  cells[rowIndex][columnIndex].covered = true;
+                }
+              }
+            }
+          }
+          return { name, rows: cells, columnCount };
         });
         if (!cancelled) {
-          setTables(parsed);
+          setTables(parsed.filter((table) => table.columnCount > 0));
           setLoading(false);
         }
       } catch (parseError) {
@@ -173,7 +209,6 @@ function SpreadsheetPreview({ dataUrl }: { dataUrl: string }) {
   }
 
   const table = tables[Math.min(active, tables.length - 1)];
-  const columnCount = table.rows.reduce((max, row) => Math.max(max, row.length), 0);
   return (
     <div className="space-y-2">
       {tables.length > 1 && (
@@ -199,18 +234,23 @@ function SpreadsheetPreview({ dataUrl }: { dataUrl: string }) {
           <tbody>
             {table.rows.map((row, rowIndex) => (
               <tr key={rowIndex} className="border-b border-border-primary last:border-b-0">
-                {Array.from({ length: columnCount }, (_, columnIndex) => (
-                  <td
-                    key={columnIndex}
-                    className={
-                      rowIndex === 0
-                        ? 'whitespace-nowrap bg-background-secondary px-2 py-1 font-medium text-text-primary'
-                        : 'whitespace-nowrap px-2 py-1 text-text-secondary'
-                    }
-                  >
-                    {row[columnIndex] ?? ''}
-                  </td>
-                ))}
+                {row.map((cell, columnIndex) =>
+                  cell.covered ? null : (
+                    <td
+                      key={columnIndex}
+                      colSpan={cell.colSpan}
+                      rowSpan={cell.rowSpan}
+                      className={cn(
+                        'max-w-[220px] whitespace-pre-wrap break-words px-2 py-1 align-top',
+                        rowIndex === 0
+                          ? 'bg-background-secondary font-medium text-text-primary'
+                          : 'text-text-secondary'
+                      )}
+                    >
+                      {cell.text}
+                    </td>
+                  )
+                )}
               </tr>
             ))}
           </tbody>
