@@ -465,7 +465,7 @@ const MarkdownCode = memo(
               openFile: intl.formatMessage(i18n.openFile),
             });
           }}
-          className="break-all whitespace-pre-wrap font-mono text-text-info transition-opacity hover:opacity-80"
+          className="inline break-all whitespace-pre-wrap font-mono text-[1em] leading-[inherit] text-text-info transition-opacity hover:opacity-80"
         >
           {fileName}
         </button>

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import { AudioLines, ChevronDown, ChevronRight, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { AudioLines, ChevronDown, ChevronRight, Folder, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useNavigationContext } from './NavigationContext';
 import { useConfig } from '../ConfigContext';
@@ -466,12 +466,12 @@ export const Navigation: React.FC<{
       <div className="flex-1 min-h-0 flex flex-col mt-3">
         <button
           onClick={() => setIsChatsExpanded((v) => !v)}
-          className="flex items-center gap-1 px-4 py-1 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary transition-colors self-start"
+          className="flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary transition-colors self-start"
         >
           {isChatsExpanded ? (
-            <ChevronDown className="w-3 h-3" />
+            <ChevronDown className="w-3.5 h-3.5" />
           ) : (
-            <ChevronRight className="w-3 h-3" />
+            <ChevronRight className="w-3.5 h-3.5" />
           )}
           <span>{intl.formatMessage(i18n.chats)}</span>
         </button>
@@ -489,15 +489,16 @@ export const Navigation: React.FC<{
                     <button
                       onClick={() => toggleProjectCollapsed(group.path)}
                       aria-expanded={!isCollapsed}
-                      className="flex items-center gap-1 w-full px-3 pt-2 pb-0.5 text-[10px] uppercase tracking-wider text-text-tertiary hover:text-text-secondary transition-colors"
+                      className="mx-1 mt-2 flex w-[calc(100%_-_0.5rem)] items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-text-secondary transition-colors hover:bg-background-tertiary/50 hover:text-text-primary"
                       title={group.path}
                     >
                       {isCollapsed ? (
-                        <ChevronRight className="w-3 h-3 flex-shrink-0" />
+                        <ChevronRight className="size-3.5 flex-shrink-0 text-text-tertiary" />
                       ) : (
-                        <ChevronDown className="w-3 h-3 flex-shrink-0" />
+                        <ChevronDown className="size-3.5 flex-shrink-0 text-text-tertiary" />
                       )}
-                      <span className="truncate">{group.label}</span>
+                      <Folder className="size-3.5 flex-shrink-0 text-text-tertiary" />
+                      <span className="min-w-0 flex-1 truncate">{group.label}</span>
                     </button>
                     {!isCollapsed &&
                       group.sessions.map((session) => (
