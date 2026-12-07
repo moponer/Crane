@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import * as pdfjsLib from 'pdfjs-dist';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+import type { WorkBook } from 'xlsx';
 import MarkdownContent from './MarkdownContent';
 import { FileTypeIcon } from './ui/file-change';
 import { Button } from './ui/button';
@@ -44,6 +45,14 @@ const i18n = defineMessages({
   binaryUnavailable: {
     id: 'previewPanel.binaryUnavailable',
     defaultMessage: 'This file format cannot be previewed inline.',
+  },
+  spreadsheetError: {
+    id: 'previewPanel.spreadsheetError',
+    defaultMessage: 'Unable to read this spreadsheet.',
+  },
+  documentError: {
+    id: 'previewPanel.documentError',
+    defaultMessage: 'Unable to render this document.',
   },
   refresh: {
     id: 'previewPanel.refresh',
@@ -84,8 +93,211 @@ function languageLabel(data: PreviewData): string {
   if (data.kind === 'markdown') return 'Markdown';
   if (data.kind === 'image') return 'Image';
   if (data.kind === 'pdf') return 'PDF';
+  if (data.kind === 'spreadsheet') return 'Spreadsheet';
+  if (data.kind === 'document') return 'Document';
   const language = data.language?.trim();
   return language ? language.toUpperCase() : '';
+}
+
+async function dataUrlToArrayBuffer(dataUrl: string): Promise<ArrayBuffer> {
+  const comma = dataUrl.indexOf(',');
+  const base64 = comma >= 0 ? dataUrl.slice(comma + 1) : dataUrl;
+  const binary = globalThis.atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let index = 0; index < binary.length; index += 1) {
+    bytes[index] = binary.charCodeAt(index);
+  }
+  return bytes.buffer;
+}
+
+const MAX_SHEET_ROWS = 200;
+const MAX_SHEET_COLUMNS = 30;
+
+type SheetTable = { name: string; rows: string[][] };
+
+function SpreadsheetPreview({ dataUrl }: { dataUrl: string }) {
+  const intl = useIntl();
+  const [tables, setTables] = useState<SheetTable[]>([]);
+  const [active, setActive] = useState(0);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
+    setTables([]);
+    setActive(0);
+    (async () => {
+      try {
+        const XLSX = await import('xlsx');
+        const buffer = await dataUrlToArrayBuffer(dataUrl);
+        const workbook: WorkBook = XLSX.read(buffer, { type: 'array' });
+        const parsed = workbook.SheetNames.map((name) => {
+          const sheet = workbook.Sheets[name];
+          const raw = XLSX.utils.sheet_to_json<unknown[]>(sheet, {
+            header: 1,
+            defval: '',
+            raw: false,
+          });
+          const rows = raw.slice(0, MAX_SHEET_ROWS).map((row) =>
+            (Array.isArray(row) ? row : [])
+              .slice(0, MAX_SHEET_COLUMNS)
+              .map((cell) => (cell == null ? '' : String(cell)))
+          );
+          return { name, rows };
+        });
+        if (!cancelled) {
+          setTables(parsed);
+          setLoading(false);
+        }
+      } catch (parseError) {
+        if (!cancelled) {
+          setError(parseError instanceof Error ? parseError.message : String(parseError));
+          setLoading(false);
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [dataUrl]);
+
+  if (loading) return <p className="text-xs text-text-secondary">{intl.formatMessage(i18n.loading)}</p>;
+  if (error || tables.length === 0) {
+    return (
+      <p className="text-xs text-text-danger">
+        {error ?? intl.formatMessage(i18n.spreadsheetError)}
+      </p>
+    );
+  }
+
+  const table = tables[Math.min(active, tables.length - 1)];
+  const columnCount = table.rows.reduce((max, row) => Math.max(max, row.length), 0);
+  return (
+    <div className="space-y-2">
+      {tables.length > 1 && (
+        <div className="flex flex-wrap gap-1">
+          {tables.map((item, index) => (
+            <button
+              key={item.name}
+              type="button"
+              onClick={() => setActive(index)}
+              className={
+                index === active
+                  ? 'rounded-md bg-background-info/15 px-2 py-1 text-xs font-medium text-text-info'
+                  : 'rounded-md px-2 py-1 text-xs text-text-secondary hover:bg-background-secondary'
+              }
+            >
+              {item.name}
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="max-h-[calc(100vh-220px)] overflow-auto rounded-md border border-border-primary">
+        <table className="min-w-full border-collapse text-xs">
+          <tbody>
+            {table.rows.map((row, rowIndex) => (
+              <tr key={rowIndex} className="border-b border-border-primary last:border-b-0">
+                {Array.from({ length: columnCount }, (_, columnIndex) => (
+                  <td
+                    key={columnIndex}
+                    className={
+                      rowIndex === 0
+                        ? 'whitespace-nowrap bg-background-secondary px-2 py-1 font-medium text-text-primary'
+                        : 'whitespace-nowrap px-2 py-1 text-text-secondary'
+                    }
+                  >
+                    {row[columnIndex] ?? ''}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function DocumentPreview({ dataUrl }: { dataUrl: string }) {
+  const intl = useIntl();
+  const hostRef = useRef<HTMLDivElement>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const fitToWidth = useCallback(() => {
+    const host = hostRef.current;
+    const section = host?.querySelector<HTMLElement>('section.docx-preview');
+    if (!host || !section) return;
+    section.style.zoom = '1';
+    const width = section.getBoundingClientRect().width;
+    if (width > 0 && width > host.clientWidth) {
+      section.style.zoom = String(host.clientWidth / width);
+    }
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
+    (async () => {
+      try {
+        const { renderAsync } = await import('docx-preview');
+        const buffer = await dataUrlToArrayBuffer(dataUrl);
+        if (cancelled || !hostRef.current) return;
+        hostRef.current.innerHTML = '';
+        await renderAsync(buffer, hostRef.current, undefined, {
+          className: 'docx-preview',
+          inWrapper: true,
+          breakPages: false,
+          ignoreWidth: false,
+          ignoreHeight: true,
+        });
+        if (!cancelled) {
+          fitToWidth();
+          setLoading(false);
+        }
+      } catch (renderError) {
+        if (!cancelled) {
+          setError(renderError instanceof Error ? renderError.message : String(renderError));
+          setLoading(false);
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [dataUrl, fitToWidth]);
+
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return undefined;
+    let frame = 0;
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(fitToWidth);
+    });
+    observer.observe(host);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, [fitToWidth]);
+
+  return (
+    <div className="relative min-h-24">
+      <div ref={hostRef} className="docx-preview-host overflow-auto" />
+      {loading && (
+        <p className="text-xs text-text-secondary">{intl.formatMessage(i18n.loading)}</p>
+      )}
+      {error && (
+        <p className="text-xs text-text-danger">
+          {error || intl.formatMessage(i18n.documentError)}
+        </p>
+      )}
+    </div>
+  );
 }
 
 export default function PreviewPanel() {
@@ -106,6 +318,9 @@ export default function PreviewPanel() {
       try {
         const result = await window.electron.preview.read(path, base);
         setData(result);
+        if (result.kind === 'document' || result.kind === 'spreadsheet') {
+          setIsWide(true);
+        }
       } catch (error) {
         setData({ kind: 'error', path, message: String(error) });
       } finally {
@@ -201,6 +416,12 @@ export default function PreviewPanel() {
     if (data.kind === 'pdf' && data.dataUrl) {
       return <div ref={pdfHostRef} />;
     }
+    if (data.kind === 'spreadsheet' && data.dataUrl) {
+      return <SpreadsheetPreview dataUrl={data.dataUrl} />;
+    }
+    if (data.kind === 'document' && data.dataUrl) {
+      return <DocumentPreview dataUrl={data.dataUrl} />;
+    }
     if (data.kind === 'markdown' && data.text) {
       return <MarkdownContent content={data.text} />;
     }
@@ -215,7 +436,7 @@ export default function PreviewPanel() {
     <aside
       className={cn(
         'relative z-30 flex h-full min-w-[320px] shrink-0 flex-col overflow-hidden border-l border-border-primary bg-background-primary',
-        isWide ? 'w-[60%] max-w-[960px]' : 'w-[44%] max-w-[760px]'
+        isWide ? 'w-[70%] max-w-[960px]' : 'w-[44%] max-w-[760px]'
       )}
     >
       <header className="flex shrink-0 items-center gap-1 border-b border-border-primary px-2 py-1.5">

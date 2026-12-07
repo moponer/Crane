@@ -6100,5 +6100,11 @@
   },
   "previewPanel.binaryUnavailable": {
     "defaultMessage": "This file format cannot be previewed inline."
+  },
+  "previewPanel.spreadsheetError": {
+    "defaultMessage": "Unable to read this spreadsheet."
+  },
+  "previewPanel.documentError": {
+    "defaultMessage": "Unable to render this document."
   }
 }

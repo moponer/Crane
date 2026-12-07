@@ -1092,3 +1092,14 @@ pre:has(> code.bg-inline-code) {
     background: none;
   }
 }
+
+/* docx-preview: keep the rendered page centered without the library chrome. */
+.docx-preview-host .docx-preview-wrapper {
+  padding: 0 !important;
+  background: transparent !important;
+}
+
+.docx-preview-host .docx-preview-wrapper > section.docx-preview {
+  margin-bottom: 12px !important;
+  box-shadow: none !important;
+}

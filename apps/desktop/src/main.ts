@@ -2578,6 +2578,22 @@ ipcMain.handle('preview:read', async (event, filePath: string, baseDir?: string)
         dataUrl: `data:application/pdf;base64,${bytes.toString('base64')}`,
       };
     }
+    if (ext === '.xlsx' || ext === '.xls' || ext === '.xlsm') {
+      const bytes = await fs.readFile(target);
+      return {
+        kind: 'spreadsheet',
+        path: target,
+        dataUrl: `data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,${bytes.toString('base64')}`,
+      };
+    }
+    if (ext === '.docx' || ext === '.docm') {
+      const bytes = await fs.readFile(target);
+      return {
+        kind: 'document',
+        path: target,
+        dataUrl: `data:application/vnd.openxmlformats-officedocument.wordprocessingml.document;base64,${bytes.toString('base64')}`,
+      };
+    }
     if (PREVIEW_BINARY_EXT.has(ext)) {
       return { kind: 'binary', path: target };
     }

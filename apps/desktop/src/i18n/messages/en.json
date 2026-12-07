@@ -3368,6 +3368,9 @@
   "previewPanel.collapse": {
     "defaultMessage": "Collapse preview"
   },
+  "previewPanel.documentError": {
+    "defaultMessage": "Unable to render this document."
+  },
   "previewPanel.empty": {
     "defaultMessage": "Open a file from chat to preview it here."
   },
@@ -3388,6 +3391,9 @@
   },
   "previewPanel.refresh": {
     "defaultMessage": "Refresh"
+  },
+  "previewPanel.spreadsheetError": {
+    "defaultMessage": "Unable to read this spreadsheet."
   },
   "previewPanel.unsupported": {
     "defaultMessage": "This file cannot be previewed here. Use the button above to open it in the system."

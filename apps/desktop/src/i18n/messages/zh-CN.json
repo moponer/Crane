@@ -6136,5 +6136,11 @@
   },
   "previewPanel.binaryUnavailable": {
     "defaultMessage": "此格式无法内嵌预览，请用系统默认应用打开。"
+  },
+  "previewPanel.spreadsheetError": {
+    "defaultMessage": "无法读取此表格。"
+  },
+  "previewPanel.documentError": {
+    "defaultMessage": "无法渲染此文档。"
   }
 }
