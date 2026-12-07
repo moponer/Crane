@@ -121,7 +121,11 @@ export class GooseServeLeaseRegistry {
    * concern.
    */
   getAnyAcpUrl(): string | null {
-    for (const lease of this.uniqueLeases()) {
+    // Leases from windows that are already gone can keep `exited: false` after
+    // a renderer/main reload, while their loopback port is closed. The newest
+    // lease belongs to the engine that was most recently healthy; prefer it
+    // instead of returning the first stale URL (which closed ACP immediately).
+    for (const lease of [...this.uniqueLeases()].reverse()) {
       if (!lease.exited && !lease.cleanedUp) return lease.acpUrl;
     }
     return null;
