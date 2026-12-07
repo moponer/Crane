@@ -102,8 +102,12 @@ pnpm --dir apps/desktop run engine:check
 
 ## 9. 工具与检索
 
+- **递归扫描坚决禁止 PowerShell**：不得使用 `Get-ChildItem -Recurse`、`gci -Recurse`、
+  `dir /s` 或等价的 PowerShell 递归管道扫描目录。产品代码、脚本和 agent 操作都适用。
 - 递归搜索文件内容用 grep 工具（走 ripgrep，自动跳过 `node_modules/`、`target/`、
   `vendor/`）；找文件用 glob。**不要在仓库根或大目录用
   `Get-ChildItem -Recurse` + `Select-String`**，几十万文件必然超时。
-- PowerShell 只用于小范围、已知目录的操作，以及进程/服务/端口/环境变量查询。
+- 桌面端需要递归扫描时，在主进程用 ripgrep 或 `ignore` 语义的遍历，并设置深度/结果预算；
+  禁止 spawn PowerShell 做扫描。
+- PowerShell 只用于单路径/单层操作，以及进程、服务、端口、环境变量查询。
 - 搜索 `crane-cloud/`、`engine/goose/` 这类大目录时同样优先用 grep/glob。
