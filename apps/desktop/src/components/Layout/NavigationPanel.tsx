@@ -489,7 +489,7 @@ export const Navigation: React.FC<{
                     <button
                       onClick={() => toggleProjectCollapsed(group.path)}
                       aria-expanded={!isCollapsed}
-                      className="mx-1 mt-2 flex w-[calc(100%_-_0.5rem)] items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-text-secondary transition-colors hover:bg-background-tertiary/50 hover:text-text-primary"
+                      className="mx-1 mt-2 flex w-[calc(100%_-_0.5rem)] items-center gap-1.5 rounded-md px-2 py-1 text-left text-xs font-medium text-text-secondary transition-colors hover:bg-background-tertiary/50 hover:text-text-primary"
                       title={group.path}
                     >
                       {isCollapsed ? (
