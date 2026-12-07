@@ -219,13 +219,37 @@ const MentionPopover = forwardRef<
             '.svn',
             '.hg',
             'node_modules',
+            'bower_components',
             '__pycache__',
             'target',
             'dist',
             'build',
+            'out',
+            'coverage',
+            'test-results',
+            'playwright-report',
+            '.nyc_output',
+            '.parcel-cache',
             '.cache',
             '.npm',
             '.yarn',
+            '.next',
+            '.turbo',
+            '.output',
+            '.nuxt',
+            '.svelte-kit',
+            '.venv',
+            'venv',
+            '.pytest_cache',
+            '.mypy_cache',
+            '.ruff_cache',
+            '.tox',
+            '.eggs',
+            '.gradle',
+            '.dart_tool',
+            'vendor',
+            'Pods',
+            'DerivedData',
             'Library',
             'System',
             'Applications',
@@ -243,9 +267,8 @@ const MentionPopover = forwardRef<
             '.jenkins',
           ];
 
-          // Don't skip as many directories at deeper levels to find more items
-          const skipDirsAtDepth =
-            depth > 2 ? ['.git', '.svn', '.hg', 'node_modules', '__pycache__'] : skipDirs;
+          // Build/cache directories are never useful for @ mentions, at any depth.
+          const skipDirsAtDepth = skipDirs;
 
           // Sort items to prioritize certain directories
           const sortedItems = items.sort((a, b) => {
