@@ -6121,5 +6121,8 @@
   },
   "remoteHost.modelEmpty": {
     "defaultMessage": "尚無可用模型"
+  },
+  "todoPanel.failed": {
+    "defaultMessage": "失敗"
   }
 }

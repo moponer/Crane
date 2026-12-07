@@ -5882,6 +5882,9 @@
   "todoPanel.done": {
     "defaultMessage": "done"
   },
+  "todoPanel.failed": {
+    "defaultMessage": "failed"
+  },
   "todoPanel.pending": {
     "defaultMessage": "pending"
   },

@@ -31,9 +31,11 @@ describe('parseTodoContent', () => {
         '- [x] finished item',
         '- [~] active item',
         '- [ ] pending item',
+        '- [!] failed item',
         '1. numbered pending',
         '✅ emoji done',
         '🔄 emoji active',
+        '❌ emoji failed',
       ].join('\n')
     );
 
@@ -41,9 +43,11 @@ describe('parseTodoContent', () => {
       { status: 'done', text: 'finished item' },
       { status: 'active', text: 'active item' },
       { status: 'pending', text: 'pending item' },
+      { status: 'failed', text: 'failed item' },
       { status: 'pending', text: 'numbered pending' },
       { status: 'done', text: 'emoji done' },
       { status: 'active', text: 'emoji active' },
+      { status: 'failed', text: 'emoji failed' },
     ]);
   });
 

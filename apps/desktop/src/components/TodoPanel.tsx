@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { CheckCircle2, ChevronDown, Circle, CircleDot, ListTodo } from 'lucide-react';
+import { CheckCircle2, ChevronDown, Circle, ListTodo, Loader2, XCircle } from 'lucide-react';
 import { defineMessages, useIntl } from '../i18n';
 import { getToolRequests, type Message } from '../types/message';
 import { cn } from '../utils';
@@ -8,10 +8,11 @@ const i18n = defineMessages({
   title: { id: 'todoPanel.title', defaultMessage: 'Tasks' },
   done: { id: 'todoPanel.done', defaultMessage: 'done' },
   active: { id: 'todoPanel.active', defaultMessage: 'in progress' },
+  failed: { id: 'todoPanel.failed', defaultMessage: 'failed' },
   pending: { id: 'todoPanel.pending', defaultMessage: 'pending' },
 });
 
-export type TodoStatus = 'done' | 'active' | 'pending';
+export type TodoStatus = 'done' | 'active' | 'failed' | 'pending';
 
 export interface TodoItem {
   status: TodoStatus;
@@ -32,9 +33,10 @@ export function withRunningStatus(items: TodoItem[], running: boolean): TodoItem
   );
 }
 
-const CHECKBOX_RE = /^[-*]\s*\[([ xX~>\-.])\]\s*(.*)$/;
+const CHECKBOX_RE = /^[-*]\s*\[([ xX~>\-.!fF])\]\s*(.*)$/;
 const NUMBERED_RE = /^\d+[.)]\s*(.*)$/;
 const DONE_EMOJI_RE = /^(✅|✔️?|☑️?)\s*/;
+const FAILED_EMOJI_RE = /^(❌|✗|✘|⚠️?|🚫|🛑)\s*/;
 const ACTIVE_EMOJI_RE = /^(🔄|🚧|⏳|▶️?)\s*/;
 
 /** Parse the free-form todo_write content into rows with a coarse status. */
@@ -50,7 +52,16 @@ export function parseTodoContent(content: string): TodoItem[] {
     const checkbox = CHECKBOX_RE.exec(line);
     if (checkbox) {
       const mark = checkbox[1].toLowerCase();
-      status = mark === 'x' ? 'done' : mark === '~' || mark === '>' || mark === '-' ? 'active' : 'pending';
+      status =
+        mark === 'x'
+          ? 'done'
+          : mark === '!'
+            ? 'failed'
+            : mark === 'f'
+              ? 'failed'
+              : mark === '~' || mark === '>' || mark === '-'
+                ? 'active'
+                : 'pending';
       text = checkbox[2];
     } else {
       const numbered = NUMBERED_RE.exec(line);
@@ -62,6 +73,9 @@ export function parseTodoContent(content: string): TodoItem[] {
       if (DONE_EMOJI_RE.test(text)) {
         status = 'done';
         text = text.replace(DONE_EMOJI_RE, '');
+      } else if (FAILED_EMOJI_RE.test(text)) {
+        status = 'failed';
+        text = text.replace(FAILED_EMOJI_RE, '');
       } else if (ACTIVE_EMOJI_RE.test(text)) {
         status = 'active';
         text = text.replace(ACTIVE_EMOJI_RE, '');
@@ -113,6 +127,7 @@ export default function TodoPanel({
 
   const done = displayItems.filter((item) => item.status === 'done').length;
   const active = displayItems.filter((item) => item.status === 'active').length;
+  const failed = displayItems.filter((item) => item.status === 'failed').length;
   const pending = displayItems.filter((item) => item.status === 'pending').length;
 
   return (
@@ -129,7 +144,8 @@ export default function TodoPanel({
         </span>
         <span className="min-w-0 truncate text-[11px] text-text-tertiary">
           {done} {intl.formatMessage(i18n.done)} · {active} {intl.formatMessage(i18n.active)} ·{' '}
-          {pending} {intl.formatMessage(i18n.pending)}
+          {failed} {intl.formatMessage(i18n.failed)} · {pending}{' '}
+          {intl.formatMessage(i18n.pending)}
         </span>
         <ChevronDown
           className={cn(
@@ -143,7 +159,13 @@ export default function TodoPanel({
         <div className="max-h-36 space-y-1 overflow-auto px-3 pb-2">
           {displayItems.map((item, index) => {
             const Icon =
-              item.status === 'done' ? CheckCircle2 : item.status === 'active' ? CircleDot : Circle;
+              item.status === 'done'
+                ? CheckCircle2
+                : item.status === 'active'
+                  ? Loader2
+                  : item.status === 'failed'
+                    ? XCircle
+                    : Circle;
             return (
               <div key={`${index}-${item.text}`} className="flex items-start gap-2 text-xs">
                 <Icon
@@ -152,18 +174,22 @@ export default function TodoPanel({
                     item.status === 'done'
                       ? 'text-text-success'
                       : item.status === 'active'
-                        ? 'text-text-info'
-                        : 'text-text-tertiary'
+                        ? 'animate-spin text-text-info'
+                        : item.status === 'failed'
+                          ? 'text-text-danger'
+                          : 'text-text-tertiary'
                   )}
                 />
                 <span
                   className={cn(
                     'min-w-0 break-words',
                     item.status === 'done'
-                      ? 'text-text-tertiary line-through'
+                      ? 'text-text-success line-through'
                       : item.status === 'active'
-                        ? 'text-text-primary'
-                        : 'text-text-secondary'
+                        ? 'font-medium text-text-primary'
+                        : item.status === 'failed'
+                          ? 'text-text-danger'
+                          : 'text-text-secondary'
                   )}
                 >
                   {item.text}

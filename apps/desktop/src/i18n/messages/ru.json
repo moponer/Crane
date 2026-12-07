@@ -6085,5 +6085,8 @@
   },
   "remoteHost.modelEmpty": {
     "defaultMessage": "No models available."
+  },
+  "todoPanel.failed": {
+    "defaultMessage": "failed"
   }
 }
