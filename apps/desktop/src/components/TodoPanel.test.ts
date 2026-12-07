@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Message } from '../types/message';
-import { latestTodoContent, parseTodoContent } from './TodoPanel';
+import { latestTodoContent, parseTodoContent, withRunningStatus } from './TodoPanel';
 
 function todoMessage(name: string, content: string | null): Message {
   return {
@@ -64,5 +64,33 @@ describe('latestTodoContent', () => {
 
   it('returns null when no todo tool was called', () => {
     expect(latestTodoContent([todoMessage('developer__shell', 'x')])).toBeNull();
+  });
+});
+
+describe('withRunningStatus', () => {
+  it('marks the first unfinished item active while the turn is running', () => {
+    const items = parseTodoContent('- first\n- second\n- third');
+    expect(withRunningStatus(items, true).map((item) => item.status)).toEqual([
+      'active',
+      'pending',
+      'pending',
+    ]);
+  });
+
+  it('keeps an explicit active item', () => {
+    const items = parseTodoContent('- [x] first\n- [~] second\n- [ ] third');
+    expect(withRunningStatus(items, true).map((item) => item.status)).toEqual([
+      'done',
+      'active',
+      'pending',
+    ]);
+  });
+
+  it('does not invent status when idle', () => {
+    const items = parseTodoContent('- first\n- second');
+    expect(withRunningStatus(items, false).map((item) => item.status)).toEqual([
+      'pending',
+      'pending',
+    ]);
   });
 });

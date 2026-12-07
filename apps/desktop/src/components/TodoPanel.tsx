@@ -18,6 +18,20 @@ export interface TodoItem {
   text: string;
 }
 
+/**
+ * The engine's todo tool stores free-form planning notes without status
+ * markers. While a turn is running, show the first unfinished note as active
+ * so the panel does not claim "0 in progress" during visible work.
+ */
+export function withRunningStatus(items: TodoItem[], running: boolean): TodoItem[] {
+  if (!running || items.some((item) => item.status === 'active')) return items;
+  const firstPending = items.findIndex((item) => item.status === 'pending');
+  if (firstPending === -1) return items;
+  return items.map((item, index) =>
+    index === firstPending ? { ...item, status: 'active' } : item
+  );
+}
+
 const CHECKBOX_RE = /^[-*]\s*\[([ xX~>\-.])\]\s*(.*)$/;
 const NUMBERED_RE = /^\d+[.)]\s*(.*)$/;
 const DONE_EMOJI_RE = /^(✅|✔️?|☑️?)\s*/;
@@ -82,17 +96,24 @@ export function latestTodoContent(messages: Message[]): string | null {
   return null;
 }
 
-export default function TodoPanel({ messages }: { messages: Message[] }) {
+export default function TodoPanel({
+  messages,
+  running = false,
+}: {
+  messages: Message[];
+  running?: boolean;
+}) {
   const intl = useIntl();
   const content = useMemo(() => latestTodoContent(messages), [messages]);
   const items = useMemo(() => (content ? parseTodoContent(content) : []), [content]);
+  const displayItems = useMemo(() => withRunningStatus(items, running), [items, running]);
   const [open, setOpen] = useState(true);
 
-  if (items.length === 0) return null;
+  if (displayItems.length === 0) return null;
 
-  const done = items.filter((item) => item.status === 'done').length;
-  const active = items.filter((item) => item.status === 'active').length;
-  const pending = items.filter((item) => item.status === 'pending').length;
+  const done = displayItems.filter((item) => item.status === 'done').length;
+  const active = displayItems.filter((item) => item.status === 'active').length;
+  const pending = displayItems.filter((item) => item.status === 'pending').length;
 
   return (
     <div className="mx-4 mb-2 shrink-0 overflow-hidden rounded-xl border border-border-primary bg-background-secondary/40">
@@ -120,7 +141,7 @@ export default function TodoPanel({ messages }: { messages: Message[] }) {
 
       {open && (
         <div className="max-h-36 space-y-1 overflow-auto px-3 pb-2">
-          {items.map((item, index) => {
+          {displayItems.map((item, index) => {
             const Icon =
               item.status === 'done' ? CheckCircle2 : item.status === 'active' ? CircleDot : Circle;
             return (

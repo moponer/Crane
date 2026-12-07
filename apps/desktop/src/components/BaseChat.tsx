@@ -564,7 +564,15 @@ export default function BaseChat({
           />
         ) : (
           <>
-            <TodoPanel messages={messages} />
+            <TodoPanel
+              messages={messages}
+              running={
+                chatState === ChatState.Thinking ||
+                chatState === ChatState.Streaming ||
+                chatState === ChatState.Compacting ||
+                chatState === ChatState.RestartingAgent
+              }
+            />
             <ChatInputCard
               className={cn(
                 // 底边距收紧：卡内还有工具栏自身留白，外层只留 8px，
