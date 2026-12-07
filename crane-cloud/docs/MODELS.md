@@ -31,7 +31,7 @@ Model:    /v1/config/models 返回的公共模型 id
 MAGPIE_BASE_URL=https://magpie.example.com/v1
 MAGPIE_API_KEY=仅服务器持有的密钥
 MODEL_CATALOG_FILE=/www/wwwroot/crane-cloud/models.json
-FREE_DAILY_TOKEN_QUOTA=100000
+FREE_DAILY_TOKEN_QUOTA=10000000
 ```
 
 `MAGPIE_BASE_URL` 应包含上游 `/v1` 前缀（如果 Magpie 使用该前缀）。

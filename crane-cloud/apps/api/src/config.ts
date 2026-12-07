@@ -15,7 +15,7 @@ const envSchema = z.object({
   MAGPIE_BASE_URL: z.string().default(''),
   MAGPIE_API_KEY: z.string().default(''),
   MODEL_CATALOG_FILE: z.string().default(''),
-  FREE_DAILY_TOKEN_QUOTA: z.coerce.number().int().min(0).max(1000000000).default(100000),
+  FREE_DAILY_TOKEN_QUOTA: z.coerce.number().int().min(0).max(1000000000).default(10000000),
   ADMIN_API_KEY: z.string().default(''),
   MAGPIE_WEB_KEY: z.string().default(''),
   ADMIN_USER: z.string().default(''),

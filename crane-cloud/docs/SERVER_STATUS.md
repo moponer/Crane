@@ -333,6 +333,19 @@ JSON 与 `/magpie/*` 响应不带。api 测试从 28 增至 **33**。
 `quota_date` 用 `toISOString()`，即 UTC 零点。中国用户会在早上 8 点重置，不是自然日。
 若产品要求按北京时间，需要改时区。
 
+### 2.7.1 免费额度提升至每日 1000 万 token（2026-12-07）
+
+产品决定把默认每日免费额度从 10 万提到 1000 万。
+
+- 代码默认值：`config.ts` 的 `FREE_DAILY_TOKEN_QUOTA` 默认 `10000000`
+- 生产 `.env`：同步改为 `FREE_DAILY_TOKEN_QUOTA=10000000`（改前备份为 `.env.bak-quota`）
+- 账号级覆盖（`account_model_settings.daily_free_tokens`）优先于全局默认，当前生产无覆盖记录
+
+生产验证：`/api/v1/account/wallet` 与 `/v1/config/models` 均返回
+`freeQuota.dailyTokens = 10000000`。
+
+注意：上限仍是 `max(1000000000)`（10 亿），若要继续提高需同时放宽该约束。
+
 ---
 
 ## 3. 运维要点
