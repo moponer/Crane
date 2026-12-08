@@ -439,6 +439,7 @@ export class CraneAcpHost {
     this.log.info('remote ACP session created', {
       connection: correlation(connectionId),
       session: correlation(state.nativeId),
+      configOptions: Array.isArray(result.configOptions) ? result.configOptions.length : 0,
     });
     return { ...result, sessionId: this.workspaces.publicSessionId(state.nativeId) };
   }
@@ -479,6 +480,13 @@ export class CraneAcpHost {
     });
     try {
       const result = await this.agent.loadSession(nativeId, state.cwd);
+      this.log.info('remote ACP session loaded', {
+        session: correlation(nativeId),
+        count: Array.isArray(result.configOptions) ? result.configOptions.length : 0,
+        event: Array.isArray(result.configOptions)
+          ? result.configOptions.map(option => (typeof option === 'object' && option !== null && typeof (option as { id?: unknown }).id === 'string') ? (option as { id: string }).id : '?').join(':').slice(0, 64)
+          : 'none',
+      });
       return { ...result, sessionId: this.workspaces.publicSessionId(nativeId) };
     } finally {
       state.loading = false;
