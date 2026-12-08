@@ -3149,6 +3149,12 @@
   "navigationPanel.metaUpdated": {
     "defaultMessage": "Updated"
   },
+  "navigationPanel.moreActions": {
+    "defaultMessage": "More actions"
+  },
+  "navigationPanel.newChat": {
+    "defaultMessage": "New chat"
+  },
   "navigationPanel.noChats": {
     "defaultMessage": "No recent chats"
   },

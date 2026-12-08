@@ -6106,5 +6106,11 @@
   },
   "previewPanel.documentError": {
     "defaultMessage": "Unable to render this document."
+  },
+  "navigationPanel.newChat": {
+    "defaultMessage": "New chat"
+  },
+  "navigationPanel.moreActions": {
+    "defaultMessage": "More actions"
   }
 }

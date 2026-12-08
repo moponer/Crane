@@ -6142,5 +6142,11 @@
   },
   "previewPanel.documentError": {
     "defaultMessage": "无法渲染此文档。"
+  },
+  "navigationPanel.newChat": {
+    "defaultMessage": "新建聊天"
+  },
+  "navigationPanel.moreActions": {
+    "defaultMessage": "更多操作"
   }
 }

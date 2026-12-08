@@ -1,21 +1,43 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import { AudioLines, ChevronDown, ChevronRight, Folder, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import {
+  AudioLines,
+  ChevronDown,
+  ChevronRight,
+  Folder,
+  PanelLeftClose,
+  PanelLeftOpen,
+  MoreHorizontal,
+  Trash2,
+  Copy,
+  ExternalLink,
+  Edit2,
+  Plus,
+} from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useNavigationContext } from './NavigationContext';
 import { useConfig } from '../ConfigContext';
 import { useNavigationSessions } from '../../hooks/useNavigationSessions';
-import {
-  NAV_ITEMS,
-  getNavItemLabel,
-  type NavItem,
-} from '../../hooks/useNavigationItems';
+import { NAV_ITEMS, getNavItemLabel, type NavItem } from '../../hooks/useNavigationItems';
 import { AppEvents } from '../../constants/events';
 import { InlineEditText } from '../common/InlineEditText';
 import { SessionIndicators } from '../SessionIndicators';
 import AccountMenu from './AccountMenu';
-import { acpRenameSession, type SessionListItem } from '../../acp/sessions';
+import {
+  acpRenameSession,
+  acpDeleteSession,
+  acpForkSession,
+  type SessionListItem,
+} from '../../acp/sessions';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/Tooltip';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '../ui/dropdown-menu';
+import { toast } from 'react-toastify';
+import { errorMessage } from '../../utils/conversionUtils';
 import { formatMessageTimestamp } from '../../utils/timeUtils';
 import { cn } from '../../utils';
 import type { ProjectGroup } from '../../utils/projectSessions';
@@ -92,6 +114,43 @@ const i18n = defineMessages({
   expandSidebar: {
     id: 'navigationPanel.expandSidebar',
     defaultMessage: 'Expand sidebar',
+  },
+  newChat: {
+    id: 'navigationPanel.newChat',
+    defaultMessage: 'New chat',
+  },
+  moreActions: {
+    id: 'navigationPanel.moreActions',
+    defaultMessage: 'More actions',
+  },
+  renameSession: {
+    id: 'sessions.action.editName',
+    defaultMessage: 'Edit session name',
+  },
+  duplicateSession: {
+    id: 'sessions.action.duplicate',
+    defaultMessage: 'Duplicate session',
+  },
+  openInNewWindow: {
+    id: 'sessions.action.openNewWindow',
+    defaultMessage: 'Open in new window',
+  },
+  deleteSession: {
+    id: 'sessions.action.delete',
+    defaultMessage: 'Delete session',
+  },
+  deleteConfirm: {
+    id: 'sessions.delete.message',
+    defaultMessage:
+      'Are you sure you want to delete the session "{name}"? This action cannot be undone.',
+  },
+  deleteFailed: {
+    id: 'sessions.toast.deleteFailed',
+    defaultMessage: 'Failed to delete session "{name}": {error}',
+  },
+  duplicateFailed: {
+    id: 'sessions.toast.duplicateFailed',
+    defaultMessage: 'Failed to duplicate session: {error}',
   },
 });
 
@@ -268,6 +327,8 @@ const SessionRow: React.FC<SessionRowProps> = ({
   const intl = useIntl();
   const [isEditing, setIsEditing] = useState(false);
   const [tooltipOpen, setTooltipOpen] = useState(false);
+  // 菜单「重命名」触发行内编辑：递增这个值即可
+  const [editSignal, setEditSignal] = useState(0);
   const isStreaming = status?.streamState === 'streaming';
   const hasError = status?.streamState === 'error';
   const hasUnread = status?.hasUnreadActivity ?? false;
@@ -280,14 +341,72 @@ const SessionRow: React.FC<SessionRowProps> = ({
         ? intl.formatMessage(i18n.statusUnread)
         : intl.formatMessage(i18n.statusIdle);
 
+  const stop = (e: React.MouseEvent) => e.stopPropagation();
+
+  const handleOpenInNewWindow = useCallback(
+    (e?: React.MouseEvent) => {
+      e?.stopPropagation();
+      window.electron?.createChatWindow?.({
+        dir: session.workingDir,
+        resumeSessionId: session.id,
+        viewType: 'pair',
+      });
+    },
+    [session.id, session.workingDir]
+  );
+
+  const handleDuplicate = useCallback(async () => {
+    try {
+      await acpForkSession(session.id);
+      window.dispatchEvent(new CustomEvent(AppEvents.SESSION_CREATED));
+      onRenamed();
+    } catch (error) {
+      toast.error(
+        intl.formatMessage(i18n.duplicateFailed, {
+          error: errorMessage(error, 'Unknown error'),
+        })
+      );
+    }
+  }, [session.id, onRenamed, intl]);
+
+  const handleDelete = useCallback(async () => {
+    const name = session.name || intl.formatMessage(i18n.untitledSession);
+    if (!window.confirm(intl.formatMessage(i18n.deleteConfirm, { name }))) return;
+    try {
+      await acpDeleteSession(session.id);
+      window.dispatchEvent(
+        new CustomEvent(AppEvents.SESSION_DELETED, { detail: { sessionId: session.id } })
+      );
+      onRenamed();
+    } catch (error) {
+      toast.error(
+        intl.formatMessage(i18n.deleteFailed, {
+          name,
+          error: errorMessage(error, 'Unknown error'),
+        })
+      );
+    }
+  }, [session.id, session.name, onRenamed, intl]);
+
   return (
     <Tooltip open={tooltipOpen && !isEditing} onOpenChange={setTooltipOpen} delayDuration={400}>
       <TooltipTrigger asChild>
         <div
+          role="button"
+          tabIndex={isEditing ? -1 : 0}
+          aria-current={active ? 'page' : undefined}
           onClick={() => !isEditing && onClick()}
+          onKeyDown={(e) => {
+            if (isEditing) return;
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              onClick();
+            }
+          }}
           className={cn(
-            'flex items-center gap-2 px-3 py-1.5 rounded-full cursor-pointer text-sm',
-            'hover:bg-background-tertiary/60 transition-colors',
+            'group relative flex items-center gap-2 rounded-full px-3 py-1.5 text-sm transition-colors',
+            'cursor-pointer hover:bg-background-tertiary/60',
+            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring-info/70',
             active && 'bg-background-tertiary'
           )}
         >
@@ -305,6 +424,7 @@ const SessionRow: React.FC<SessionRowProps> = ({
             placeholder={intl.formatMessage(i18n.untitledSession)}
             disabled={isStreaming}
             singleClickEdit={false}
+            editSignal={editSignal}
             className="truncate text-text-primary flex-1 !px-0 !py-0 hover:bg-transparent"
             editClassName="!text-sm"
             onEditStart={() => setIsEditing(true)}
@@ -317,6 +437,64 @@ const SessionRow: React.FC<SessionRowProps> = ({
             />
           )}
           <SessionIndicators isStreaming={isStreaming} hasUnread={hasUnread} hasError={hasError} />
+          {/* hover / 键盘聚焦时浮出的行内操作（对齐参考：⋯ 菜单 + 删除） */}
+          <div
+            onClick={stop}
+            className={cn(
+              'absolute right-1.5 top-1/2 flex -translate-y-1/2 items-center gap-0.5 rounded-full pl-1 pr-1',
+              'bg-background-tertiary/95 backdrop-blur-sm',
+              'pointer-events-none opacity-0 transition-opacity',
+              'group-hover:pointer-events-auto group-hover:opacity-100',
+              'group-focus-within:pointer-events-auto group-focus-within:opacity-100'
+            )}
+          >
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  onClick={stop}
+                  aria-label={intl.formatMessage(i18n.moreActions)}
+                  title={intl.formatMessage(i18n.moreActions)}
+                  className="grid size-6 place-items-center rounded-full text-text-tertiary transition-colors hover:bg-background-primary/60 hover:text-text-primary"
+                >
+                  <MoreHorizontal className="h-4 w-4" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48" onClick={stop}>
+                <DropdownMenuItem onSelect={() => setEditSignal((s) => s + 1)}>
+                  <Edit2 className="mr-2 h-3.5 w-3.5" />
+                  {intl.formatMessage(i18n.renameSession)}
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => handleOpenInNewWindow()}>
+                  <ExternalLink className="mr-2 h-3.5 w-3.5" />
+                  {intl.formatMessage(i18n.openInNewWindow)}
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={handleDuplicate}>
+                  <Copy className="mr-2 h-3.5 w-3.5" />
+                  {intl.formatMessage(i18n.duplicateSession)}
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onSelect={handleDelete}
+                  className="text-text-danger focus:text-text-danger"
+                >
+                  <Trash2 className="mr-2 h-3.5 w-3.5" />
+                  {intl.formatMessage(i18n.deleteSession)}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                void handleDelete();
+              }}
+              aria-label={intl.formatMessage(i18n.deleteSession)}
+              title={intl.formatMessage(i18n.deleteSession)}
+              className="grid size-6 place-items-center rounded-full text-text-tertiary transition-colors hover:bg-background-danger/15 hover:text-text-danger"
+            >
+              <Trash2 className="h-4 w-4" />
+            </button>
+          </div>
         </div>
       </TooltipTrigger>
       <TooltipContent side="right" align="start" className="max-w-xs text-left">
@@ -406,9 +584,7 @@ export const Navigation: React.FC<{
   useEffect(() => {
     if (projectCollapseInitializedRef.current || recentSessionsByProject.length === 0) return;
     projectCollapseInitializedRef.current = true;
-    setCollapsedProjects(
-      new Set(recentSessionsByProject.slice(1).map((group) => group.path))
-    );
+    setCollapsedProjects(new Set(recentSessionsByProject.slice(1).map((group) => group.path)));
   }, [recentSessionsByProject]);
 
   const toggleProjectCollapsed = useCallback((path: string) => {
@@ -464,19 +640,31 @@ export const Navigation: React.FC<{
       </div>
 
       <div className="flex-1 min-h-0 flex flex-col mt-3">
-        <button
-          onClick={() => setIsChatsExpanded((v) => !v)}
-          className="flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary transition-colors self-start"
-        >
-          {isChatsExpanded ? (
-            <ChevronDown className="w-3.5 h-3.5" />
-          ) : (
-            <ChevronRight className="w-3.5 h-3.5" />
-          )}
-          <span>{intl.formatMessage(i18n.chats)}</span>
-        </button>
+        <div className="mt-1 flex items-center justify-between pr-2">
+          <button
+            onClick={() => setIsChatsExpanded((v) => !v)}
+            aria-expanded={isChatsExpanded}
+            className="flex items-center gap-1.5 rounded-md px-4 py-1.5 text-xs font-semibold text-text-secondary transition-colors hover:bg-background-tertiary/50 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring-info/60"
+          >
+            {isChatsExpanded ? (
+              <ChevronDown className="h-3.5 w-3.5" />
+            ) : (
+              <ChevronRight className="h-3.5 w-3.5" />
+            )}
+            <span>{intl.formatMessage(i18n.chats)}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => handleNavClick('/')}
+            aria-label={intl.formatMessage(i18n.newChat)}
+            title={intl.formatMessage(i18n.newChat)}
+            className="grid size-7 place-items-center rounded-md text-text-tertiary transition-colors hover:bg-background-tertiary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring-info/60"
+          >
+            <Plus className="h-4 w-4" />
+          </button>
+        </div>
         {isChatsExpanded && (
-          <div className="flex-1 min-h-0 overflow-y-auto px-2 pb-2 mt-1">
+          <div className="nav-chats-scroll flex-1 min-h-0 overflow-y-auto px-2 pb-2 mt-1">
             {recentSessions.length === 0 ? (
               <div className="px-3 py-2 text-xs text-text-secondary">
                 {intl.formatMessage(isLoadingSessions ? i18n.loadingChats : i18n.noChats)}
@@ -489,7 +677,7 @@ export const Navigation: React.FC<{
                     <button
                       onClick={() => toggleProjectCollapsed(group.path)}
                       aria-expanded={!isCollapsed}
-                      className="mx-1 mt-2 flex w-[calc(100%_-_0.5rem)] items-center gap-1.5 rounded-md px-2 py-1 text-left text-xs font-medium text-text-secondary transition-colors hover:bg-background-tertiary/50 hover:text-text-primary"
+                      className="group/folder mx-1 mt-2 flex w-[calc(100%_-_0.5rem)] items-center gap-1.5 rounded-md px-2 py-1 text-left text-xs font-medium text-text-secondary transition-colors hover:bg-background-tertiary/50 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring-info/60"
                       title={group.path}
                     >
                       {isCollapsed ? (

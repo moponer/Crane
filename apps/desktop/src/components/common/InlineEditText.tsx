@@ -34,6 +34,11 @@ interface InlineEditTextProps {
   onEditEnd: () => void;
   allowEmpty?: boolean;
   singleClickEdit?: boolean;
+  /**
+   * 外部触发进入编辑（2026-12-08）：每次数值递增就进入编辑态。
+   * 让「⋯ → 重命名」这类菜单项能复用同一个行内编辑，而不用再造一个弹窗。
+   */
+  editSignal?: number;
 }
 
 export const InlineEditText: React.FC<InlineEditTextProps> = ({
@@ -48,6 +53,7 @@ export const InlineEditText: React.FC<InlineEditTextProps> = ({
   onEditEnd,
   allowEmpty = false,
   singleClickEdit = true,
+  editSignal,
 }) => {
   const intl = useIntl();
   const resolvedPlaceholder = placeholder ?? intl.formatMessage(i18n.enterText);
@@ -77,6 +83,20 @@ export const InlineEditText: React.FC<InlineEditTextProps> = ({
     setEditValue(value);
     onEditStart();
   }, [disabled, isSaving, value, onEditStart]);
+
+  /** 外部 editSignal 递增 → 进入编辑（菜单「重命名」复用行内编辑用） */
+  const lastEditSignal = useRef<number | undefined>(editSignal);
+  useEffect(() => {
+    if (editSignal === undefined) return;
+    if (lastEditSignal.current === undefined) {
+      lastEditSignal.current = editSignal;
+      return;
+    }
+    if (editSignal !== lastEditSignal.current) {
+      lastEditSignal.current = editSignal;
+      handleStartEdit();
+    }
+  }, [editSignal, handleStartEdit]);
 
   const handleCancel = useCallback(() => {
     setIsEditing(false);
