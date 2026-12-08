@@ -29,6 +29,15 @@ import {
 
 export type AcpEventName = 'agent.acp.frame' | 'agent.acp.stream.closed' | 'agent.acp.catalog.changed';
 
+/**
+ * Cloud Relay closes a peer that sends more than 120 frames or 16 MiB in one
+ * second (crane-cloud `Gateway.checkRate`). `session/load` replays the whole
+ * history as individual `session/update` notifications, which easily exceeds
+ * that burst and disconnects the Host mid-load, so keep a safety margin.
+ */
+const OUTBOUND_FRAME_BUDGET = 90;
+const OUTBOUND_BYTE_BUDGET = 8 * 1024 * 1024;
+
 export interface AcpPeerChannel {
   readonly connectionId: string;
   publish(event: AcpEventName, data: unknown): Promise<void>;
@@ -102,6 +111,11 @@ export class CraneAcpHost {
   private readonly approvals = new Map<string, PendingApproval>();
   private readonly turns = new Map<string, TurnRecord>();
   private readonly loadSinks = new Map<string, (notification: SessionNotification) => Promise<void>>();
+  /** Per-connection outbound budget so a replay cannot trip the Relay limiter. */
+  private readonly outbound = new Map<
+    string,
+    { startedAt: number; frames: number; bytes: number; tail: Promise<void> }
+  >();
   private closed = false;
 
   constructor(options: CraneAcpHostOptions) {
@@ -142,6 +156,7 @@ export class CraneAcpHost {
     for (const key of [...this.loadSinks.keys()]) {
       if (key.startsWith(`${connectionId}\0`)) this.loadSinks.delete(key);
     }
+    this.outbound.delete(connectionId);
     this.log.info('remote ACP peer detached', { connection: correlation(connectionId) });
   }
 
@@ -153,6 +168,7 @@ export class CraneAcpHost {
       approval.resolve(cancelledOutcome());
     }
     this.loadSinks.clear();
+    this.outbound.clear();
     this.peers.clear();
     this.sessions.clear();
     this.turns.clear();
@@ -782,16 +798,49 @@ export class CraneAcpHost {
       };
     }
     try {
-      await peer.publish('agent.acp.frame', {
+      const payload = {
         streamId: `session:${state.nativeId}`,
         frame: outbound,
-      });
+      };
+      await this.paceOutbound(connectionId, Buffer.byteLength(JSON.stringify(payload), 'utf8'));
+      await peer.publish('agent.acp.frame', payload);
     } catch (error) {
       this.log.warn('ACP frame delivery failed; keeping it for replay', {
         session: correlation(state.nativeId),
         code: errorCode(error),
       });
     }
+  }
+
+  /**
+   * Serialise outbound frames for one connection and hold bursts to the Relay
+   * budget. Frames arrive in order, so a tail promise preserves ordering.
+   */
+  private paceOutbound(connectionId: string, bytes: number): Promise<void> {
+    let window = this.outbound.get(connectionId);
+    if (window === undefined) {
+      window = { startedAt: Date.now(), frames: 0, bytes: 0, tail: Promise.resolve() };
+      this.outbound.set(connectionId, window);
+    }
+    const current = window;
+    current.tail = current.tail.then(async () => {
+      const started = Date.now();
+      if (started - current.startedAt >= 1000) {
+        current.startedAt = started;
+        current.frames = 0;
+        current.bytes = 0;
+      }
+      if (current.frames >= OUTBOUND_FRAME_BUDGET || current.bytes + bytes > OUTBOUND_BYTE_BUDGET) {
+        const wait = 1000 - (Date.now() - current.startedAt);
+        if (wait > 0) await new Promise<void>((resolve) => setTimeout(resolve, wait));
+        current.startedAt = Date.now();
+        current.frames = 0;
+        current.bytes = 0;
+      }
+      current.frames += 1;
+      current.bytes += bytes;
+    });
+    return current.tail;
   }
 
   private bufferFrame(
@@ -831,10 +880,12 @@ export class CraneAcpHost {
         params = { ...params, update: { ...params.update, clientRequestId: buffered.clientRequestId } };
       }
       try {
-        await peer.publish('agent.acp.frame', {
+        const payload = {
           streamId: `session:${state.nativeId}`,
           frame: { method: buffered.method, params },
-        });
+        };
+        await this.paceOutbound(connectionId, Buffer.byteLength(JSON.stringify(payload), 'utf8'));
+        await peer.publish('agent.acp.frame', payload);
       } catch {
         return;
       }
@@ -846,14 +897,16 @@ export class CraneAcpHost {
     if (peer === undefined) return;
     for (const approval of this.approvals.values()) {
       if (approval.nativeId !== state.nativeId || approval.connectionId !== connectionId) continue;
+      const payload = {
+        streamId: `session:${state.nativeId}`,
+        frame: {
+          method: 'session/request_permission',
+          params: approval.frameParams,
+        },
+      };
+      await this.paceOutbound(connectionId, Buffer.byteLength(JSON.stringify(payload), 'utf8'));
       await peer
-        .publish('agent.acp.frame', {
-          streamId: `session:${state.nativeId}`,
-          frame: {
-            method: 'session/request_permission',
-            params: approval.frameParams,
-          },
-        })
+        .publish('agent.acp.frame', payload)
         .catch(() => undefined);
     }
   }
