@@ -43,7 +43,7 @@ import {
 } from '../ui/dropdown-menu';
 import { toast } from 'react-toastify';
 import { errorMessage } from '../../utils/conversionUtils';
-import { formatMessageTimestamp } from '../../utils/timeUtils';
+import { formatMessageTimestamp, formatRelativeTimestamp } from '../../utils/timeUtils';
 import { cn } from '../../utils';
 import type { ProjectGroup } from '../../utils/projectSessions';
 import { defineMessages, useIntl } from '../../i18n';
@@ -368,6 +368,7 @@ const SessionRow: React.FC<SessionRowProps> = ({
   const isStreaming = status?.streamState === 'streaming';
   const hasError = status?.streamState === 'error';
   const hasUnread = status?.hasUnreadActivity ?? false;
+  const updated = formatRelativeTimestamp(session.lastMessageAt ?? session.updatedAt);
 
   const statusLabel = isStreaming
     ? intl.formatMessage(i18n.statusStreaming)
@@ -440,12 +441,16 @@ const SessionRow: React.FC<SessionRowProps> = ({
             }
           }}
           className={cn(
-            'group relative flex items-center gap-2 rounded-full px-3 py-1.5 text-sm transition-colors',
+            'group relative flex items-center gap-1.5 rounded-full px-2 py-1.5 text-sm transition-colors',
             'cursor-pointer hover:bg-background-tertiary/60',
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring-info/70',
             active && 'bg-background-tertiary'
           )}
         >
+          {/* 与分组标题的文件夹图标同宽的状态槽：标题始终对齐分组内容 */}
+          <span className="grid size-3.5 flex-shrink-0 place-items-center">
+            <SessionIndicators isStreaming={isStreaming} hasUnread={hasUnread} hasError={hasError} />
+          </span>
           <InlineEditText
             value={session.name}
             onSave={async (newName) => {
@@ -473,7 +478,11 @@ const SessionRow: React.FC<SessionRowProps> = ({
               aria-label={intl.formatMessage(i18n.returnToActiveLiveVoice)}
             />
           )}
-          <SessionIndicators isStreaming={isStreaming} hasUnread={hasUnread} hasError={hasError} />
+          {!isEditing && updated && (
+            <span className="ml-auto shrink-0 text-xs tabular-nums text-text-tertiary">
+              {updated}
+            </span>
+          )}
           {/* hover / 键盘聚焦时浮出的行内操作（对齐参考：⋯ 菜单 + 删除） */}
           <div
             onClick={stop}
@@ -971,18 +980,20 @@ export const Navigation: React.FC<{
                     <button
                       onClick={() => toggleProjectCollapsed(group.path)}
                       aria-expanded={!isCollapsed}
-                      className="group mx-1 mt-2 flex w-[calc(100%_-_0.5rem)] items-center gap-1.5 rounded-md px-2 py-1 text-left text-xs font-medium text-text-secondary transition-colors hover:bg-background-tertiary/50 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring-info/60"
+                      className="group mt-2 flex w-full items-center gap-1.5 rounded-md px-2 py-1 text-left text-xs font-medium text-text-secondary transition-colors hover:bg-background-tertiary/50 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring-info/60"
                       title={group.path}
                     >
-                      {/* 折叠角标悬停/聚焦才显（对齐参考）；保留占位宽度，标签不跳动 */}
-                      <span className="grid size-3.5 flex-shrink-0 place-items-center text-text-tertiary opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100">
+                      {/* 同一个图标槽：静止显示文件夹，悬停/聚焦切换成展开或收起 */}
+                      <span className="relative grid size-3.5 flex-shrink-0 place-items-center text-text-tertiary">
                         {isCollapsed ? (
-                          <ChevronRight className="size-3.5" />
+                          <ChevronRight className="size-3.5" aria-hidden />
                         ) : (
-                          <ChevronDown className="size-3.5" />
+                          <>
+                            <Folder className="size-3.5 transition-opacity duration-150 group-hover:opacity-0 group-focus-within:opacity-0" aria-hidden />
+                            <ChevronDown className="absolute size-3.5 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100" aria-hidden />
+                          </>
                         )}
                       </span>
-                      <Folder className="size-3.5 flex-shrink-0 text-text-tertiary" />
                       <span className="min-w-0 flex-1 truncate">{group.label}</span>
                     </button>
                     {!isCollapsed && <>{sortPinned(group.sessions).map(renderRow)}</>}

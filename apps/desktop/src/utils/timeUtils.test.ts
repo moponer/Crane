@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
-import { formatClockDisplay, formatMessageTimestamp } from './timeUtils';
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
+import { formatClockDisplay, formatMessageTimestamp, formatRelativeTimestamp } from './timeUtils';
 
 describe('timeUtils', () => {
   describe('formatClockDisplay', () => {
@@ -78,6 +78,28 @@ describe('timeUtils', () => {
       expect(result.time).toBe('8:49');
       expect(result.meridiem).toBe('PM');
       expect(result.hour).toBe(20);
+    });
+  });
+
+  describe('formatRelativeTimestamp', () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date('2026-12-08T12:00:00Z'));
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('returns null for missing or invalid timestamps', () => {
+      expect(formatRelativeTimestamp()).toBeNull();
+      expect(formatRelativeTimestamp('not-a-date')).toBeNull();
+    });
+
+    it('formats recent activity in minutes, hours and days', () => {
+      expect(formatRelativeTimestamp('2026-12-08T11:50:00Z')).toContain('10');
+      expect(formatRelativeTimestamp('2026-12-07T14:00:00Z')).toContain('22');
+      expect(formatRelativeTimestamp('2026-12-04T12:00:00Z')).toContain('4');
     });
   });
 
