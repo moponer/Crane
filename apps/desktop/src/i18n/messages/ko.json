@@ -6112,5 +6112,11 @@
   },
   "navigationPanel.moreActions": {
     "defaultMessage": "More actions"
+  },
+  "navigationPanel.pinSession": {
+    "defaultMessage": "Pin"
+  },
+  "navigationPanel.unpinSession": {
+    "defaultMessage": "Unpin"
   }
 }

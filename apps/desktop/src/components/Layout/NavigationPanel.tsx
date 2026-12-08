@@ -13,6 +13,10 @@ import {
   ExternalLink,
   Edit2,
   Plus,
+  Pin,
+  PinOff,
+  Search,
+  X,
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useNavigationContext } from './NavigationContext';
@@ -152,7 +156,26 @@ const i18n = defineMessages({
     id: 'sessions.toast.duplicateFailed',
     defaultMessage: 'Failed to duplicate session: {error}',
   },
+  searchPlaceholder: {
+    id: 'sessions.searchPlaceholder',
+    defaultMessage: 'Search history...',
+  },
+  noResults: {
+    id: 'sessions.search.noResults',
+    defaultMessage: 'No matching sessions found',
+  },
+  pinSession: {
+    id: 'navigationPanel.pinSession',
+    defaultMessage: 'Pin',
+  },
+  unpinSession: {
+    id: 'navigationPanel.unpinSession',
+    defaultMessage: 'Unpin',
+  },
 });
+
+/** 会话置顶（钉住）本地持久化：acp 暂无 pin 字段，先按客户端记住 */
+const NAV_PIN_KEY = 'crane.nav.pinnedSessions';
 
 const navItemClass = (active: boolean) =>
   cn(
@@ -265,8 +288,10 @@ interface SessionRowProps {
   active: boolean;
   isLiveVoiceActive: boolean;
   status: SessionStatus | undefined;
+  pinned: boolean;
   onClick: () => void;
   onRenamed: () => void;
+  onTogglePin: () => void;
 }
 
 const formatTimestamp = (value?: string): string | null => {
@@ -321,8 +346,10 @@ const SessionRow: React.FC<SessionRowProps> = ({
   active,
   isLiveVoiceActive,
   status,
+  pinned,
   onClick,
   onRenamed,
+  onTogglePin,
 }) => {
   const intl = useIntl();
   const [isEditing, setIsEditing] = useState(false);
@@ -430,6 +457,7 @@ const SessionRow: React.FC<SessionRowProps> = ({
             onEditStart={() => setIsEditing(true)}
             onEditEnd={() => setIsEditing(false)}
           />
+          {pinned && <Pin className="h-3 w-3 flex-shrink-0 text-text-info" aria-hidden />}
           {isLiveVoiceActive && (
             <AudioLines
               className="w-3.5 h-3.5 flex-shrink-0 text-text-info"
@@ -448,6 +476,18 @@ const SessionRow: React.FC<SessionRowProps> = ({
               'group-focus-within:pointer-events-auto group-focus-within:opacity-100'
             )}
           >
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onTogglePin();
+              }}
+              aria-label={intl.formatMessage(pinned ? i18n.unpinSession : i18n.pinSession)}
+              title={intl.formatMessage(pinned ? i18n.unpinSession : i18n.pinSession)}
+              className="grid size-6 place-items-center rounded-full text-text-tertiary transition-colors hover:bg-background-primary/60 hover:text-text-primary"
+            >
+              {pinned ? <PinOff className="h-4 w-4" /> : <Pin className="h-4 w-4" />}
+            </button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button
@@ -461,6 +501,14 @@ const SessionRow: React.FC<SessionRowProps> = ({
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48" onClick={stop}>
+                <DropdownMenuItem onSelect={onTogglePin}>
+                  {pinned ? (
+                    <PinOff className="mr-2 h-3.5 w-3.5" />
+                  ) : (
+                    <Pin className="mr-2 h-3.5 w-3.5" />
+                  )}
+                  {intl.formatMessage(pinned ? i18n.unpinSession : i18n.pinSession)}
+                </DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => setEditSignal((s) => s + 1)}>
                   <Edit2 className="mr-2 h-3.5 w-3.5" />
                   {intl.formatMessage(i18n.renameSession)}
@@ -599,6 +647,78 @@ export const Navigation: React.FC<{
     });
   }, []);
 
+  // 置顶（钉住）会话：acp 暂无 pin 字段，先本地持久化（localStorage）
+  const [pinnedSessions, setPinnedSessions] = useState<Set<string>>(() => {
+    try {
+      const raw = localStorage.getItem(NAV_PIN_KEY);
+      const arr = raw ? (JSON.parse(raw) as unknown) : [];
+      return new Set(
+        Array.isArray(arr) ? arr.filter((x): x is string => typeof x === 'string') : []
+      );
+    } catch {
+      return new Set();
+    }
+  });
+  const togglePin = useCallback((id: string) => {
+    setPinnedSessions((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      try {
+        localStorage.setItem(NAV_PIN_KEY, JSON.stringify([...next]));
+      } catch {
+        /* 本地存储写不进去就只影响记忆，不影响界面 */
+      }
+      return next;
+    });
+  }, []);
+  const sortPinned = useCallback(
+    (arr: SessionListItem[]) =>
+      [...arr].sort((a, b) => Number(pinnedSessions.has(b.id)) - Number(pinnedSessions.has(a.id))),
+    [pinnedSessions]
+  );
+
+  // 搜索：对已加载的最近会话做本地过滤（名称 / 工作目录，大小写不敏感）
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [navSearch, setNavSearch] = useState('');
+  const q = navSearch.trim().toLowerCase();
+  const filteredSessions = useMemo(
+    () =>
+      q
+        ? recentSessions.filter((s) => `${s.name} ${s.workingDir ?? ''}`.toLowerCase().includes(q))
+        : recentSessions,
+    [q, recentSessions]
+  );
+
+  const renderRow = useCallback(
+    (session: SessionListItem) => (
+      <SessionRow
+        key={session.id}
+        session={session}
+        active={session.id === activeSessionId}
+        isLiveVoiceActive={session.id === activeLiveVoiceSessionId}
+        status={sessionStatuses.get(session.id)}
+        pinned={pinnedSessions.has(session.id)}
+        onClick={() => {
+          clearUnread(session.id);
+          handleSessionClick(session.id);
+        }}
+        onRenamed={fetchSessions}
+        onTogglePin={() => togglePin(session.id)}
+      />
+    ),
+    [
+      activeSessionId,
+      activeLiveVoiceSessionId,
+      sessionStatuses,
+      pinnedSessions,
+      clearUnread,
+      handleSessionClick,
+      fetchSessions,
+      togglePin,
+    ]
+  );
+
   if (!isNavExpanded) return null;
 
   const appVersion = window.electron?.getVersion?.()?.replace(/^v/, '') ?? '';
@@ -653,22 +773,75 @@ export const Navigation: React.FC<{
             )}
             <span>{intl.formatMessage(i18n.chats)}</span>
           </button>
-          <button
-            type="button"
-            onClick={() => handleNavClick('/')}
-            aria-label={intl.formatMessage(i18n.newChat)}
-            title={intl.formatMessage(i18n.newChat)}
-            className="grid size-7 place-items-center rounded-md text-text-tertiary transition-colors hover:bg-background-tertiary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring-info/60"
-          >
-            <Plus className="h-4 w-4" />
-          </button>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() =>
+                setSearchOpen((v) => {
+                  if (v) setNavSearch('');
+                  return !v;
+                })
+              }
+              aria-label={intl.formatMessage(i18n.searchPlaceholder)}
+              aria-pressed={searchOpen}
+              title={intl.formatMessage(i18n.searchPlaceholder)}
+              className={cn(
+                'grid size-7 place-items-center rounded-md text-text-tertiary transition-colors hover:bg-background-tertiary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring-info/60',
+                searchOpen && 'bg-background-tertiary text-text-primary'
+              )}
+            >
+              <Search className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => handleNavClick('/')}
+              aria-label={intl.formatMessage(i18n.newChat)}
+              title={intl.formatMessage(i18n.newChat)}
+              className="grid size-7 place-items-center rounded-md text-text-tertiary transition-colors hover:bg-background-tertiary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring-info/60"
+            >
+              <Plus className="h-4 w-4" />
+            </button>
+          </div>
         </div>
+        {isChatsExpanded && searchOpen && (
+          <div className="px-2 pb-1">
+            <div className="flex items-center gap-1.5 rounded-md bg-background-tertiary/60 px-2 py-1">
+              <Search className="h-3.5 w-3.5 flex-shrink-0 text-text-tertiary" />
+              <input
+                autoFocus
+                value={navSearch}
+                onChange={(e) => setNavSearch(e.target.value)}
+                placeholder={intl.formatMessage(i18n.searchPlaceholder)}
+                className="min-w-0 flex-1 bg-transparent text-xs text-text-primary outline-none placeholder:text-text-tertiary"
+              />
+              {navSearch && (
+                <button
+                  type="button"
+                  onClick={() => setNavSearch('')}
+                  aria-label="Clear"
+                  title="Clear"
+                  className="grid size-5 flex-shrink-0 place-items-center rounded text-text-tertiary transition-colors hover:text-text-primary"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+          </div>
+        )}
         {isChatsExpanded && (
           <div className="nav-chats-scroll flex-1 min-h-0 overflow-y-auto px-2 pb-2 mt-1">
             {recentSessions.length === 0 ? (
               <div className="px-3 py-2 text-xs text-text-secondary">
                 {intl.formatMessage(isLoadingSessions ? i18n.loadingChats : i18n.noChats)}
               </div>
+            ) : q ? (
+              filteredSessions.length === 0 ? (
+                <div className="px-3 py-2 text-xs text-text-secondary">
+                  {intl.formatMessage(i18n.noResults)}
+                </div>
+              ) : (
+                <>{sortPinned(filteredSessions).map(renderRow)}</>
+              )
             ) : recentSessionsByProject.length > 1 ? (
               recentSessionsByProject.map((group: ProjectGroup) => {
                 const isCollapsed = collapsedProjects.has(group.path);
@@ -688,39 +861,12 @@ export const Navigation: React.FC<{
                       <Folder className="size-3.5 flex-shrink-0 text-text-tertiary" />
                       <span className="min-w-0 flex-1 truncate">{group.label}</span>
                     </button>
-                    {!isCollapsed &&
-                      group.sessions.map((session) => (
-                        <SessionRow
-                          key={session.id}
-                          session={session}
-                          active={session.id === activeSessionId}
-                          isLiveVoiceActive={session.id === activeLiveVoiceSessionId}
-                          status={sessionStatuses.get(session.id)}
-                          onClick={() => {
-                            clearUnread(session.id);
-                            handleSessionClick(session.id);
-                          }}
-                          onRenamed={fetchSessions}
-                        />
-                      ))}
+                    {!isCollapsed && <>{sortPinned(group.sessions).map(renderRow)}</>}
                   </React.Fragment>
                 );
               })
             ) : (
-              recentSessions.map((session) => (
-                <SessionRow
-                  key={session.id}
-                  session={session}
-                  active={session.id === activeSessionId}
-                  isLiveVoiceActive={session.id === activeLiveVoiceSessionId}
-                  status={sessionStatuses.get(session.id)}
-                  onClick={() => {
-                    clearUnread(session.id);
-                    handleSessionClick(session.id);
-                  }}
-                  onRenamed={fetchSessions}
-                />
-              ))
+              <>{sortPinned(recentSessions).map(renderRow)}</>
             )}
           </div>
         )}

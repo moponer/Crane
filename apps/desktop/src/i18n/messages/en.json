@@ -3158,6 +3158,9 @@
   "navigationPanel.noChats": {
     "defaultMessage": "No recent chats"
   },
+  "navigationPanel.pinSession": {
+    "defaultMessage": "Pin"
+  },
   "navigationPanel.statusError": {
     "defaultMessage": "Error"
   },
@@ -3169,6 +3172,9 @@
   },
   "navigationPanel.statusUnread": {
     "defaultMessage": "Unread activity"
+  },
+  "navigationPanel.unpinSession": {
+    "defaultMessage": "Unpin"
   },
   "navigationPanel.untitledSession": {
     "defaultMessage": "Untitled session"
