@@ -72,9 +72,15 @@ Crane Cloud 使用一个 Magpie gateway key，而不是把上游 provider key �
 
 ```bash
 sudo -u magpie-cloud -H /usr/local/bin/magpie gateway-key add crane-cloud
-sudo -u magpie-cloud -H /usr/local/bin/magpie gateway-key limit crane-cloud day --tokens 100000
+sudo -u magpie-cloud -H /usr/local/bin/magpie gateway-key limit crane-cloud day --tokens 10000000
 sudo -u magpie-cloud -H /usr/local/bin/magpie gateway-key models crane-cloud <provider/model>...
 ```
+
+gateway key 的日额度不能低于账号日额度（`FREE_DAILY_TOKEN_QUOTA`，默认
+10,000,000）。它低于账号额度时，所有账号都会先被 gateway key 卡住，
+表现为账号页还有剩余额度、但对话返回 429/额度不足。线上该 key 名称是
+`crane-cloud`；同名 key 有多条时以 `/www/wwwroot/crane-cloud/.env` 里
+`MAGPIE_API_KEY` 对应的那条为准。
 
 将生成的 gateway key 写入 `/www/wwwroot/crane-cloud/.env`：
 
