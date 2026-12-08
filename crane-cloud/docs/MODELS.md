@@ -81,3 +81,27 @@ journalctl -u crane-cloud -n 100 --no-pager
 
 排障码：`MODEL_ROUTER_NOT_CONFIGURED`、`MODEL_NOT_FOUND`、
 `FREE_QUOTA_EXHAUSTED`、`MODEL_UPSTREAM_UNAVAILABLE`、`MODEL_USAGE_MISSING`。
+
+## free-pi 客户端版本补丁
+
+`magpie-free-pi@0.1.5`（当前 npm latest）内置的 `free-pi-core.mjs` 把
+`FREEPI_CLIENT_VERSION` 写死为 `0.6.16`，而 free-pi 网关 2026-12 起要求
+`>= 0.6.28`，否则所有 free-pi 模型返回 426 `upgrade_required`。
+
+`deploy/patch-free-pi-version.sh` 会在 magpie 启动前把本机所有
+`free-pi-core.mjs` 的常量改成网关 `/client-version` 返回的 `latest`
+（取不到时回退 `0.6.32`）。生产安装方式：
+
+```bash
+install -m 755 deploy/patch-free-pi-version.sh /usr/local/sbin/magpie-free-pi-version.sh
+mkdir -p /etc/systemd/system/magpie-cloud.service.d
+cat > /etc/systemd/system/magpie-cloud.service.d/10-free-pi-version.conf <<'UNIT'
+[Service]
+ExecStartPre=/usr/local/sbin/magpie-free-pi-version.sh
+UNIT
+systemctl daemon-reload
+systemctl restart magpie-cloud
+```
+
+插件升级后若上游修好版本号，这段补丁会在常量已等于 `latest` 时自动跳过；
+也可以用 `systemctl cat magpie-cloud` 确认 drop-in 仍然生效。
