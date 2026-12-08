@@ -850,14 +850,17 @@ export const Navigation: React.FC<{
                     <button
                       onClick={() => toggleProjectCollapsed(group.path)}
                       aria-expanded={!isCollapsed}
-                      className="group/folder mx-1 mt-2 flex w-[calc(100%_-_0.5rem)] items-center gap-1.5 rounded-md px-2 py-1 text-left text-xs font-medium text-text-secondary transition-colors hover:bg-background-tertiary/50 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring-info/60"
+                      className="group mx-1 mt-2 flex w-[calc(100%_-_0.5rem)] items-center gap-1.5 rounded-md px-2 py-1 text-left text-xs font-medium text-text-secondary transition-colors hover:bg-background-tertiary/50 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring-info/60"
                       title={group.path}
                     >
-                      {isCollapsed ? (
-                        <ChevronRight className="size-3.5 flex-shrink-0 text-text-tertiary" />
-                      ) : (
-                        <ChevronDown className="size-3.5 flex-shrink-0 text-text-tertiary" />
-                      )}
+                      {/* 折叠角标悬停/聚焦才显（对齐参考）；保留占位宽度，标签不跳动 */}
+                      <span className="grid size-3.5 flex-shrink-0 place-items-center text-text-tertiary opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100">
+                        {isCollapsed ? (
+                          <ChevronRight className="size-3.5" />
+                        ) : (
+                          <ChevronDown className="size-3.5" />
+                        )}
+                      </span>
                       <Folder className="size-3.5 flex-shrink-0 text-text-tertiary" />
                       <span className="min-w-0 flex-1 truncate">{group.label}</span>
                     </button>
