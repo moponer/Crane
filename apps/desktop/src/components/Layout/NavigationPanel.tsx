@@ -165,6 +165,14 @@ const i18n = defineMessages({
     id: 'sessions.search.noResults',
     defaultMessage: 'No matching sessions found',
   },
+  loadMore: {
+    id: 'navigationPanel.loadMore',
+    defaultMessage: 'Load more',
+  },
+  loadingMore: {
+    id: 'sessions.loadingMore',
+    defaultMessage: 'Loading more sessions...',
+  },
   pinSession: {
     id: 'navigationPanel.pinSession',
     defaultMessage: 'Pin',
@@ -679,12 +687,16 @@ export const Navigation: React.FC<{
     [pinnedSessions]
   );
 
-  // 搜索（全量历史）：走 acpListSessions(keyword) 后端检索；翻页最多 10 页 / 200 条
+  // 搜索（全量历史）：走 acpListSessions(keyword) 后端检索。
+  // 首次最多翻 10 页 / 200 条；还有下一页时出「加载更多」（每次再翻 5 页 / 100 条）。
   const [searchOpen, setSearchOpen] = useState(false);
   const [navSearch, setNavSearch] = useState('');
   const [searchResults, setSearchResults] = useState<SessionListItem[]>([]);
   const [searchLoading, setSearchLoading] = useState(false);
+  const [searchLoadingMore, setSearchLoadingMore] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
+  const [searchCursor, setSearchCursor] = useState<string | null>(null);
+  const [searchHasMore, setSearchHasMore] = useState(false);
   const [searchNonce, setSearchNonce] = useState(0);
   const searchSeq = useRef(0);
   const q = navSearch.trim();
@@ -693,12 +705,18 @@ export const Navigation: React.FC<{
       searchSeq.current += 1;
       setSearchResults([]);
       setSearchLoading(false);
+      setSearchLoadingMore(false);
       setSearchError(null);
+      setSearchCursor(null);
+      setSearchHasMore(false);
       return;
     }
     const seq = ++searchSeq.current;
     setSearchLoading(true);
+    setSearchLoadingMore(false);
     setSearchError(null);
+    setSearchCursor(null);
+    setSearchHasMore(false);
     const timer = setTimeout(() => {
       void (async () => {
         try {
@@ -720,6 +738,8 @@ export const Navigation: React.FC<{
           } while (cursor && pages < 10 && acc.length < 200);
           if (seq !== searchSeq.current) return;
           setSearchResults(acc);
+          setSearchCursor(cursor);
+          setSearchHasMore(Boolean(cursor));
         } catch (e) {
           if (seq === searchSeq.current) {
             setSearchResults([]);
@@ -732,6 +752,38 @@ export const Navigation: React.FC<{
     }, 300);
     return () => clearTimeout(timer);
   }, [q, searchNonce]);
+
+  const loadMoreSearch = useCallback(async () => {
+    if (!q || searchLoadingMore || !searchCursor) return;
+    const seq = searchSeq.current;
+    setSearchLoadingMore(true);
+    try {
+      const seen = new Set(searchResults.map((s) => s.id));
+      const acc: SessionListItem[] = [];
+      let cursor: string | null = searchCursor;
+      let pages = 0;
+      do {
+        const resp = await acpListSessions(cursor, { keyword: q, includeAcp: true });
+        if (seq !== searchSeq.current) return;
+        for (const s of resp.sessions) {
+          if (!seen.has(s.id)) {
+            seen.add(s.id);
+            acc.push(s);
+          }
+        }
+        cursor = resp.nextCursor;
+        pages += 1;
+      } while (cursor && pages < 5 && acc.length < 100);
+      if (seq !== searchSeq.current) return;
+      setSearchResults((prev) => [...prev, ...acc]);
+      setSearchCursor(cursor);
+      setSearchHasMore(Boolean(cursor));
+    } catch (e) {
+      if (seq === searchSeq.current) toast.error(e instanceof Error ? e.message : String(e));
+    } finally {
+      if (seq === searchSeq.current) setSearchLoadingMore(false);
+    }
+  }, [q, searchLoadingMore, searchCursor, searchResults]);
 
   const renderRow = useCallback(
     (session: SessionListItem) => (
@@ -891,7 +943,21 @@ export const Navigation: React.FC<{
                   {intl.formatMessage(i18n.noResults)}
                 </div>
               ) : (
-                <>{sortPinned(searchResults).map(renderRow)}</>
+                <>
+                  {sortPinned(searchResults).map(renderRow)}
+                  {searchHasMore && (
+                    <button
+                      type="button"
+                      onClick={() => void loadMoreSearch()}
+                      disabled={searchLoadingMore}
+                      className="mx-1 mt-2 flex w-[calc(100%_-_0.5rem)] items-center justify-center rounded-md px-2 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:bg-background-tertiary/50 hover:text-text-primary disabled:cursor-default disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring-info/60"
+                    >
+                      {searchLoadingMore
+                        ? intl.formatMessage(i18n.loadingMore)
+                        : intl.formatMessage(i18n.loadMore)}
+                    </button>
+                  )}
+                </>
               )
             ) : recentSessions.length === 0 ? (
               <div className="px-3 py-2 text-xs text-text-secondary">

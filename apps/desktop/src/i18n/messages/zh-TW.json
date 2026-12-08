@@ -6154,5 +6154,8 @@
   },
   "navigationPanel.unpinSession": {
     "defaultMessage": "取消置顶"
+  },
+  "navigationPanel.loadMore": {
+    "defaultMessage": "加载更多"
   }
 }

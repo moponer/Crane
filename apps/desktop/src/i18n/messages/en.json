@@ -3131,6 +3131,9 @@
   "navigationPanel.expandSidebar": {
     "defaultMessage": "Expand sidebar"
   },
+  "navigationPanel.loadMore": {
+    "defaultMessage": "Load more"
+  },
   "navigationPanel.loadingChats": {
     "defaultMessage": "Loading chats…"
   },

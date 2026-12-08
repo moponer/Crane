@@ -6118,5 +6118,8 @@
   },
   "navigationPanel.unpinSession": {
     "defaultMessage": "Unpin"
+  },
+  "navigationPanel.loadMore": {
+    "defaultMessage": "Load more"
   }
 }
