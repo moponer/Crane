@@ -10,6 +10,7 @@ import { PostgresRemoteStore } from './store/postgres.js'
 import { RemoteGateway } from './gateway.js'
 import { ModelService } from './models/service.js'
 import { registerModelRoutes } from './models/routes.js'
+import { AccountGatewayKeyService } from './magpie/accountKeys.js'
 import { registerAdminRoutes } from './admin/routes.js'
 import { registerHomeRoute } from './home.js'
 import { registerMagpieAdminProxy } from './admin/magpieProxy.js'
@@ -98,7 +99,8 @@ export async function createCloudApp(pool: Pool, config: AppConfig): Promise<Clo
   )
   const wallet = new WalletService(pool)
   const models = new ModelService(pool, config, undefined, wallet)
-  registerModelRoutes(fastify, auth, models, config, pool)
+  const gatewayKeys = config.magpieWebKey ? new AccountGatewayKeyService(pool, config) : undefined
+  registerModelRoutes(fastify, auth, models, config, pool, gatewayKeys)
   registerWalletRoutes(fastify, auth, wallet, models, pool)
   registerReconcileRoutes(fastify, config, new BillingReconciler(pool))
   registerAdminRoutes(fastify, pool, store, gateway, models, config, wallet)

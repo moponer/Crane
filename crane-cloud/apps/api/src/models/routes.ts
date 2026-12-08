@@ -8,7 +8,10 @@ import { accountIdFromHeaders, type Auth } from '../auth.js'
 import type { AppConfig } from '../config.js'
 import { ApiError } from '../errors.js'
 import type { ModelService } from './service.js'
+import type { AccountGatewayKeyService } from '../magpie/accountKeys.js'
 import { SseUsageParser, usageFromJson } from './usage.js'
+
+type GatewayKeys = Pick<AccountGatewayKeyService, 'secretFor' | 'invalidate'>
 
 const chatSchema = z.object({
   model: z.string().max(64).optional(),
@@ -52,7 +55,14 @@ function limitAccount(accountId: string): void {
   if (entry.count > 30) throw new ApiError('MODEL_RATE_LIMITED', 429, true)
 }
 
-export function registerModelRoutes(app: FastifyInstance, auth: Auth, models: ModelService, config: AppConfig, pool: Pool): void {
+export function registerModelRoutes(
+  app: FastifyInstance,
+  auth: Auth,
+  models: ModelService,
+  config: AppConfig,
+  pool: Pool,
+  gatewayKeys?: GatewayKeys,
+): void {
   app.get('/v1/models', async request => {
     const accountId = await accountIdFromHeaders(auth, request.headers, pool)
     const state = await models.state(accountId)
@@ -86,6 +96,9 @@ export function registerModelRoutes(app: FastifyInstance, auth: Auth, models: Mo
     const maxTokens = Number((body as { max_tokens?: unknown }).max_tokens ?? 4096)
     const promptTokens = estimatePromptTokens(body.messages)
     const model = await models.resolve(accountId, body.model, Number.isFinite(maxTokens) ? maxTokens : 4096)
+    // 每个账号使用自己的 Magpie gateway key；共享 key 只留给后台只读接口。
+    const upstreamKey = gatewayKeys ? await gatewayKeys.secretFor(accountId) : config.magpieApiKey
+    if (!upstreamKey) throw new ApiError('MODEL_ROUTER_NOT_CONFIGURED', 503, true)
     const requestId = `crane_model_${randomUUID()}`
     await models.startUsage(requestId, accountId, model)
     const reserved = await models.reserveFor(requestId, accountId, model, promptTokens, Number.isFinite(maxTokens) ? maxTokens : 4096)
@@ -99,11 +112,11 @@ export function registerModelRoutes(app: FastifyInstance, auth: Auth, models: Mo
     const controller = new AbortController()
     request.raw.once('aborted', () => controller.abort())
     reply.raw.once('close', () => { if (!reply.raw.writableEnded) controller.abort() })
-    try {
-      upstream = await fetch(`${config.magpieBaseUrl}/chat/completions`, {
+    const forward = (key: string) =>
+      fetch(`${config.magpieBaseUrl}/chat/completions`, {
         method: 'POST',
         headers: {
-          authorization: `Bearer ${config.magpieApiKey}`,
+          authorization: `Bearer ${key}`,
           'content-type': 'application/json',
           accept: stream ? 'text/event-stream' : 'application/json',
           'x-request-id': requestId,
@@ -111,6 +124,13 @@ export function registerModelRoutes(app: FastifyInstance, auth: Auth, models: Mo
         body: JSON.stringify(upstreamBody),
         signal: controller.signal,
       })
+    try {
+      upstream = await forward(upstreamKey)
+      // 账号 key 在 Magpie 上被删除/轮换时，重签一次再试，避免账号整体不可用。
+      if (upstream.status === 401 && gatewayKeys) {
+        gatewayKeys.invalidate(accountId)
+        upstream = await forward(await gatewayKeys.secretFor(accountId))
+      }
     } catch {
       await models.failUsage(requestId, 'UPSTREAM_UNAVAILABLE')
       await models.releaseReservation(requestId, accountId, reserved)

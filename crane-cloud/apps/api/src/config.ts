@@ -14,6 +14,7 @@ const envSchema = z.object({
   TRUST_PROXY: z.enum(['true', 'false']).default('false'),
   MAGPIE_BASE_URL: z.string().default(''),
   MAGPIE_API_KEY: z.string().default(''),
+  MAGPIE_WEB_URL: z.string().default('http://127.0.0.1:3905'),
   MODEL_CATALOG_FILE: z.string().default(''),
   FREE_DAILY_TOKEN_QUOTA: z.coerce.number().int().min(0).max(1000000000).default(10000000),
   ADMIN_API_KEY: z.string().default(''),
@@ -41,6 +42,7 @@ export type AppConfig = Readonly<{
   trustProxy: boolean
   magpieBaseUrl: string | undefined
   magpieApiKey: string | undefined
+  magpieWebUrl: string
   modelCatalogFile: string | undefined
   freeDailyTokenQuota: number
   adminApiKey: string | undefined
@@ -63,6 +65,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   if (Boolean(magpieBaseUrl) !== Boolean(parsed.MAGPIE_API_KEY)) {
     throw new Error('MAGPIE_BASE_URL and MAGPIE_API_KEY must be configured together.')
   }
+  const magpieWebUrl = new URL(parsed.MAGPIE_WEB_URL)
+  if (!['http:', 'https:'].includes(magpieWebUrl.protocol) || magpieWebUrl.username || magpieWebUrl.password) {
+    throw new Error('MAGPIE_WEB_URL must be an HTTP(S) URL without embedded credentials.')
+  }
   return Object.freeze({
     databaseUrl: parsed.DATABASE_URL,
     authSecret: parsed.BETTER_AUTH_SECRET,
@@ -77,6 +83,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     trustProxy: parsed.TRUST_PROXY === 'true',
     magpieBaseUrl: magpieBaseUrl?.toString().replace(/\/$/, ''),
     magpieApiKey: parsed.MAGPIE_API_KEY || undefined,
+    magpieWebUrl: magpieWebUrl.toString().replace(/\/$/, ''),
     modelCatalogFile: parsed.MODEL_CATALOG_FILE || undefined,
     freeDailyTokenQuota: parsed.FREE_DAILY_TOKEN_QUOTA,
     adminApiKey: parsed.ADMIN_API_KEY || undefined,

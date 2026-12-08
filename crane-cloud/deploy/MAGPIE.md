@@ -68,25 +68,35 @@ systemctl restart magpie-cloud
 
 ## Crane Cloud 对接
 
-Crane Cloud 使用一个 Magpie gateway key，而不是把上游 provider key 下发给桌面/手机：
+Crane Cloud 不向桌面/手机下发上游 provider key，也不让所有账号共用一把
+gateway key：
 
-```bash
-sudo -u magpie-cloud -H /usr/local/bin/magpie gateway-key add crane-cloud
-sudo -u magpie-cloud -H /usr/local/bin/magpie gateway-key limit crane-cloud day --tokens 10000000
-sudo -u magpie-cloud -H /usr/local/bin/magpie gateway-key models crane-cloud <provider/model>...
-```
+- 每个 Crane 账号在第一次调用模型时，服务端自动在 Magpie 上创建
+  `crane-account-<accountId>`，限额为当天账号额度（默认 10,000,000 tokens/day），
+  然后只用这把 key 转发该账号的对话请求。
+- key 的密文保存在 `account_gateway_keys`（由 `007_account_gateway_keys`
+  创建），用 `BETTER_AUTH_SECRET` 派生密钥做 AES-256-GCM 加密。
+- 账号额度在 Crane Cloud 侧仍按 `account_model_settings.daily_free_tokens`
+  独立计量；Magpie key 限额只是上游保险丝，不应该低于账号额度。
+- `crane-cloud` 这把共享 key 只留给后台只读接口（例如模型列表）和
+  `MAGPIE_WEB_KEY` 未配置时的开发/测试兜底，不再承载账号对话。
 
-gateway key 的日额度不能低于账号日额度（`FREE_DAILY_TOKEN_QUOTA`，默认
-10,000,000）。它低于账号额度时，所有账号都会先被 gateway key 卡住，
-表现为账号页还有剩余额度、但对话返回 429/额度不足。线上该 key 名称是
-`crane-cloud`；同名 key 有多条时以 `/www/wwwroot/crane-cloud/.env` 里
-`MAGPIE_API_KEY` 对应的那条为准。
-
-将生成的 gateway key 写入 `/www/wwwroot/crane-cloud/.env`：
+自动签发依赖 `.env` 里的 `MAGPIE_WEB_KEY`：
 
 ```dotenv
 MAGPIE_BASE_URL=http://127.0.0.1:3904/v1
-MAGPIE_API_KEY=<magpie gateway key>
+MAGPIE_API_KEY=<crane-cloud gateway key, 仅后台只读>
+MAGPIE_WEB_KEY=<magpie web 管理页 key>
+# 可选，默认 http://127.0.0.1:3905
+MAGPIE_WEB_URL=http://127.0.0.1:3905
+```
+
+如果需要手工管理共享 key：
+
+```bash
+sudo -u magpie-cloud -H /usr/local/bin/magpie gateway-key add crane-cloud
+sudo -u magpie-cloud -H /usr/local/bin/magpie gateway-key limit crane-cloud day --tokens 1000000
+sudo -u magpie-cloud -H /usr/local/bin/magpie gateway-key models crane-cloud <provider/model>...
 ```
 
 然后重启：

@@ -36,6 +36,7 @@ describe('migrate', () => {
       '004_wallet',
       '005_admin_audit',
       '006_allow_paid_default',
+      '007_account_gateway_keys',
     ])
     await pool.end()
   })
@@ -79,7 +80,7 @@ describe('migrate', () => {
     await expect(migrate(pool)).resolves.toBeUndefined()
 
     const count = await pool.query<{ count: string }>('SELECT COUNT(*) AS count FROM schema_migrations')
-    expect(Number(count.rows[0]?.count)).toBe(6)
+    expect(Number(count.rows[0]?.count)).toBe(7)
     await pool.end()
   })
 })

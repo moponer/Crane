@@ -46,7 +46,7 @@ function currentSession(request: FastifyRequest): { id: string; cookie: string }
 
 async function createSession(config: AppConfig): Promise<{ id: string; cookie: string }> {
   if (!config.magpieWebKey) throw new ApiError('MAGPIE_ADMIN_NOT_CONFIGURED', 503)
-  const response = await fetch(`http://127.0.0.1:3905/?k=${config.magpieWebKey}`, { redirect: 'manual' })
+  const response = await fetch(`${config.magpieWebUrl}/?k=${config.magpieWebKey}`, { redirect: 'manual' })
   const cookie = response.headers.getSetCookie()[0]?.split(';')[0]
   if (!cookie) throw new ApiError('MAGPIE_ADMIN_UNAVAILABLE', 502, true)
   sweepExpired()
@@ -67,9 +67,9 @@ function upstreamHeaders(request: FastifyRequest, cookie: string): Headers {
   return headers
 }
 
-function rewriteLocation(value: string | null): string | undefined {
+function rewriteLocation(value: string | null, webUrl: string): string | undefined {
   if (!value) return undefined
-  if (value.startsWith('http://127.0.0.1:3905')) return `/magpie${value.slice('http://127.0.0.1:3905'.length)}`
+  if (value.startsWith(webUrl)) return `/magpie${value.slice(webUrl.length)}`
   if (value.startsWith('/')) return `/magpie${value}`
   return value
 }
@@ -80,7 +80,7 @@ export function registerMagpieAdminProxy(app: FastifyInstance, config: AppConfig
     if (!isAdminRequest(request, config)) throw new ApiError('ADMIN_AUTH_REQUIRED', 401)
     let session = currentSession(request)
     if (!session) session = await createSession(config)
-    const url = new URL(request.url, 'http://127.0.0.1:3905')
+    const url = new URL(request.url, config.magpieWebUrl)
     url.pathname = url.pathname === '/magpie' ? '/' : url.pathname.slice('/magpie'.length) || '/'
     url.searchParams.delete('k')
     let response: Response
@@ -99,7 +99,7 @@ export function registerMagpieAdminProxy(app: FastifyInstance, config: AppConfig
     reply.code(response.status)
     response.headers.forEach((value, key) => {
       if (['set-cookie', 'content-length', 'connection', 'transfer-encoding', 'content-encoding'].includes(key)) return
-      reply.header(key, key === 'location' ? rewriteLocation(value) : value)
+      reply.header(key, key === 'location' ? rewriteLocation(value, config.magpieWebUrl) : value)
     })
     reply.header('set-cookie', `${COOKIE}=${session.id}; HttpOnly; SameSite=Strict; Path=/magpie; Secure; Max-Age=28800`)
     if (!response.body) return reply.send()
