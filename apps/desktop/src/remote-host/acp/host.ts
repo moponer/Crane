@@ -376,6 +376,14 @@ export class CraneAcpHost {
     });
     const items = await Promise.all(
       page.map(async (session) => {
+        // A catalog read is the Host's only knowledge of sessions that exist
+        // solely in the engine (for example after a desktop restart). Register
+        // them here so the client's follow-up stream.open does not fail with
+        // ACP_SESSION_NOT_FOUND before it can call session/load.
+        const nativeCwd = session.cwd ?? cwd;
+        if (nativeCwd !== undefined) {
+          this.registerSession(session.sessionId, nativeCwd, undefined, session.title);
+        }
         const publicCwd = await this.publicWorkspaceIdOrUndefined(session.cwd ?? cwd);
         return {
           conversationId: session.sessionId,
