@@ -31,6 +31,7 @@ import {
   acpRenameSession,
   acpDeleteSession,
   acpForkSession,
+  acpListSessions,
   type SessionListItem,
 } from '../../acp/sessions';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/Tooltip';
@@ -678,17 +679,59 @@ export const Navigation: React.FC<{
     [pinnedSessions]
   );
 
-  // 搜索：对已加载的最近会话做本地过滤（名称 / 工作目录，大小写不敏感）
+  // 搜索（全量历史）：走 acpListSessions(keyword) 后端检索；翻页最多 10 页 / 200 条
   const [searchOpen, setSearchOpen] = useState(false);
   const [navSearch, setNavSearch] = useState('');
-  const q = navSearch.trim().toLowerCase();
-  const filteredSessions = useMemo(
-    () =>
-      q
-        ? recentSessions.filter((s) => `${s.name} ${s.workingDir ?? ''}`.toLowerCase().includes(q))
-        : recentSessions,
-    [q, recentSessions]
-  );
+  const [searchResults, setSearchResults] = useState<SessionListItem[]>([]);
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [searchError, setSearchError] = useState<string | null>(null);
+  const [searchNonce, setSearchNonce] = useState(0);
+  const searchSeq = useRef(0);
+  const q = navSearch.trim();
+  useEffect(() => {
+    if (!q) {
+      searchSeq.current += 1;
+      setSearchResults([]);
+      setSearchLoading(false);
+      setSearchError(null);
+      return;
+    }
+    const seq = ++searchSeq.current;
+    setSearchLoading(true);
+    setSearchError(null);
+    const timer = setTimeout(() => {
+      void (async () => {
+        try {
+          const acc: SessionListItem[] = [];
+          const seen = new Set<string>();
+          let cursor: string | null = null;
+          let pages = 0;
+          do {
+            const resp = await acpListSessions(cursor, { keyword: q, includeAcp: true });
+            if (seq !== searchSeq.current) return;
+            for (const s of resp.sessions) {
+              if (!seen.has(s.id)) {
+                seen.add(s.id);
+                acc.push(s);
+              }
+            }
+            cursor = resp.nextCursor;
+            pages += 1;
+          } while (cursor && pages < 10 && acc.length < 200);
+          if (seq !== searchSeq.current) return;
+          setSearchResults(acc);
+        } catch (e) {
+          if (seq === searchSeq.current) {
+            setSearchResults([]);
+            setSearchError(e instanceof Error ? e.message : String(e));
+          }
+        } finally {
+          if (seq === searchSeq.current) setSearchLoading(false);
+        }
+      })();
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [q, searchNonce]);
 
   const renderRow = useCallback(
     (session: SessionListItem) => (
@@ -703,7 +746,11 @@ export const Navigation: React.FC<{
           clearUnread(session.id);
           handleSessionClick(session.id);
         }}
-        onRenamed={fetchSessions}
+        onRenamed={() => {
+          fetchSessions();
+          // 搜索态下重跑一次检索，删除/改名后结果立即刷新
+          setSearchNonce((n) => n + 1);
+        }}
         onTogglePin={() => togglePin(session.id)}
       />
     ),
@@ -830,18 +877,26 @@ export const Navigation: React.FC<{
         )}
         {isChatsExpanded && (
           <div className="nav-chats-scroll flex-1 min-h-0 overflow-y-auto px-2 pb-2 mt-1">
-            {recentSessions.length === 0 ? (
-              <div className="px-3 py-2 text-xs text-text-secondary">
-                {intl.formatMessage(isLoadingSessions ? i18n.loadingChats : i18n.noChats)}
-              </div>
-            ) : q ? (
-              filteredSessions.length === 0 ? (
+            {q ? (
+              searchLoading ? (
+                <div className="px-3 py-2 text-xs text-text-secondary" role="status">
+                  {intl.formatMessage(i18n.loadingChats)}
+                </div>
+              ) : searchError ? (
+                <div className="px-3 py-2 text-xs text-text-danger" role="alert">
+                  {searchError}
+                </div>
+              ) : searchResults.length === 0 ? (
                 <div className="px-3 py-2 text-xs text-text-secondary">
                   {intl.formatMessage(i18n.noResults)}
                 </div>
               ) : (
-                <>{sortPinned(filteredSessions).map(renderRow)}</>
+                <>{sortPinned(searchResults).map(renderRow)}</>
               )
+            ) : recentSessions.length === 0 ? (
+              <div className="px-3 py-2 text-xs text-text-secondary">
+                {intl.formatMessage(isLoadingSessions ? i18n.loadingChats : i18n.noChats)}
+              </div>
             ) : recentSessionsByProject.length > 1 ? (
               recentSessionsByProject.map((group: ProjectGroup) => {
                 const isCollapsed = collapsedProjects.has(group.path);
