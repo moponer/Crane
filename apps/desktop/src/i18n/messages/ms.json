@@ -6121,5 +6121,17 @@
   },
   "navigationPanel.loadMore": {
     "defaultMessage": "Load more"
+  },
+  "navigationPanel.projectActions": {
+    "defaultMessage": "Tindakan projek"
+  },
+  "navigationPanel.openProjectFolder": {
+    "defaultMessage": "Buka dalam pengurus fail"
+  },
+  "navigationPanel.copyProjectPath": {
+    "defaultMessage": "Salin laluan"
+  },
+  "navigationPanel.pathCopied": {
+    "defaultMessage": "Laluan disalin ke papan keratan"
   }
 }

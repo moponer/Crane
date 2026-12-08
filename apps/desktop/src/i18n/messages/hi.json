@@ -6121,5 +6121,17 @@
   },
   "navigationPanel.loadMore": {
     "defaultMessage": "Load more"
+  },
+  "navigationPanel.projectActions": {
+    "defaultMessage": "प्रोजेक्ट क्रियाएँ"
+  },
+  "navigationPanel.openProjectFolder": {
+    "defaultMessage": "फ़ाइल मैनेजर में खोलें"
+  },
+  "navigationPanel.copyProjectPath": {
+    "defaultMessage": "पथ कॉपी करें"
+  },
+  "navigationPanel.pathCopied": {
+    "defaultMessage": "पथ क्लिपबोर्ड पर कॉपी किया गया"
   }
 }

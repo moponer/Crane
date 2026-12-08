@@ -6121,5 +6121,17 @@
   },
   "navigationPanel.loadMore": {
     "defaultMessage": "Load more"
+  },
+  "navigationPanel.projectActions": {
+    "defaultMessage": "Tindakan proyek"
+  },
+  "navigationPanel.openProjectFolder": {
+    "defaultMessage": "Buka di pengelola file"
+  },
+  "navigationPanel.copyProjectPath": {
+    "defaultMessage": "Salin jalur"
+  },
+  "navigationPanel.pathCopied": {
+    "defaultMessage": "Jalur disalin ke papan klip"
   }
 }

@@ -6121,5 +6121,17 @@
   },
   "navigationPanel.loadMore": {
     "defaultMessage": "Load more"
+  },
+  "navigationPanel.projectActions": {
+    "defaultMessage": "Proje işlemleri"
+  },
+  "navigationPanel.openProjectFolder": {
+    "defaultMessage": "Dosya yöneticisinde aç"
+  },
+  "navigationPanel.copyProjectPath": {
+    "defaultMessage": "Yolu kopyala"
+  },
+  "navigationPanel.pathCopied": {
+    "defaultMessage": "Yol panoya kopyalandı"
   }
 }

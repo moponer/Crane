@@ -6121,5 +6121,17 @@
   },
   "navigationPanel.loadMore": {
     "defaultMessage": "Load more"
+  },
+  "navigationPanel.projectActions": {
+    "defaultMessage": "Azioni del progetto"
+  },
+  "navigationPanel.openProjectFolder": {
+    "defaultMessage": "Apri nel file manager"
+  },
+  "navigationPanel.copyProjectPath": {
+    "defaultMessage": "Copia percorso"
+  },
+  "navigationPanel.pathCopied": {
+    "defaultMessage": "Percorso copiato negli appunti"
   }
 }

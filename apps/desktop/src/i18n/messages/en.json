@@ -3128,6 +3128,9 @@
   "navigationPanel.collapseSidebar": {
     "defaultMessage": "Collapse sidebar"
   },
+  "navigationPanel.copyProjectPath": {
+    "defaultMessage": "Copy path"
+  },
   "navigationPanel.expandSidebar": {
     "defaultMessage": "Expand sidebar"
   },
@@ -3161,8 +3164,17 @@
   "navigationPanel.noChats": {
     "defaultMessage": "No recent chats"
   },
+  "navigationPanel.openProjectFolder": {
+    "defaultMessage": "Open in file manager"
+  },
+  "navigationPanel.pathCopied": {
+    "defaultMessage": "Path copied to clipboard"
+  },
   "navigationPanel.pinSession": {
     "defaultMessage": "Pin"
+  },
+  "navigationPanel.projectActions": {
+    "defaultMessage": "Project actions"
   },
   "navigationPanel.statusError": {
     "defaultMessage": "Error"

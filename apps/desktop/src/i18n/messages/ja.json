@@ -6121,5 +6121,17 @@
   },
   "navigationPanel.loadMore": {
     "defaultMessage": "Load more"
+  },
+  "navigationPanel.projectActions": {
+    "defaultMessage": "プロジェクトの操作"
+  },
+  "navigationPanel.openProjectFolder": {
+    "defaultMessage": "ファイルマネージャーで開く"
+  },
+  "navigationPanel.copyProjectPath": {
+    "defaultMessage": "パスをコピー"
+  },
+  "navigationPanel.pathCopied": {
+    "defaultMessage": "パスをクリップボードにコピーしました"
   }
 }

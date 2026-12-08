@@ -6121,5 +6121,17 @@
   },
   "navigationPanel.loadMore": {
     "defaultMessage": "Load more"
+  },
+  "navigationPanel.projectActions": {
+    "defaultMessage": "Projectacties"
+  },
+  "navigationPanel.openProjectFolder": {
+    "defaultMessage": "Openen in bestandsbeheer"
+  },
+  "navigationPanel.copyProjectPath": {
+    "defaultMessage": "Pad kopiëren"
+  },
+  "navigationPanel.pathCopied": {
+    "defaultMessage": "Pad gekopieerd naar klembord"
   }
 }

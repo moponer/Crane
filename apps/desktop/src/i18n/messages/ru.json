@@ -6121,5 +6121,17 @@
   },
   "navigationPanel.loadMore": {
     "defaultMessage": "Load more"
+  },
+  "navigationPanel.projectActions": {
+    "defaultMessage": "Действия проекта"
+  },
+  "navigationPanel.openProjectFolder": {
+    "defaultMessage": "Открыть в файловом менеджере"
+  },
+  "navigationPanel.copyProjectPath": {
+    "defaultMessage": "Копировать путь"
+  },
+  "navigationPanel.pathCopied": {
+    "defaultMessage": "Путь скопирован в буфер обмена"
   }
 }

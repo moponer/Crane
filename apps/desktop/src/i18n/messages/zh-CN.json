@@ -6157,5 +6157,17 @@
   },
   "navigationPanel.loadMore": {
     "defaultMessage": "加载更多"
+  },
+  "navigationPanel.projectActions": {
+    "defaultMessage": "项目操作"
+  },
+  "navigationPanel.openProjectFolder": {
+    "defaultMessage": "在文件管理器中打开"
+  },
+  "navigationPanel.copyProjectPath": {
+    "defaultMessage": "复制路径"
+  },
+  "navigationPanel.pathCopied": {
+    "defaultMessage": "路径已复制到剪贴板"
   }
 }

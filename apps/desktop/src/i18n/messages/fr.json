@@ -6121,5 +6121,17 @@
   },
   "navigationPanel.loadMore": {
     "defaultMessage": "Load more"
+  },
+  "navigationPanel.projectActions": {
+    "defaultMessage": "Actions du projet"
+  },
+  "navigationPanel.openProjectFolder": {
+    "defaultMessage": "Ouvrir dans le gestionnaire de fichiers"
+  },
+  "navigationPanel.copyProjectPath": {
+    "defaultMessage": "Copier le chemin"
+  },
+  "navigationPanel.pathCopied": {
+    "defaultMessage": "Chemin copié dans le presse-papiers"
   }
 }

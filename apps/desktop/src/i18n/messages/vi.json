@@ -6121,5 +6121,17 @@
   },
   "navigationPanel.loadMore": {
     "defaultMessage": "Load more"
+  },
+  "navigationPanel.projectActions": {
+    "defaultMessage": "Thao tác dự án"
+  },
+  "navigationPanel.openProjectFolder": {
+    "defaultMessage": "Mở trong trình quản lý tệp"
+  },
+  "navigationPanel.copyProjectPath": {
+    "defaultMessage": "Sao chép đường dẫn"
+  },
+  "navigationPanel.pathCopied": {
+    "defaultMessage": "Đã sao chép đường dẫn"
   }
 }

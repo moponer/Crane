@@ -5,6 +5,7 @@ import {
   ChevronDown,
   ChevronRight,
   Folder,
+  FolderOpen,
   PanelLeftClose,
   PanelLeftOpen,
   MoreHorizontal,
@@ -180,6 +181,22 @@ const i18n = defineMessages({
   unpinSession: {
     id: 'navigationPanel.unpinSession',
     defaultMessage: 'Unpin',
+  },
+  projectActions: {
+    id: 'navigationPanel.projectActions',
+    defaultMessage: 'Project actions',
+  },
+  openProjectFolder: {
+    id: 'navigationPanel.openProjectFolder',
+    defaultMessage: 'Open in file manager',
+  },
+  copyProjectPath: {
+    id: 'navigationPanel.copyProjectPath',
+    defaultMessage: 'Copy path',
+  },
+  pathCopied: {
+    id: 'navigationPanel.pathCopied',
+    defaultMessage: 'Path copied to clipboard',
   },
 });
 
@@ -567,6 +584,109 @@ const SessionRow: React.FC<SessionRowProps> = ({
         <SessionTooltipContent session={session} statusLabel={statusLabel} />
       </TooltipContent>
     </Tooltip>
+  );
+};
+
+interface ProjectGroupRowProps {
+  group: ProjectGroup;
+  collapsed: boolean;
+  onToggle: () => void;
+}
+
+/** 项目分组标题：悬停/聚焦时在同一行浮出项目操作菜单（对齐参考） */
+const ProjectGroupRow: React.FC<ProjectGroupRowProps> = ({ group, collapsed, onToggle }) => {
+  const intl = useIntl();
+  const navigate = useNavigate();
+
+  const handleNewChat = useCallback(() => {
+    navigate('/', { state: { workingDir: group.path } });
+  }, [group.path, navigate]);
+
+  const handleOpenFolder = useCallback(() => {
+    void window.electron?.openDirectoryInExplorer?.(group.path);
+  }, [group.path]);
+
+  const handleCopyPath = useCallback(async () => {
+    try {
+      await navigator.clipboard.writeText(group.path);
+      toast.success(intl.formatMessage(i18n.pathCopied));
+    } catch (error) {
+      toast.error(errorMessage(error, 'Unknown error'));
+    }
+  }, [group.path, intl]);
+
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      aria-expanded={!collapsed}
+      onClick={onToggle}
+      onKeyDown={(event) => {
+        if (event.target !== event.currentTarget) return;
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          onToggle();
+        }
+      }}
+      title={group.path}
+      className="group relative mt-2 flex w-full items-center gap-1.5 rounded-md px-2 py-1 text-left text-xs font-medium text-text-secondary transition-colors hover:bg-background-tertiary/50 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring-info/60"
+    >
+      {/* 同一个图标槽：静止显示文件夹，悬停/聚焦切换成展开或收起 */}
+      <span className="relative grid size-3.5 flex-shrink-0 place-items-center text-text-tertiary">
+        {collapsed ? (
+          <ChevronRight className="size-3.5" aria-hidden />
+        ) : (
+          <>
+            <Folder
+              className="size-3.5 transition-opacity duration-150 group-hover:opacity-0 group-focus-within:opacity-0"
+              aria-hidden
+            />
+            <ChevronDown
+              className="absolute size-3.5 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100"
+              aria-hidden
+            />
+          </>
+        )}
+      </span>
+      <span className="min-w-0 flex-1 truncate">{group.label}</span>
+      <div
+        onClick={(event) => event.stopPropagation()}
+        className={cn(
+          'absolute right-1 top-1/2 flex -translate-y-1/2 items-center gap-0.5 rounded-full pl-1 pr-1',
+          'bg-background-tertiary/95 backdrop-blur-sm',
+          'pointer-events-none opacity-0 transition-opacity',
+          'group-hover:pointer-events-auto group-hover:opacity-100',
+          'group-focus-within:pointer-events-auto group-focus-within:opacity-100'
+        )}
+      >
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              aria-label={intl.formatMessage(i18n.projectActions)}
+              title={intl.formatMessage(i18n.projectActions)}
+              className="grid size-6 place-items-center rounded-full text-text-tertiary transition-colors hover:bg-background-primary/60 hover:text-text-primary"
+            >
+              <MoreHorizontal className="h-4 w-4" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-52">
+            <DropdownMenuItem onSelect={handleNewChat}>
+              <Plus className="mr-2 h-3.5 w-3.5" />
+              {intl.formatMessage(i18n.newChat)}
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={handleOpenFolder}>
+              <FolderOpen className="mr-2 h-3.5 w-3.5" />
+              {intl.formatMessage(i18n.openProjectFolder)}
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => void handleCopyPath()}>
+              <Copy className="mr-2 h-3.5 w-3.5" />
+              {intl.formatMessage(i18n.copyProjectPath)}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    </div>
   );
 };
 
@@ -977,25 +1097,11 @@ export const Navigation: React.FC<{
                 const isCollapsed = collapsedProjects.has(group.path);
                 return (
                   <React.Fragment key={group.path}>
-                    <button
-                      onClick={() => toggleProjectCollapsed(group.path)}
-                      aria-expanded={!isCollapsed}
-                      className="group mt-2 flex w-full items-center gap-1.5 rounded-md px-2 py-1 text-left text-xs font-medium text-text-secondary transition-colors hover:bg-background-tertiary/50 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring-info/60"
-                      title={group.path}
-                    >
-                      {/* 同一个图标槽：静止显示文件夹，悬停/聚焦切换成展开或收起 */}
-                      <span className="relative grid size-3.5 flex-shrink-0 place-items-center text-text-tertiary">
-                        {isCollapsed ? (
-                          <ChevronRight className="size-3.5" aria-hidden />
-                        ) : (
-                          <>
-                            <Folder className="size-3.5 transition-opacity duration-150 group-hover:opacity-0 group-focus-within:opacity-0" aria-hidden />
-                            <ChevronDown className="absolute size-3.5 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100" aria-hidden />
-                          </>
-                        )}
-                      </span>
-                      <span className="min-w-0 flex-1 truncate">{group.label}</span>
-                    </button>
+                    <ProjectGroupRow
+                      group={group}
+                      collapsed={isCollapsed}
+                      onToggle={() => toggleProjectCollapsed(group.path)}
+                    />
                     {!isCollapsed && <>{sortPinned(group.sessions).map(renderRow)}</>}
                   </React.Fragment>
                 );

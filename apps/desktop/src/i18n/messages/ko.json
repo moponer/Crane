@@ -6121,5 +6121,17 @@
   },
   "navigationPanel.loadMore": {
     "defaultMessage": "Load more"
+  },
+  "navigationPanel.projectActions": {
+    "defaultMessage": "프로젝트 작업"
+  },
+  "navigationPanel.openProjectFolder": {
+    "defaultMessage": "파일 관리자에서 열기"
+  },
+  "navigationPanel.copyProjectPath": {
+    "defaultMessage": "경로 복사"
+  },
+  "navigationPanel.pathCopied": {
+    "defaultMessage": "경로가 클립보드에 복사되었습니다"
   }
 }
