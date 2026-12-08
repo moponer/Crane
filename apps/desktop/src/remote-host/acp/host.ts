@@ -288,7 +288,10 @@ export class CraneAcpHost {
       throw new RemoteRpcError('ACP_SESSION_NOT_FOUND', 'The ACP session is unknown to this Host.');
     }
     this.claim(state, connectionId);
-    await this.replay(connectionId, state);
+    // Only a live turn needs its buffered frames replayed. Replaying a finished
+    // turn here duplicates history: the client opens a stream and then calls
+    // session/load, which replays the authoritative transcript.
+    if (state.running) await this.replay(connectionId, state);
     await this.deliverPendingApprovals(connectionId, state);
     return { opened: true, streamId, sessionId: this.workspaces.publicSessionId(nativeId) };
   }
