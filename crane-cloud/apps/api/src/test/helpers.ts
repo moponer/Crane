@@ -14,7 +14,6 @@ export const testConfig: AppConfig = {
   logLevel: 'fatal',
   trustProxy: false,
   magpieBaseUrl: undefined,
-  magpieApiKey: undefined,
   magpieWebUrl: 'http://127.0.0.1:3905',
   modelCatalogFile: undefined,
   freeDailyTokenQuota: 100000,

@@ -34,7 +34,8 @@ async function setup(handler: Parameters<typeof createServer>[1]) {
   // 停用校验会查 user.status，测试账号必须先存在。
   await pool.query(`INSERT INTO "user"(id,email,name) VALUES('account-a','a@test','A')`)
 
-  const modelConfig = { ...testConfig, magpieBaseUrl: `http://127.0.0.1:${address.port}/v1`, magpieApiKey: 'test-key' }
+  const modelConfig = { ...testConfig, magpieBaseUrl: `http://127.0.0.1:${address.port}/v1`, magpieWebKey: 'test-web' }
+  const gatewayKeys = { secretFor: async () => 'test-key', invalidate: () => undefined }
   const wallet = new WalletService(pool)
   const models = new ModelService(pool, modelConfig, catalog, wallet)
   const app = Fastify()
@@ -45,7 +46,7 @@ async function setup(handler: Parameters<typeof createServer>[1]) {
       : errorBody(error instanceof ApiError ? error : error)
     return reply.code(result.status).send(result.body)
   })
-  registerModelRoutes(app, fakeAuth, models, modelConfig, pool)
+  registerModelRoutes(app, fakeAuth, models, modelConfig, pool, gatewayKeys)
   await app.listen({ host: '127.0.0.1', port: 0 })
   const appAddress = app.server.address()
   if (!appAddress || typeof appAddress === 'string') throw new Error('missing app port')

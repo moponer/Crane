@@ -21,7 +21,7 @@ async function setup() {
   }
   const pool = new (db.adapters.createPg().Pool)()
   const wallet = new WalletService(pool)
-  const service = new ModelService(pool, { ...testConfig, magpieBaseUrl: 'http://magpie.test/v1', magpieApiKey: 'test-key' }, catalog, wallet)
+  const service = new ModelService(pool, { ...testConfig, magpieBaseUrl: 'http://magpie.test/v1', magpieWebKey: 'test-web' }, catalog, wallet)
   return { pool, wallet, service }
 }
 

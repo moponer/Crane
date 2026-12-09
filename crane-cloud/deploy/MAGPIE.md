@@ -89,8 +89,7 @@ MAGPIE_WEB_KEY=<magpie web 管理页 key>
 MAGPIE_WEB_URL=http://127.0.0.1:3905
 ```
 
-`MAGPIE_API_KEY` 已不再需要；它只作为未配置 `MAGPIE_WEB_KEY` 时的开发/测试兜底
-保留在代码里。
+代码里已经没有 `MAGPIE_API_KEY`，也没有任何共享 gateway key 的兜底路径。
 
 然后重启：
 

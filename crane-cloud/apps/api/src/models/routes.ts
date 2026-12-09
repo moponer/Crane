@@ -96,9 +96,9 @@ export function registerModelRoutes(
     const maxTokens = Number((body as { max_tokens?: unknown }).max_tokens ?? 4096)
     const promptTokens = estimatePromptTokens(body.messages)
     const model = await models.resolve(accountId, body.model, Number.isFinite(maxTokens) ? maxTokens : 4096)
-    // 每个账号使用自己的 Magpie gateway key；共享 key 只留给后台只读接口。
-    const upstreamKey = gatewayKeys ? await gatewayKeys.secretFor(accountId) : config.magpieApiKey
-    if (!upstreamKey) throw new ApiError('MODEL_ROUTER_NOT_CONFIGURED', 503, true)
+    // 每个账号使用自己的 Magpie gateway key，不再有共享 key。
+    if (!gatewayKeys) throw new ApiError('MODEL_ROUTER_NOT_CONFIGURED', 503, true)
+    const upstreamKey = await gatewayKeys.secretFor(accountId)
     const requestId = `crane_model_${randomUUID()}`
     await models.startUsage(requestId, accountId, model)
     const reserved = await models.reserveFor(requestId, accountId, model, promptTokens, Number.isFinite(maxTokens) ? maxTokens : 4096)
@@ -127,7 +127,7 @@ export function registerModelRoutes(
     try {
       upstream = await forward(upstreamKey)
       // 账号 key 在 Magpie 上被删除/轮换时，重签一次再试，避免账号整体不可用。
-      if (upstream.status === 401 && gatewayKeys) {
+      if (upstream.status === 401) {
         gatewayKeys.invalidate(accountId)
         upstream = await forward(await gatewayKeys.secretFor(accountId))
       }

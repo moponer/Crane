@@ -13,7 +13,6 @@ const envSchema = z.object({
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
   TRUST_PROXY: z.enum(['true', 'false']).default('false'),
   MAGPIE_BASE_URL: z.string().default(''),
-  MAGPIE_API_KEY: z.string().default(''),
   MAGPIE_WEB_URL: z.string().default('http://127.0.0.1:3905'),
   MODEL_CATALOG_FILE: z.string().default(''),
   FREE_DAILY_TOKEN_QUOTA: z.coerce.number().int().min(0).max(1000000000).default(10000000),
@@ -41,7 +40,6 @@ export type AppConfig = Readonly<{
   logLevel: 'fatal' | 'error' | 'warn' | 'info' | 'debug' | 'trace'
   trustProxy: boolean
   magpieBaseUrl: string | undefined
-  magpieApiKey: string | undefined
   magpieWebUrl: string
   modelCatalogFile: string | undefined
   freeDailyTokenQuota: number
@@ -79,7 +77,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     logLevel: parsed.LOG_LEVEL,
     trustProxy: parsed.TRUST_PROXY === 'true',
     magpieBaseUrl: magpieBaseUrl?.toString().replace(/\/$/, ''),
-    magpieApiKey: parsed.MAGPIE_API_KEY || undefined,
     magpieWebUrl: magpieWebUrl.toString().replace(/\/$/, ''),
     modelCatalogFile: parsed.MODEL_CATALOG_FILE || undefined,
     freeDailyTokenQuota: parsed.FREE_DAILY_TOKEN_QUOTA,

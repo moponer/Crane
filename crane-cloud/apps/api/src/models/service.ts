@@ -23,8 +23,8 @@ export class ModelService {
     private readonly wallet?: WalletService,
   ) {
     this.catalog = catalog ?? loadModelCatalog(config.modelCatalogFile)
-    // 账号对话用自动签发的 key；共享 key 只留给开发兜底，不再是必需项。
-    this.configured = Boolean(config.magpieBaseUrl && (config.magpieWebKey || config.magpieApiKey))
+    // 对话只用账号自己签发的 key；没有 Magpie 管理凭据就无法签发。
+    this.configured = Boolean(config.magpieBaseUrl && config.magpieWebKey)
   }
 
   private publicModel(model: ModelDefinition) {
