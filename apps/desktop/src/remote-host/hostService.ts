@@ -259,6 +259,10 @@ export class RemoteHostService {
     let replacedAttempts = 0;
     try {
       while (!this.stopRequested) {
+        // A server-initiated close (4009) can follow a long healthy session;
+        // reconnect immediately instead of leaving the phone offline for the
+        // full random backoff. Failed handshakes keep the exponential delay.
+        let wasOnline = false;
         try {
           const identity = this.requireIdentity();
           const credentials = await this.credentials.ensure(this.config, identity);
@@ -266,6 +270,7 @@ export class RemoteHostService {
           this.setState('connecting');
           const channel = await this.openControl(credentials);
           this.channel = channel;
+          wasOnline = true;
           attempt = 0;
           this.setState('online');
           const close = await channel.closed;
@@ -371,10 +376,10 @@ export class RemoteHostService {
         }
         attempt += 1;
         if (this.stopRequested) break;
-        await Promise.race([
-          delay(Math.random() * (this.options.reconnectMaxDelayMs ?? RECONNECT_MAX_DELAY_MS)),
-          this.stopGate,
-        ]);
+        const backoffMs = wasOnline
+          ? 500 + Math.random() * 1_000
+          : Math.min(this.options.reconnectMaxDelayMs ?? RECONNECT_MAX_DELAY_MS, 1_000 * 2 ** Math.min(attempt, 4));
+        await Promise.race([delay(backoffMs), this.stopGate]);
         this.log.info('remote host reconnecting', { attempt });
       }
     } finally {
