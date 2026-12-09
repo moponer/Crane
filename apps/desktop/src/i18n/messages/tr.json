@@ -6133,5 +6133,14 @@
   },
   "navigationPanel.pathCopied": {
     "defaultMessage": "Yol panoya kopyalandı"
+  },
+  "codeBlock.expandAll": {
+    "defaultMessage": "{lines} satırın tümünü göster"
+  },
+  "codeBlock.collapse": {
+    "defaultMessage": "Daralt"
+  },
+  "codeBlock.doubleClickHint": {
+    "defaultMessage": "Genişletmek veya daraltmak için çift tıklayın"
   }
 }

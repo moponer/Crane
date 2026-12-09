@@ -6133,5 +6133,14 @@
   },
   "navigationPanel.pathCopied": {
     "defaultMessage": "Jalur disalin ke papan klip"
+  },
+  "codeBlock.expandAll": {
+    "defaultMessage": "Tampilkan semua {lines} baris"
+  },
+  "codeBlock.collapse": {
+    "defaultMessage": "Ciutkan"
+  },
+  "codeBlock.doubleClickHint": {
+    "defaultMessage": "Klik dua kali untuk membuka atau menutup"
   }
 }

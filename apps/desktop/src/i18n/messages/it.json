@@ -6133,5 +6133,14 @@
   },
   "navigationPanel.pathCopied": {
     "defaultMessage": "Percorso copiato negli appunti"
+  },
+  "codeBlock.expandAll": {
+    "defaultMessage": "Mostra tutte le {lines} righe"
+  },
+  "codeBlock.collapse": {
+    "defaultMessage": "Comprimi"
+  },
+  "codeBlock.doubleClickHint": {
+    "defaultMessage": "Doppio clic per espandere o comprimere"
   }
 }

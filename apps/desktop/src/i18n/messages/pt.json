@@ -6133,5 +6133,14 @@
   },
   "navigationPanel.pathCopied": {
     "defaultMessage": "Caminho copiado para a área de transferência"
+  },
+  "codeBlock.expandAll": {
+    "defaultMessage": "Mostrar todas as {lines} linhas"
+  },
+  "codeBlock.collapse": {
+    "defaultMessage": "Recolher"
+  },
+  "codeBlock.doubleClickHint": {
+    "defaultMessage": "Clique duplo para expandir ou recolher"
   }
 }

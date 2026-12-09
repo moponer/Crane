@@ -6133,5 +6133,14 @@
   },
   "navigationPanel.pathCopied": {
     "defaultMessage": "Ruta copiada al portapapeles"
+  },
+  "codeBlock.expandAll": {
+    "defaultMessage": "Mostrar las {lines} líneas"
+  },
+  "codeBlock.collapse": {
+    "defaultMessage": "Contraer"
+  },
+  "codeBlock.doubleClickHint": {
+    "defaultMessage": "Doble clic para expandir o contraer"
   }
 }

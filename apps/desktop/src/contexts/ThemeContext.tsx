@@ -164,3 +164,8 @@ export function useTheme(): ThemeContextValue {
   }
   return context;
 }
+
+/** 供可能在没有 ThemeProvider 的测试/孤立组件里安全读取主题。 */
+export function useOptionalTheme(): ThemeContextValue | null {
+  return useContext(ThemeContext);
+}

@@ -365,6 +365,15 @@
   "chatSettings.responseStylesTitle": {
     "defaultMessage": "Response Styles"
   },
+  "codeBlock.collapse": {
+    "defaultMessage": "Collapse"
+  },
+  "codeBlock.doubleClickHint": {
+    "defaultMessage": "Double-click to expand or collapse"
+  },
+  "codeBlock.expandAll": {
+    "defaultMessage": "Show all {lines} lines"
+  },
   "configSettings.configReset": {
     "defaultMessage": "Configuration Reset"
   },

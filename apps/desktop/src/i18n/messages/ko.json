@@ -6133,5 +6133,14 @@
   },
   "navigationPanel.pathCopied": {
     "defaultMessage": "경로가 클립보드에 복사되었습니다"
+  },
+  "codeBlock.expandAll": {
+    "defaultMessage": "{lines}줄 모두 표시"
+  },
+  "codeBlock.collapse": {
+    "defaultMessage": "접기"
+  },
+  "codeBlock.doubleClickHint": {
+    "defaultMessage": "두 번 클릭하여 펼치거나 접기"
   }
 }

@@ -6133,5 +6133,14 @@
   },
   "navigationPanel.pathCopied": {
     "defaultMessage": "パスをクリップボードにコピーしました"
+  },
+  "codeBlock.expandAll": {
+    "defaultMessage": "{lines} 行すべて表示"
+  },
+  "codeBlock.collapse": {
+    "defaultMessage": "折りたたむ"
+  },
+  "codeBlock.doubleClickHint": {
+    "defaultMessage": "ダブルクリックで展開／折りたたみ"
   }
 }

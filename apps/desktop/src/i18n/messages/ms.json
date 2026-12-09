@@ -6133,5 +6133,14 @@
   },
   "navigationPanel.pathCopied": {
     "defaultMessage": "Laluan disalin ke papan keratan"
+  },
+  "codeBlock.expandAll": {
+    "defaultMessage": "Tunjukkan semua {lines} baris"
+  },
+  "codeBlock.collapse": {
+    "defaultMessage": "Kuncupkan"
+  },
+  "codeBlock.doubleClickHint": {
+    "defaultMessage": "Klik dua kali untuk mengembangkan atau menguncupkan"
   }
 }

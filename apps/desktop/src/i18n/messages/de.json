@@ -6133,5 +6133,14 @@
   },
   "navigationPanel.pathCopied": {
     "defaultMessage": "Pfad in die Zwischenablage kopiert"
+  },
+  "codeBlock.expandAll": {
+    "defaultMessage": "Alle {lines} Zeilen anzeigen"
+  },
+  "codeBlock.collapse": {
+    "defaultMessage": "Einklappen"
+  },
+  "codeBlock.doubleClickHint": {
+    "defaultMessage": "Doppelklick zum Aus- oder Einklappen"
   }
 }

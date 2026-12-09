@@ -6133,5 +6133,14 @@
   },
   "navigationPanel.pathCopied": {
     "defaultMessage": "Путь скопирован в буфер обмена"
+  },
+  "codeBlock.expandAll": {
+    "defaultMessage": "Показать все строки ({lines})"
+  },
+  "codeBlock.collapse": {
+    "defaultMessage": "Свернуть"
+  },
+  "codeBlock.doubleClickHint": {
+    "defaultMessage": "Двойной щелчок для развертывания или сворачивания"
   }
 }

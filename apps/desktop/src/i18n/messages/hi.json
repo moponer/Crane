@@ -6133,5 +6133,14 @@
   },
   "navigationPanel.pathCopied": {
     "defaultMessage": "पथ क्लिपबोर्ड पर कॉपी किया गया"
+  },
+  "codeBlock.expandAll": {
+    "defaultMessage": "सभी {lines} पंक्तियाँ दिखाएँ"
+  },
+  "codeBlock.collapse": {
+    "defaultMessage": "संक्षिप्त करें"
+  },
+  "codeBlock.doubleClickHint": {
+    "defaultMessage": "विस्तार या संक्षिप्त करने के लिए दो बार क्लिक करें"
   }
 }

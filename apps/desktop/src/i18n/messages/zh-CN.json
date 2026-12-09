@@ -6169,5 +6169,14 @@
   },
   "navigationPanel.pathCopied": {
     "defaultMessage": "路径已复制到剪贴板"
+  },
+  "codeBlock.expandAll": {
+    "defaultMessage": "显示全部 {lines} 行"
+  },
+  "codeBlock.collapse": {
+    "defaultMessage": "收起"
+  },
+  "codeBlock.doubleClickHint": {
+    "defaultMessage": "双击展开或收起"
   }
 }

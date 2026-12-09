@@ -6133,5 +6133,14 @@
   },
   "navigationPanel.pathCopied": {
     "defaultMessage": "Chemin copié dans le presse-papiers"
+  },
+  "codeBlock.expandAll": {
+    "defaultMessage": "Afficher les {lines} lignes"
+  },
+  "codeBlock.collapse": {
+    "defaultMessage": "Réduire"
+  },
+  "codeBlock.doubleClickHint": {
+    "defaultMessage": "Double-clic pour développer ou réduire"
   }
 }

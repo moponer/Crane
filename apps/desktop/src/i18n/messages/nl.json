@@ -6133,5 +6133,14 @@
   },
   "navigationPanel.pathCopied": {
     "defaultMessage": "Pad gekopieerd naar klembord"
+  },
+  "codeBlock.expandAll": {
+    "defaultMessage": "Alle {lines} regels tonen"
+  },
+  "codeBlock.collapse": {
+    "defaultMessage": "Inklappen"
+  },
+  "codeBlock.doubleClickHint": {
+    "defaultMessage": "Dubbelklik om uit of in te klappen"
   }
 }

@@ -34,6 +34,8 @@ import { getTextDirection } from '../utils/textDirection';
 import { defineMessages, useIntl } from '../i18n';
 import { getInitialWorkingDir } from '../utils/workingDir';
 import { usePreviewBase } from '../contexts/PreviewBaseContext';
+import { cn } from '../utils';
+import { CODE_COLLAPSE_MASK, CodeCollapseBar, useCodeCollapse } from './ui/code-collapse';
 
 const FILE_PATH_EXTENSIONS =
   'mdx?|txt|log|json|jsonc|ya?ml|toml|ini|env|css|scss|less|html?|xml|jsx?|mjs|cjs|tsx?|py|rs|go|java|c|h|cpp|hpp|cs|sh|bash|ps1|sql|graphql|vue|svelte|pdf|png|jpe?g|gif|webp|svg|bmp|xlsx?|docx?|pptx?|csv|rtf|odt|ods|odp|epub|zip|7z|rar|mp4|mp3|wav|mov|avi|mkv|webm';
@@ -336,6 +338,9 @@ const CodeBlock = memo(function CodeBlock({
   const intl = useIntl();
   const [copied, setCopied] = useState(false);
   const timeoutRef = useRef<number | null>(null);
+  const lineCount = useMemo(() => children.replace(/\n$/, '').split('\n').length, [children]);
+  const { isLong, expanded, toggle } = useCodeCollapse(lineCount);
+  const collapsed = isLong && !expanded;
 
   const handleCopy = async () => {
     try {
@@ -405,7 +410,11 @@ const CodeBlock = memo(function CodeBlock({
   }, [language, children]);
 
   return (
-    <div className="relative group w-full" dir="ltr">
+    <div
+      className="relative group w-full"
+      dir="ltr"
+      onDoubleClick={isLong ? toggle : undefined}
+    >
       <button
         onClick={handleCopy}
         className="absolute right-2 bottom-2 p-1.5 rounded-lg bg-gray-700/50 text-gray-300 font-sans text-sm
@@ -415,7 +424,23 @@ const CodeBlock = memo(function CodeBlock({
       >
         {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
       </button>
-      <div className="w-full overflow-x-auto">{memoizedSyntaxHighlighter}</div>
+      <div
+        className={cn(
+          'w-full overflow-x-auto',
+          collapsed && 'max-h-72 overflow-y-hidden',
+          isLong && expanded && 'max-h-[60vh] overflow-y-auto'
+        )}
+        style={collapsed ? CODE_COLLAPSE_MASK : undefined}
+      >
+        {memoizedSyntaxHighlighter}
+      </div>
+      <CodeCollapseBar
+        isLong={isLong}
+        expanded={expanded}
+        lines={lineCount}
+        onToggle={toggle}
+        align="left"
+      />
     </div>
   );
 });

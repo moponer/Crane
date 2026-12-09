@@ -6133,5 +6133,14 @@
   },
   "navigationPanel.pathCopied": {
     "defaultMessage": "Đã sao chép đường dẫn"
+  },
+  "codeBlock.expandAll": {
+    "defaultMessage": "Hiện tất cả {lines} dòng"
+  },
+  "codeBlock.collapse": {
+    "defaultMessage": "Thu gọn"
+  },
+  "codeBlock.doubleClickHint": {
+    "defaultMessage": "Nhấp đúp để mở rộng hoặc thu gọn"
   }
 }
