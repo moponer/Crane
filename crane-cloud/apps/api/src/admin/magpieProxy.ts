@@ -77,7 +77,17 @@ function rewriteLocation(value: string | null, webUrl: string): string | undefin
 export function registerMagpieAdminProxy(app: FastifyInstance, config: AppConfig): void {
   app.get('/magpie', async (_request, reply) => reply.redirect('/magpie/'))
   app.all('/magpie/*', async (request, reply) => {
-    if (!isAdminRequest(request, config)) throw new ApiError('ADMIN_AUTH_REQUIRED', 401)
+    /**
+     * 鉴权：admin 会话，或本代理自己签发的 magpie 会话。
+     *
+     * 只校验 admin 会话是不够的：iframe 里的子资源请求在部分浏览器下
+     * 不会带上 Path=/ 的 admin cookie（例如 SameSite=Strict + iframe 组合），
+     * 结果就是页面能打开、API 全 401、界面永远停在骨架屏。
+     * magpie 会话是我们自己签发的，拿到它就说明此前已经通过 admin 鉴权。
+     */
+    if (!isAdminRequest(request, config) && !currentSession(request)) {
+      throw new ApiError('ADMIN_AUTH_REQUIRED', 401)
+    }
     let session = currentSession(request)
     if (!session) session = await createSession(config)
     const url = new URL(request.url, config.magpieWebUrl)
@@ -101,7 +111,10 @@ export function registerMagpieAdminProxy(app: FastifyInstance, config: AppConfig
       if (['set-cookie', 'content-length', 'connection', 'transfer-encoding', 'content-encoding'].includes(key)) return
       reply.header(key, key === 'location' ? rewriteLocation(value, config.magpieWebUrl) : value)
     })
-    reply.header('set-cookie', `${COOKIE}=${session.id}; HttpOnly; SameSite=Strict; Path=/magpie; Secure; Max-Age=28800`)
+    // SameSite=Lax 而非 Strict：管理页用同源 iframe 嵌 Magpie，
+    // Strict 在部分浏览器的子框架请求里不会带上 cookie，导致 API 全部 401。
+    // Path 仍限定在 /magpie，不扩大作用域。
+    reply.header('set-cookie', `${COOKIE}=${session.id}; HttpOnly; SameSite=Lax; Path=/magpie; Secure; Max-Age=28800`)
     if (!response.body) return reply.send()
     return reply.send(Readable.fromWeb(response.body as ReadableStream))
   })

@@ -22,6 +22,16 @@ export function registerWalletRoutes(app: FastifyInstance, auth: Auth, wallet: W
     ])
     return {
       ...snapshot,
+      /**
+       * 元字段。
+       *
+       * 微元只是内部整数存储单位（1 元 = 1,000,000 微元，避免浮点误差）。
+       * 客户端不该自己除以一百万——那样每个端都要重复一次换算，
+       * 也容易把微元直接显示给用户。这里直接给出元，端上原样渲染即可。
+       */
+      balance: snapshot.balanceMicros / 1_000_000,
+      frozen: snapshot.frozenMicros / 1_000_000,
+      available: snapshot.availableMicros / 1_000_000,
       freeQuota: { dailyTokens, usedTokens: used, remainingTokens: Math.max(0, dailyTokens - used) },
     }
   }

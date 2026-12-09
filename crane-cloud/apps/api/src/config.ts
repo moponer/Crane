@@ -13,9 +13,14 @@ const envSchema = z.object({
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
   TRUST_PROXY: z.enum(['true', 'false']).default('false'),
   MAGPIE_BASE_URL: z.string().default(''),
+  MAGPIE_API_KEY: z.string().default(''),
   MAGPIE_WEB_URL: z.string().default('http://127.0.0.1:3905'),
   MODEL_CATALOG_FILE: z.string().default(''),
   FREE_DAILY_TOKEN_QUOTA: z.coerce.number().int().min(0).max(1000000000).default(10000000),
+  /** 美元 → 人民币汇率，用于把上游官方价折算成售价。 */
+  USD_TO_CNY_RATE: z.coerce.number().positive().max(100).default(7.2),
+  /** 售价相对官方价的折扣系数：0.8 表示八折。 */
+  MODEL_PRICE_DISCOUNT: z.coerce.number().positive().max(10).default(0.8),
   ADMIN_API_KEY: z.string().default(''),
   MAGPIE_WEB_KEY: z.string().default(''),
   ADMIN_USER: z.string().default(''),
@@ -43,8 +48,11 @@ export type AppConfig = Readonly<{
   magpieWebUrl: string
   modelCatalogFile: string | undefined
   freeDailyTokenQuota: number
+  usdToCnyRate: number
+  modelPriceDiscount: number
   adminApiKey: string | undefined
   magpieWebKey: string | undefined
+  magpieApiKey: string | undefined
   adminUser: string | undefined
   adminPassword: string | undefined
   loginLockout: boolean
@@ -80,8 +88,11 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     magpieWebUrl: magpieWebUrl.toString().replace(/\/$/, ''),
     modelCatalogFile: parsed.MODEL_CATALOG_FILE || undefined,
     freeDailyTokenQuota: parsed.FREE_DAILY_TOKEN_QUOTA,
+    usdToCnyRate: parsed.USD_TO_CNY_RATE,
+    modelPriceDiscount: parsed.MODEL_PRICE_DISCOUNT,
     adminApiKey: parsed.ADMIN_API_KEY || undefined,
     magpieWebKey: parsed.MAGPIE_WEB_KEY || undefined,
+    magpieApiKey: parsed.MAGPIE_API_KEY || undefined,
     adminUser: parsed.ADMIN_USER || undefined,
     adminPassword: parsed.ADMIN_PASSWORD || undefined,
     loginLockout: parsed.LOGIN_LOCKOUT === 'on',

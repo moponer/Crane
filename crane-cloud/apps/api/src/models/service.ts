@@ -107,10 +107,15 @@ export class ModelService {
       // 预估成本用 max_tokens 兜底，避免长输出透支。
       const estimate = this.estimateCostMicros(model, 0, estimatedCompletionTokens)
       if (state.wallet.availableMicros <= 0 || state.wallet.availableMicros < estimate) {
+        // 同时给微元（精确）和元（直接展示），端上不必自己做除法。
         throw new ApiError('INSUFFICIENT_BALANCE', 402, false, {
           requiredMicros: estimate,
           balanceMicros: state.wallet.balanceMicros,
           availableMicros: state.wallet.availableMicros,
+          requiredYuan: estimate / 1_000_000,
+          balanceYuan: state.wallet.balanceMicros / 1_000_000,
+          availableYuan: state.wallet.availableMicros / 1_000_000,
+          currency: state.wallet.currency,
         })
       }
       return model

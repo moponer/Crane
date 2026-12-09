@@ -280,20 +280,67 @@ export function registerAdminRoutes(app: FastifyInstance, pool: Pool, store: Rem
     requireAdmin(request, config)
     if (!config.magpieWebKey) throw new ApiError('MAGPIE_ADMIN_NOT_CONFIGURED', 503)
     const cookie = await magpieWebSession(config)
-    const response = await fetch(`${config.magpieWebUrl}/api/state`, { headers: { cookie } })
-    if (!response.ok) throw new ApiError('MAGPIE_ADMIN_UNAVAILABLE', 502, true)
-    const state = await response.json() as { options?: any[] }
+    // 两处都要：state 给 provider/model 与上下文，/v1/models 给官方定价。
+    const [stateResponse, modelsResponse] = await Promise.all([
+      fetch(`${config.magpieWebUrl}/api/state`, { headers: { cookie } }),
+      // 本机 Magpie gateway 不校验 key（实测无认证返回 200），
+      // 所以未配置 MAGPIE_API_KEY 时也要拉价格，否则后台拿不到官方定价。
+      fetch(`http://127.0.0.1:3904/v1/models?limit=200`, {
+        headers: config.magpieApiKey ? { authorization: `Bearer ${config.magpieApiKey}` } : {},
+      }).catch(() => undefined),
+    ])
+    if (!stateResponse.ok) throw new ApiError('MAGPIE_ADMIN_UNAVAILABLE', 502, true)
+    const state = await stateResponse.json() as { options?: any[] }
+
+    /**
+     * 上游 `pricing` 是**每 token 的美元**（如 `0.00000015`）。
+     * 这里换算成「微元 / 百万 token」，作为新增模型时的默认价：
+     *   usdPerToken × 1e6(token) × 汇率 × 1e6(元→微元) = usdPerToken × 汇率 × 1e12
+     * 再乘折扣系数，得到对用户的售价。
+     */
+    const rate = config.usdToCnyRate
+    const discount = config.modelPriceDiscount
+    const pricing = new Map<string, { inputMicros: number; outputMicros: number; cacheReadMicros: number }>()
+    if (modelsResponse?.ok) {
+      const body = await modelsResponse.json() as { data?: any[] }
+      for (const model of body.data ?? []) {
+        const raw = model?.pricing
+        if (!raw || typeof model?.id !== 'string') continue
+        const toMicros = (value: unknown) => {
+          const usd = Number(value)
+          return Number.isFinite(usd) && usd > 0 ? Math.round(usd * rate * 1e12 * discount) : 0
+        }
+        pricing.set(model.id, {
+          inputMicros: toMicros(raw.prompt),
+          outputMicros: toMicros(raw.completion),
+          cacheReadMicros: toMicros(raw.input_cache_read),
+        })
+      }
+    }
+
     return {
-      // 管理页只需要 provider/model、显示名和上下文长度；不依赖共享 gateway key。
+      // 汇率与折扣一并返回，后台界面据此展示"原价 / 建议售价"。
+      pricingContext: { usdToCnyRate: rate, discount },
       items: (state.options ?? []).flatMap(option => {
         const id = option.ref ?? (typeof option.value === 'string' ? option.value.replace(/^magpie\//, '') : '')
         if (!id) return []
+        const suggested = pricing.get(id)
         return [{
           id,
           name: option.label ?? id,
           contextWindow: option.context,
           capabilities: option.capabilities ?? [],
           reasoningLevels: option.reasoningLevels ?? [],
+          // 上游给了 pricing 才有建议价；完全没有该字段表示"未知"，
+          // 不能当成免费——否则收费模型会被静默白送。
+          ...(suggested
+            ? {
+                suggestedInputPriceMicrosPerMillion: suggested.inputMicros,
+                suggestedOutputPriceMicrosPerMillion: suggested.outputMicros,
+                suggestedCacheReadPriceMicrosPerMillion: suggested.cacheReadMicros,
+                priceKnown: true,
+              }
+            : { priceKnown: false }),
         }]
       }),
     }
