@@ -15,6 +15,15 @@ function requireAdmin(request: FastifyRequest, config: AppConfig): void {
   requireAdminSession(request, config)
 }
 
+/** 服务端登录 Magpie 管理页，拿到只用于本次调用的会话 Cookie。 */
+async function magpieWebSession(config: AppConfig): Promise<string> {
+  if (!config.magpieWebKey) throw new ApiError('MAGPIE_ADMIN_NOT_CONFIGURED', 503)
+  const signIn = await fetch(`${config.magpieWebUrl}/?k=${encodeURIComponent(config.magpieWebKey)}`, { redirect: 'manual' })
+  const cookie = signIn.headers.get('set-cookie')?.split(';')[0]
+  if (!cookie) throw new ApiError('MAGPIE_ADMIN_UNAVAILABLE', 502, true)
+  return cookie
+}
+
 export function registerAdminRoutes(app: FastifyInstance, pool: Pool, store: RemoteStore, gateway: RemoteGateway, models: ModelService, config: AppConfig, wallet: WalletService): void {
   const audit = new AuditLog(pool)
   const operator = config.adminUser ?? 'admin'
@@ -269,30 +278,31 @@ export function registerAdminRoutes(app: FastifyInstance, pool: Pool, store: Rem
 
   app.get('/v1/admin/magpie/models', async request => {
     requireAdmin(request, config)
-    if (!config.magpieApiKey) throw new ApiError('MAGPIE_ADMIN_NOT_CONFIGURED', 503)
-    const response = await fetch('http://127.0.0.1:3904/v1/models?limit=1000', {
-      headers: { authorization: `Bearer ${config.magpieApiKey}` },
-    })
+    if (!config.magpieWebKey) throw new ApiError('MAGPIE_ADMIN_NOT_CONFIGURED', 503)
+    const cookie = await magpieWebSession(config)
+    const response = await fetch(`${config.magpieWebUrl}/api/state`, { headers: { cookie } })
     if (!response.ok) throw new ApiError('MAGPIE_ADMIN_UNAVAILABLE', 502, true)
-    const data = await response.json() as { data?: any[] }
+    const state = await response.json() as { options?: any[] }
     return {
-      items: (data.data ?? []).map(model => ({
-        id: model.id,
-        name: model.display_name ?? model.magpie_label ?? model.id,
-        contextWindow: model.context_window ?? model.context_length,
-        capabilities: model.supported_parameters ?? [],
-        reasoningLevels: model.reasoning_levels ?? [],
-      })),
+      // 管理页只需要 provider/model、显示名和上下文长度；不依赖共享 gateway key。
+      items: (state.options ?? []).flatMap(option => {
+        const id = option.ref ?? (typeof option.value === 'string' ? option.value.replace(/^magpie\//, '') : '')
+        if (!id) return []
+        return [{
+          id,
+          name: option.label ?? id,
+          contextWindow: option.context,
+          capabilities: option.capabilities ?? [],
+          reasoningLevels: option.reasoningLevels ?? [],
+        }]
+      }),
     }
   })
 
   app.get('/v1/admin/magpie/providers', async request => {
     requireAdmin(request, config)
-    if (!config.magpieWebKey) throw new ApiError('MAGPIE_ADMIN_NOT_CONFIGURED', 503)
-    const signIn = await fetch(`http://127.0.0.1:3905/?k=${config.magpieWebKey}`, { redirect: 'manual' })
-    const cookie = signIn.headers.get('set-cookie')?.split(';')[0]
-    if (!cookie) throw new ApiError('MAGPIE_ADMIN_UNAVAILABLE', 502, true)
-    const response = await fetch('http://127.0.0.1:3905/api/providers', { headers: { cookie } })
+    const cookie = await magpieWebSession(config)
+    const response = await fetch(`${config.magpieWebUrl}/api/providers`, { headers: { cookie } })
     if (!response.ok) throw new ApiError('MAGPIE_ADMIN_UNAVAILABLE', 502, true)
     const data = await response.json() as any
     const items = Array.isArray(data) ? data : data.providers ?? []

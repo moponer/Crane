@@ -62,9 +62,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   if (magpieBaseUrl && (!['http:', 'https:'].includes(magpieBaseUrl.protocol) || magpieBaseUrl.username || magpieBaseUrl.password)) {
     throw new Error('MAGPIE_BASE_URL must be an HTTP(S) URL without embedded credentials.')
   }
-  if (Boolean(magpieBaseUrl) !== Boolean(parsed.MAGPIE_API_KEY)) {
-    throw new Error('MAGPIE_BASE_URL and MAGPIE_API_KEY must be configured together.')
-  }
   const magpieWebUrl = new URL(parsed.MAGPIE_WEB_URL)
   if (!['http:', 'https:'].includes(magpieWebUrl.protocol) || magpieWebUrl.username || magpieWebUrl.password) {
     throw new Error('MAGPIE_WEB_URL must be an HTTP(S) URL without embedded credentials.')

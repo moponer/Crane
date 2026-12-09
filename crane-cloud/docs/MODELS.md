@@ -29,13 +29,15 @@ Model:    /v1/config/models 返回的公共模型 id
 
 ```dotenv
 MAGPIE_BASE_URL=https://magpie.example.com/v1
-MAGPIE_API_KEY=仅服务器持有的密钥
+MAGPIE_WEB_KEY=仅服务器持有的 Magpie 管理页 key
 MODEL_CATALOG_FILE=/www/wwwroot/crane-cloud/models.json
 FREE_DAILY_TOKEN_QUOTA=10000000
 ```
 
 `MAGPIE_BASE_URL` 应包含上游 `/v1` 前缀（如果 Magpie 使用该前缀）。
-密钥只存在服务器环境文件，不写模型目录、日志或客户端响应。
+crane-cloud 用 `MAGPIE_WEB_KEY` 给每个账号自动签发独立的 gateway key，
+不再使用共享 key 承载对话；账号 key 的密文只存在数据库，不写模型目录、
+日志或客户端响应。
 
 `models.json` 格式见 `config/models.example.json`。公共 `id` 暴露给客户端，
 `providerModel` 才是发送给 Magpie 的模型 ID。修改目录后重启 `crane-cloud`。
