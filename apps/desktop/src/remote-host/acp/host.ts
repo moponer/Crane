@@ -283,9 +283,16 @@ export class CraneAcpHost {
     const params = requireRecord(input, 'The ACP stream parameters are invalid.');
     const streamId = requireString(params.streamId, 128, 'The ACP stream id is invalid.');
     const nativeId = this.workspaces.nativeSessionId(params.sessionId);
-    const state = this.sessions.get(nativeId);
+    let state = this.sessions.get(nativeId);
     if (state === undefined) {
-      throw new RemoteRpcError('ACP_SESSION_NOT_FOUND', 'The ACP session is unknown to this Host.');
+      // The engine may hold sessions that the current catalog page did not
+      // list. A scoped workspace id lets the Client open them without trusting
+      // an arbitrary path; the same allowlist validation runs here.
+      const scoped = typeof params.workspacePath === 'string' ? params.workspacePath : undefined;
+      if (scoped === undefined) {
+        throw new RemoteRpcError('ACP_SESSION_NOT_FOUND', 'The ACP session is unknown to this Host.');
+      }
+      state = this.registerSession(nativeId, await this.resolveCwdParam(scoped));
     }
     this.claim(state, connectionId);
     // Only a live turn needs its buffered frames replayed. Replaying a finished
