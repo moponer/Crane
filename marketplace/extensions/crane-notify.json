@@ -1,0 +1,33 @@
+{
+  "id": "crane-notify",
+  "name": "crane-notify",
+  "version": "0.1.0",
+  "title": "消息推送（钉钉 / 飞书 / 企业微信 / Slack / Telegram）",
+  "description": "让 agent 把任务结果与告警推到 IM：钉钉、飞书、企业微信、Slack、Telegram 与任意 https webhook，支持 markdown 与多渠道广播。",
+  "author": "Crane Official",
+  "license": "Apache-2.0",
+  "tags": ["notification", "webhook", "dingtalk", "feishu", "slack", "telegram", "im"],
+  "repository": "https://github.com/moponer/Crane/tree/main/extensions/crane-notify",
+  "readme": "https://raw.githubusercontent.com/moponer/Crane/main/extensions/crane-notify/README.md",
+  "install": {
+    "type": "stdio",
+    "cmd": "node",
+    "args_template": ["${EXTENSION_DIR}\\src\\server.mjs"],
+    "timeout": 60,
+    "note": "EXTENSION_DIR = 本仓库 clone 后 extensions/crane-notify 的绝对路径，由客户端在安装时替换。",
+    "steps": [
+      "1. git clone https://github.com/moponer/Crane.git（或仅下载 extensions/crane-notify 目录）",
+      "2. cd Crane/extensions/crane-notify && npm install",
+      "3. 复制 notify.example.json 为 ~/.crane/notify.json 并填入自己的机器人 webhook",
+      "4. 回到本页点安装，填入该目录的绝对路径即可（客户端会自动替换 EXTENSION_DIR）"
+    ]
+  },
+  "permissions": {
+    "recommendation": "confirm",
+    "note": "本扩展会向外部 IM 群发送消息，建议设为需确认模式"
+  },
+  "platforms": ["windows", "darwin", "linux"],
+  "requirements": {
+    "node": ">=18"
+  }
+}
