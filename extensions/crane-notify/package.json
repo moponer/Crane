@@ -1,0 +1,28 @@
+{
+  "name": "crane-notify",
+  "version": "0.1.0",
+  "description": "Crane notification extension - push messages to DingTalk / Feishu / WeCom / Slack / Telegram / custom webhooks over MCP stdio",
+  "type": "module",
+  "main": "src/server.mjs",
+  "bin": {
+    "crane-notify": "src/server.mjs"
+  },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "smoke": "node test/smoke.mjs"
+  },
+  "keywords": [
+    "crane",
+    "mcp",
+    "notification",
+    "dingtalk",
+    "feishu",
+    "wecom",
+    "slack",
+    "telegram"
+  ],
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0"
+  }
+}
