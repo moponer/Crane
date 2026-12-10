@@ -1,6 +1,6 @@
 # crane-notify
 
-Crane 官方通知推送扩展（MCP stdio 服务器），版本 **0.2.0**。让 agent 把任务结果、告警、构建状态推到钉钉 / 飞书 / 企业微信 / Slack / Telegram，或任意自建 webhook。
+Crane 官方通知推送扩展（MCP stdio 服务器），版本 **0.2.1**。让 agent 把任务结果、告警、构建状态推到钉钉 / 飞书 / 企业微信 / Slack / Telegram，或任意自建 webhook。
 
 零原生依赖：只用 Node 18+ 内置的 `fetch` 与 `node:crypto`，不需要编译。
 

@@ -1,7 +1,7 @@
 {
   "id": "crane-notify",
   "name": "crane-notify",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "title": "消息推送（钉钉 / 飞书 / 企业微信 / Slack / Telegram）",
   "description": "让 agent 把任务结果与告警推到 IM：钉钉、飞书、企业微信、Slack、Telegram 与任意 https webhook，支持 markdown 与多渠道广播；自带可视化设置面板，装完即可填 webhook 并测试发送。",
   "author": "Crane Official",

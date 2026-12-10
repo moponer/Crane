@@ -24,7 +24,7 @@ marketplace/
 
 | 字段 | 说明 |
 |---|---|
-| `marketplace` / `version` | 固定 `crane` / 索引修订号（每次目录变更递增，当前 `5`） |
+| `marketplace` / `version` | 固定 `crane` / 索引修订号（每次目录变更递增，当前 `6`） |
 | `updated_at` | 最后发布日期 |
 | `extensions[]` | 目录条目：`id`、`version`、`title`、`description`、`tags`、`type`、`has_ui`、`entry`（详情文件相对路径） |
 
@@ -94,4 +94,4 @@ marketplace/
 | id | 版本 | 说明 |
 |---|---|---|
 | crane-desktop-ops | 0.3.0 | Windows 桌面自动化：22 个工具（窗口查找/状态/缩放、区域与窗口截图、鼠标键盘、UIA 点击、剪贴板、系统信息） |
-| crane-notify | 0.2.0 | 消息推送：11 个工具，钉钉 / 飞书 / 企业微信 / Slack / Telegram / 任意 https webhook，支持 markdown 与多渠道广播；自带可视化设置面板（`ui://crane-notify/settings`） |
+| crane-notify | 0.2.1 | 消息推送：11 个工具，钉钉 / 飞书 / 企业微信 / Slack / Telegram / 任意 https webhook，支持 markdown 与多渠道广播；自带可视化设置面板（`ui://crane-notify/settings`） |

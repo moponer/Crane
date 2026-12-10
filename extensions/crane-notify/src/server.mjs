@@ -20,7 +20,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const VERSION = '0.2.0';
+const VERSION = '0.2.1';
 const DEFAULT_TIMEOUT_MS = 10000;
 const CHANNEL_TYPES = ['dingtalk', 'feishu', 'wecom', 'slack', 'telegram', 'webhook'];
 
@@ -519,7 +519,7 @@ server.tool(
 // ---------------------------------------------------------------------------
 
 server.registerResource(
-  'crane-notify-settings',
+  '消息推送设置',
   SETTINGS_UI_URI,
   {
     title: '消息推送设置',
