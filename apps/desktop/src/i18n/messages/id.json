@@ -105,7 +105,7 @@
     "defaultMessage": "Delete \"{name}\"? This cannot be undone."
   },
   "appsView.description": {
-    "defaultMessage": "Aplikasi dari server MCP Anda dan Aplikasi yang dibuat oleh Crane sendiri. Anda dapat memintanya membuat aplikasi baru melalui antarmuka obrolan dan aplikasi tersebut akan muncul di sini."
+    "defaultMessage": "Panel dari server MCP Anda — termasuk layar penyiapan yang disertakan oleh ekstensi terpasang — dan aplikasi yang dibuat oleh Crane sendiri. Minta Crane di chat untuk membuat aplikasi baru dan aplikasi itu akan muncul di sini."
   },
   "appsView.downloadApp": {
     "defaultMessage": "Download app"

@@ -105,7 +105,7 @@
     "defaultMessage": "Delete \"{name}\"? This cannot be undone."
   },
   "appsView.description": {
-    "defaultMessage": "Aplicações dos seus servidores MCP e aplicações criadas pelo próprio goose. Pode pedir-lhe para criar novas aplicações através da interface de chat e elas aparecerão aqui."
+    "defaultMessage": "Painéis fornecidos pelos seus servidores MCP — incluindo as telas de configuração que acompanham as extensões instaladas — e apps criados pelo próprio Crane. Peça ao Crane no chat para criar um novo app e ele aparecerá aqui."
   },
   "appsView.downloadApp": {
     "defaultMessage": "Download app"

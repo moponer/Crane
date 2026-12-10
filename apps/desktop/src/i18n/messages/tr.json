@@ -105,7 +105,7 @@
     "defaultMessage": "Delete \"{name}\"? This cannot be undone."
   },
   "appsView.description": {
-    "defaultMessage": "MCP sunucularınızdaki uygulamalar ve Crane tarafından oluşturulan Uygulamalar. Sohbet arayüzü aracılığıyla yeni uygulamalar oluşturmasını isteyebilirsiniz; bunlar burada görünecektir."
+    "defaultMessage": "MCP sunucularınızın sağladığı paneller — kurulu uzantılarla birlikte gelen kurulum ekranları dahil — ve Crane'in kendi oluşturduğu uygulamalar. Sohbette Crane'den yeni bir uygulama oluşturmasını isteyin, o zaman burada görünecektir."
   },
   "appsView.downloadApp": {
     "defaultMessage": "Download app"

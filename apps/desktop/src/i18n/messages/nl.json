@@ -105,7 +105,7 @@
     "defaultMessage": "\"{name}\" verwijderen? Dit kun je niet terugdraaien."
   },
   "appsView.description": {
-    "defaultMessage": "Apps uit je MCP-servers en apps die Crane zelf heeft gebouwd. Je kunt in de chat om een nieuwe app vragen; die verschijnt dan hier."
+    "defaultMessage": "Panelen van je MCP-servers — inclusief de installatieschermen die geïnstalleerde extensies meeleveren — en apps die Crane zelf heeft gemaakt. Vraag Crane in de chat om een nieuwe app te bouwen en hij verschijnt hier."
   },
   "appsView.downloadApp": {
     "defaultMessage": "Download app"

@@ -107,7 +107,7 @@
     "defaultMessage": "确定要删除“{name}”吗？此操作无法撤销。"
   },
   "appsView.description": {
-    "defaultMessage": "来自你 MCP 服务器的应用，以及 Crane 自己构建的应用。你可以通过聊天界面让它创建新应用，新应用会显示在这里。"
+    "defaultMessage": "这里显示你的 MCP 服务器提供的面板（包括已安装扩展自带的设置界面），以及 Crane 自己构建的应用。在对话里让 Crane 做一个新应用，它就会出现在这里。"
   },
   "appsView.downloadApp": {
     "defaultMessage": "下载应用"

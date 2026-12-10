@@ -105,7 +105,7 @@
     "defaultMessage": "Delete \"{name}\"? This cannot be undone."
   },
   "appsView.description": {
-    "defaultMessage": "MCPサーバーのアプリケーションと、Crane自身が作成したアプリです。チャット画面で新しいアプリの作成を依頼すると、ここに表示されます。"
+    "defaultMessage": "MCP サーバーが提供するパネル（インストール済みの拡張機能に付属する設定画面を含む）と、Crane 自身が作成したアプリが表示されます。チャットで Crane に新しいアプリを作らせると、ここに表示されます。"
   },
   "appsView.downloadApp": {
     "defaultMessage": "Download app"

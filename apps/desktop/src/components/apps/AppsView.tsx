@@ -34,7 +34,7 @@ const i18n = defineMessages({
   description: {
     id: 'appsView.description',
     defaultMessage:
-      'Applications from your MCP servers and Apps built by Crane itself. You can ask it to create new apps through the chat interface and they will appear here.',
+      'Panels provided by your MCP servers — including setup screens that installed extensions ship with — and apps built by Crane itself. Ask Crane in chat to build a new app and it will appear here.',
   },
   loading: {
     id: 'appsView.loading',
@@ -83,8 +83,27 @@ const i18n = defineMessages({
   },
 });
 
-export default function AppsView() {
-  const intl = useIntl();
+const CRANE_APPS_EXTENSION = 'apps';
+
+/** Crane 用 apps 扩展自己生成的应用（可导出/导入/删除）。 */
+function isCraneBuiltApp(app: GooseApp): boolean {
+  return app.mcpServers?.includes(CRANE_APPS_EXTENSION) ?? false;
+}
+
+/**
+ * 「应用」页收录所有带 ui:// 面板的扩展：
+ * 既有 Crane 自己生成的应用，也有从市场装进来、自带设置界面的扩展（如 crane-notify）。
+ * Crane 生成的应用排前面，其余按名称排序，保证列表顺序稳定。
+ */
+function toPanelApps(list: GooseApp[]): GooseApp[] {
+  return [...list].sort((a, b) => {
+    const rank = Number(isCraneBuiltApp(b)) - Number(isCraneBuiltApp(a));
+    if (rank !== 0) return rank;
+    return formatAppName(a.name).localeCompare(formatAppName(b.name));
+  });
+}
+
+export default function AppsView() {  const intl = useIntl();
   const [apps, setApps] = useState<GooseApp[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -97,8 +116,7 @@ export default function AppsView() {
     const loadCachedApps = async () => {
       try {
         const cachedApps = await listMcpApps();
-        // Only show apps from the "apps" extension (vibe coded apps built by Crane)
-        setApps(cachedApps.filter((a) => a.mcpServers?.includes('apps')));
+        setApps(toPanelApps(cachedApps));
       } catch (err) {
         console.warn('Failed to load cached apps:', err);
       } finally {
@@ -110,8 +128,7 @@ export default function AppsView() {
   }, []);
 
   const refreshAppsExtensionList = useCallback(async (activeSessionId?: string) => {
-    const appsExtension = 'apps';
-    const cacheApps = (await listMcpApps()).filter((a) => a.mcpServers?.includes(appsExtension));
+    const cacheApps = toPanelApps(await listMcpApps());
 
     if (!activeSessionId) {
       setApps(cacheApps);
@@ -119,9 +136,7 @@ export default function AppsView() {
     }
 
     try {
-      const sessionApps = (await listMcpApps(activeSessionId)).filter((a) =>
-        a.mcpServers?.includes(appsExtension)
-      );
+      const sessionApps = toPanelApps(await listMcpApps(activeSessionId));
       const merged = new Map<string, GooseApp>();
       for (const app of cacheApps) {
         merged.set(app.uri, app);
@@ -242,8 +257,7 @@ export default function AppsView() {
       await importMcpApp(text);
 
       const cachedApps = await listMcpApps();
-      // Only show apps from the "apps" extension (vibe coded apps built by Crane)
-      setApps(cachedApps.filter((a) => a.mcpServers?.includes('apps')));
+      setApps(toPanelApps(cachedApps));
       setError(null);
     } catch (err) {
       console.error('Failed to import app:', err);
@@ -289,7 +303,7 @@ export default function AppsView() {
     return (
       <CardGrid>
         {apps.map((app) => {
-          const isCustomApp = app.mcpServers?.includes('apps') ?? false;
+          const isCustomApp = isCraneBuiltApp(app);
           const retiredChatApp = isRetiredGooseChatApp(app);
           const canDelete = isCustomApp && app.deletable === true;
           const deleteInProgress = deletesInProgress.has(app.name);

@@ -105,7 +105,7 @@
     "defaultMessage": "Delete \"{name}\"? This cannot be undone."
   },
   "appsView.description": {
-    "defaultMessage": "Aplikasi daripada pelayan MCP anda dan Apl yang dibina oleh Crane sendiri. Anda boleh memintanya mencipta apl baharu melalui antara muka sembang dan ia akan muncul di sini."
+    "defaultMessage": "Panel yang disediakan oleh pelayan MCP anda — termasuk skrin persediaan yang disertakan bersama sambungan yang dipasang — dan aplikasi yang dibina oleh Crane sendiri. Minta Crane dalam sembang untuk membina aplikasi baharu dan ia akan muncul di sini."
   },
   "appsView.downloadApp": {
     "defaultMessage": "Download app"

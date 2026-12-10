@@ -105,7 +105,7 @@
     "defaultMessage": "Delete \"{name}\"? This cannot be undone."
   },
   "appsView.description": {
-    "defaultMessage": "Applications from your MCP servers and Apps built by Crane itself. You can ask it to create new apps through the chat interface and they will appear here."
+    "defaultMessage": "Panels provided by your MCP servers — including setup screens that installed extensions ship with — and apps built by Crane itself. Ask Crane in chat to build a new app and it will appear here."
   },
   "appsView.downloadApp": {
     "defaultMessage": "Download app"
