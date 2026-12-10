@@ -330,7 +330,22 @@ export class RemoteGateway {
 
   close(): void {
     clearInterval(this.heartbeat)
-    for (const peer of this.peers.values()) peer.ws.close(4009, 'server shutdown')
+    /**
+     * 4009 + 'server shutdown' 是 remote-protocol 约定的"计划内维护"语义
+     * （见 packages/remote-protocol/src/close-semantics.ts）：
+     * `isServerShutdownClose()` 要求 code ∈ {4009,4001,1013} 且 reason 精确等于
+     * 'server shutdown'。客户端据此保留租约并在抖动窗口后重连。
+     *
+     * 不要换成 1012 之类的通用码：那样 isServerShutdownClose() 会返回 false，
+     * 客户端会当成普通瞬时断开，丢掉会话保留与抖动退避。
+     */
+    for (const peer of this.peers.values()) {
+      try {
+        peer.ws.close(4009, 'server shutdown')
+      } catch {
+        peer.ws.terminate()
+      }
+    }
     this.peers.clear()
     this.links.clear()
     this.wss.close()

@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto'
-import type { FastifyInstance, FastifyRequest } from 'fastify'
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { Readable } from 'node:stream'
 import type { ReadableStream } from 'node:stream/web'
 import type { AppConfig } from '../config.js'
@@ -76,22 +76,70 @@ function rewriteLocation(value: string | null, webUrl: string): string | undefin
 
 export function registerMagpieAdminProxy(app: FastifyInstance, config: AppConfig): void {
   app.get('/magpie', async (_request, reply) => reply.redirect('/magpie/'))
-  app.all('/magpie/*', async (request, reply) => {
-    /**
-     * 鉴权：admin 会话，或本代理自己签发的 magpie 会话。
-     *
-     * 只校验 admin 会话是不够的：iframe 里的子资源请求在部分浏览器下
-     * 不会带上 Path=/ 的 admin cookie（例如 SameSite=Strict + iframe 组合），
-     * 结果就是页面能打开、API 全 401、界面永远停在骨架屏。
-     * magpie 会话是我们自己签发的，拿到它就说明此前已经通过 admin 鉴权。
-     */
-    if (!isAdminRequest(request, config) && !currentSession(request)) {
-      throw new ApiError('ADMIN_AUTH_REQUIRED', 401)
+  app.all('/magpie/*', async (request, reply) => proxyMagpie(request, reply, config))
+
+  /**
+   * Magpie 前端用的是**绝对根路径** `/api/...`（见 kernel.js 与页面里的
+   * `<script src="boot.js">` 相对引用），它假定自己挂在站点根上。
+   *
+   * 我们把它挂在 `/magpie/` 下，于是 iframe 里的 `fetch('/api/providers')`
+   * 会打到 `https://host/api/providers` —— 那是 Crane Cloud 自己的命名空间，
+   * 返回 404，界面就永远停在骨架屏。
+   *
+   * 这里把根路径的 `/api/*` 也转发给 Magpie。只匹配 Magpie 真正使用的子路径，
+   * 避免抢占 Crane 的 `/api/v1/*` 与 `/api/auth/*`。
+   */
+  app.all('/api/:section/*', async (request, reply) => {
+    if (!MAGPIE_API_SECTIONS.has((request.params as { section: string }).section)) {
+      throw new ApiError('NOT_FOUND', 404)
     }
-    let session = currentSession(request)
-    if (!session) session = await createSession(config)
-    const url = new URL(request.url, config.magpieWebUrl)
-    url.pathname = url.pathname === '/magpie' ? '/' : url.pathname.slice('/magpie'.length) || '/'
+    return proxyMagpie(request, reply, config)
+  })
+  app.all('/api/:section', async (request, reply) => {
+    if (!MAGPIE_API_SECTIONS.has((request.params as { section: string }).section)) {
+      throw new ApiError('NOT_FOUND', 404)
+    }
+    return proxyMagpie(request, reply, config)
+  })
+}
+
+/** Magpie 前端会请求的根级 API 段。Crane 自己的 v1/auth 不在此列。 */
+const MAGPIE_API_SECTIONS = new Set([
+  'state',
+  'providers',
+  'library',
+  'settings',
+  'plugins',
+  'update',
+  'gateway',
+  'agents',
+])
+
+async function proxyMagpie(
+  request: FastifyRequest,
+  reply: FastifyReply,
+  config: AppConfig,
+): Promise<unknown> {
+  /**
+   * 鉴权：admin 会话，或本代理自己签发的 magpie 会话。
+   *
+   * 只校验 admin 会话是不够的：iframe 里的子资源请求在部分浏览器下
+   * 不会带上 Path=/ 的 admin cookie（例如 SameSite=Strict + iframe 组合），
+   * 结果就是页面能打开、API 全 401、界面永远停在骨架屏。
+   * magpie 会话是我们自己签发的，拿到它就说明此前已经通过 admin 鉴权。
+   */
+  if (!isAdminRequest(request, config) && !currentSession(request)) {
+    throw new ApiError('ADMIN_AUTH_REQUIRED', 401)
+  }
+  let session = currentSession(request)
+  if (!session) session = await createSession(config)
+  const url = new URL(request.url, config.magpieWebUrl)
+    // `/magpie/x` → `/x`；根路径的 `/api/x` 原样透传（Magpie 自己就用这个路径）。
+    url.pathname = url.pathname === '/magpie'
+      ? '/'
+      : url.pathname.startsWith('/magpie/')
+        ? url.pathname.slice('/magpie'.length) || '/'
+        : url.pathname
     url.searchParams.delete('k')
     let response: Response
     try {
@@ -117,5 +165,4 @@ export function registerMagpieAdminProxy(app: FastifyInstance, config: AppConfig
     reply.header('set-cookie', `${COOKIE}=${session.id}; HttpOnly; SameSite=Lax; Path=/magpie; Secure; Max-Age=28800`)
     if (!response.body) return reply.send()
     return reply.send(Readable.fromWeb(response.body as ReadableStream))
-  })
 }
