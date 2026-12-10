@@ -14,7 +14,8 @@ Crane 自有扩展市场的索引仓库段。本目录提供市场服务端的�
 marketplace/
 ├── index.json                    # 总索引：目录清单（客户端首先拉取）
 └── extensions/
-    └── crane-desktop-ops.json    # 每个扩展一个详情条目
+    ├── crane-desktop-ops.json    # 每个扩展一个详情条目
+    └── crane-notify.json
 ```
 
 ## 索引格式
@@ -23,7 +24,7 @@ marketplace/
 
 | 字段 | 说明 |
 |---|---|
-| `marketplace` / `version` | 固定 `crane` / `1`（schema 版本） |
+| `marketplace` / `version` | 固定 `crane` / 索引修订号（每次目录变更递增，当前 `3`） |
 | `updated_at` | 最后发布日期 |
 | `extensions[]` | 目录条目：`id`、`version`、`title`、`description`、`tags`、`type`、`entry`（详情文件相对路径） |
 
@@ -54,4 +55,5 @@ marketplace/
 
 | id | 版本 | 说明 |
 |---|---|---|
-| crane-desktop-ops | 0.2.1 | Windows 桌面自动化（窗口/截图/输入/UIA） |
+| crane-desktop-ops | 0.3.0 | Windows 桌面自动化：22 个工具（窗口查找/状态/缩放、区域与窗口截图、鼠标键盘、UIA 点击、剪贴板、系统信息） |
+| crane-notify | 0.1.0 | 消息推送：11 个工具，钉钉 / 飞书 / 企业微信 / Slack / Telegram / 任意 https webhook，支持 markdown 与多渠道广播 |
