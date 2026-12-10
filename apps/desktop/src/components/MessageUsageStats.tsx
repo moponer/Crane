@@ -207,11 +207,15 @@ export default function MessageUsageStats({
                   value={
                     <>
                       {formatTokenCount(cacheReadTokens)}
+                      {/* input_tokens 已包含缓存部分，命中率 = 缓存命中 / 输入。 */}
                       {hasValue(inputTokens) && inputTokens > 0 && (
                         <span className="text-text-inverse/40">
                           {' '}
                           {intl.formatMessage(i18n.cacheHitRate, {
-                            percent: Math.round((cacheReadTokens / inputTokens) * 100),
+                            percent: Math.min(
+                              100,
+                              Math.round((cacheReadTokens / inputTokens) * 100)
+                            ),
                           })}
                         </span>
                       )}

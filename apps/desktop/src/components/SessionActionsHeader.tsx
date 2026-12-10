@@ -895,8 +895,10 @@ export default function SessionActionsHeader({
   );
   const contextUsed = tokenState?.totalTokens ?? totalTokens;
   const contextLimit = tokenState?.contextLimit ?? session.model_config?.context_limit ?? null;
-  const cacheBase = cachedTokens + inputTokens;
-  const cacheRate = cacheBase > 0 ? Math.round((cachedTokens / cacheBase) * 100) : null;
+  // input_tokens 已包含缓存读写部分（见引擎 token_usage.rs：cache_* 是它的子集），
+  // 所以命中率的分母就是 input_tokens 本身，不能再把缓存加回去。
+  const cacheRate =
+    inputTokens > 0 ? Math.round((cachedTokens / inputTokens) * 100) : null;
   const ringPercent =
     contextLimit && contextLimit > 0
       ? Math.min(100, (contextUsed / contextLimit) * 100)
@@ -1037,6 +1039,7 @@ export default function SessionActionsHeader({
                   [intl.formatMessage(i18n.cacheHitRate), cacheRateLabel],
                   [intl.formatMessage(i18n.cacheHit), cachedTokens],
                   [intl.formatMessage(i18n.cacheWrite), cacheWriteTokens],
+                  // 「输入」含缓存部分；命中率 = 缓存命中 / 输入，不是两者相加。
                   [intl.formatMessage(i18n.inputTokens), inputTokens],
                   [intl.formatMessage(i18n.outputTokens), outputTokens],
                   [intl.formatMessage(i18n.totalTokens), totalTokens],

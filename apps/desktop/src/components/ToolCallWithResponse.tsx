@@ -1156,15 +1156,18 @@ function ToolContentTabs({
       )}
 
       {hasDetails && (
-        <div className="border-t border-border-primary/60">
+        <div className="mt-1 border-t border-border-primary/60">
           <button
             type="button"
             onClick={() => setDetailsOpen((value) => !value)}
             aria-expanded={detailsOpen}
-            className="flex w-full items-center gap-1.5 px-3 py-1.5 text-left text-[11px] text-text-tertiary transition-colors hover:text-text-secondary"
+            className="flex w-full items-center gap-1.5 px-3 py-2 text-left text-[11px] text-text-tertiary/80 transition-colors hover:text-text-secondary"
           >
             <ChevronRight
-              className={cn('size-3 shrink-0 transition-transform', detailsOpen && 'rotate-90')}
+              className={cn(
+                'size-3 shrink-0 opacity-70 transition-transform',
+                detailsOpen && 'rotate-90'
+              )}
             />
             {intl.formatMessage(i18n.toolDetails)}
           </button>
