@@ -2305,8 +2305,14 @@
   "marketplaceView.install": {
     "defaultMessage": "安装"
   },
+  "marketplaceView.installAutoNote": {
+    "defaultMessage": "Crane 会自动下载扩展源码并安装依赖，无需任何手工步骤。"
+  },
   "marketplaceView.installFailed": {
     "defaultMessage": "安装失败"
+  },
+  "marketplaceView.installLocation": {
+    "defaultMessage": "安装位置"
   },
   "marketplaceView.installSteps": {
     "defaultMessage": "安装前准备"

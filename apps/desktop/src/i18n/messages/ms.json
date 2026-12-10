@@ -2303,8 +2303,14 @@
   "marketplaceView.install": {
     "defaultMessage": "Pasang"
   },
+  "marketplaceView.installAutoNote": {
+    "defaultMessage": "Crane memuat turun kod sumber sambungan dan memasang kebergantungan secara automatik. Tiada langkah manual diperlukan."
+  },
   "marketplaceView.installFailed": {
     "defaultMessage": "Pemasangan gagal"
+  },
+  "marketplaceView.installLocation": {
+    "defaultMessage": "Lokasi pemasangan"
   },
   "marketplaceView.installSteps": {
     "defaultMessage": "Sebelum memasang"

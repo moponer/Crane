@@ -20,7 +20,11 @@ import {
 } from 'electron';
 import { pathToFileURL, fileURLToPath, format as formatUrl, URLSearchParams } from 'node:url';
 import { fetchAllowlistContent, parseAllowlistCommands } from './allowlistFetcher';
-import { fetchMarketplaceText, type MarketplaceTextFetcher } from './marketplaceFetch';
+import {
+  fetchMarketplaceText,
+  type NamedFetcher,
+} from './marketplaceFetch';
+import { installMarketplacePackage } from './marketplaceInstall';
 import { Buffer } from 'node:buffer';
 import fs from 'node:fs/promises';
 import fsSync from 'node:fs';
@@ -2351,23 +2355,146 @@ ipcMain.handle(
   }
 );
 
-// 市场索引走主进程：Chromium 栈（net.fetch，吃系统代理）优先，Node fetch（直连）兜底。
-ipcMain.handle('marketplace:fetch', async (_event, url: unknown) => {
-  const viaNet: MarketplaceTextFetcher = async (input, signal) => {
-    const response = await net.fetch(input, { signal });
-    return { status: response.status, text: await response.text() };
-  };
-  const viaNode: MarketplaceTextFetcher = async (input, signal) => {
-    const response = await globalThis.fetch(input, {
-      signal,
-      headers: { 'user-agent': 'Crane-Marketplace' },
+// 市场索引与安装包正文都走主进程：Chromium 栈（net.fetch，吃系统代理）优先，
+// Node fetch（直连）兜底，两条通道都受 marketplaceFetch 里的域名白名单约束。
+const marketplaceFetchers: NamedFetcher[] = [
+  {
+    name: 'net',
+    fetch: async (input, signal) => {
+      const response = await net.fetch(input, { signal });
+      return { status: response.status, text: await response.text() };
+    },
+  },
+  {
+    name: 'node',
+    fetch: async (input, signal) => {
+      const response = await globalThis.fetch(input, {
+        signal,
+        headers: { 'user-agent': 'Crane-Marketplace' },
+      });
+      return { status: response.status, text: await response.text() };
+    },
+  },
+];
+
+// 安装比索引多一步：文件放大了，单文件超时放宽到 20s。
+async function fetchMarketplacePackageFile(url: string): Promise<string> {
+  const result = await fetchMarketplaceText(url, marketplaceFetchers, 20_000);
+  if (!result.ok || typeof result.body !== 'string') {
+    throw new Error(result.error ?? `HTTP ${result.status}`);
+  }
+  return result.body;
+}
+
+ipcMain.handle('marketplace:fetch', async (_event, url: unknown) =>
+  fetchMarketplaceText(typeof url === 'string' ? url : '', marketplaceFetchers)
+);
+
+// 安装根目录与 config.yaml 同源（appData/crane），dev 与安装版共用一份，不会装两遍。
+function marketplaceExtensionRoot(): string {
+  return path.join(getCraneConfigRoot(app.getPath('appData'), process.platform), 'extensions');
+}
+
+function runCommandInDir(
+  dir: string,
+  command: string,
+  args: string[],
+  timeoutMs: number
+): Promise<{ code: number; stdout: string; stderr: string }> {
+  return new Promise((resolve) => {
+    let settled = false;
+    let stdout = '';
+    let stderr = '';
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const finish = (result: { code: number; stdout: string; stderr: string }) => {
+      if (settled) return;
+      settled = true;
+      if (timer) clearTimeout(timer);
+      resolve(result);
+    };
+
+    // shell: true 是因为 Windows 下 npm 只有 npm.cmd，spawn 直接调用会 ENOENT。
+    const child = spawn(command, args, { cwd: dir, shell: true, windowsHide: true });
+    timer = setTimeout(() => {
+      try {
+        child.kill();
+      } catch {
+        // 进程可能已经退出，忽略。
+      }
+      finish({ code: -1, stdout, stderr: `${stderr}\ntimed out after ${timeoutMs}ms` });
+    }, timeoutMs);
+
+    child.stdout?.on('data', (chunk) => {
+      stdout += String(chunk);
     });
-    return { status: response.status, text: await response.text() };
+    child.stderr?.on('data', (chunk) => {
+      stderr += String(chunk);
+    });
+    child.on('error', (error) => {
+      finish({ code: -1, stdout, stderr: `${stderr}${String(error)}` });
+    });
+    child.on('close', (code) => {
+      finish({ code: code ?? -1, stdout, stderr });
+    });
+  });
+}
+
+ipcMain.handle('marketplace:install-dir', async (event) => {
+  requireRegularRendererWindow(event);
+  return marketplaceExtensionRoot();
+});
+
+ipcMain.handle('marketplace:install', async (event, payload: unknown) => {
+  requireRegularRendererWindow(event);
+  if (!payload || typeof payload !== 'object') {
+    throw new Error('marketplace:install requires a payload');
+  }
+  const input = payload as {
+    id?: unknown;
+    version?: unknown;
+    files?: unknown;
+    installDeps?: unknown;
+    installDepsTimeoutMs?: unknown;
   };
-  return fetchMarketplaceText(typeof url === 'string' ? url : '', [
-    { name: 'net', fetch: viaNet },
-    { name: 'node', fetch: viaNode },
-  ]);
+  if (typeof input.id !== 'string' || typeof input.version !== 'string') {
+    throw new Error('marketplace:install requires id and version');
+  }
+  if (!Array.isArray(input.files) || input.files.length === 0) {
+    throw new Error('marketplace:install requires a non-empty files list');
+  }
+  const files = input.files.map((raw) => {
+    if (!raw || typeof raw !== 'object') {
+      throw new Error('marketplace:install received an invalid file entry');
+    }
+    const file = raw as { path?: unknown; url?: unknown };
+    if (typeof file.path !== 'string' || typeof file.url !== 'string') {
+      throw new Error('marketplace:install requires path and url for each file');
+    }
+    return { path: file.path, url: file.url };
+  });
+
+  return installMarketplacePackage(
+    {
+      id: input.id,
+      version: input.version,
+      files,
+      installDeps: input.installDeps === true,
+      ...(typeof input.installDepsTimeoutMs === 'number' && input.installDepsTimeoutMs > 0
+        ? { installDepsTimeoutMs: input.installDepsTimeoutMs }
+        : {}),
+    },
+    {
+      root: marketplaceExtensionRoot(),
+      fetchText: fetchMarketplacePackageFile,
+      mkdir: async (dir) => {
+        await fs.mkdir(dir, { recursive: true });
+      },
+      writeFile: (file, data) => fs.writeFile(file, data, 'utf8'),
+      removeDir: (dir) => fs.rm(dir, { recursive: true, force: true }),
+      runCommand: runCommandInDir,
+      downloadTimeoutMs: 20_000,
+    }
+  );
 });
 
 ipcMain.handle('preview:open', async (event, filePath: string) => {

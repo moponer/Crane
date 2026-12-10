@@ -1,6 +1,6 @@
 {
   "marketplace": "crane",
-  "version": 3,
+  "version": 4,
   "updated_at": "2026-12-10",
   "description": "Crane 扩展市场官方索引。客户端拉取本文件渲染目录；每个条目对应 extensions/ 下的同名 JSON 详情文件。",
   "extensions": [
@@ -11,7 +11,14 @@
       "title": "Windows 桌面自动化",
       "description": "让 agent 看到并操作 Windows 桌面：22 个工具覆盖窗口枚举与查找、区域/窗口截图、鼠标键盘、UIA 控件点击、剪贴板与系统信息。",
       "author": "Crane Official",
-      "tags": ["windows", "desktop", "automation", "uia", "clipboard", "screenshot"],
+      "tags": [
+        "windows",
+        "desktop",
+        "automation",
+        "uia",
+        "clipboard",
+        "screenshot"
+      ],
       "type": "stdio",
       "entry": "extensions/crane-desktop-ops.json"
     },
@@ -22,7 +29,15 @@
       "title": "消息推送（钉钉 / 飞书 / 企业微信 / Slack / Telegram）",
       "description": "让 agent 把任务结果与告警推到 IM：钉钉、飞书、企业微信、Slack、Telegram 与任意 https webhook，支持 markdown 与多渠道广播。",
       "author": "Crane Official",
-      "tags": ["notification", "webhook", "dingtalk", "feishu", "slack", "telegram", "im"],
+      "tags": [
+        "notification",
+        "webhook",
+        "dingtalk",
+        "feishu",
+        "slack",
+        "telegram",
+        "im"
+      ],
       "type": "stdio",
       "entry": "extensions/crane-notify.json"
     }

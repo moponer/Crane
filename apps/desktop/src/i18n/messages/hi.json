@@ -2303,8 +2303,14 @@
   "marketplaceView.install": {
     "defaultMessage": "इंस्टॉल करें"
   },
+  "marketplaceView.installAutoNote": {
+    "defaultMessage": "Crane एक्सटेंशन का सोर्स कोड डाउनलोड करता है और उसकी निर्भरताएँ स्वचालित रूप से इंस्टॉल करता है। कोई मैन्युअल चरण नहीं चाहिए।"
+  },
   "marketplaceView.installFailed": {
     "defaultMessage": "इंस्टॉल विफल"
+  },
+  "marketplaceView.installLocation": {
+    "defaultMessage": "इंस्टॉल स्थान"
   },
   "marketplaceView.installSteps": {
     "defaultMessage": "इंस्टॉल करने से पहले"

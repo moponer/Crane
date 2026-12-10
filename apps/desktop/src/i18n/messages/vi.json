@@ -2303,8 +2303,14 @@
   "marketplaceView.install": {
     "defaultMessage": "Cài đặt"
   },
+  "marketplaceView.installAutoNote": {
+    "defaultMessage": "Crane tự động tải mã nguồn của tiện ích và cài đặt các phụ thuộc. Không cần thao tác thủ công."
+  },
   "marketplaceView.installFailed": {
     "defaultMessage": "Cài đặt thất bại"
+  },
+  "marketplaceView.installLocation": {
+    "defaultMessage": "Vị trí cài đặt"
   },
   "marketplaceView.installSteps": {
     "defaultMessage": "Trước khi cài đặt"

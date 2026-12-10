@@ -6,6 +6,9 @@ import type { ExtensionEntry } from '../../types/extensions';
 import MarketplaceView from './MarketplaceView';
 
 const addExtension = vi.fn();
+const marketplaceInstall = vi.fn();
+const marketplaceInstallDir = vi.fn();
+const handleError = vi.fn();
 let extensionsList: ExtensionEntry[] = [];
 
 vi.mock('../ConfigContext', () => ({
@@ -13,12 +16,15 @@ vi.mock('../ConfigContext', () => ({
 }));
 
 vi.mock('../../toasts', () => ({
-  toastService: { success: vi.fn(), handleError: vi.fn() },
+  toastService: { success: vi.fn(), handleError: (...args: unknown[]) => handleError(...args) },
 }));
+
+const INSTALL_ROOT = 'C:\\Users\\tester\\AppData\\Roaming\\Crane\\crane\\extensions';
+const INSTALLED_DIR = `${INSTALL_ROOT}/crane-desktop-ops@0.2.1`;
 
 const indexPayload = {
   marketplace: 'crane',
-  version: 1,
+  version: 4,
   updated_at: '2026-12-10',
   extensions: [
     {
@@ -35,11 +41,33 @@ const indexPayload = {
   ],
 };
 
-const detailPayload = {
+const detailBase = {
   ...indexPayload.extensions[0],
   license: 'Apache-2.0',
   repository: 'https://github.com/moponer/Crane/tree/main/extensions/crane-desktop-ops',
   readme: 'https://raw.githubusercontent.com/moponer/Crane/main/extensions/crane-desktop-ops/README.md',
+  platforms: ['windows'],
+};
+
+/** 一键安装条目：带 files 清单，不再需要用户手填目录。 */
+const oneClickDetail = {
+  ...detailBase,
+  install: {
+    type: 'stdio',
+    cmd: 'node',
+    args_template: ['${EXTENSION_DIR}/src/server.mjs'],
+    timeout: 60,
+    files: [
+      { path: 'src/server.mjs', url: 'https://raw.githubusercontent.com/x/src/server.mjs' },
+      { path: 'package.json', url: 'https://raw.githubusercontent.com/x/package.json' },
+    ],
+    install_deps: true,
+  },
+};
+
+/** 旧条目：只有手工步骤，保留兜底的填目录流程。 */
+const legacyDetail = {
+  ...detailBase,
   install: {
     type: 'stdio',
     cmd: 'node',
@@ -47,27 +75,33 @@ const detailPayload = {
     timeout: 60,
     steps: ['1. clone 仓库', '2. npm install'],
   },
-  platforms: ['windows'],
 };
 
 function jsonResponse(body: unknown, ok = true) {
   return { ok, status: ok ? 200 : 500, json: async () => body } as unknown as Response;
 }
 
-function mockFetch(overrides: { index?: Response; detail?: Response } = {}) {
+function mockFetch(detail: unknown, overrides: { index?: Response } = {}) {
   return vi.fn(async (input: string | URL) => {
     const url = String(input);
     if (url.endsWith('/index.json')) {
       return overrides.index ?? jsonResponse(indexPayload);
     }
     if (url.includes('crane-desktop-ops.json')) {
-      return overrides.detail ?? jsonResponse(detailPayload);
+      return jsonResponse(detail);
     }
     throw new Error(`unexpected fetch ${url}`);
   });
 }
 
-/** 打开安装弹窗并返回弹窗底部按钮区（用 Cancel 按钮定位），避免与卡片上的 Install 按钮重名。 */
+function stubElectronBridge() {
+  // 全局 setup.ts 已经定义了不可重定义的 window.electron，这里只补两个安装通道。
+  const bridge = window.electron as unknown as Record<string, unknown>;
+  bridge.marketplaceInstall = marketplaceInstall;
+  bridge.marketplaceInstallDir = marketplaceInstallDir;
+}
+
+/** 打开安装弹窗并返回底部按钮区（用 Cancel 定位，避免与卡片上的 Install 重名）。 */
 async function openInstallModal(user: ReturnType<typeof userEvent.setup>) {
   await user.click(await screen.findByRole('button', { name: 'Install' }));
   const cancel = await screen.findByRole('button', { name: 'Cancel' });
@@ -78,76 +112,119 @@ describe('MarketplaceView', () => {
   beforeEach(() => {
     extensionsList = [];
     addExtension.mockReset();
+    handleError.mockReset();
+    marketplaceInstall.mockReset();
+    marketplaceInstallDir.mockReset();
+    marketplaceInstall.mockResolvedValue({
+      dir: INSTALLED_DIR,
+      fileCount: 2,
+      depsInstalled: true,
+    });
+    marketplaceInstallDir.mockResolvedValue(INSTALL_ROOT);
     Object.defineProperty(window.navigator, 'userAgent', {
       value: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
       configurable: true,
     });
+    stubElectronBridge();
   });
 
   afterEach(() => {
     vi.unstubAllGlobals();
+    const bridge = window.electron as unknown as Record<string, unknown>;
+    delete bridge.marketplaceInstall;
+    delete bridge.marketplaceInstallDir;
   });
 
   it('renders a card from the index and the entry detail', async () => {
-    vi.stubGlobal('fetch', mockFetch());
+    vi.stubGlobal('fetch', mockFetch(oneClickDetail));
     render(<MarketplaceView />, { wrapper: IntlTestWrapper });
 
     expect(await screen.findByText('Windows 桌面自动化')).toBeInTheDocument();
     expect(screen.getByText('v0.2.1')).toBeInTheDocument();
     expect(screen.getByText('Official')).toBeInTheDocument();
-    expect(screen.getByText('让 agent 看到并操作 Windows 桌面。')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /README/ })).toBeInTheDocument();
     expect(await screen.findByRole('button', { name: 'Install' })).toBeEnabled();
   });
 
-  it('resolves the EXTENSION_DIR placeholder and installs the extension', async () => {
-    vi.stubGlobal('fetch', mockFetch());
+  it('installs in one click without asking for a directory', async () => {
+    vi.stubGlobal('fetch', mockFetch(oneClickDetail));
     const user = userEvent.setup();
     render(<MarketplaceView />, { wrapper: IntlTestWrapper });
 
     const modalActions = await openInstallModal(user);
     expect(screen.getByText('Install crane-desktop-ops')).toBeInTheDocument();
-    expect(screen.getByText('1. clone 仓库')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Extension directory')).not.toBeInTheDocument();
+    expect(screen.getByText('Install location')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getAllByText(INSTALLED_DIR).length).toBeGreaterThan(0));
 
     const confirm = within(modalActions).getByRole('button', { name: 'Install' });
-    expect(confirm).toBeDisabled();
-
-    await user.type(screen.getByLabelText('Extension directory'), 'C:\\ext\\crane-desktop-ops');
-    expect(screen.getByText(/src\\server\.mjs/)).toBeInTheDocument();
-    expect(within(modalActions).getByRole('button', { name: 'Install' })).toBeEnabled();
-
-    await user.click(within(modalActions).getByRole('button', { name: 'Install' }));
+    expect(confirm).toBeEnabled();
+    await user.click(confirm);
 
     await waitFor(() => expect(addExtension).toHaveBeenCalledTimes(1));
+    expect(marketplaceInstall).toHaveBeenCalledWith({
+      id: 'crane-desktop-ops',
+      version: '0.2.1',
+      files: oneClickDetail.install.files,
+      installDeps: true,
+    });
     expect(addExtension).toHaveBeenCalledWith(
       'crane-desktop-ops',
       expect.objectContaining({
         name: 'crane-desktop-ops',
         type: 'stdio',
         cmd: 'node',
-        args: ['C:\\ext\\crane-desktop-ops\\src\\server.mjs'],
+        args: [`${INSTALLED_DIR}/src/server.mjs`],
         timeout: 60,
       }),
       true
     );
   });
 
-  it('keeps the confirm button disabled until an extension directory is typed', async () => {
-    vi.stubGlobal('fetch', mockFetch());
+  it('surfaces install failures and keeps the extension unregistered', async () => {
+    marketplaceInstall.mockRejectedValue(new Error('npm install failed (exit 1)'));
+    vi.stubGlobal('fetch', mockFetch(oneClickDetail));
     const user = userEvent.setup();
     render(<MarketplaceView />, { wrapper: IntlTestWrapper });
 
     const modalActions = await openInstallModal(user);
+    await user.click(within(modalActions).getByRole('button', { name: 'Install' }));
+
+    await waitFor(() => expect(handleError).toHaveBeenCalledTimes(1));
+    expect(handleError).toHaveBeenCalledWith(
+      'Install failed',
+      'npm install failed (exit 1)'
+    );
+    expect(addExtension).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
+  });
+
+  it('falls back to the manual directory flow for entries without files', async () => {
+    vi.stubGlobal('fetch', mockFetch(legacyDetail));
+    const user = userEvent.setup();
+    render(<MarketplaceView />, { wrapper: IntlTestWrapper });
+
+    const modalActions = await openInstallModal(user);
+    expect(screen.getByText('1. clone 仓库')).toBeInTheDocument();
     expect(screen.getByText(/\$\{EXTENSION_DIR\}\\src\\server\.mjs/)).toBeInTheDocument();
     expect(within(modalActions).getByRole('button', { name: 'Install' })).toBeDisabled();
 
     await user.type(screen.getByLabelText('Extension directory'), 'C:\\ext');
     expect(within(modalActions).getByRole('button', { name: 'Install' })).toBeEnabled();
+    await user.click(within(modalActions).getByRole('button', { name: 'Install' }));
+
+    await waitFor(() => expect(addExtension).toHaveBeenCalledTimes(1));
+    expect(marketplaceInstall).not.toHaveBeenCalled();
+    expect(addExtension).toHaveBeenCalledWith(
+      'crane-desktop-ops',
+      expect.objectContaining({ args: ['C:\\ext\\src\\server.mjs'] }),
+      true
+    );
   });
 
   it('disables install when the extension is already installed', async () => {
     extensionsList = [{ name: 'crane-desktop-ops', enabled: true } as ExtensionEntry];
-    vi.stubGlobal('fetch', mockFetch());
+    vi.stubGlobal('fetch', mockFetch(oneClickDetail));
     render(<MarketplaceView />, { wrapper: IntlTestWrapper });
 
     expect(await screen.findByText('Installed')).toBeInTheDocument();
@@ -155,17 +232,14 @@ describe('MarketplaceView', () => {
   });
 
   it('disables install on an unsupported platform', async () => {
-    vi.stubGlobal(
-      'fetch',
-      mockFetch({ detail: jsonResponse({ ...detailPayload, platforms: ['darwin'] }) })
-    );
+    vi.stubGlobal('fetch', mockFetch({ ...oneClickDetail, platforms: ['darwin'] }));
     render(<MarketplaceView />, { wrapper: IntlTestWrapper });
 
     expect(await screen.findByRole('button', { name: 'Not for this platform' })).toBeDisabled();
   });
 
   it('shows the error state when the index cannot be loaded', async () => {
-    vi.stubGlobal('fetch', mockFetch({ index: jsonResponse({}, false) }));
+    vi.stubGlobal('fetch', mockFetch(oneClickDetail, { index: jsonResponse({}, false) }));
     render(<MarketplaceView />, { wrapper: IntlTestWrapper });
 
     expect(await screen.findByText('Failed to load marketplace')).toBeInTheDocument();

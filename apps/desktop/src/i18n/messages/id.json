@@ -2303,8 +2303,14 @@
   "marketplaceView.install": {
     "defaultMessage": "Pasang"
   },
+  "marketplaceView.installAutoNote": {
+    "defaultMessage": "Crane mengunduh kode sumber ekstensi dan memasang dependensinya secara otomatis. Tidak perlu langkah manual."
+  },
   "marketplaceView.installFailed": {
     "defaultMessage": "Pemasangan gagal"
+  },
+  "marketplaceView.installLocation": {
+    "defaultMessage": "Lokasi pemasangan"
   },
   "marketplaceView.installSteps": {
     "defaultMessage": "Sebelum memasang"

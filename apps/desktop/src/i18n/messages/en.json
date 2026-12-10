@@ -2303,8 +2303,14 @@
   "marketplaceView.install": {
     "defaultMessage": "Install"
   },
+  "marketplaceView.installAutoNote": {
+    "defaultMessage": "Crane downloads the extension source and installs its dependencies automatically. No manual steps needed."
+  },
   "marketplaceView.installFailed": {
     "defaultMessage": "Install failed"
+  },
+  "marketplaceView.installLocation": {
+    "defaultMessage": "Install location"
   },
   "marketplaceView.installSteps": {
     "defaultMessage": "Before installing"

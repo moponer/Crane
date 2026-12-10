@@ -2303,8 +2303,14 @@
   "marketplaceView.install": {
     "defaultMessage": "インストール"
   },
+  "marketplaceView.installAutoNote": {
+    "defaultMessage": "Crane が拡張機能のソースを自動でダウンロードし、依存関係もインストールします。手動の手順は不要です。"
+  },
   "marketplaceView.installFailed": {
     "defaultMessage": "インストールに失敗しました"
+  },
+  "marketplaceView.installLocation": {
+    "defaultMessage": "インストール先"
   },
   "marketplaceView.installSteps": {
     "defaultMessage": "インストール前の準備"

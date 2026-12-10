@@ -2303,8 +2303,14 @@
   "marketplaceView.install": {
     "defaultMessage": "Installa"
   },
+  "marketplaceView.installAutoNote": {
+    "defaultMessage": "Crane scarica automaticamente il codice sorgente dell'estensione e installa le dipendenze. Non serve alcun passaggio manuale."
+  },
   "marketplaceView.installFailed": {
     "defaultMessage": "Installazione non riuscita"
+  },
+  "marketplaceView.installLocation": {
+    "defaultMessage": "Percorso di installazione"
   },
   "marketplaceView.installSteps": {
     "defaultMessage": "Prima di installare"

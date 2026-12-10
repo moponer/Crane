@@ -12,15 +12,29 @@
   "install": {
     "type": "stdio",
     "cmd": "node",
-    "args_template": ["${EXTENSION_DIR}\\src\\server.mjs"],
+    "args_template": ["${EXTENSION_DIR}/src/server.mjs"],
     "timeout": 60,
-    "note": "EXTENSION_DIR = 本仓库 clone 后 extensions/crane-notify 的绝对路径，由客户端在安装时替换。",
-    "steps": [
-      "1. git clone https://github.com/moponer/Crane.git（或仅下载 extensions/crane-notify 目录）",
-      "2. cd Crane/extensions/crane-notify && npm install",
-      "3. 复制 notify.example.json 为 ~/.crane/notify.json 并填入自己的机器人 webhook",
-      "4. 回到本页点安装，填入该目录的绝对路径即可（客户端会自动替换 EXTENSION_DIR）"
-    ]
+    "files": [
+      {
+        "path": "src/server.mjs",
+        "url": "https://raw.githubusercontent.com/moponer/Crane/main/extensions/crane-notify/src/server.mjs"
+      },
+      {
+        "path": "package.json",
+        "url": "https://raw.githubusercontent.com/moponer/Crane/main/extensions/crane-notify/package.json"
+      },
+      {
+        "path": "README.md",
+        "url": "https://raw.githubusercontent.com/moponer/Crane/main/extensions/crane-notify/README.md"
+      },
+      {
+        "path": "notify.example.json",
+        "url": "https://raw.githubusercontent.com/moponer/Crane/main/extensions/crane-notify/notify.example.json"
+      }
+    ],
+    "install_deps": true,
+    "install_deps_timeout": 180,
+    "note": "安装完成后，把扩展目录里的 notify.example.json 复制为 ~/.crane/notify.json，并填入自己的机器人 webhook。"
   },
   "permissions": {
     "recommendation": "confirm",

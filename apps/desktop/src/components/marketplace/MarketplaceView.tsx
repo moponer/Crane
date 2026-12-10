@@ -44,6 +44,15 @@ const i18n = defineMessages({
     defaultMessage:
       'Absolute path to the downloaded extension folder. It replaces the EXTENSION_DIR placeholder in the launch command.',
   },
+  installLocation: {
+    id: 'marketplaceView.installLocation',
+    defaultMessage: 'Install location',
+  },
+  installAutoNote: {
+    id: 'marketplaceView.installAutoNote',
+    defaultMessage:
+      'Crane downloads the extension source and installs its dependencies automatically. No manual steps needed.',
+  },
   commandPreview: { id: 'marketplaceView.commandPreview', defaultMessage: 'Command' },
   installSteps: { id: 'marketplaceView.installSteps', defaultMessage: 'Before installing' },
   cancel: { id: 'marketplaceView.cancel', defaultMessage: 'Cancel' },
@@ -109,7 +118,9 @@ export default function MarketplaceView() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [installTarget, setInstallTarget] = useState<MarketplaceExtension | null>(null);
+  /** 旧条目（没有 files 清单）才需要手填目录；一键安装条目留空。 */
   const [extensionDir, setExtensionDir] = useState('');
+  const [installRoot, setInstallRoot] = useState('');
   const [installing, setInstalling] = useState(false);
 
   const installedNames = useMemo(
@@ -150,17 +161,33 @@ export default function MarketplaceView() {
     void load();
   }, [load]);
 
+  // 安装根目录用于在弹窗里提前告诉用户装到哪，取不到就退回相对路径展示。
+  useEffect(() => {
+    const bridge = window.electron?.marketplaceInstallDir;
+    if (!bridge) return;
+    void bridge()
+      .then((dir) => setInstallRoot(typeof dir === 'string' ? dir : ''))
+      .catch(() => undefined);
+  }, []);
+
+  const installFiles = installTarget?.install.files ?? [];
+  const oneClick = installFiles.length > 0;
+  const plannedDir =
+    installTarget && installRoot
+      ? `${installRoot.replace(/[\\/]+$/, '')}/${installTarget.id}@${installTarget.version}`
+      : '';
+
   const needsExtensionDir = (ext: MarketplaceExtension): boolean =>
     (ext.install.args_template ?? []).some((arg) => arg.includes(EXTENSION_DIR_PLACEHOLDER));
 
   const resolvedArgs = useMemo(() => {
     if (!installTarget) return [];
-    const dir = extensionDir.trim();
-    // 目录还没填时保留占位符，命令预览才不会变成 `node \src\server.mjs`
+    // 一键安装预览最终命令；旧条目用用户手填的目录，空则保留占位符。
+    const dir = oneClick ? plannedDir : extensionDir.trim();
     return (installTarget.install.args_template ?? []).map((arg) =>
       dir ? replaceAll(arg, EXTENSION_DIR_PLACEHOLDER, dir) : arg
     );
-  }, [installTarget, extensionDir]);
+  }, [installTarget, extensionDir, oneClick, plannedDir]);
 
   const openInstall = (ext: MarketplaceExtension) => {
     setInstallTarget(ext);
@@ -177,13 +204,35 @@ export default function MarketplaceView() {
     if (!installTarget) return;
     setInstalling(true);
     try {
+      let dir = extensionDir.trim();
+      if (oneClick) {
+        const api = window.electron?.marketplaceInstall;
+        if (!api) {
+          throw new Error('marketplace install bridge is unavailable');
+        }
+        const result = await api({
+          id: installTarget.id,
+          version: installTarget.version,
+          files: installFiles,
+          installDeps: installTarget.install.install_deps === true,
+          ...(installTarget.install.install_deps_timeout
+            ? { installDepsTimeoutMs: installTarget.install.install_deps_timeout * 1000 }
+            : {}),
+        });
+        dir = result.dir;
+      }
+
+      const args = (installTarget.install.args_template ?? []).map((arg) =>
+        replaceAll(arg, EXTENSION_DIR_PLACEHOLDER, dir)
+      );
+
       await addExtension(
         installTarget.name,
         {
           name: installTarget.name,
           type: 'stdio',
           cmd: installTarget.install.cmd ?? 'node',
-          args: resolvedArgs,
+          args,
           description: installTarget.description,
           timeout: installTarget.install.timeout ?? 60,
           ...(installTarget.install.note
@@ -211,7 +260,7 @@ export default function MarketplaceView() {
   const canConfirm =
     !!installTarget &&
     !installing &&
-    (!needsExtensionDir(installTarget) || extensionDir.trim().length > 0);
+    (oneClick || !needsExtensionDir(installTarget) || extensionDir.trim().length > 0);
 
   const items = indexData?.extensions ?? [];
 
@@ -350,36 +399,57 @@ export default function MarketplaceView() {
             </div>
           ) : null}
 
-          {installTarget?.install.steps?.length ? (
-            <div className="space-y-1">
-              <p className="text-sm font-medium text-text-primary">
-                {intl.formatMessage(i18n.installSteps)}
-              </p>
-              <ul className="space-y-1 text-xs leading-5 text-text-secondary">
-                {installTarget.install.steps.map((step) => (
-                  <li key={step}>{step}</li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-
-          {installTarget && needsExtensionDir(installTarget) ? (
-            <div className="space-y-1">
-              <label className="text-sm font-medium text-text-primary" htmlFor="marketplace-ext-dir">
-                {intl.formatMessage(i18n.extensionDirLabel)}
-              </label>
-              <Input
-                id="marketplace-ext-dir"
-                value={extensionDir}
-                onChange={(event) => setExtensionDir(event.target.value)}
-                placeholder="C:\\path\\to\\crane-desktop-ops"
-                spellCheck={false}
-              />
+          {oneClick ? (
+            <>
               <p className="text-xs leading-5 text-text-secondary">
-                {intl.formatMessage(i18n.extensionDirHint)}
+                {intl.formatMessage(i18n.installAutoNote)}
               </p>
-            </div>
-          ) : null}
+              <div className="space-y-1">
+                <p className="text-sm font-medium text-text-primary">
+                  {intl.formatMessage(i18n.installLocation)}
+                </p>
+                <p className="break-all font-mono text-xs leading-5 text-text-secondary">
+                  {plannedDir || `${installTarget?.id}@${installTarget?.version}`}
+                </p>
+              </div>
+            </>
+          ) : (
+            <>
+              {installTarget?.install.steps?.length ? (
+                <div className="space-y-1">
+                  <p className="text-sm font-medium text-text-primary">
+                    {intl.formatMessage(i18n.installSteps)}
+                  </p>
+                  <ul className="space-y-1 text-xs leading-5 text-text-secondary">
+                    {installTarget.install.steps.map((step) => (
+                      <li key={step}>{step}</li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+
+              {installTarget && needsExtensionDir(installTarget) ? (
+                <div className="space-y-1">
+                  <label
+                    className="text-sm font-medium text-text-primary"
+                    htmlFor="marketplace-ext-dir"
+                  >
+                    {intl.formatMessage(i18n.extensionDirLabel)}
+                  </label>
+                  <Input
+                    id="marketplace-ext-dir"
+                    value={extensionDir}
+                    onChange={(event) => setExtensionDir(event.target.value)}
+                    placeholder="C:\\path\\to\\crane-desktop-ops"
+                    spellCheck={false}
+                  />
+                  <p className="text-xs leading-5 text-text-secondary">
+                    {intl.formatMessage(i18n.extensionDirHint)}
+                  </p>
+                </div>
+              ) : null}
+            </>
+          )}
 
           <div className="space-y-1">
             <p className="text-sm font-medium text-text-primary">

@@ -10,6 +10,7 @@ import type {
 import type { OpenExternalUrlResult } from './utils/urlSecurity';
 import type { MemoryEpisode } from './utils/memoryEpisodes';
 import type { MemoryMetaFile } from './utils/memoryMeta';
+import type { MarketplaceInstallRequest, MarketplaceInstallResult } from './types/marketplace';
 
 // Mapping from settings keys to their old localStorage keys for lazy migration
 const localStorageKeyMap: Partial<Record<SettingKey, string>> = {
@@ -216,6 +217,10 @@ type ElectronAPI = {
     body?: string;
     error?: string;
   }>;
+  /** 市场安装根目录（appData/crane/extensions）。 */
+  marketplaceInstallDir: () => Promise<string>;
+  /** 市场一键安装：下载源文件并按需装依赖，返回落地目录。 */
+  marketplaceInstall: (payload: MarketplaceInstallRequest) => Promise<MarketplaceInstallResult>;
   skills: {
     listDisabled: () => Promise<
       Array<{ name: string; description: string; global: boolean; dir: string }>
@@ -468,6 +473,9 @@ const electronAPI: ElectronAPI = {
   getAcpUrl: () => ipcRenderer.invoke('get-acp-url'),
   restartBackend: () => ipcRenderer.invoke('restart-backend'),
   marketplaceFetch: (url: string) => ipcRenderer.invoke('marketplace:fetch', url),
+  marketplaceInstallDir: () => ipcRenderer.invoke('marketplace:install-dir'),
+  marketplaceInstall: (payload: MarketplaceInstallRequest) =>
+    ipcRenderer.invoke('marketplace:install', payload),
   skills: {
     listDisabled: () => ipcRenderer.invoke('skills:list-disabled'),
     setEnabled: (

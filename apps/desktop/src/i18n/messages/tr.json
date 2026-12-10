@@ -2303,8 +2303,14 @@
   "marketplaceView.install": {
     "defaultMessage": "Yükle"
   },
+  "marketplaceView.installAutoNote": {
+    "defaultMessage": "Crane uzantının kaynak kodunu indirir ve bağımlılıklarını otomatik olarak kurar. Elle yapılacak bir adım yok."
+  },
   "marketplaceView.installFailed": {
     "defaultMessage": "Yükleme başarısız"
+  },
+  "marketplaceView.installLocation": {
+    "defaultMessage": "Kurulum konumu"
   },
   "marketplaceView.installSteps": {
     "defaultMessage": "Yüklemeden önce"

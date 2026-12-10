@@ -2303,8 +2303,14 @@
   "marketplaceView.install": {
     "defaultMessage": "Установить"
   },
+  "marketplaceView.installAutoNote": {
+    "defaultMessage": "Crane автоматически скачивает исходный код расширения и устанавливает зависимости. Ручные шаги не нужны."
+  },
   "marketplaceView.installFailed": {
     "defaultMessage": "Не удалось установить"
+  },
+  "marketplaceView.installLocation": {
+    "defaultMessage": "Путь установки"
   },
   "marketplaceView.installSteps": {
     "defaultMessage": "Перед установкой"

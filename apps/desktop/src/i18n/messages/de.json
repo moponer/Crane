@@ -2303,8 +2303,14 @@
   "marketplaceView.install": {
     "defaultMessage": "Installieren"
   },
+  "marketplaceView.installAutoNote": {
+    "defaultMessage": "Crane lädt den Quellcode der Erweiterung herunter und installiert die Abhängigkeiten automatisch. Manuelle Schritte sind nicht nötig."
+  },
   "marketplaceView.installFailed": {
     "defaultMessage": "Installation fehlgeschlagen"
+  },
+  "marketplaceView.installLocation": {
+    "defaultMessage": "Installationsort"
   },
   "marketplaceView.installSteps": {
     "defaultMessage": "Vor der Installation"

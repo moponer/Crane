@@ -2303,8 +2303,14 @@
   "marketplaceView.install": {
     "defaultMessage": "설치"
   },
+  "marketplaceView.installAutoNote": {
+    "defaultMessage": "Crane이 확장 소스 코드를 자동으로 내려받고 의존성을 설치합니다. 직접 해야 할 단계는 없습니다."
+  },
   "marketplaceView.installFailed": {
     "defaultMessage": "설치 실패"
+  },
+  "marketplaceView.installLocation": {
+    "defaultMessage": "설치 위치"
   },
   "marketplaceView.installSteps": {
     "defaultMessage": "설치 전 준비"
