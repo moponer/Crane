@@ -2327,6 +2327,9 @@
   "marketplaceView.installedMsg": {
     "defaultMessage": "{name} telah ditambah. Mulakan sembang baharu untuk menggunakannya."
   },
+  "marketplaceView.installedVersion": {
+    "defaultMessage": "Dipasang {version}"
+  },
   "marketplaceView.installing": {
     "defaultMessage": "Memasang…"
   },
@@ -2359,6 +2362,9 @@
   },
   "marketplaceView.title": {
     "defaultMessage": "Marketplace"
+  },
+  "marketplaceView.update": {
+    "defaultMessage": "Kemas kini"
   },
   "mcpAppRenderer.appFallbackTitle": {
     "defaultMessage": "Apl"

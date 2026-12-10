@@ -2327,6 +2327,9 @@
   "marketplaceView.installedMsg": {
     "defaultMessage": "{name} जोड़ दिया गया है। उपयोग के लिए नई चैट शुरू करें।"
   },
+  "marketplaceView.installedVersion": {
+    "defaultMessage": "इंस्टॉल है {version}"
+  },
   "marketplaceView.installing": {
     "defaultMessage": "इंस्टॉल हो रहा है…"
   },
@@ -2359,6 +2362,9 @@
   },
   "marketplaceView.title": {
     "defaultMessage": "मार्केटप्लेस"
+  },
+  "marketplaceView.update": {
+    "defaultMessage": "अपडेट करें"
   },
   "mcpAppRenderer.appFallbackTitle": {
     "defaultMessage": "ऐप"

@@ -227,8 +227,25 @@ describe('MarketplaceView', () => {
     vi.stubGlobal('fetch', mockFetch(oneClickDetail));
     render(<MarketplaceView />, { wrapper: IntlTestWrapper });
 
-    expect(await screen.findByText('Installed')).toBeInTheDocument();
-    expect(await screen.findByRole('button', { name: 'Install' })).toBeDisabled();
+    expect(await screen.findAllByText('Installed')).toHaveLength(2);
+    expect(screen.getByRole('button', { name: 'Installed' })).toBeDisabled();
+  });
+
+  it('offers an update when the installed version is behind the index', async () => {
+    extensionsList = [
+      {
+        name: 'crane-desktop-ops',
+        enabled: true,
+        type: 'stdio',
+        cmd: 'node',
+        args: [`${INSTALL_ROOT}/crane-desktop-ops@0.1.0/src/server.mjs`],
+      } as ExtensionEntry,
+    ];
+    vi.stubGlobal('fetch', mockFetch(oneClickDetail));
+    render(<MarketplaceView />, { wrapper: IntlTestWrapper });
+
+    expect(await screen.findByText('Installed 0.1.0')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Update' })).toBeEnabled();
   });
 
   it('disables install on an unsupported platform', async () => {

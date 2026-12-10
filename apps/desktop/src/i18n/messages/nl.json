@@ -2327,6 +2327,9 @@
   "marketplaceView.installedMsg": {
     "defaultMessage": "{name} is toegevoegd. Start een nieuwe chat om het te gebruiken."
   },
+  "marketplaceView.installedVersion": {
+    "defaultMessage": "Geïnstalleerd {version}"
+  },
   "marketplaceView.installing": {
     "defaultMessage": "Installeren…"
   },
@@ -2359,6 +2362,9 @@
   },
   "marketplaceView.title": {
     "defaultMessage": "Marktplaats"
+  },
+  "marketplaceView.update": {
+    "defaultMessage": "Bijwerken"
   },
   "mcpAppRenderer.appFallbackTitle": {
     "defaultMessage": "App"

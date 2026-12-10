@@ -2327,6 +2327,9 @@
   "marketplaceView.installedMsg": {
     "defaultMessage": "Đã thêm {name}. Bắt đầu cuộc trò chuyện mới để sử dụng."
   },
+  "marketplaceView.installedVersion": {
+    "defaultMessage": "Đã cài {version}"
+  },
   "marketplaceView.installing": {
     "defaultMessage": "Đang cài đặt…"
   },
@@ -2359,6 +2362,9 @@
   },
   "marketplaceView.title": {
     "defaultMessage": "Chợ tiện ích"
+  },
+  "marketplaceView.update": {
+    "defaultMessage": "Cập nhật"
   },
   "mcpAppRenderer.appFallbackTitle": {
     "defaultMessage": "Ứng dụng"

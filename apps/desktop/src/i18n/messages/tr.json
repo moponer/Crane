@@ -2327,6 +2327,9 @@
   "marketplaceView.installedMsg": {
     "defaultMessage": "{name} eklendi. Kullanmak için yeni bir sohbet başlatın."
   },
+  "marketplaceView.installedVersion": {
+    "defaultMessage": "Yüklü {version}"
+  },
   "marketplaceView.installing": {
     "defaultMessage": "Yükleniyor…"
   },
@@ -2359,6 +2362,9 @@
   },
   "marketplaceView.title": {
     "defaultMessage": "Pazar"
+  },
+  "marketplaceView.update": {
+    "defaultMessage": "Güncelle"
   },
   "mcpAppRenderer.appFallbackTitle": {
     "defaultMessage": "Uygulama"

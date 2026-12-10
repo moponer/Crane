@@ -2327,6 +2327,9 @@
   "marketplaceView.installedMsg": {
     "defaultMessage": "{name}이(가) 추가되었습니다. 사용하려면 새 채팅을 시작하세요."
   },
+  "marketplaceView.installedVersion": {
+    "defaultMessage": "설치됨 {version}"
+  },
   "marketplaceView.installing": {
     "defaultMessage": "설치 중…"
   },
@@ -2359,6 +2362,9 @@
   },
   "marketplaceView.title": {
     "defaultMessage": "마켓플레이스"
+  },
+  "marketplaceView.update": {
+    "defaultMessage": "업데이트"
   },
   "mcpAppRenderer.appFallbackTitle": {
     "defaultMessage": "앱"

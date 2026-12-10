@@ -9,7 +9,7 @@ import { Badge } from '../ui/badge';
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { BaseModal } from '../ui/BaseModal';
 import { Input } from '../ui/input';
-import { useConfig } from '../ConfigContext';
+import { useConfig, type FixedExtensionEntry } from '../ConfigContext';
 import { toastService } from '../../toasts';
 import { defineMessages, useIntl } from '../../i18n';
 import type {
@@ -68,6 +68,11 @@ const i18n = defineMessages({
     id: 'marketplaceView.alreadyInstalled',
     defaultMessage: 'Installed',
   },
+  update: { id: 'marketplaceView.update', defaultMessage: 'Update' },
+  installedVersion: {
+    id: 'marketplaceView.installedVersion',
+    defaultMessage: 'Installed {version}',
+  },
   platformUnsupported: {
     id: 'marketplaceView.platformUnsupported',
     defaultMessage: 'Not for this platform',
@@ -90,6 +95,35 @@ function resolveEntryUrl(entry: string): string {
 
 function replaceAll(input: string, needle: string, replacement: string): string {
   return input.split(needle).join(replacement);
+}
+
+/**
+ * 从已配置扩展的启动命令里还原市场安装版本：一键安装的目录形如
+ * <root>/<id>@<version>，扩展名与市场条目的 name 一致。
+ * 装了但命令里没有版本（手工 clone 的旧扩展）时值为 null，仍按已安装处理。
+ */
+function readInstalledVersions(list: FixedExtensionEntry[]): Map<string, string | null> {
+  const versions = new Map<string, string | null>();
+  for (const extension of list) {
+    const command =
+      extension.type === 'stdio'
+        ? [extension.cmd, ...(extension.args ?? [])]
+        : extension.type === 'streamable_http'
+          ? [extension.uri]
+          : [];
+    const pattern = new RegExp(
+      `${extension.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}@([0-9][0-9A-Za-z.-]*)`
+    );
+    versions.set(extension.name, null);
+    for (const part of command) {
+      const match = pattern.exec(part);
+      if (match) {
+        versions.set(extension.name, match[1]);
+        break;
+      }
+    }
+  }
+  return versions;
 }
 
 /**
@@ -129,8 +163,8 @@ export default function MarketplaceView() {
   const [installRoot, setInstallRoot] = useState('');
   const [installing, setInstalling] = useState(false);
 
-  const installedNames = useMemo(
-    () => new Set(extensionsList.map((ext) => ext.name)),
+  const installedVersions = useMemo(
+    () => readInstalledVersions(extensionsList),
     [extensionsList]
   );
   const platform = currentPlatform();
@@ -323,7 +357,9 @@ export default function MarketplaceView() {
         <div className="grid gap-4 md:grid-cols-2">
           {items.map((item) => {
             const detail = details[item.id];
-            const installed = installedNames.has(item.name);
+            const installed = installedVersions.has(item.name);
+            const installedVersion = installedVersions.get(item.name) ?? undefined;
+            const upToDate = installed && (!installedVersion || installedVersion === item.version);
             const unsupported =
               !!detail?.platforms?.length && !detail.platforms.includes(platform);
             return (
@@ -341,8 +377,14 @@ export default function MarketplaceView() {
                       {Boolean(detail?.ui?.resources?.length) || item.has_ui === true ? (
                         <Badge tone="info">{intl.formatMessage(i18n.hasPanel)}</Badge>
                       ) : null}
-                      {installed ? (
+                      {upToDate ? (
                         <Badge tone="success">{intl.formatMessage(i18n.alreadyInstalled)}</Badge>
+                      ) : installedVersion ? (
+                        <Badge tone="info">
+                          {intl.formatMessage(i18n.installedVersion, {
+                            version: installedVersion,
+                          })}
+                        </Badge>
                       ) : null}
                     </span>
                   </CardTitle>
@@ -353,13 +395,17 @@ export default function MarketplaceView() {
                     <Button
                       variant="default"
                       className="whitespace-nowrap"
-                      disabled={installed || unsupported || !detail}
+                      disabled={upToDate || unsupported || !detail}
                       onClick={() => detail && openInstall(detail)}
                     >
                       <Download className="size-4" />
                       {unsupported
                         ? intl.formatMessage(i18n.platformUnsupported)
-                        : intl.formatMessage(i18n.install)}
+                        : upToDate
+                          ? intl.formatMessage(i18n.alreadyInstalled)
+                          : installedVersion
+                            ? intl.formatMessage(i18n.update)
+                            : intl.formatMessage(i18n.install)}
                     </Button>
                   </CardAction>
                 </CardHeader>

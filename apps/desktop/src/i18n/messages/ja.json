@@ -2327,6 +2327,9 @@
   "marketplaceView.installedMsg": {
     "defaultMessage": "{name} を追加しました。使用するには新しいチャットを開始してください。"
   },
+  "marketplaceView.installedVersion": {
+    "defaultMessage": "インストール済み {version}"
+  },
   "marketplaceView.installing": {
     "defaultMessage": "インストール中…"
   },
@@ -2359,6 +2362,9 @@
   },
   "marketplaceView.title": {
     "defaultMessage": "マーケット"
+  },
+  "marketplaceView.update": {
+    "defaultMessage": "更新"
   },
   "mcpAppRenderer.appFallbackTitle": {
     "defaultMessage": "アプリ"

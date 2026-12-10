@@ -2329,6 +2329,9 @@
   "marketplaceView.installedMsg": {
     "defaultMessage": "已新增 {name}，開始新的對話即可使用。"
   },
+  "marketplaceView.installedVersion": {
+    "defaultMessage": "已安裝 {version}"
+  },
   "marketplaceView.installing": {
     "defaultMessage": "安裝中…"
   },
@@ -2361,6 +2364,9 @@
   },
   "marketplaceView.title": {
     "defaultMessage": "擴充市集"
+  },
+  "marketplaceView.update": {
+    "defaultMessage": "更新"
   },
   "mcpAppRenderer.appFallbackTitle": {
     "defaultMessage": "應用程式"

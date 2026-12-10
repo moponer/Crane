@@ -2327,6 +2327,9 @@
   "marketplaceView.installedMsg": {
     "defaultMessage": "{name} добавлено. Начните новый чат, чтобы использовать его."
   },
+  "marketplaceView.installedVersion": {
+    "defaultMessage": "Установлено {version}"
+  },
   "marketplaceView.installing": {
     "defaultMessage": "Установка…"
   },
@@ -2359,6 +2362,9 @@
   },
   "marketplaceView.title": {
     "defaultMessage": "Маркетплейс"
+  },
+  "marketplaceView.update": {
+    "defaultMessage": "Обновить"
   },
   "mcpAppRenderer.appFallbackTitle": {
     "defaultMessage": "Приложение"
