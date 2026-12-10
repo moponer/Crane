@@ -24,7 +24,7 @@ marketplace/
 
 | 字段 | 说明 |
 |---|---|
-| `marketplace` / `version` | 固定 `crane` / 索引修订号（每次目录变更递增，当前 `3`） |
+| `marketplace` / `version` | 固定 `crane` / 索引修订号（每次目录变更递增，当前 `4`） |
 | `updated_at` | 最后发布日期 |
 | `extensions[]` | 目录条目：`id`、`version`、`title`、`description`、`tags`、`type`、`entry`（详情文件相对路径） |
 
@@ -32,6 +32,7 @@ marketplace/
 
 - 元数据：`id`、`name`、`version`、`title`、`description`、`author`、`license`、`tags`、`repository`、`readme`
 - 安装：`install`（`type` / `cmd` / `args_template` / `timeout` / `note` / `steps`）。`args_template` 里用 `${EXTENSION_DIR}` 占位符代表扩展所在目录，由客户端在安装时替换为真实路径，**不要把本机绝对路径写进索引**
+- 一键安装：`install.files`（待下载源文件清单，每项 `path`（相对扩展目录）+ `url`（白名单主机））+ `install_deps`（落盘后是否执行 `npm install --omit=dev`）+ `install_deps_timeout`（秒）。有 `files` 的条目客户端直接一键安装，`steps` 只是没有 `files` 时的兜底说明
 - 安全：`permissions.recommendation`（建议 `confirm` 或 `always_allow`）
 - 兼容：`platforms`、`requirements`
 
@@ -43,7 +44,8 @@ marketplace/
 2. 在 `marketplace/extensions/<id>.json` 新增条目，并在 `marketplace/index.json` 的 `extensions[]` 里登记
 3. 提交推送 origin → GitHub raw URL 立即对所有人生效：
    - 索引：`https://raw.githubusercontent.com/moponer/Crane/main/marketplace/index.json`
-4. 用户安装：打开「更多 → 市场」，找到该扩展点安装，填入本地扩展目录路径（扩展代码所在文件夹），客户端会替换 `${EXTENSION_DIR}` 并展示最终启动命令，确认即完成安装
+4. 用户安装：打开「更多 → 市场」，找到该扩展点安装。有条目自带 `files` 清单时一键完成（客户端下载源码 + 自动 `npm install`）；没有 `files` 的旧条目会退化为手填本地扩展目录
+5. 提交前跑 `pnpm --dir apps/desktop run marketplace:check` 校验清单与源码是否漂移（`lint:check` 里已包含）：比对 `files` 与 `extensions/<id>/` 实际文件、`url` 是否与 `path` 对应、`index.json` 与详情条目的版本/标题/标签是否一致。加 `--fix`（`marketplace:sync`）可自动修正 url 与缺失条目
 
 ## 后续演进（独立服务端阶段）
 
