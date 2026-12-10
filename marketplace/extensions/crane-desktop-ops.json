@@ -14,11 +14,11 @@
     "cmd": "node",
     "args_template": ["${EXTENSION_DIR}\\src\\server.mjs"],
     "timeout": 60,
-    "note": "EXTENSION_DIR = 本仓库 clone 后 extensions/crane-desktop-ops 的绝对路径。安装前先 clone 仓库或下载该目录，然后把模板中的占位符替换为实际路径（JSON 里的 \\ 需转义）。",
+    "note": "EXTENSION_DIR = 本仓库 clone 后 extensions/crane-desktop-ops 的绝对路径，由客户端在安装时替换。",
     "steps": [
       "1. git clone https://github.com/moponer/Crane.git（或仅下载 extensions/crane-desktop-ops 目录）",
       "2. cd Crane/extensions/crane-desktop-ops && npm install",
-      "3. 用本文件 deeplink 字段安装，但先将其中的 arg 路径替换为你的实际 server.mjs 绝对路径"
+      "3. 回到本页点安装，填入该目录的绝对路径即可（客户端会自动替换 EXTENSION_DIR）"
     ]
   },
   "permissions": {
