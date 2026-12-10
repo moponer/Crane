@@ -75,6 +75,12 @@ const i18n = defineMessages({
   openReadme: { id: 'marketplaceView.openReadme', defaultMessage: 'README' },
   openRepository: { id: 'marketplaceView.openRepository', defaultMessage: 'Repository' },
   official: { id: 'marketplaceView.official', defaultMessage: 'Official' },
+  hasPanel: { id: 'marketplaceView.hasPanel', defaultMessage: 'Settings panel' },
+  panelHint: {
+    id: 'marketplaceView.panelHint',
+    defaultMessage:
+      'After installing, open "{panel}" in More → Apps to finish the setup — no config file editing needed.',
+  },
 });
 
 function resolveEntryUrl(entry: string): string {
@@ -247,6 +253,26 @@ export default function MarketplaceView() {
       });
       setInstallTarget(null);
       setExtensionDir('');
+
+      // 自带 MCP Apps 面板的条目，装完直接把设置面板开出来。
+      // 面板 HTML 由渲染层按 resourceUri 现场读取，不依赖「应用」页的缓存。
+      const panel = installTarget.ui?.resources?.[0];
+      if (panel && window.electron?.launchApp) {
+        await window.electron
+          .launchApp({
+            uri: panel.uri,
+            name: panel.title || installTarget.name,
+            mimeType: 'text/html;profile=mcp-app',
+            mcpServers: [installTarget.name],
+            width: panel.width ?? 760,
+            height: panel.height ?? 680,
+            resizable: true,
+            deletable: false,
+          })
+          .catch((err: unknown) => {
+            console.warn('Failed to open extension settings panel:', err);
+          });
+      }
     } catch (err) {
       toastService.handleError(
         intl.formatMessage(i18n.installFailed),
@@ -311,6 +337,9 @@ export default function MarketplaceView() {
                       <Badge tone="neutral">v{item.version}</Badge>
                       {item.author === 'Crane Official' ? (
                         <Badge tone="info">{intl.formatMessage(i18n.official)}</Badge>
+                      ) : null}
+                      {Boolean(detail?.ui?.resources?.length) || item.has_ui === true ? (
+                        <Badge tone="info">{intl.formatMessage(i18n.hasPanel)}</Badge>
                       ) : null}
                       {installed ? (
                         <Badge tone="success">{intl.formatMessage(i18n.alreadyInstalled)}</Badge>
@@ -451,11 +480,18 @@ export default function MarketplaceView() {
             </>
           )}
 
+          {installTarget?.ui?.resources?.length ? (
+            <p className="rounded-md border border-border-primary bg-background-info/10 px-3 py-2 text-xs leading-5 text-text-primary">
+              {intl.formatMessage(i18n.panelHint, {
+                panel: installTarget.ui.resources[0].title || installTarget.name,
+              })}
+            </p>
+          ) : null}
+
           <div className="space-y-1">
             <p className="text-sm font-medium text-text-primary">
               {intl.formatMessage(i18n.commandPreview)}
-            </p>
-            <pre className="whitespace-pre-wrap break-all rounded-md bg-background-tertiary px-3 py-2 font-mono text-xs leading-5 text-text-primary">
+            </p>            <pre className="whitespace-pre-wrap break-all rounded-md bg-background-tertiary px-3 py-2 font-mono text-xs leading-5 text-text-primary">
               {installTarget?.install.cmd ?? 'node'} {resolvedArgs.join(' ')}
             </pre>
           </div>

@@ -12,6 +12,8 @@ export interface MarketplaceIndexEntry {
   type: string;
   /** 详情条目文件相对索引所在目录的路径。 */
   entry: string;
+  /** 该扩展是否自带 MCP Apps 界面（ui:// 资源）。客户端据此在市场卡片上打角标。 */
+  has_ui?: boolean;
 }
 
 export interface MarketplaceIndex {
@@ -46,6 +48,24 @@ export interface MarketplaceInstallSpec {
   steps?: string[];
 }
 
+/** 扩展自带的一个 MCP Apps 界面（ui:// 资源）。 */
+export interface MarketplaceUiResource {
+  /** 与扩展 resources/list 里声明的一致，必须以 ui:// 开头。 */
+  uri: string;
+  /** 面板标题，用于市场角标和「应用」页展示。 */
+  title?: string;
+  /** 面板 HTML 在扩展目录内的相对路径，必须同时出现在 install.files 里。 */
+  path: string;
+  /** 独立窗口初始宽高（像素），缺省由客户端取 800×600。 */
+  width?: number;
+  height?: number;
+}
+
+/** 扩展的界面声明。目前只声明资源清单，客户端据此提示「装完去哪打开」。 */
+export interface MarketplaceUiSpec {
+  resources: MarketplaceUiResource[];
+}
+
 /** 渲染进程发起一键安装时的请求体。 */
 export interface MarketplaceInstallRequest {
   id: string;
@@ -67,6 +87,8 @@ export interface MarketplaceExtension extends MarketplaceIndexEntry {
   repository?: string;
   readme?: string;
   install: MarketplaceInstallSpec;
+  /** 扩展自带的 MCP Apps 面板；有它就能在「应用」页打开独立设置窗口。 */
+  ui?: MarketplaceUiSpec;
   permissions?: {
     recommendation?: 'confirm' | 'always_allow';
     note?: string;

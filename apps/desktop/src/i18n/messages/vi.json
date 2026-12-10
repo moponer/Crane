@@ -2300,6 +2300,9 @@
   "marketplaceView.extensionDirLabel": {
     "defaultMessage": "Thư mục tiện ích"
   },
+  "marketplaceView.hasPanel": {
+    "defaultMessage": "Bảng cài đặt"
+  },
   "marketplaceView.install": {
     "defaultMessage": "Cài đặt"
   },
@@ -2341,6 +2344,9 @@
   },
   "marketplaceView.openRepository": {
     "defaultMessage": "Kho mã"
+  },
+  "marketplaceView.panelHint": {
+    "defaultMessage": "Sau khi cài đặt, hãy mở \"{panel}\" trong More → Apps để hoàn tất thiết lập — không cần chỉnh sửa tệp cấu hình."
   },
   "marketplaceView.platformUnsupported": {
     "defaultMessage": "Không dành cho nền tảng này"

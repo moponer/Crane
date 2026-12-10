@@ -2300,6 +2300,9 @@
   "marketplaceView.extensionDirLabel": {
     "defaultMessage": "एक्सटेंशन फ़ोल्डर"
   },
+  "marketplaceView.hasPanel": {
+    "defaultMessage": "सेटिंग पैनल"
+  },
   "marketplaceView.install": {
     "defaultMessage": "इंस्टॉल करें"
   },
@@ -2341,6 +2344,9 @@
   },
   "marketplaceView.openRepository": {
     "defaultMessage": "रिपॉज़िटरी"
+  },
+  "marketplaceView.panelHint": {
+    "defaultMessage": "इंस्टॉल करने के बाद सेटअप पूरा करने के लिए More → Apps में \"{panel}\" खोलें — कॉन्फ़िग फ़ाइल को हाथ से संपादित करने की ज़रूरत नहीं है।"
   },
   "marketplaceView.platformUnsupported": {
     "defaultMessage": "इस प्लेटफ़ॉर्म के लिए नहीं"

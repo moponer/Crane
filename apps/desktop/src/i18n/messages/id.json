@@ -2300,6 +2300,9 @@
   "marketplaceView.extensionDirLabel": {
     "defaultMessage": "Direktori ekstensi"
   },
+  "marketplaceView.hasPanel": {
+    "defaultMessage": "Panel pengaturan"
+  },
   "marketplaceView.install": {
     "defaultMessage": "Pasang"
   },
@@ -2341,6 +2344,9 @@
   },
   "marketplaceView.openRepository": {
     "defaultMessage": "Repositori"
+  },
+  "marketplaceView.panelHint": {
+    "defaultMessage": "Setelah pemasangan, buka \"{panel}\" di More → Apps untuk menyelesaikan penyiapan — tidak perlu mengedit berkas konfigurasi."
   },
   "marketplaceView.platformUnsupported": {
     "defaultMessage": "Tidak untuk platform ini"

@@ -2300,6 +2300,9 @@
   "marketplaceView.extensionDirLabel": {
     "defaultMessage": "Папка расширения"
   },
+  "marketplaceView.hasPanel": {
+    "defaultMessage": "Панель настроек"
+  },
   "marketplaceView.install": {
     "defaultMessage": "Установить"
   },
@@ -2341,6 +2344,9 @@
   },
   "marketplaceView.openRepository": {
     "defaultMessage": "Репозиторий"
+  },
+  "marketplaceView.panelHint": {
+    "defaultMessage": "После установки откройте «{panel}» в разделе «Ещё → Приложения», чтобы завершить настройку — редактировать файлы конфигурации вручную не нужно."
   },
   "marketplaceView.platformUnsupported": {
     "defaultMessage": "Недоступно для этой платформы"

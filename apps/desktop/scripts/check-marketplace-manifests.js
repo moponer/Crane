@@ -103,6 +103,9 @@ function checkIndex(index) {
       if (!isNonEmptyString(entry[field])) fail(`${where}: 缺少字段 ${field}`);
     }
     if (!Array.isArray(entry.tags) || entry.tags.length === 0) fail(`${where}: tags 不能为空`);
+    if (entry.has_ui !== undefined && typeof entry.has_ui !== 'boolean') {
+      fail(`${where}: has_ui 必须是布尔值`);
+    }
     if (!['stdio', 'streamable_http'].includes(entry.type)) {
       fail(`${where}: type 必须是 stdio 或 streamable_http`);
     }
@@ -119,6 +122,56 @@ function checkIndex(index) {
     if (!fs.existsSync(resolved)) fail(`${where}: entry 指向的文件不存在（${entry.entry}）`);
   }
   return byId;
+}
+
+/**
+ * 校验 ui 声明：扩展自带 MCP Apps 面板时，必须写清 URI、标题与面板文件路径，
+ * 且面板文件要同时登记进 install.files——否则装到本机后扩展读不到 HTML，
+ * 「应用」页会出现一个点开就报错的空面板。
+ */
+function checkUi(manifest, relativeFile, declaredPaths) {
+  const ui = manifest.ui;
+  if (ui === undefined) return;
+  const where = `${relativeFile} ui`;
+  if (!ui || typeof ui !== 'object' || Array.isArray(ui)) {
+    fail(`${where}: ui 必须是对象`);
+    return;
+  }
+  if (!Array.isArray(ui.resources) || ui.resources.length === 0) {
+    fail(`${where}.resources: 必须是非空数组（不想声明界面的条目请整个删掉 ui 字段）`);
+    return;
+  }
+
+  const seenUris = new Set();
+  for (const [position, resource] of ui.resources.entries()) {
+    const at = `${where}.resources[${position}]`;
+    if (!resource || typeof resource !== 'object' || Array.isArray(resource)) {
+      fail(`${at}: 必须是对象`);
+      continue;
+    }
+    if (!isNonEmptyString(resource.uri) || !resource.uri.startsWith('ui://')) {
+      fail(`${at}.uri: 必须以 ui:// 开头，且与扩展 resources/list 里声明的 URI 完全一致`);
+    } else if (seenUris.has(resource.uri)) {
+      fail(`${at}.uri: 重复（${resource.uri}）`);
+    } else {
+      seenUris.add(resource.uri);
+    }
+    if (!isNonEmptyString(resource.title)) {
+      fail(`${at}: 缺少 title（市场角标与「应用」页都靠它显示）`);
+    }
+    if (!isSafeRelativePath(resource.path)) {
+      fail(`${at}.path: 必须是扩展目录内的安全相对路径`);
+    } else if (!declaredPaths.has(resource.path)) {
+      fail(`${at}.path: ${resource.path} 未登记进 install.files（否则安装后读不到面板 HTML）`);
+    }
+    for (const dimension of ['width', 'height']) {
+      const value = resource[dimension];
+      if (value === undefined) continue;
+      if (!Number.isInteger(value) || value < 200 || value > 4000) {
+        fail(`${at}.${dimension}: 必须是 200~4000 的整数`);
+      }
+    }
+  }
 }
 
 function checkManifest(file, manifest, indexEntry) {
@@ -228,6 +281,15 @@ function checkManifest(file, manifest, indexEntry) {
       fail(`${relativeFile}: 扩展目录里有未登记的待分发文件：${missing.join('、')}（加进 install.files 或移出分发目录）`);
     }
   }
+
+  const manifestHasUi =
+    Array.isArray(manifest.ui?.resources) && manifest.ui.resources.length > 0;
+  if (indexEntry && Boolean(indexEntry.has_ui) !== manifestHasUi) {
+    fail(
+      `${relativeFile}: has_ui 与详情 ui 声明不一致（index: ${JSON.stringify(indexEntry.has_ui)}，详情: ${manifestHasUi}）`
+    );
+  }
+  checkUi(manifest, relativeFile, seen);
 
   return fixes.length - fixCountBefore;
 }

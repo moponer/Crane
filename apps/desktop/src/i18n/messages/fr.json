@@ -2300,6 +2300,9 @@
   "marketplaceView.extensionDirLabel": {
     "defaultMessage": "Répertoire de l'extension"
   },
+  "marketplaceView.hasPanel": {
+    "defaultMessage": "Panneau de réglages"
+  },
   "marketplaceView.install": {
     "defaultMessage": "Installer"
   },
@@ -2341,6 +2344,9 @@
   },
   "marketplaceView.openRepository": {
     "defaultMessage": "Dépôt"
+  },
+  "marketplaceView.panelHint": {
+    "defaultMessage": "Après l’installation, ouvrez « {panel} » dans Plus → Applications pour terminer la configuration — aucune modification de fichier de configuration n’est nécessaire."
   },
   "marketplaceView.platformUnsupported": {
     "defaultMessage": "Indisponible sur cette plateforme"

@@ -2300,6 +2300,9 @@
   "marketplaceView.extensionDirLabel": {
     "defaultMessage": "Eklenti klasörü"
   },
+  "marketplaceView.hasPanel": {
+    "defaultMessage": "Ayarlar paneli"
+  },
   "marketplaceView.install": {
     "defaultMessage": "Yükle"
   },
@@ -2341,6 +2344,9 @@
   },
   "marketplaceView.openRepository": {
     "defaultMessage": "Depo"
+  },
+  "marketplaceView.panelHint": {
+    "defaultMessage": "Kurulumdan sonra ayarı tamamlamak için Diğer → Uygulamalar bölümünde \"{panel}\" seçeneğini açın — yapılandırma dosyasını elle düzenlemeniz gerekmez."
   },
   "marketplaceView.platformUnsupported": {
     "defaultMessage": "Bu platform için değil"

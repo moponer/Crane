@@ -2302,6 +2302,9 @@
   "marketplaceView.extensionDirLabel": {
     "defaultMessage": "扩展目录"
   },
+  "marketplaceView.hasPanel": {
+    "defaultMessage": "设置面板"
+  },
   "marketplaceView.install": {
     "defaultMessage": "安装"
   },
@@ -2343,6 +2346,9 @@
   },
   "marketplaceView.openRepository": {
     "defaultMessage": "仓库"
+  },
+  "marketplaceView.panelHint": {
+    "defaultMessage": "安装后在「更多 → 应用」中打开「{panel}」即可完成设置，无需手动编辑配置文件。"
   },
   "marketplaceView.platformUnsupported": {
     "defaultMessage": "当前平台不支持"

@@ -2300,6 +2300,9 @@
   "marketplaceView.extensionDirLabel": {
     "defaultMessage": "Extensiemap"
   },
+  "marketplaceView.hasPanel": {
+    "defaultMessage": "Instellingenpaneel"
+  },
   "marketplaceView.install": {
     "defaultMessage": "Installeren"
   },
@@ -2341,6 +2344,9 @@
   },
   "marketplaceView.openRepository": {
     "defaultMessage": "Repository"
+  },
+  "marketplaceView.panelHint": {
+    "defaultMessage": "Open na de installatie \"{panel}\" in Meer → Apps om de configuratie af te ronden — je hoeft geen configuratiebestand aan te passen."
   },
   "marketplaceView.platformUnsupported": {
     "defaultMessage": "Niet voor dit platform"

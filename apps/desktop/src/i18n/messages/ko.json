@@ -2300,6 +2300,9 @@
   "marketplaceView.extensionDirLabel": {
     "defaultMessage": "확장 폴더"
   },
+  "marketplaceView.hasPanel": {
+    "defaultMessage": "설정 패널"
+  },
   "marketplaceView.install": {
     "defaultMessage": "설치"
   },
@@ -2341,6 +2344,9 @@
   },
   "marketplaceView.openRepository": {
     "defaultMessage": "저장소"
+  },
+  "marketplaceView.panelHint": {
+    "defaultMessage": "설치 후 \"더보기 → 앱\"에서 \"{panel}\"을(를) 열어 설정을 마무리하세요. 설정 파일을 직접 편집할 필요가 없습니다."
   },
   "marketplaceView.platformUnsupported": {
     "defaultMessage": "이 플랫폼에서는 사용할 수 없음"

@@ -2300,6 +2300,9 @@
   "marketplaceView.extensionDirLabel": {
     "defaultMessage": "拡張フォルダー"
   },
+  "marketplaceView.hasPanel": {
+    "defaultMessage": "設定パネル"
+  },
   "marketplaceView.install": {
     "defaultMessage": "インストール"
   },
@@ -2341,6 +2344,9 @@
   },
   "marketplaceView.openRepository": {
     "defaultMessage": "リポジトリ"
+  },
+  "marketplaceView.panelHint": {
+    "defaultMessage": "インストール後、「その他 → アプリ」で「{panel}」を開くと設定を完了できます。設定ファイルを手で編集する必要はありません。"
   },
   "marketplaceView.platformUnsupported": {
     "defaultMessage": "このプラットフォームでは利用できません"
