@@ -1,17 +1,26 @@
-﻿{
-    "name":  "crane-desktop-ops",
-    "version":  "0.2.1",
-    "description":  "Crane desktop automation extension - Windows window/screenshot/input/UIA tools over MCP stdio",
-    "type":  "module",
-    "main":  "src/server.mjs",
-    "bin":  {
-                "crane-desktop-ops":  "src/server.mjs"
-            },
-    "scripts":  {
-                    "start":  "node src/server.mjs"
-                },
-    "license":  "Apache-2.0",
-    "dependencies":  {
-                         "@modelcontextprotocol/sdk":  "^1.12.0"
-                     }
+{
+  "name": "crane-desktop-ops",
+  "version": "0.3.0",
+  "description": "Crane desktop automation extension - Windows window/screenshot/input/UIA/clipboard/system tools over MCP stdio",
+  "type": "module",
+  "main": "src/server.mjs",
+  "bin": {
+    "crane-desktop-ops": "src/server.mjs"
+  },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "smoke": "node test/smoke.mjs"
+  },
+  "keywords": [
+    "crane",
+    "mcp",
+    "windows",
+    "automation",
+    "uia",
+    "desktop"
+  ],
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0"
+  }
 }
