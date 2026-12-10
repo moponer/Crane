@@ -67,4 +67,34 @@ describe('StandaloneAppView', () => {
 
     await waitFor(() => expect(listMcpApps).toHaveBeenCalledWith('session-1'));
   });
+
+  it('waits for the session before mounting the panel so early tool calls do not fail', async () => {
+    let resolveSession: (value: { sessionId: string }) => void = () => {};
+    acpNewSession.mockReturnValue(
+      new Promise<{ sessionId: string }>((resolve) => {
+        resolveSession = resolve;
+      })
+    );
+    listMcpApps.mockImplementation(async (sessionId?: string) =>
+      sessionId
+        ? []
+        : [
+            {
+              uri: 'ui://crane-notify/settings',
+              name: 'settings',
+              mcpServers: ['crane-notify'],
+              text: '<html></html>',
+            },
+          ]
+    );
+
+    renderView();
+
+    expect(await screen.findByText('Initializing app...')).toBeInTheDocument();
+    expect(screen.queryByTestId('renderer')).toBeNull();
+
+    resolveSession({ sessionId: 'session-1' });
+
+    expect(await screen.findByTestId('renderer')).toHaveTextContent('session-1');
+  });
 });

@@ -56,7 +56,6 @@ export default function StandaloneAppView() {
 
         if (cachedApp?.text) {
           setCachedHtml(cachedApp.text);
-          setLoading(false);
         }
       } catch (err) {
         console.warn('Failed to load cached HTML:', err);
@@ -89,15 +88,13 @@ export default function StandaloneAppView() {
         setLoading(false);
       } catch (err) {
         console.error('Failed to initialize session:', err);
-        if (!cachedHtml) {
-          setError(errorMessage(err, 'Failed to initialize session'));
-          setLoading(false);
-        }
+        setError(errorMessage(err, 'Failed to initialize session'));
+        setLoading(false);
       }
     }
 
     initSession();
-  }, [resourceUri, extensionName, workingDir, cachedHtml]);
+  }, [resourceUri, extensionName, workingDir]);
 
   useEffect(() => {
     if (appName) {
@@ -116,7 +113,7 @@ export default function StandaloneAppView() {
     };
   }, [sessionId]);
 
-  if (error && !cachedHtml) {
+  if (error) {
     return (
       <div
         style={{
@@ -138,7 +135,7 @@ export default function StandaloneAppView() {
     );
   }
 
-  if (loading && !cachedHtml) {
+  if (loading || !sessionId) {
     return (
       <div
         style={{
@@ -156,33 +153,15 @@ export default function StandaloneAppView() {
     );
   }
 
-  if (cachedHtml || sessionId) {
-    return (
-      <div style={{ width: '100vw', height: '100vh', overflow: 'hidden' }}>
-        <McpAppRenderer
-          resourceUri={resourceUri!}
-          extensionName={extensionName!}
-          sessionId={sessionId || null}
-          displayMode="standalone"
-          cachedHtml={cachedHtml || undefined}
-        />
-      </div>
-    );
-  }
-
   return (
-    <div
-      style={{
-        width: '100vw',
-        height: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
-      <p style={{ color: 'var(--color-text-secondary, #6b7280)' }}>
-        {intl.formatMessage(i18n.initializing)}
-      </p>
+    <div style={{ width: '100vw', height: '100vh', overflow: 'hidden' }}>
+      <McpAppRenderer
+        resourceUri={resourceUri!}
+        extensionName={extensionName!}
+        sessionId={sessionId}
+        displayMode="standalone"
+        cachedHtml={cachedHtml || undefined}
+      />
     </div>
   );
 }
