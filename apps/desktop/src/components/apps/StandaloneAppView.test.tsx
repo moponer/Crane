@@ -1,0 +1,70 @@
+import { render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { IntlTestWrapper } from '../../i18n/test-utils';
+import StandaloneAppView from './StandaloneAppView';
+
+const acpNewSession = vi.fn();
+const acpSetSessionMode = vi.fn();
+const acpCloseSession = vi.fn();
+const listMcpApps = vi.fn();
+
+vi.mock('../../acp/sessions', () => ({
+  acpNewSession: (...args: unknown[]) => acpNewSession(...args),
+  acpSetSessionMode: (...args: unknown[]) => acpSetSessionMode(...args),
+  acpCloseSession: (...args: unknown[]) => acpCloseSession(...args),
+}));
+
+vi.mock('../../acp/mcp-apps', () => ({
+  listMcpApps: (...args: unknown[]) => listMcpApps(...args),
+}));
+
+vi.mock('../McpApps/McpAppRenderer', () => ({
+  default: ({ sessionId }: { sessionId: string | null }) => (
+    <div data-testid="renderer">{sessionId ?? 'no-session'}</div>
+  ),
+}));
+
+function renderView() {
+  return render(
+    <MemoryRouter
+      initialEntries={[
+        '/standalone-app?resourceUri=ui%3A%2F%2Fcrane-notify%2Fsettings&extensionName=crane-notify&appName=settings&workingDir=C%3A%5Cwork',
+      ]}
+    >
+      <StandaloneAppView />
+    </MemoryRouter>,
+    { wrapper: IntlTestWrapper }
+  );
+}
+
+describe('StandaloneAppView', () => {
+  beforeEach(() => {
+    acpNewSession.mockReset();
+    acpSetSessionMode.mockReset();
+    acpCloseSession.mockReset();
+    listMcpApps.mockReset();
+    acpNewSession.mockResolvedValue({ sessionId: 'session-1' });
+    acpSetSessionMode.mockResolvedValue(undefined);
+    acpCloseSession.mockResolvedValue(undefined);
+    listMcpApps.mockResolvedValue([]);
+  });
+
+  it('switches the app session to auto mode so panel tools are allowed', async () => {
+    renderView();
+
+    await waitFor(() => expect(acpSetSessionMode).toHaveBeenCalledWith('session-1', 'auto'));
+    expect(acpNewSession).toHaveBeenCalledWith('C:\\work', undefined);
+    expect(await screen.findByTestId('renderer')).toHaveTextContent('session-1');
+  });
+
+  it('warms the app cache so the Apps view lists the panel without a chat', async () => {
+    listMcpApps.mockImplementation(async (sessionId?: string) =>
+      sessionId ? [{ uri: 'ui://crane-notify/settings', name: 'settings' }] : []
+    );
+
+    renderView();
+
+    await waitFor(() => expect(listMcpApps).toHaveBeenCalledWith('session-1'));
+  });
+});

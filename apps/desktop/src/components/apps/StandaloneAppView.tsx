@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import McpAppRenderer from '../McpApps/McpAppRenderer';
 import { listMcpApps } from '../../acp/mcp-apps';
-import { acpCloseSession, acpNewSession } from '../../acp/sessions';
+import { acpCloseSession, acpNewSession, acpSetSessionMode } from '../../acp/sessions';
 import { formatAppName } from '../../utils/conversionUtils';
 import { errorMessage } from '../../utils/conversionUtils';
 import { defineMessages, useIntl } from '../../i18n';
@@ -75,7 +75,17 @@ export default function StandaloneAppView() {
       try {
         // This view names no extension set, so the backend uses the configured one.
         const { sessionId: sid } = await acpNewSession(workingDir, undefined);
+        // Panel tools are called by the user inside the app UI, and the engine only
+        // serves app tool calls to auto-mode sessions.
+        await acpSetSessionMode(sid, 'auto').catch((err: unknown) => {
+          console.warn('Failed to switch app session to auto mode:', err);
+        });
         setSessionId(sid);
+        // Listing with a session refreshes the engine's on-disk app cache, which is
+        // all the Apps view can read when no chat session is open.
+        void listMcpApps(sid).catch((err: unknown) => {
+          console.warn('Failed to refresh app cache:', err);
+        });
         setLoading(false);
       } catch (err) {
         console.error('Failed to initialize session:', err);
