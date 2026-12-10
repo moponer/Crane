@@ -106,7 +106,7 @@ describe('MarketplaceView', () => {
     render(<MarketplaceView />, { wrapper: IntlTestWrapper });
 
     const modalActions = await openInstallModal(user);
-    expect(screen.getByText('Install Windows 桌面自动化')).toBeInTheDocument();
+    expect(screen.getByText('Install crane-desktop-ops')).toBeInTheDocument();
     expect(screen.getByText('1. clone 仓库')).toBeInTheDocument();
 
     const confirm = within(modalActions).getByRole('button', { name: 'Install' });

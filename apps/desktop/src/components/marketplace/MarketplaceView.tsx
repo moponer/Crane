@@ -252,22 +252,29 @@ export default function MarketplaceView() {
             const unsupported =
               !!detail?.platforms?.length && !detail.platforms.includes(platform);
             return (
-              <Card key={item.id}>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-sm font-semibold text-text-primary">
-                    {item.title || item.name}
-                    <Badge tone="neutral">v{item.version}</Badge>
-                    {item.author === 'Crane Official' ? (
-                      <Badge tone="info">{intl.formatMessage(i18n.official)}</Badge>
-                    ) : null}
-                    {installed ? (
-                      <Badge tone="success">{intl.formatMessage(i18n.alreadyInstalled)}</Badge>
-                    ) : null}
+              <Card key={item.id} className="h-full gap-3">
+                <CardHeader className="px-4">
+                  <CardTitle className="flex min-w-0 flex-col gap-1.5 text-sm font-semibold text-text-primary">
+                    <span className="line-clamp-2 leading-snug" title={item.title || item.name}>
+                      {item.title || item.name}
+                    </span>
+                    <span className="flex flex-wrap items-center gap-1.5">
+                      <Badge tone="neutral">v{item.version}</Badge>
+                      {item.author === 'Crane Official' ? (
+                        <Badge tone="info">{intl.formatMessage(i18n.official)}</Badge>
+                      ) : null}
+                      {installed ? (
+                        <Badge tone="success">{intl.formatMessage(i18n.alreadyInstalled)}</Badge>
+                      ) : null}
+                    </span>
                   </CardTitle>
-                  <CardDescription className="leading-6">{item.description}</CardDescription>
+                  <CardDescription className="line-clamp-3 leading-6">
+                    {item.description}
+                  </CardDescription>
                   <CardAction>
                     <Button
                       variant="default"
+                      className="whitespace-nowrap"
                       disabled={installed || unsupported || !detail}
                       onClick={() => detail && openInstall(detail)}
                     >
@@ -278,30 +285,34 @@ export default function MarketplaceView() {
                     </Button>
                   </CardAction>
                 </CardHeader>
-                <CardContent className="flex flex-wrap items-center gap-2">
-                  {(item.tags ?? []).map((tag) => (
-                    <Badge key={tag}>{tag}</Badge>
-                  ))}
-                  {detail?.readme ? (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => window.open(detail.readme, '_blank')}
-                    >
-                      <ExternalLink className="size-3.5" />
-                      {intl.formatMessage(i18n.openReadme)}
-                    </Button>
-                  ) : null}
-                  {detail?.repository ? (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => window.open(detail.repository, '_blank')}
-                    >
-                      <ExternalLink className="size-3.5" />
-                      {intl.formatMessage(i18n.openRepository)}
-                    </Button>
-                  ) : null}
+                <CardContent className="mt-auto flex flex-col gap-2 px-4">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {(item.tags ?? []).map((tag) => (
+                      <Badge key={tag}>{tag}</Badge>
+                    ))}
+                  </div>
+                  <div className="flex items-center justify-end gap-1 border-t border-border-primary pt-2">
+                    {detail?.readme ? (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => window.open(detail.readme, '_blank')}
+                      >
+                        <ExternalLink className="size-3.5" />
+                        {intl.formatMessage(i18n.openReadme)}
+                      </Button>
+                    ) : null}
+                    {detail?.repository ? (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => window.open(detail.repository, '_blank')}
+                      >
+                        <ExternalLink className="size-3.5" />
+                        {intl.formatMessage(i18n.openRepository)}
+                      </Button>
+                    ) : null}
+                  </div>
                 </CardContent>
               </Card>
             );
@@ -311,9 +322,11 @@ export default function MarketplaceView() {
 
       <BaseModal
         isOpen={!!installTarget}
-        title={intl.formatMessage(i18n.installTitle, {
-          name: installTarget?.title || installTarget?.name || '',
-        })}
+        title={
+          installTarget
+            ? intl.formatMessage(i18n.installTitle, { name: installTarget.name })
+            : undefined
+        }
         actions={
           <div className="flex items-center justify-end gap-2 border-t border-border-secondary px-8 py-4">
             <Button variant="outline" onClick={closeInstall} disabled={installing}>
@@ -327,7 +340,16 @@ export default function MarketplaceView() {
           </div>
         }
       >
-        <div className="space-y-4">
+        <div className="max-h-[70vh] space-y-4 overflow-y-auto pr-1">
+          {installTarget ? (
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="min-w-0 truncate text-sm font-medium text-text-primary">
+                {installTarget.title || installTarget.name}
+              </span>
+              <Badge tone="neutral">v{installTarget.version}</Badge>
+            </div>
+          ) : null}
+
           {installTarget?.install.steps?.length ? (
             <div className="space-y-1">
               <p className="text-sm font-medium text-text-primary">
@@ -363,7 +385,7 @@ export default function MarketplaceView() {
             <p className="text-sm font-medium text-text-primary">
               {intl.formatMessage(i18n.commandPreview)}
             </p>
-            <pre className="overflow-x-auto rounded-md bg-background-tertiary px-3 py-2 font-mono text-xs leading-5 text-text-primary">
+            <pre className="whitespace-pre-wrap break-all rounded-md bg-background-tertiary px-3 py-2 font-mono text-xs leading-5 text-text-primary">
               {installTarget?.install.cmd ?? 'node'} {resolvedArgs.join(' ')}
             </pre>
           </div>
