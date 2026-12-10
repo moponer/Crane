@@ -138,6 +138,7 @@ describe('MarketplaceView', () => {
     render(<MarketplaceView />, { wrapper: IntlTestWrapper });
 
     const modalActions = await openInstallModal(user);
+    expect(screen.getByText(/\$\{EXTENSION_DIR\}\\src\\server\.mjs/)).toBeInTheDocument();
     expect(within(modalActions).getByRole('button', { name: 'Install' })).toBeDisabled();
 
     await user.type(screen.getByLabelText('Extension directory'), 'C:\\ext');

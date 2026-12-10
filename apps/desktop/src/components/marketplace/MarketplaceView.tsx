@@ -155,8 +155,10 @@ export default function MarketplaceView() {
 
   const resolvedArgs = useMemo(() => {
     if (!installTarget) return [];
+    const dir = extensionDir.trim();
+    // 目录还没填时保留占位符，命令预览才不会变成 `node \src\server.mjs`
     return (installTarget.install.args_template ?? []).map((arg) =>
-      replaceAll(arg, EXTENSION_DIR_PLACEHOLDER, extensionDir.trim())
+      dir ? replaceAll(arg, EXTENSION_DIR_PLACEHOLDER, dir) : arg
     );
   }, [installTarget, extensionDir]);
 
