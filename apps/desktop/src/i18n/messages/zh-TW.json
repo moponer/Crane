@@ -367,6 +367,15 @@
   "chatSettings.responseStylesTitle": {
     "defaultMessage": "回應樣式"
   },
+  "codeBlock.collapse": {
+    "defaultMessage": "收起"
+  },
+  "codeBlock.doubleClickHint": {
+    "defaultMessage": "雙擊展開或收合"
+  },
+  "codeBlock.expandAll": {
+    "defaultMessage": "顯示全部 {lines} 行"
+  },
   "configSettings.configReset": {
     "defaultMessage": "設定已重設"
   },
@@ -2263,6 +2272,84 @@
   "markdownContent.noApplicationFound": {
     "defaultMessage": "找不到可開啟此連結的應用程式。"
   },
+  "markdownContent.openFile": {
+    "defaultMessage": "用預設應用程式開啟"
+  },
+  "markdownContent.openFolder": {
+    "defaultMessage": "開啟所在資料夾"
+  },
+  "marketplaceView.alreadyInstalled": {
+    "defaultMessage": "已安裝"
+  },
+  "marketplaceView.cancel": {
+    "defaultMessage": "取消"
+  },
+  "marketplaceView.commandPreview": {
+    "defaultMessage": "啟動指令"
+  },
+  "marketplaceView.confirmInstall": {
+    "defaultMessage": "安裝"
+  },
+  "marketplaceView.description": {
+    "defaultMessage": "安裝發佈到 Crane 擴充市集的擴充功能。"
+  },
+  "marketplaceView.empty": {
+    "defaultMessage": "尚無已發佈的擴充功能。"
+  },
+  "marketplaceView.extensionDirHint": {
+    "defaultMessage": "下載後的擴充資料夾絕對路徑，用來取代啟動指令中的 EXTENSION_DIR 佔位符。"
+  },
+  "marketplaceView.extensionDirLabel": {
+    "defaultMessage": "擴充目錄"
+  },
+  "marketplaceView.install": {
+    "defaultMessage": "安裝"
+  },
+  "marketplaceView.installFailed": {
+    "defaultMessage": "安裝失敗"
+  },
+  "marketplaceView.installSteps": {
+    "defaultMessage": "安裝前準備"
+  },
+  "marketplaceView.installTitle": {
+    "defaultMessage": "安裝 {name}"
+  },
+  "marketplaceView.installed": {
+    "defaultMessage": "擴充已安裝"
+  },
+  "marketplaceView.installedMsg": {
+    "defaultMessage": "已新增 {name}，開始新的對話即可使用。"
+  },
+  "marketplaceView.installing": {
+    "defaultMessage": "安裝中…"
+  },
+  "marketplaceView.loadFailed": {
+    "defaultMessage": "市集載入失敗"
+  },
+  "marketplaceView.loading": {
+    "defaultMessage": "正在載入市集…"
+  },
+  "marketplaceView.official": {
+    "defaultMessage": "官方"
+  },
+  "marketplaceView.openReadme": {
+    "defaultMessage": "說明"
+  },
+  "marketplaceView.openRepository": {
+    "defaultMessage": "儲存庫"
+  },
+  "marketplaceView.platformUnsupported": {
+    "defaultMessage": "目前平台不支援"
+  },
+  "marketplaceView.refresh": {
+    "defaultMessage": "重新整理"
+  },
+  "marketplaceView.retry": {
+    "defaultMessage": "重試"
+  },
+  "marketplaceView.title": {
+    "defaultMessage": "擴充市集"
+  },
   "mcpAppRenderer.appFallbackTitle": {
     "defaultMessage": "應用程式"
   },
@@ -3007,111 +3094,26 @@
   "modelsSection.switchModel": {
     "defaultMessage": "切換模型"
   },
-  "modulesView.assetPlaceholder": {
-    "defaultMessage": "發佈附件，例如 *windows*.zip"
+  "moreView.description": {
+    "defaultMessage": "技能、應用程式、擴充功能與歷史會話。技能是提示詞文件；擴充功能提供 MCP 工具。"
   },
-  "modulesView.bridgeMissing": {
-    "defaultMessage": "模組橋缺失。請執行 `pnpm --dir apps/desktop run modules:build` 後重新啟動 Crane。預期路徑：{path}"
+  "moreView.tabApps": {
+    "defaultMessage": "應用程式"
   },
-  "modulesView.cliMissing": {
-    "defaultMessage": "模組 CLI 缺失，安裝與啟停會失敗。請執行 `pnpm --dir apps/desktop run modules:build` 後重新啟動 Crane。預期路徑：{path}"
+  "moreView.tabExtensions": {
+    "defaultMessage": "擴充功能"
   },
-  "modulesView.crashedAutoDisabled": {
-    "id": "modulesView.crashedAutoDisabled",
-    "defaultMessage": "异常 · 已自动停用"
+  "moreView.tabMarketplace": {
+    "defaultMessage": "擴充市集"
   },
-  "modulesView.description": {
-    "defaultMessage": "啟用模組後，它的工具會出現在對話裡。可以從 GitHub 發布資源、URL 或本機 zip 安裝新模組。"
+  "moreView.tabSessions": {
+    "defaultMessage": "會話歷史"
   },
-  "modulesView.disabled": {
-    "id": "modulesView.disabled",
-    "defaultMessage": "已停用"
+  "moreView.tabSkills": {
+    "defaultMessage": "技能"
   },
-  "modulesView.empty": {
-    "id": "modulesView.empty",
-    "defaultMessage": "未安装任何模組"
-  },
-  "modulesView.emptyDescription": {
-    "id": "modulesView.emptyDescription",
-    "defaultMessage": "安裝模組即可為 木鳶 添加工具。來源：GitHub Release 資產、URL 或本地 zip/目錄。"
-  },
-  "modulesView.githubPlaceholder": {
-    "defaultMessage": "owner/repo"
-  },
-  "modulesView.install": {
-    "id": "modulesView.install",
-    "defaultMessage": "安装"
-  },
-  "modulesView.installFailed": {
-    "id": "modulesView.installFailed",
-    "defaultMessage": "安装失败"
-  },
-  "modulesView.installing": {
-    "id": "modulesView.installing",
-    "defaultMessage": "安装中…"
-  },
-  "modulesView.loadFailed": {
-    "id": "modulesView.loadFailed",
-    "defaultMessage": "模組加载失败"
-  },
-  "modulesView.localPlaceholder": {
-    "defaultMessage": "C:\\path\\to\\module"
-  },
-  "modulesView.openFolder": {
-    "defaultMessage": "開啟資料夾"
-  },
-  "modulesView.refresh": {
-    "id": "modulesView.refresh",
-    "defaultMessage": "刷新"
-  },
-  "modulesView.running": {
-    "id": "modulesView.running",
-    "defaultMessage": "執行中"
-  },
-  "modulesView.sourceGithub": {
-    "id": "modulesView.sourceGithub",
-    "defaultMessage": "GitHub（仓库资产）"
-  },
-  "modulesView.sourceLocal": {
-    "id": "modulesView.sourceLocal",
-    "defaultMessage": "本地目录"
-  },
-  "modulesView.sourceUrl": {
-    "id": "modulesView.sourceUrl",
-    "defaultMessage": "URL"
-  },
-  "modulesView.sourceZip": {
-    "id": "modulesView.sourceZip",
-    "defaultMessage": "本地 zip"
-  },
-  "modulesView.title": {
-    "id": "modulesView.title",
-    "defaultMessage": "模組"
-  },
-  "modulesView.toggleFailed": {
-    "id": "modulesView.toggleFailed",
-    "defaultMessage": "修改模組状态失败"
-  },
-  "modulesView.toolsCount": {
-    "id": "modulesView.toolsCount",
-    "defaultMessage": "{count, plural, =0 {无工具} other {# 个工具}}"
-  },
-  "modulesView.tryAgain": {
-    "defaultMessage": "重試"
-  },
-  "modulesView.uninstall": {
-    "id": "modulesView.uninstall",
-    "defaultMessage": "卸载"
-  },
-  "modulesView.uninstallConfirm": {
-    "id": "modulesView.uninstallConfirm",
-    "defaultMessage": "卸載模組 {id}？"
-  },
-  "modulesView.urlPlaceholder": {
-    "defaultMessage": "https://…/module.zip"
-  },
-  "modulesView.zipPlaceholder": {
-    "defaultMessage": "C:\\path\\to\\module.zip"
+  "moreView.title": {
+    "defaultMessage": "更多"
   },
   "navigation.itemApps": {
     "defaultMessage": "應用程式"
@@ -3122,9 +3124,8 @@
   "navigation.itemHome": {
     "defaultMessage": "新交談"
   },
-  "navigation.itemModules": {
-    "id": "navigation.itemModules",
-    "defaultMessage": "模組"
+  "navigation.itemMore": {
+    "defaultMessage": "更多"
   },
   "navigation.itemRecipes": {
     "defaultMessage": "工作流"
@@ -3138,14 +3139,23 @@
   "navigation.itemSkills": {
     "defaultMessage": "技能"
   },
+  "navigation.itemWorkflow": {
+    "defaultMessage": "工作流程"
+  },
   "navigationPanel.chats": {
     "defaultMessage": "交談"
   },
   "navigationPanel.collapseSidebar": {
     "defaultMessage": "收合側欄"
   },
+  "navigationPanel.copyProjectPath": {
+    "defaultMessage": "複製路徑"
+  },
   "navigationPanel.expandSidebar": {
     "defaultMessage": "展開側欄"
+  },
+  "navigationPanel.loadMore": {
+    "defaultMessage": "加载更多"
   },
   "navigationPanel.loadingChats": {
     "defaultMessage": "正在載入聊天…"
@@ -3165,8 +3175,26 @@
   "navigationPanel.metaUpdated": {
     "defaultMessage": "更新時間"
   },
+  "navigationPanel.moreActions": {
+    "defaultMessage": "更多操作"
+  },
+  "navigationPanel.newChat": {
+    "defaultMessage": "新增聊天"
+  },
   "navigationPanel.noChats": {
     "defaultMessage": "沒有最近的交談"
+  },
+  "navigationPanel.openProjectFolder": {
+    "defaultMessage": "在檔案管理員中開啟"
+  },
+  "navigationPanel.pathCopied": {
+    "defaultMessage": "路徑已複製到剪貼簿"
+  },
+  "navigationPanel.pinSession": {
+    "defaultMessage": "置顶"
+  },
+  "navigationPanel.projectActions": {
+    "defaultMessage": "專案操作"
   },
   "navigationPanel.statusError": {
     "defaultMessage": "錯誤"
@@ -3179,6 +3207,9 @@
   },
   "navigationPanel.statusUnread": {
     "defaultMessage": "未讀活動"
+  },
+  "navigationPanel.unpinSession": {
+    "defaultMessage": "取消置顶"
   },
   "navigationPanel.untitledSession": {
     "defaultMessage": "未命名工作階段"
@@ -3375,11 +3406,17 @@
   "permissionSetting.permissionRulesDescription": {
     "defaultMessage": "將傳遞給提供者的隱藏指示，用於引導並為您的回應補充背景資訊。"
   },
+  "previewPanel.binaryUnavailable": {
+    "defaultMessage": "此格式無法內嵌預覽，請用系統預設應用程式開啟。"
+  },
   "previewPanel.closePreview": {
     "defaultMessage": "關閉預覽"
   },
   "previewPanel.collapse": {
     "defaultMessage": "收合預覽"
+  },
+  "previewPanel.documentError": {
+    "defaultMessage": "無法渲染此文件。"
   },
   "previewPanel.empty": {
     "defaultMessage": "從對話中開啟檔案後，會在這裡預覽。"
@@ -3390,6 +3427,9 @@
   "previewPanel.loading": {
     "defaultMessage": "載入中…"
   },
+  "previewPanel.openFolder": {
+    "defaultMessage": "開啟所在資料夾"
+  },
   "previewPanel.openInSystem": {
     "defaultMessage": "在系統中開啟"
   },
@@ -3398,6 +3438,9 @@
   },
   "previewPanel.refresh": {
     "defaultMessage": "重新整理"
+  },
+  "previewPanel.spreadsheetError": {
+    "defaultMessage": "無法讀取此表格。"
   },
   "previewPanel.unsupported": {
     "defaultMessage": "此檔案暫不支援預覽，可用上方按鈕在系統中開啟。"
@@ -4221,6 +4264,9 @@
   "remoteHost.apiUnavailable": {
     "defaultMessage": "遠端主機橋接未載入。請完全結束並重新啟動 Crane（不是只重新整理視窗）。"
   },
+  "remoteHost.balance": {
+    "defaultMessage": "余额"
+  },
   "remoteHost.baseUrl": {
     "defaultMessage": "服務位址"
   },
@@ -4241,6 +4287,24 @@
   },
   "remoteHost.loginFailed": {
     "defaultMessage": "登入失敗"
+  },
+  "remoteHost.modelDefault": {
+    "defaultMessage": "預設"
+  },
+  "remoteHost.modelEmpty": {
+    "defaultMessage": "尚無可用模型"
+  },
+  "remoteHost.modelFree": {
+    "defaultMessage": "免費"
+  },
+  "remoteHost.modelPrice": {
+    "defaultMessage": "¥{input} / 百萬輸入 · ¥{output} / 百萬輸出"
+  },
+  "remoteHost.modelUnavailable": {
+    "defaultMessage": "餘額不足"
+  },
+  "remoteHost.modelsTitle": {
+    "defaultMessage": "帳號可用模型"
   },
   "remoteHost.noWorkspaces": {
     "defaultMessage": "預設使用最近開啟的專案資料夾。"
@@ -5897,6 +5961,9 @@
   "todoPanel.done": {
     "defaultMessage": "已完成"
   },
+  "todoPanel.failed": {
+    "defaultMessage": "失敗"
+  },
   "todoPanel.pending": {
     "defaultMessage": "待處理"
   },
@@ -6101,82 +6168,16 @@
   "userMessage.removeImageFromEdit": {
     "defaultMessage": "從訊息中移除圖片"
   },
-  "remoteHost.balance": {
-    "defaultMessage": "余额"
+  "workflowsView.description": {
+    "defaultMessage": "工作流程是可重複使用的任務範本；定時任務為工作流程指定執行時間。在這裡編寫工作流程，並管理它們的執行計畫。"
   },
-  "remoteHost.modelsTitle": {
-    "defaultMessage": "帳號可用模型"
+  "workflowsView.tabSchedules": {
+    "defaultMessage": "定時任務"
   },
-  "remoteHost.modelFree": {
-    "defaultMessage": "免費"
+  "workflowsView.tabWorkflows": {
+    "defaultMessage": "工作流程"
   },
-  "remoteHost.modelDefault": {
-    "defaultMessage": "預設"
-  },
-  "remoteHost.modelUnavailable": {
-    "defaultMessage": "餘額不足"
-  },
-  "remoteHost.modelPrice": {
-    "defaultMessage": "¥{input} / 百萬輸入 · ¥{output} / 百萬輸出"
-  },
-  "remoteHost.modelEmpty": {
-    "defaultMessage": "尚無可用模型"
-  },
-  "todoPanel.failed": {
-    "defaultMessage": "失敗"
-  },
-  "markdownContent.openFolder": {
-    "defaultMessage": "開啟所在資料夾"
-  },
-  "markdownContent.openFile": {
-    "defaultMessage": "用預設應用程式開啟"
-  },
-  "previewPanel.openFolder": {
-    "defaultMessage": "開啟所在資料夾"
-  },
-  "previewPanel.binaryUnavailable": {
-    "defaultMessage": "此格式無法內嵌預覽，請用系統預設應用程式開啟。"
-  },
-  "previewPanel.spreadsheetError": {
-    "defaultMessage": "無法讀取此表格。"
-  },
-  "previewPanel.documentError": {
-    "defaultMessage": "無法渲染此文件。"
-  },
-  "navigationPanel.newChat": {
-    "defaultMessage": "新增聊天"
-  },
-  "navigationPanel.moreActions": {
-    "defaultMessage": "更多操作"
-  },
-  "navigationPanel.pinSession": {
-    "defaultMessage": "置顶"
-  },
-  "navigationPanel.unpinSession": {
-    "defaultMessage": "取消置顶"
-  },
-  "navigationPanel.loadMore": {
-    "defaultMessage": "加载更多"
-  },
-  "navigationPanel.projectActions": {
-    "defaultMessage": "專案操作"
-  },
-  "navigationPanel.openProjectFolder": {
-    "defaultMessage": "在檔案管理員中開啟"
-  },
-  "navigationPanel.copyProjectPath": {
-    "defaultMessage": "複製路徑"
-  },
-  "navigationPanel.pathCopied": {
-    "defaultMessage": "路徑已複製到剪貼簿"
-  },
-  "codeBlock.expandAll": {
-    "defaultMessage": "顯示全部 {lines} 行"
-  },
-  "codeBlock.collapse": {
-    "defaultMessage": "收起"
-  },
-  "codeBlock.doubleClickHint": {
-    "defaultMessage": "雙擊展開或收合"
+  "workflowsView.title": {
+    "defaultMessage": "工作流程"
   }
 }

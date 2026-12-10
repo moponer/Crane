@@ -365,6 +365,15 @@
   "chatSettings.responseStylesTitle": {
     "defaultMessage": "प्रतिक्रिया शैलियाँ"
   },
+  "codeBlock.collapse": {
+    "defaultMessage": "संक्षिप्त करें"
+  },
+  "codeBlock.doubleClickHint": {
+    "defaultMessage": "विस्तार या संक्षिप्त करने के लिए दो बार क्लिक करें"
+  },
+  "codeBlock.expandAll": {
+    "defaultMessage": "सभी {lines} पंक्तियाँ दिखाएँ"
+  },
   "configSettings.configReset": {
     "defaultMessage": "कॉन्फ़िगरेशन रीसेट"
   },
@@ -2261,6 +2270,84 @@
   "markdownContent.noApplicationFound": {
     "defaultMessage": "इस लिंक को खोलने के लिए कोई एप्लिकेशन नहीं मिला."
   },
+  "markdownContent.openFile": {
+    "defaultMessage": "Open with default app"
+  },
+  "markdownContent.openFolder": {
+    "defaultMessage": "Open containing folder"
+  },
+  "marketplaceView.alreadyInstalled": {
+    "defaultMessage": "इंस्टॉल है"
+  },
+  "marketplaceView.cancel": {
+    "defaultMessage": "रद्द करें"
+  },
+  "marketplaceView.commandPreview": {
+    "defaultMessage": "कमांड"
+  },
+  "marketplaceView.confirmInstall": {
+    "defaultMessage": "इंस्टॉल करें"
+  },
+  "marketplaceView.description": {
+    "defaultMessage": "Crane मार्केटप्लेस में प्रकाशित एक्सटेंशन इंस्टॉल करें।"
+  },
+  "marketplaceView.empty": {
+    "defaultMessage": "अभी कोई एक्सटेंशन प्रकाशित नहीं हुआ।"
+  },
+  "marketplaceView.extensionDirHint": {
+    "defaultMessage": "डाउनलोड किए गए एक्सटेंशन फ़ोल्डर का पूरा पथ। यह लॉन्च कमांड में EXTENSION_DIR प्लेसहोल्डर की जगह लेता है।"
+  },
+  "marketplaceView.extensionDirLabel": {
+    "defaultMessage": "एक्सटेंशन फ़ोल्डर"
+  },
+  "marketplaceView.install": {
+    "defaultMessage": "इंस्टॉल करें"
+  },
+  "marketplaceView.installFailed": {
+    "defaultMessage": "इंस्टॉल विफल"
+  },
+  "marketplaceView.installSteps": {
+    "defaultMessage": "इंस्टॉल करने से पहले"
+  },
+  "marketplaceView.installTitle": {
+    "defaultMessage": "{name} इंस्टॉल करें"
+  },
+  "marketplaceView.installed": {
+    "defaultMessage": "एक्सटेंशन इंस्टॉल हो गया"
+  },
+  "marketplaceView.installedMsg": {
+    "defaultMessage": "{name} जोड़ दिया गया है। उपयोग के लिए नई चैट शुरू करें।"
+  },
+  "marketplaceView.installing": {
+    "defaultMessage": "इंस्टॉल हो रहा है…"
+  },
+  "marketplaceView.loadFailed": {
+    "defaultMessage": "मार्केटप्लेस लोड नहीं हो सका"
+  },
+  "marketplaceView.loading": {
+    "defaultMessage": "मार्केटप्लेस लोड हो रहा है…"
+  },
+  "marketplaceView.official": {
+    "defaultMessage": "आधिकारिक"
+  },
+  "marketplaceView.openReadme": {
+    "defaultMessage": "README"
+  },
+  "marketplaceView.openRepository": {
+    "defaultMessage": "रिपॉज़िटरी"
+  },
+  "marketplaceView.platformUnsupported": {
+    "defaultMessage": "इस प्लेटफ़ॉर्म के लिए नहीं"
+  },
+  "marketplaceView.refresh": {
+    "defaultMessage": "रीफ़्रेश करें"
+  },
+  "marketplaceView.retry": {
+    "defaultMessage": "फिर से कोशिश करें"
+  },
+  "marketplaceView.title": {
+    "defaultMessage": "मार्केटप्लेस"
+  },
   "mcpAppRenderer.appFallbackTitle": {
     "defaultMessage": "ऐप"
   },
@@ -3005,92 +3092,26 @@
   "modelsSection.switchModel": {
     "defaultMessage": "Switch model"
   },
-  "modulesView.assetPlaceholder": {
-    "defaultMessage": "रिलीज़ एसेट, जैसे *windows*.zip"
+  "moreView.description": {
+    "defaultMessage": "Skills, apps, extensions and past sessions. Skills are prompt documents; extensions add MCP tools."
   },
-  "modulesView.bridgeMissing": {
-    "defaultMessage": "मॉड्यूल ब्रिज मौजूद नहीं है। `pnpm --dir apps/desktop run modules:build` चलाएँ और Crane को पुनः आरंभ करें। अपेक्षित: {path}"
+  "moreView.tabApps": {
+    "defaultMessage": "Apps"
   },
-  "modulesView.cliMissing": {
-    "defaultMessage": "मॉड्यूल CLI मौजूद नहीं है, इसलिए इंस्टॉल और टॉगल विफल होंगे। `pnpm --dir apps/desktop run modules:build` चलाएँ और Crane को पुनः आरंभ करें। अपेक्षित: {path}"
+  "moreView.tabExtensions": {
+    "defaultMessage": "Extensions"
   },
-  "modulesView.crashedAutoDisabled": {
-    "defaultMessage": "Crashed · auto-disabled"
+  "moreView.tabMarketplace": {
+    "defaultMessage": "मार्केटप्लेस"
   },
-  "modulesView.description": {
-    "defaultMessage": "Enable a module to expose its tools in chats. Install new ones from a GitHub release asset, a URL, or a local zip."
+  "moreView.tabSessions": {
+    "defaultMessage": "Session History"
   },
-  "modulesView.disabled": {
-    "defaultMessage": "Disabled"
+  "moreView.tabSkills": {
+    "defaultMessage": "Skills"
   },
-  "modulesView.empty": {
-    "defaultMessage": "No modules installed"
-  },
-  "modulesView.emptyDescription": {
-    "defaultMessage": "Install a module to add tools. Install sources: a GitHub release asset, a URL, or a local zip/directory."
-  },
-  "modulesView.githubPlaceholder": {
-    "defaultMessage": "owner/repo"
-  },
-  "modulesView.install": {
-    "defaultMessage": "Install"
-  },
-  "modulesView.installFailed": {
-    "defaultMessage": "Install failed"
-  },
-  "modulesView.installing": {
-    "defaultMessage": "Installing…"
-  },
-  "modulesView.loadFailed": {
-    "defaultMessage": "Failed to load modules"
-  },
-  "modulesView.localPlaceholder": {
-    "defaultMessage": "C:\\path\\to\\module"
-  },
-  "modulesView.openFolder": {
-    "defaultMessage": "फ़ोल्डर खोलें"
-  },
-  "modulesView.refresh": {
-    "defaultMessage": "Refresh"
-  },
-  "modulesView.running": {
-    "defaultMessage": "Running"
-  },
-  "modulesView.sourceGithub": {
-    "defaultMessage": "GitHub (repo asset)"
-  },
-  "modulesView.sourceLocal": {
-    "defaultMessage": "Local directory"
-  },
-  "modulesView.sourceUrl": {
-    "defaultMessage": "URL"
-  },
-  "modulesView.sourceZip": {
-    "defaultMessage": "Local zip"
-  },
-  "modulesView.title": {
-    "defaultMessage": "Modules"
-  },
-  "modulesView.toggleFailed": {
-    "defaultMessage": "Failed to change module state"
-  },
-  "modulesView.toolsCount": {
-    "defaultMessage": "{count,plural,other{# tools} =0{no tools}}"
-  },
-  "modulesView.tryAgain": {
-    "defaultMessage": "Try again"
-  },
-  "modulesView.uninstall": {
-    "defaultMessage": "Uninstall"
-  },
-  "modulesView.uninstallConfirm": {
-    "defaultMessage": "Uninstall module {id}?"
-  },
-  "modulesView.urlPlaceholder": {
-    "defaultMessage": "https://…/module.zip"
-  },
-  "modulesView.zipPlaceholder": {
-    "defaultMessage": "C:\\path\\to\\module.zip"
+  "moreView.title": {
+    "defaultMessage": "More"
   },
   "navigation.itemApps": {
     "defaultMessage": "ऐप्स"
@@ -3101,8 +3122,8 @@
   "navigation.itemHome": {
     "defaultMessage": "नई चैट"
   },
-  "navigation.itemModules": {
-    "defaultMessage": "Modules"
+  "navigation.itemMore": {
+    "defaultMessage": "More"
   },
   "navigation.itemRecipes": {
     "defaultMessage": "व्यंजन विधि"
@@ -3116,14 +3137,23 @@
   "navigation.itemSkills": {
     "defaultMessage": "कौशल"
   },
+  "navigation.itemWorkflow": {
+    "defaultMessage": "Workflow"
+  },
   "navigationPanel.chats": {
     "defaultMessage": "चैट"
   },
   "navigationPanel.collapseSidebar": {
     "defaultMessage": "Collapse sidebar"
   },
+  "navigationPanel.copyProjectPath": {
+    "defaultMessage": "पथ कॉपी करें"
+  },
   "navigationPanel.expandSidebar": {
     "defaultMessage": "Expand sidebar"
+  },
+  "navigationPanel.loadMore": {
+    "defaultMessage": "Load more"
   },
   "navigationPanel.loadingChats": {
     "defaultMessage": "चैट लोड हो रही हैं…"
@@ -3143,8 +3173,26 @@
   "navigationPanel.metaUpdated": {
     "defaultMessage": "अपडेट किया गया"
   },
+  "navigationPanel.moreActions": {
+    "defaultMessage": "More actions"
+  },
+  "navigationPanel.newChat": {
+    "defaultMessage": "New chat"
+  },
   "navigationPanel.noChats": {
     "defaultMessage": "कोई हालिया चैट नहीं"
+  },
+  "navigationPanel.openProjectFolder": {
+    "defaultMessage": "फ़ाइल मैनेजर में खोलें"
+  },
+  "navigationPanel.pathCopied": {
+    "defaultMessage": "पथ क्लिपबोर्ड पर कॉपी किया गया"
+  },
+  "navigationPanel.pinSession": {
+    "defaultMessage": "Pin"
+  },
+  "navigationPanel.projectActions": {
+    "defaultMessage": "प्रोजेक्ट क्रियाएँ"
   },
   "navigationPanel.statusError": {
     "defaultMessage": "त्रुटि"
@@ -3157,6 +3205,9 @@
   },
   "navigationPanel.statusUnread": {
     "defaultMessage": "अपठित गतिविधि"
+  },
+  "navigationPanel.unpinSession": {
+    "defaultMessage": "Unpin"
   },
   "navigationPanel.untitledSession": {
     "defaultMessage": "शीर्षकहीन सत्र"
@@ -3353,11 +3404,17 @@
   "permissionSetting.permissionRulesDescription": {
     "defaultMessage": "छिपे हुए निर्देश जो आपकी प्रतिक्रियाओं को निर्देशित करने और संदर्भ जोड़ने में सहायता के लिए प्रदाता को भेजे जाएंगे।"
   },
+  "previewPanel.binaryUnavailable": {
+    "defaultMessage": "This file format cannot be previewed inline."
+  },
   "previewPanel.closePreview": {
     "defaultMessage": "पूर्वावलोकन बंद करें"
   },
   "previewPanel.collapse": {
     "defaultMessage": "Collapse preview"
+  },
+  "previewPanel.documentError": {
+    "defaultMessage": "Unable to render this document."
   },
   "previewPanel.empty": {
     "defaultMessage": "Open a file from chat to preview it here."
@@ -3368,6 +3425,9 @@
   "previewPanel.loading": {
     "defaultMessage": "लोड हो रहा है…"
   },
+  "previewPanel.openFolder": {
+    "defaultMessage": "Open containing folder"
+  },
   "previewPanel.openInSystem": {
     "defaultMessage": "सिस्टम में खोलें"
   },
@@ -3376,6 +3436,9 @@
   },
   "previewPanel.refresh": {
     "defaultMessage": "Refresh"
+  },
+  "previewPanel.spreadsheetError": {
+    "defaultMessage": "Unable to read this spreadsheet."
   },
   "previewPanel.unsupported": {
     "defaultMessage": "इस फ़ाइल का यहाँ पूर्वावलोकन नहीं किया जा सकता। इसे सिस्टम में खोलने के लिए ऊपर दिया गया बटन उपयोग करें।"
@@ -4199,6 +4262,9 @@
   "remoteHost.apiUnavailable": {
     "defaultMessage": "The Remote Host bridge is not loaded. Fully restart Crane (not just reload the window)."
   },
+  "remoteHost.balance": {
+    "defaultMessage": "Balance"
+  },
   "remoteHost.baseUrl": {
     "defaultMessage": "Remote service URL"
   },
@@ -4219,6 +4285,24 @@
   },
   "remoteHost.loginFailed": {
     "defaultMessage": "Sign-in failed"
+  },
+  "remoteHost.modelDefault": {
+    "defaultMessage": "Default"
+  },
+  "remoteHost.modelEmpty": {
+    "defaultMessage": "No models available."
+  },
+  "remoteHost.modelFree": {
+    "defaultMessage": "Free"
+  },
+  "remoteHost.modelPrice": {
+    "defaultMessage": "¥{input} / M input · ¥{output} / M output"
+  },
+  "remoteHost.modelUnavailable": {
+    "defaultMessage": "Insufficient balance"
+  },
+  "remoteHost.modelsTitle": {
+    "defaultMessage": "Models from your account"
   },
   "remoteHost.noWorkspaces": {
     "defaultMessage": "Defaults to the most recent project folder."
@@ -5861,6 +5945,9 @@
   "todoPanel.done": {
     "defaultMessage": "पूर्ण"
   },
+  "todoPanel.failed": {
+    "defaultMessage": "failed"
+  },
   "todoPanel.pending": {
     "defaultMessage": "लंबित"
   },
@@ -6065,82 +6152,16 @@
   "userMessage.removeImageFromEdit": {
     "defaultMessage": "संदेश से छवि हटाएँ"
   },
-  "remoteHost.balance": {
-    "defaultMessage": "Balance"
+  "workflowsView.description": {
+    "defaultMessage": "Workflows are reusable task templates; a schedule gives a workflow a run time. Author workflows here and manage when they run."
   },
-  "remoteHost.modelsTitle": {
-    "defaultMessage": "Models from your account"
+  "workflowsView.tabSchedules": {
+    "defaultMessage": "Schedules"
   },
-  "remoteHost.modelFree": {
-    "defaultMessage": "Free"
+  "workflowsView.tabWorkflows": {
+    "defaultMessage": "Workflows"
   },
-  "remoteHost.modelDefault": {
-    "defaultMessage": "Default"
-  },
-  "remoteHost.modelUnavailable": {
-    "defaultMessage": "Insufficient balance"
-  },
-  "remoteHost.modelPrice": {
-    "defaultMessage": "¥{input} / M input · ¥{output} / M output"
-  },
-  "remoteHost.modelEmpty": {
-    "defaultMessage": "No models available."
-  },
-  "todoPanel.failed": {
-    "defaultMessage": "failed"
-  },
-  "markdownContent.openFolder": {
-    "defaultMessage": "Open containing folder"
-  },
-  "markdownContent.openFile": {
-    "defaultMessage": "Open with default app"
-  },
-  "previewPanel.openFolder": {
-    "defaultMessage": "Open containing folder"
-  },
-  "previewPanel.binaryUnavailable": {
-    "defaultMessage": "This file format cannot be previewed inline."
-  },
-  "previewPanel.spreadsheetError": {
-    "defaultMessage": "Unable to read this spreadsheet."
-  },
-  "previewPanel.documentError": {
-    "defaultMessage": "Unable to render this document."
-  },
-  "navigationPanel.newChat": {
-    "defaultMessage": "New chat"
-  },
-  "navigationPanel.moreActions": {
-    "defaultMessage": "More actions"
-  },
-  "navigationPanel.pinSession": {
-    "defaultMessage": "Pin"
-  },
-  "navigationPanel.unpinSession": {
-    "defaultMessage": "Unpin"
-  },
-  "navigationPanel.loadMore": {
-    "defaultMessage": "Load more"
-  },
-  "navigationPanel.projectActions": {
-    "defaultMessage": "प्रोजेक्ट क्रियाएँ"
-  },
-  "navigationPanel.openProjectFolder": {
-    "defaultMessage": "फ़ाइल मैनेजर में खोलें"
-  },
-  "navigationPanel.copyProjectPath": {
-    "defaultMessage": "पथ कॉपी करें"
-  },
-  "navigationPanel.pathCopied": {
-    "defaultMessage": "पथ क्लिपबोर्ड पर कॉपी किया गया"
-  },
-  "codeBlock.expandAll": {
-    "defaultMessage": "सभी {lines} पंक्तियाँ दिखाएँ"
-  },
-  "codeBlock.collapse": {
-    "defaultMessage": "संक्षिप्त करें"
-  },
-  "codeBlock.doubleClickHint": {
-    "defaultMessage": "विस्तार या संक्षिप्त करने के लिए दो बार क्लिक करें"
+  "workflowsView.title": {
+    "defaultMessage": "Workflow"
   }
 }

@@ -365,6 +365,15 @@
   "chatSettings.responseStylesTitle": {
     "defaultMessage": "Стили ответов"
   },
+  "codeBlock.collapse": {
+    "defaultMessage": "Свернуть"
+  },
+  "codeBlock.doubleClickHint": {
+    "defaultMessage": "Двойной щелчок для развертывания или сворачивания"
+  },
+  "codeBlock.expandAll": {
+    "defaultMessage": "Показать все строки ({lines})"
+  },
   "configSettings.configReset": {
     "defaultMessage": "Конфигурация сброшена"
   },
@@ -2261,6 +2270,84 @@
   "markdownContent.noApplicationFound": {
     "defaultMessage": "Не найдено приложение для открытия этой ссылки."
   },
+  "markdownContent.openFile": {
+    "defaultMessage": "Open with default app"
+  },
+  "markdownContent.openFolder": {
+    "defaultMessage": "Open containing folder"
+  },
+  "marketplaceView.alreadyInstalled": {
+    "defaultMessage": "Установлено"
+  },
+  "marketplaceView.cancel": {
+    "defaultMessage": "Отмена"
+  },
+  "marketplaceView.commandPreview": {
+    "defaultMessage": "Команда"
+  },
+  "marketplaceView.confirmInstall": {
+    "defaultMessage": "Установить"
+  },
+  "marketplaceView.description": {
+    "defaultMessage": "Устанавливайте расширения, опубликованные в маркетплейсе Crane."
+  },
+  "marketplaceView.empty": {
+    "defaultMessage": "Пока нет опубликованных расширений."
+  },
+  "marketplaceView.extensionDirHint": {
+    "defaultMessage": "Абсолютный путь к скачанной папке расширения. Он заменяет заполнитель EXTENSION_DIR в команде запуска."
+  },
+  "marketplaceView.extensionDirLabel": {
+    "defaultMessage": "Папка расширения"
+  },
+  "marketplaceView.install": {
+    "defaultMessage": "Установить"
+  },
+  "marketplaceView.installFailed": {
+    "defaultMessage": "Не удалось установить"
+  },
+  "marketplaceView.installSteps": {
+    "defaultMessage": "Перед установкой"
+  },
+  "marketplaceView.installTitle": {
+    "defaultMessage": "Установить {name}"
+  },
+  "marketplaceView.installed": {
+    "defaultMessage": "Расширение установлено"
+  },
+  "marketplaceView.installedMsg": {
+    "defaultMessage": "{name} добавлено. Начните новый чат, чтобы использовать его."
+  },
+  "marketplaceView.installing": {
+    "defaultMessage": "Установка…"
+  },
+  "marketplaceView.loadFailed": {
+    "defaultMessage": "Не удалось загрузить маркетплейс"
+  },
+  "marketplaceView.loading": {
+    "defaultMessage": "Загрузка маркетплейса…"
+  },
+  "marketplaceView.official": {
+    "defaultMessage": "Официальное"
+  },
+  "marketplaceView.openReadme": {
+    "defaultMessage": "README"
+  },
+  "marketplaceView.openRepository": {
+    "defaultMessage": "Репозиторий"
+  },
+  "marketplaceView.platformUnsupported": {
+    "defaultMessage": "Недоступно для этой платформы"
+  },
+  "marketplaceView.refresh": {
+    "defaultMessage": "Обновить"
+  },
+  "marketplaceView.retry": {
+    "defaultMessage": "Повторить"
+  },
+  "marketplaceView.title": {
+    "defaultMessage": "Маркетплейс"
+  },
   "mcpAppRenderer.appFallbackTitle": {
     "defaultMessage": "Приложение"
   },
@@ -3005,92 +3092,26 @@
   "modelsSection.switchModel": {
     "defaultMessage": "Switch model"
   },
-  "modulesView.assetPlaceholder": {
-    "defaultMessage": "Ассет релиза, например *windows*.zip"
+  "moreView.description": {
+    "defaultMessage": "Skills, apps, extensions and past sessions. Skills are prompt documents; extensions add MCP tools."
   },
-  "modulesView.bridgeMissing": {
-    "defaultMessage": "Мост модулей отсутствует. Запустите `pnpm --dir apps/desktop run modules:build` и перезапустите Crane. Ожидается: {path}"
+  "moreView.tabApps": {
+    "defaultMessage": "Apps"
   },
-  "modulesView.cliMissing": {
-    "defaultMessage": "CLI модулей отсутствует, поэтому установка и переключение не будут работать. Запустите `pnpm --dir apps/desktop run modules:build` и перезапустите Crane. Ожидается: {path}"
+  "moreView.tabExtensions": {
+    "defaultMessage": "Extensions"
   },
-  "modulesView.crashedAutoDisabled": {
-    "defaultMessage": "Crashed · auto-disabled"
+  "moreView.tabMarketplace": {
+    "defaultMessage": "Маркетплейс"
   },
-  "modulesView.description": {
-    "defaultMessage": "Enable a module to expose its tools in chats. Install new ones from a GitHub release asset, a URL, or a local zip."
+  "moreView.tabSessions": {
+    "defaultMessage": "Session History"
   },
-  "modulesView.disabled": {
-    "defaultMessage": "Disabled"
+  "moreView.tabSkills": {
+    "defaultMessage": "Skills"
   },
-  "modulesView.empty": {
-    "defaultMessage": "No modules installed"
-  },
-  "modulesView.emptyDescription": {
-    "defaultMessage": "Install a module to add tools. Install sources: a GitHub release asset, a URL, or a local zip/directory."
-  },
-  "modulesView.githubPlaceholder": {
-    "defaultMessage": "owner/repo"
-  },
-  "modulesView.install": {
-    "defaultMessage": "Install"
-  },
-  "modulesView.installFailed": {
-    "defaultMessage": "Install failed"
-  },
-  "modulesView.installing": {
-    "defaultMessage": "Installing…"
-  },
-  "modulesView.loadFailed": {
-    "defaultMessage": "Failed to load modules"
-  },
-  "modulesView.localPlaceholder": {
-    "defaultMessage": "C:\\path\\to\\module"
-  },
-  "modulesView.openFolder": {
-    "defaultMessage": "Открыть папку"
-  },
-  "modulesView.refresh": {
-    "defaultMessage": "Refresh"
-  },
-  "modulesView.running": {
-    "defaultMessage": "Running"
-  },
-  "modulesView.sourceGithub": {
-    "defaultMessage": "GitHub (repo asset)"
-  },
-  "modulesView.sourceLocal": {
-    "defaultMessage": "Local directory"
-  },
-  "modulesView.sourceUrl": {
-    "defaultMessage": "URL"
-  },
-  "modulesView.sourceZip": {
-    "defaultMessage": "Local zip"
-  },
-  "modulesView.title": {
-    "defaultMessage": "Modules"
-  },
-  "modulesView.toggleFailed": {
-    "defaultMessage": "Failed to change module state"
-  },
-  "modulesView.toolsCount": {
-    "defaultMessage": "{count,plural,other{# tools} =0{no tools}}"
-  },
-  "modulesView.tryAgain": {
-    "defaultMessage": "Try again"
-  },
-  "modulesView.uninstall": {
-    "defaultMessage": "Uninstall"
-  },
-  "modulesView.uninstallConfirm": {
-    "defaultMessage": "Uninstall module {id}?"
-  },
-  "modulesView.urlPlaceholder": {
-    "defaultMessage": "https://…/module.zip"
-  },
-  "modulesView.zipPlaceholder": {
-    "defaultMessage": "C:\\path\\to\\module.zip"
+  "moreView.title": {
+    "defaultMessage": "More"
   },
   "navigation.itemApps": {
     "defaultMessage": "Приложения"
@@ -3101,8 +3122,8 @@
   "navigation.itemHome": {
     "defaultMessage": "Новый чат"
   },
-  "navigation.itemModules": {
-    "defaultMessage": "Modules"
+  "navigation.itemMore": {
+    "defaultMessage": "More"
   },
   "navigation.itemRecipes": {
     "defaultMessage": "Рецепты"
@@ -3116,14 +3137,23 @@
   "navigation.itemSkills": {
     "defaultMessage": "Навыки"
   },
+  "navigation.itemWorkflow": {
+    "defaultMessage": "Workflow"
+  },
   "navigationPanel.chats": {
     "defaultMessage": "Чаты"
   },
   "navigationPanel.collapseSidebar": {
     "defaultMessage": "Collapse sidebar"
   },
+  "navigationPanel.copyProjectPath": {
+    "defaultMessage": "Копировать путь"
+  },
   "navigationPanel.expandSidebar": {
     "defaultMessage": "Expand sidebar"
+  },
+  "navigationPanel.loadMore": {
+    "defaultMessage": "Load more"
   },
   "navigationPanel.loadingChats": {
     "defaultMessage": "Загрузка чатов…"
@@ -3143,8 +3173,26 @@
   "navigationPanel.metaUpdated": {
     "defaultMessage": "Обновлено"
   },
+  "navigationPanel.moreActions": {
+    "defaultMessage": "More actions"
+  },
+  "navigationPanel.newChat": {
+    "defaultMessage": "New chat"
+  },
   "navigationPanel.noChats": {
     "defaultMessage": "Нет недавних чатов"
+  },
+  "navigationPanel.openProjectFolder": {
+    "defaultMessage": "Открыть в файловом менеджере"
+  },
+  "navigationPanel.pathCopied": {
+    "defaultMessage": "Путь скопирован в буфер обмена"
+  },
+  "navigationPanel.pinSession": {
+    "defaultMessage": "Pin"
+  },
+  "navigationPanel.projectActions": {
+    "defaultMessage": "Действия проекта"
   },
   "navigationPanel.statusError": {
     "defaultMessage": "Ошибка"
@@ -3157,6 +3205,9 @@
   },
   "navigationPanel.statusUnread": {
     "defaultMessage": "Непрочитанная активность"
+  },
+  "navigationPanel.unpinSession": {
+    "defaultMessage": "Unpin"
   },
   "navigationPanel.untitledSession": {
     "defaultMessage": "Безымянный сеанс"
@@ -3353,11 +3404,17 @@
   "permissionSetting.permissionRulesDescription": {
     "defaultMessage": "Скрытые инструкции, которые будут переданы провайдеру, чтобы направлять ответы и добавлять к ним контекст."
   },
+  "previewPanel.binaryUnavailable": {
+    "defaultMessage": "This file format cannot be previewed inline."
+  },
   "previewPanel.closePreview": {
     "defaultMessage": "Закрыть предпросмотр"
   },
   "previewPanel.collapse": {
     "defaultMessage": "Collapse preview"
+  },
+  "previewPanel.documentError": {
+    "defaultMessage": "Unable to render this document."
   },
   "previewPanel.empty": {
     "defaultMessage": "Open a file from chat to preview it here."
@@ -3368,6 +3425,9 @@
   "previewPanel.loading": {
     "defaultMessage": "Загрузка…"
   },
+  "previewPanel.openFolder": {
+    "defaultMessage": "Open containing folder"
+  },
   "previewPanel.openInSystem": {
     "defaultMessage": "Открыть в системе"
   },
@@ -3376,6 +3436,9 @@
   },
   "previewPanel.refresh": {
     "defaultMessage": "Refresh"
+  },
+  "previewPanel.spreadsheetError": {
+    "defaultMessage": "Unable to read this spreadsheet."
   },
   "previewPanel.unsupported": {
     "defaultMessage": "Этот файл нельзя просмотреть здесь. Используйте кнопку выше, чтобы открыть его в системе."
@@ -4199,6 +4262,9 @@
   "remoteHost.apiUnavailable": {
     "defaultMessage": "The Remote Host bridge is not loaded. Fully restart Crane (not just reload the window)."
   },
+  "remoteHost.balance": {
+    "defaultMessage": "Balance"
+  },
   "remoteHost.baseUrl": {
     "defaultMessage": "Remote service URL"
   },
@@ -4219,6 +4285,24 @@
   },
   "remoteHost.loginFailed": {
     "defaultMessage": "Sign-in failed"
+  },
+  "remoteHost.modelDefault": {
+    "defaultMessage": "Default"
+  },
+  "remoteHost.modelEmpty": {
+    "defaultMessage": "No models available."
+  },
+  "remoteHost.modelFree": {
+    "defaultMessage": "Free"
+  },
+  "remoteHost.modelPrice": {
+    "defaultMessage": "¥{input} / M input · ¥{output} / M output"
+  },
+  "remoteHost.modelUnavailable": {
+    "defaultMessage": "Insufficient balance"
+  },
+  "remoteHost.modelsTitle": {
+    "defaultMessage": "Models from your account"
   },
   "remoteHost.noWorkspaces": {
     "defaultMessage": "Defaults to the most recent project folder."
@@ -5861,6 +5945,9 @@
   "todoPanel.done": {
     "defaultMessage": "готово"
   },
+  "todoPanel.failed": {
+    "defaultMessage": "failed"
+  },
   "todoPanel.pending": {
     "defaultMessage": "ожидает"
   },
@@ -6065,82 +6152,16 @@
   "userMessage.removeImageFromEdit": {
     "defaultMessage": "Удалить изображение из сообщения"
   },
-  "remoteHost.balance": {
-    "defaultMessage": "Balance"
+  "workflowsView.description": {
+    "defaultMessage": "Workflows are reusable task templates; a schedule gives a workflow a run time. Author workflows here and manage when they run."
   },
-  "remoteHost.modelsTitle": {
-    "defaultMessage": "Models from your account"
+  "workflowsView.tabSchedules": {
+    "defaultMessage": "Schedules"
   },
-  "remoteHost.modelFree": {
-    "defaultMessage": "Free"
+  "workflowsView.tabWorkflows": {
+    "defaultMessage": "Workflows"
   },
-  "remoteHost.modelDefault": {
-    "defaultMessage": "Default"
-  },
-  "remoteHost.modelUnavailable": {
-    "defaultMessage": "Insufficient balance"
-  },
-  "remoteHost.modelPrice": {
-    "defaultMessage": "¥{input} / M input · ¥{output} / M output"
-  },
-  "remoteHost.modelEmpty": {
-    "defaultMessage": "No models available."
-  },
-  "todoPanel.failed": {
-    "defaultMessage": "failed"
-  },
-  "markdownContent.openFolder": {
-    "defaultMessage": "Open containing folder"
-  },
-  "markdownContent.openFile": {
-    "defaultMessage": "Open with default app"
-  },
-  "previewPanel.openFolder": {
-    "defaultMessage": "Open containing folder"
-  },
-  "previewPanel.binaryUnavailable": {
-    "defaultMessage": "This file format cannot be previewed inline."
-  },
-  "previewPanel.spreadsheetError": {
-    "defaultMessage": "Unable to read this spreadsheet."
-  },
-  "previewPanel.documentError": {
-    "defaultMessage": "Unable to render this document."
-  },
-  "navigationPanel.newChat": {
-    "defaultMessage": "New chat"
-  },
-  "navigationPanel.moreActions": {
-    "defaultMessage": "More actions"
-  },
-  "navigationPanel.pinSession": {
-    "defaultMessage": "Pin"
-  },
-  "navigationPanel.unpinSession": {
-    "defaultMessage": "Unpin"
-  },
-  "navigationPanel.loadMore": {
-    "defaultMessage": "Load more"
-  },
-  "navigationPanel.projectActions": {
-    "defaultMessage": "Действия проекта"
-  },
-  "navigationPanel.openProjectFolder": {
-    "defaultMessage": "Открыть в файловом менеджере"
-  },
-  "navigationPanel.copyProjectPath": {
-    "defaultMessage": "Копировать путь"
-  },
-  "navigationPanel.pathCopied": {
-    "defaultMessage": "Путь скопирован в буфер обмена"
-  },
-  "codeBlock.expandAll": {
-    "defaultMessage": "Показать все строки ({lines})"
-  },
-  "codeBlock.collapse": {
-    "defaultMessage": "Свернуть"
-  },
-  "codeBlock.doubleClickHint": {
-    "defaultMessage": "Двойной щелчок для развертывания или сворачивания"
+  "workflowsView.title": {
+    "defaultMessage": "Workflow"
   }
 }

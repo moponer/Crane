@@ -367,6 +367,15 @@
   "chatSettings.responseStylesTitle": {
     "defaultMessage": "回复风格"
   },
+  "codeBlock.collapse": {
+    "defaultMessage": "收起"
+  },
+  "codeBlock.doubleClickHint": {
+    "defaultMessage": "双击展开或收起"
+  },
+  "codeBlock.expandAll": {
+    "defaultMessage": "显示全部 {lines} 行"
+  },
   "configSettings.configReset": {
     "defaultMessage": "配置已重置"
   },
@@ -2263,6 +2272,84 @@
   "markdownContent.noApplicationFound": {
     "defaultMessage": "未找到可以打开此链接的应用。"
   },
+  "markdownContent.openFile": {
+    "defaultMessage": "用默认应用打开"
+  },
+  "markdownContent.openFolder": {
+    "defaultMessage": "打开所在文件夹"
+  },
+  "marketplaceView.alreadyInstalled": {
+    "defaultMessage": "已安装"
+  },
+  "marketplaceView.cancel": {
+    "defaultMessage": "取消"
+  },
+  "marketplaceView.commandPreview": {
+    "defaultMessage": "启动命令"
+  },
+  "marketplaceView.confirmInstall": {
+    "defaultMessage": "安装"
+  },
+  "marketplaceView.description": {
+    "defaultMessage": "安装发布到 Crane 扩展市场的扩展。"
+  },
+  "marketplaceView.empty": {
+    "defaultMessage": "还没有已发布的扩展。"
+  },
+  "marketplaceView.extensionDirHint": {
+    "defaultMessage": "下载后的扩展文件夹绝对路径，用于替换启动命令中的 EXTENSION_DIR 占位符。"
+  },
+  "marketplaceView.extensionDirLabel": {
+    "defaultMessage": "扩展目录"
+  },
+  "marketplaceView.install": {
+    "defaultMessage": "安装"
+  },
+  "marketplaceView.installFailed": {
+    "defaultMessage": "安装失败"
+  },
+  "marketplaceView.installSteps": {
+    "defaultMessage": "安装前准备"
+  },
+  "marketplaceView.installTitle": {
+    "defaultMessage": "安装 {name}"
+  },
+  "marketplaceView.installed": {
+    "defaultMessage": "扩展已安装"
+  },
+  "marketplaceView.installedMsg": {
+    "defaultMessage": "已添加 {name}，开始新的对话即可使用。"
+  },
+  "marketplaceView.installing": {
+    "defaultMessage": "安装中…"
+  },
+  "marketplaceView.loadFailed": {
+    "defaultMessage": "市场加载失败"
+  },
+  "marketplaceView.loading": {
+    "defaultMessage": "正在加载市场…"
+  },
+  "marketplaceView.official": {
+    "defaultMessage": "官方"
+  },
+  "marketplaceView.openReadme": {
+    "defaultMessage": "说明"
+  },
+  "marketplaceView.openRepository": {
+    "defaultMessage": "仓库"
+  },
+  "marketplaceView.platformUnsupported": {
+    "defaultMessage": "当前平台不支持"
+  },
+  "marketplaceView.refresh": {
+    "defaultMessage": "刷新"
+  },
+  "marketplaceView.retry": {
+    "defaultMessage": "重试"
+  },
+  "marketplaceView.title": {
+    "defaultMessage": "扩展市场"
+  },
   "mcpAppRenderer.appFallbackTitle": {
     "defaultMessage": "应用"
   },
@@ -3007,111 +3094,26 @@
   "modelsSection.switchModel": {
     "defaultMessage": "切换模型"
   },
-  "modulesView.assetPlaceholder": {
-    "defaultMessage": "发布附件，例如 *windows*.zip"
+  "moreView.description": {
+    "defaultMessage": "技能、应用、扩展与历史会话。技能是提示词文档；扩展提供 MCP 工具。"
   },
-  "modulesView.bridgeMissing": {
-    "defaultMessage": "模块桥缺失。请运行 `pnpm --dir apps/desktop run modules:build` 后重启 Crane。期望路径：{path}"
+  "moreView.tabApps": {
+    "defaultMessage": "应用"
   },
-  "modulesView.cliMissing": {
-    "defaultMessage": "模块 CLI 缺失，安装和启停会失败。请运行 `pnpm --dir apps/desktop run modules:build` 后重启 Crane。期望路径：{path}"
+  "moreView.tabExtensions": {
+    "defaultMessage": "扩展"
   },
-  "modulesView.crashedAutoDisabled": {
-    "id": "modulesView.crashedAutoDisabled",
-    "defaultMessage": "异常 · 已自动停用"
+  "moreView.tabMarketplace": {
+    "defaultMessage": "扩展市场"
   },
-  "modulesView.description": {
-    "defaultMessage": "启用模块后，它的工具会出现在对话里。可以从 GitHub 发布资源、URL 或本地 zip 安装新模块。"
+  "moreView.tabSessions": {
+    "defaultMessage": "会话历史"
   },
-  "modulesView.disabled": {
-    "id": "modulesView.disabled",
-    "defaultMessage": "已停用"
+  "moreView.tabSkills": {
+    "defaultMessage": "技能"
   },
-  "modulesView.empty": {
-    "id": "modulesView.empty",
-    "defaultMessage": "未安装任何模块"
-  },
-  "modulesView.emptyDescription": {
-    "id": "modulesView.emptyDescription",
-    "defaultMessage": "安装模块即可为 Crane 添加工具。来源：GitHub Release 资产、URL 或本地 zip/目录。"
-  },
-  "modulesView.githubPlaceholder": {
-    "defaultMessage": "owner/repo"
-  },
-  "modulesView.install": {
-    "id": "modulesView.install",
-    "defaultMessage": "安装"
-  },
-  "modulesView.installFailed": {
-    "id": "modulesView.installFailed",
-    "defaultMessage": "安装失败"
-  },
-  "modulesView.installing": {
-    "id": "modulesView.installing",
-    "defaultMessage": "安装中…"
-  },
-  "modulesView.loadFailed": {
-    "id": "modulesView.loadFailed",
-    "defaultMessage": "模块加载失败"
-  },
-  "modulesView.localPlaceholder": {
-    "defaultMessage": "C:\\path\\to\\module"
-  },
-  "modulesView.openFolder": {
-    "defaultMessage": "打开文件夹"
-  },
-  "modulesView.refresh": {
-    "id": "modulesView.refresh",
-    "defaultMessage": "刷新"
-  },
-  "modulesView.running": {
-    "id": "modulesView.running",
-    "defaultMessage": "运行中"
-  },
-  "modulesView.sourceGithub": {
-    "id": "modulesView.sourceGithub",
-    "defaultMessage": "GitHub（仓库资产）"
-  },
-  "modulesView.sourceLocal": {
-    "id": "modulesView.sourceLocal",
-    "defaultMessage": "本地目录"
-  },
-  "modulesView.sourceUrl": {
-    "id": "modulesView.sourceUrl",
-    "defaultMessage": "URL"
-  },
-  "modulesView.sourceZip": {
-    "id": "modulesView.sourceZip",
-    "defaultMessage": "本地 zip"
-  },
-  "modulesView.title": {
-    "id": "modulesView.title",
-    "defaultMessage": "模块"
-  },
-  "modulesView.toggleFailed": {
-    "id": "modulesView.toggleFailed",
-    "defaultMessage": "修改模块状态失败"
-  },
-  "modulesView.toolsCount": {
-    "id": "modulesView.toolsCount",
-    "defaultMessage": "{count, plural, =0 {无工具} other {# 个工具}}"
-  },
-  "modulesView.tryAgain": {
-    "defaultMessage": "重试"
-  },
-  "modulesView.uninstall": {
-    "id": "modulesView.uninstall",
-    "defaultMessage": "卸载"
-  },
-  "modulesView.uninstallConfirm": {
-    "id": "modulesView.uninstallConfirm",
-    "defaultMessage": "卸载模块 {id}？"
-  },
-  "modulesView.urlPlaceholder": {
-    "defaultMessage": "https://…/module.zip"
-  },
-  "modulesView.zipPlaceholder": {
-    "defaultMessage": "C:\\path\\to\\module.zip"
+  "moreView.title": {
+    "defaultMessage": "更多"
   },
   "navigation.itemApps": {
     "defaultMessage": "应用"
@@ -3122,9 +3124,8 @@
   "navigation.itemHome": {
     "defaultMessage": "新对话"
   },
-  "navigation.itemModules": {
-    "id": "navigation.itemModules",
-    "defaultMessage": "模块"
+  "navigation.itemMore": {
+    "defaultMessage": "更多"
   },
   "navigation.itemRecipes": {
     "defaultMessage": "工作流"
@@ -3138,14 +3139,23 @@
   "navigation.itemSkills": {
     "defaultMessage": "技能"
   },
+  "navigation.itemWorkflow": {
+    "defaultMessage": "工作流"
+  },
   "navigationPanel.chats": {
     "defaultMessage": "聊天"
   },
   "navigationPanel.collapseSidebar": {
     "defaultMessage": "收起侧栏"
   },
+  "navigationPanel.copyProjectPath": {
+    "defaultMessage": "复制路径"
+  },
   "navigationPanel.expandSidebar": {
     "defaultMessage": "展开侧栏"
+  },
+  "navigationPanel.loadMore": {
+    "defaultMessage": "加载更多"
   },
   "navigationPanel.loadingChats": {
     "defaultMessage": "正在加载聊天…"
@@ -3165,8 +3175,26 @@
   "navigationPanel.metaUpdated": {
     "defaultMessage": "更新时间"
   },
+  "navigationPanel.moreActions": {
+    "defaultMessage": "更多操作"
+  },
+  "navigationPanel.newChat": {
+    "defaultMessage": "新建聊天"
+  },
   "navigationPanel.noChats": {
     "defaultMessage": "没有最近的聊天"
+  },
+  "navigationPanel.openProjectFolder": {
+    "defaultMessage": "在文件管理器中打开"
+  },
+  "navigationPanel.pathCopied": {
+    "defaultMessage": "路径已复制到剪贴板"
+  },
+  "navigationPanel.pinSession": {
+    "defaultMessage": "置顶"
+  },
+  "navigationPanel.projectActions": {
+    "defaultMessage": "项目操作"
   },
   "navigationPanel.statusError": {
     "defaultMessage": "错误"
@@ -3179,6 +3207,9 @@
   },
   "navigationPanel.statusUnread": {
     "defaultMessage": "未读活动"
+  },
+  "navigationPanel.unpinSession": {
+    "defaultMessage": "取消置顶"
   },
   "navigationPanel.untitledSession": {
     "defaultMessage": "未命名会话"
@@ -3375,11 +3406,17 @@
   "permissionSetting.permissionRulesDescription": {
     "defaultMessage": "传给提供商的隐藏指令，用于引导并为回复补充上下文。"
   },
+  "previewPanel.binaryUnavailable": {
+    "defaultMessage": "此格式无法内嵌预览，请用系统默认应用打开。"
+  },
   "previewPanel.closePreview": {
     "defaultMessage": "关闭预览"
   },
   "previewPanel.collapse": {
     "defaultMessage": "收起预览"
+  },
+  "previewPanel.documentError": {
+    "defaultMessage": "无法渲染此文档。"
   },
   "previewPanel.empty": {
     "defaultMessage": "从对话中打开文件后，会在这里预览。"
@@ -3390,6 +3427,9 @@
   "previewPanel.loading": {
     "defaultMessage": "加载中…"
   },
+  "previewPanel.openFolder": {
+    "defaultMessage": "打开所在文件夹"
+  },
   "previewPanel.openInSystem": {
     "defaultMessage": "在系统中打开"
   },
@@ -3398,6 +3438,9 @@
   },
   "previewPanel.refresh": {
     "defaultMessage": "刷新"
+  },
+  "previewPanel.spreadsheetError": {
+    "defaultMessage": "无法读取此表格。"
   },
   "previewPanel.unsupported": {
     "defaultMessage": "该文件暂不支持预览，可用上方按钮在系统中打开。"
@@ -4221,6 +4264,9 @@
   "remoteHost.apiUnavailable": {
     "defaultMessage": "远程主机桥接未加载。请完全退出并重启 Crane（不是只刷新窗口）。"
   },
+  "remoteHost.balance": {
+    "defaultMessage": "余额"
+  },
   "remoteHost.baseUrl": {
     "defaultMessage": "服务地址"
   },
@@ -4241,6 +4287,24 @@
   },
   "remoteHost.loginFailed": {
     "defaultMessage": "登录失败"
+  },
+  "remoteHost.modelDefault": {
+    "defaultMessage": "默认"
+  },
+  "remoteHost.modelEmpty": {
+    "defaultMessage": "暂无可用模型"
+  },
+  "remoteHost.modelFree": {
+    "defaultMessage": "免费"
+  },
+  "remoteHost.modelPrice": {
+    "defaultMessage": "¥{input} / 百万输入 · ¥{output} / 百万输出"
+  },
+  "remoteHost.modelUnavailable": {
+    "defaultMessage": "余额不足"
+  },
+  "remoteHost.modelsTitle": {
+    "defaultMessage": "账号可用模型"
   },
   "remoteHost.noWorkspaces": {
     "defaultMessage": "默认使用最近打开的项目文件夹。"
@@ -5897,6 +5961,9 @@
   "todoPanel.done": {
     "defaultMessage": "已完成"
   },
+  "todoPanel.failed": {
+    "defaultMessage": "失败"
+  },
   "todoPanel.pending": {
     "defaultMessage": "待处理"
   },
@@ -6101,82 +6168,16 @@
   "userMessage.removeImageFromEdit": {
     "defaultMessage": "从消息中移除图片"
   },
-  "remoteHost.balance": {
-    "defaultMessage": "余额"
+  "workflowsView.description": {
+    "defaultMessage": "工作流是可复用的任务模板；定时任务为工作流指定运行时间。在这里编写工作流，并管理它们的执行计划。"
   },
-  "remoteHost.modelsTitle": {
-    "defaultMessage": "账号可用模型"
+  "workflowsView.tabSchedules": {
+    "defaultMessage": "定时任务"
   },
-  "remoteHost.modelFree": {
-    "defaultMessage": "免费"
+  "workflowsView.tabWorkflows": {
+    "defaultMessage": "工作流"
   },
-  "remoteHost.modelDefault": {
-    "defaultMessage": "默认"
-  },
-  "remoteHost.modelUnavailable": {
-    "defaultMessage": "余额不足"
-  },
-  "remoteHost.modelPrice": {
-    "defaultMessage": "¥{input} / 百万输入 · ¥{output} / 百万输出"
-  },
-  "remoteHost.modelEmpty": {
-    "defaultMessage": "暂无可用模型"
-  },
-  "todoPanel.failed": {
-    "defaultMessage": "失败"
-  },
-  "markdownContent.openFolder": {
-    "defaultMessage": "打开所在文件夹"
-  },
-  "markdownContent.openFile": {
-    "defaultMessage": "用默认应用打开"
-  },
-  "previewPanel.openFolder": {
-    "defaultMessage": "打开所在文件夹"
-  },
-  "previewPanel.binaryUnavailable": {
-    "defaultMessage": "此格式无法内嵌预览，请用系统默认应用打开。"
-  },
-  "previewPanel.spreadsheetError": {
-    "defaultMessage": "无法读取此表格。"
-  },
-  "previewPanel.documentError": {
-    "defaultMessage": "无法渲染此文档。"
-  },
-  "navigationPanel.newChat": {
-    "defaultMessage": "新建聊天"
-  },
-  "navigationPanel.moreActions": {
-    "defaultMessage": "更多操作"
-  },
-  "navigationPanel.pinSession": {
-    "defaultMessage": "置顶"
-  },
-  "navigationPanel.unpinSession": {
-    "defaultMessage": "取消置顶"
-  },
-  "navigationPanel.loadMore": {
-    "defaultMessage": "加载更多"
-  },
-  "navigationPanel.projectActions": {
-    "defaultMessage": "项目操作"
-  },
-  "navigationPanel.openProjectFolder": {
-    "defaultMessage": "在文件管理器中打开"
-  },
-  "navigationPanel.copyProjectPath": {
-    "defaultMessage": "复制路径"
-  },
-  "navigationPanel.pathCopied": {
-    "defaultMessage": "路径已复制到剪贴板"
-  },
-  "codeBlock.expandAll": {
-    "defaultMessage": "显示全部 {lines} 行"
-  },
-  "codeBlock.collapse": {
-    "defaultMessage": "收起"
-  },
-  "codeBlock.doubleClickHint": {
-    "defaultMessage": "双击展开或收起"
+  "workflowsView.title": {
+    "defaultMessage": "工作流"
   }
 }

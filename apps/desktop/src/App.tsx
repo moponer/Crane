@@ -248,7 +248,9 @@ const MoreRoute = () => {
   const setView = useNavigation();
   const tab = new URLSearchParams(location.search).get('tab');
   const initialTab =
-    tab === 'apps' || tab === 'extensions' || tab === 'sessions' ? tab : 'skills';
+    tab === 'apps' || tab === 'extensions' || tab === 'marketplace' || tab === 'sessions'
+      ? tab
+      : 'skills';
   const handleSelectSession = useCallback(
     (sessionId: string) => {
       setView('pair', { disableAnimation: true, resumeSessionId: sessionId });

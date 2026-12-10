@@ -1,0 +1,358 @@
+// 云端扩展市场：拉取远程 index.json 渲染目录，一键把条目装成本地 MCP 扩展。
+// 索引是唯一事实源（marketplace/index.json），发布 = 提交推送，无需服务端。
+
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Download, ExternalLink, RefreshCw } from 'lucide-react';
+import { FeaturePage } from '../ui/feature-page';
+import { Button } from '../ui/button';
+import { Badge } from '../ui/badge';
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
+import { BaseModal } from '../ui/BaseModal';
+import { Input } from '../ui/input';
+import { useConfig } from '../ConfigContext';
+import { toastService } from '../../toasts';
+import { defineMessages, useIntl } from '../../i18n';
+import type {
+  MarketplaceExtension,
+  MarketplaceIndex,
+  MarketplaceIndexEntry,
+} from '../../types/marketplace';
+
+const MARKETPLACE_INDEX_URL =
+  'https://raw.githubusercontent.com/moponer/Crane/main/marketplace/index.json';
+const EXTENSION_DIR_PLACEHOLDER = '${EXTENSION_DIR}';
+
+const i18n = defineMessages({
+  title: { id: 'marketplaceView.title', defaultMessage: 'Marketplace' },
+  description: {
+    id: 'marketplaceView.description',
+    defaultMessage: 'Install extensions published to the Crane marketplace.',
+  },
+  refresh: { id: 'marketplaceView.refresh', defaultMessage: 'Refresh' },
+  loading: { id: 'marketplaceView.loading', defaultMessage: 'Loading marketplace…' },
+  loadFailed: { id: 'marketplaceView.loadFailed', defaultMessage: 'Failed to load marketplace' },
+  retry: { id: 'marketplaceView.retry', defaultMessage: 'Retry' },
+  empty: { id: 'marketplaceView.empty', defaultMessage: 'No extensions published yet.' },
+  install: { id: 'marketplaceView.install', defaultMessage: 'Install' },
+  installTitle: { id: 'marketplaceView.installTitle', defaultMessage: 'Install {name}' },
+  extensionDirLabel: {
+    id: 'marketplaceView.extensionDirLabel',
+    defaultMessage: 'Extension directory',
+  },
+  extensionDirHint: {
+    id: 'marketplaceView.extensionDirHint',
+    defaultMessage:
+      'Absolute path to the downloaded extension folder. It replaces the EXTENSION_DIR placeholder in the launch command.',
+  },
+  commandPreview: { id: 'marketplaceView.commandPreview', defaultMessage: 'Command' },
+  installSteps: { id: 'marketplaceView.installSteps', defaultMessage: 'Before installing' },
+  cancel: { id: 'marketplaceView.cancel', defaultMessage: 'Cancel' },
+  confirmInstall: { id: 'marketplaceView.confirmInstall', defaultMessage: 'Install' },
+  installing: { id: 'marketplaceView.installing', defaultMessage: 'Installing…' },
+  installed: { id: 'marketplaceView.installed', defaultMessage: 'Extension installed' },
+  installedMsg: {
+    id: 'marketplaceView.installedMsg',
+    defaultMessage: '{name} has been added. Start a new chat to use it.',
+  },
+  installFailed: { id: 'marketplaceView.installFailed', defaultMessage: 'Install failed' },
+  alreadyInstalled: {
+    id: 'marketplaceView.alreadyInstalled',
+    defaultMessage: 'Installed',
+  },
+  platformUnsupported: {
+    id: 'marketplaceView.platformUnsupported',
+    defaultMessage: 'Not for this platform',
+  },
+  openReadme: { id: 'marketplaceView.openReadme', defaultMessage: 'README' },
+  openRepository: { id: 'marketplaceView.openRepository', defaultMessage: 'Repository' },
+  official: { id: 'marketplaceView.official', defaultMessage: 'Official' },
+});
+
+function resolveEntryUrl(entry: string): string {
+  const base = MARKETPLACE_INDEX_URL.slice(0, MARKETPLACE_INDEX_URL.lastIndexOf('/') + 1);
+  return base + entry;
+}
+
+function replaceAll(input: string, needle: string, replacement: string): string {
+  return input.split(needle).join(replacement);
+}
+
+function currentPlatform(): string {
+  return /Windows/i.test(navigator.userAgent) ? 'windows' : /Mac/i.test(navigator.userAgent) ? 'darwin' : 'linux';
+}
+
+export default function MarketplaceView() {
+  const intl = useIntl();
+  const { addExtension, extensionsList } = useConfig();
+  const [indexData, setIndexData] = useState<MarketplaceIndex | null>(null);
+  const [details, setDetails] = useState<Record<string, MarketplaceExtension>>({});
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [installTarget, setInstallTarget] = useState<MarketplaceExtension | null>(null);
+  const [extensionDir, setExtensionDir] = useState('');
+  const [installing, setInstalling] = useState(false);
+
+  const installedNames = useMemo(
+    () => new Set(extensionsList.map((ext) => ext.name)),
+    [extensionsList]
+  );
+  const platform = currentPlatform();
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await fetch(MARKETPLACE_INDEX_URL, { cache: 'no-cache' });
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      const data = (await response.json()) as MarketplaceIndex;
+      setIndexData(data);
+
+      const entries = await Promise.all(
+        data.extensions.map(async (item: MarketplaceIndexEntry) => {
+          try {
+            const detailRes = await fetch(resolveEntryUrl(item.entry), { cache: 'no-cache' });
+            if (!detailRes.ok) return null;
+            return (await detailRes.json()) as MarketplaceExtension;
+          } catch {
+            return null;
+          }
+        })
+      );
+      const map: Record<string, MarketplaceExtension> = {};
+      for (const detail of entries) {
+        if (detail?.id) map[detail.id] = detail;
+      }
+      setDetails(map);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const needsExtensionDir = (ext: MarketplaceExtension): boolean =>
+    (ext.install.args_template ?? []).some((arg) => arg.includes(EXTENSION_DIR_PLACEHOLDER));
+
+  const resolvedArgs = useMemo(() => {
+    if (!installTarget) return [];
+    return (installTarget.install.args_template ?? []).map((arg) =>
+      replaceAll(arg, EXTENSION_DIR_PLACEHOLDER, extensionDir.trim())
+    );
+  }, [installTarget, extensionDir]);
+
+  const openInstall = (ext: MarketplaceExtension) => {
+    setInstallTarget(ext);
+    setExtensionDir('');
+  };
+
+  const closeInstall = () => {
+    if (installing) return;
+    setInstallTarget(null);
+    setExtensionDir('');
+  };
+
+  const handleInstall = async () => {
+    if (!installTarget) return;
+    setInstalling(true);
+    try {
+      await addExtension(
+        installTarget.name,
+        {
+          name: installTarget.name,
+          type: 'stdio',
+          cmd: installTarget.install.cmd ?? 'node',
+          args: resolvedArgs,
+          description: installTarget.description,
+          timeout: installTarget.install.timeout ?? 60,
+          ...(installTarget.install.note
+            ? { installation_notes: installTarget.install.note }
+            : {}),
+        },
+        true
+      );
+      toastService.success({
+        title: intl.formatMessage(i18n.installed),
+        msg: intl.formatMessage(i18n.installedMsg, { name: installTarget.name }),
+      });
+      setInstallTarget(null);
+      setExtensionDir('');
+    } catch (err) {
+      toastService.handleError(
+        intl.formatMessage(i18n.installFailed),
+        err instanceof Error ? err.message : String(err)
+      );
+    } finally {
+      setInstalling(false);
+    }
+  };
+
+  const canConfirm =
+    !!installTarget &&
+    !installing &&
+    (!needsExtensionDir(installTarget) || extensionDir.trim().length > 0);
+
+  const items = indexData?.extensions ?? [];
+
+  return (
+    <FeaturePage
+      title={intl.formatMessage(i18n.title)}
+      description={intl.formatMessage(i18n.description)}
+      actions={
+        <Button variant="outline" onClick={() => void load()} disabled={loading}>
+          <RefreshCw className={loading ? 'size-4 animate-spin' : 'size-4'} />
+          {intl.formatMessage(i18n.refresh)}
+        </Button>
+      }
+    >
+      {loading ? (
+        <p className="text-sm text-text-secondary">{intl.formatMessage(i18n.loading)}</p>
+      ) : error ? (
+        <Card className="border-border-danger/40">
+          <CardHeader>
+            <CardTitle className="text-sm font-medium text-text-danger">
+              {intl.formatMessage(i18n.loadFailed)}
+            </CardTitle>
+            <CardDescription className="font-mono text-xs">{error}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button variant="outline" onClick={() => void load()}>
+              {intl.formatMessage(i18n.retry)}
+            </Button>
+          </CardContent>
+        </Card>
+      ) : items.length === 0 ? (
+        <p className="text-sm text-text-secondary">{intl.formatMessage(i18n.empty)}</p>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2">
+          {items.map((item) => {
+            const detail = details[item.id];
+            const installed = installedNames.has(item.name);
+            const unsupported =
+              !!detail?.platforms?.length && !detail.platforms.includes(platform);
+            return (
+              <Card key={item.id}>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-sm font-semibold text-text-primary">
+                    {item.title || item.name}
+                    <Badge tone="neutral">v{item.version}</Badge>
+                    {item.author === 'Crane Official' ? (
+                      <Badge tone="info">{intl.formatMessage(i18n.official)}</Badge>
+                    ) : null}
+                    {installed ? (
+                      <Badge tone="success">{intl.formatMessage(i18n.alreadyInstalled)}</Badge>
+                    ) : null}
+                  </CardTitle>
+                  <CardDescription className="leading-6">{item.description}</CardDescription>
+                  <CardAction>
+                    <Button
+                      variant="default"
+                      disabled={installed || unsupported || !detail}
+                      onClick={() => detail && openInstall(detail)}
+                    >
+                      <Download className="size-4" />
+                      {unsupported
+                        ? intl.formatMessage(i18n.platformUnsupported)
+                        : intl.formatMessage(i18n.install)}
+                    </Button>
+                  </CardAction>
+                </CardHeader>
+                <CardContent className="flex flex-wrap items-center gap-2">
+                  {(item.tags ?? []).map((tag) => (
+                    <Badge key={tag}>{tag}</Badge>
+                  ))}
+                  {detail?.readme ? (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => window.open(detail.readme, '_blank')}
+                    >
+                      <ExternalLink className="size-3.5" />
+                      {intl.formatMessage(i18n.openReadme)}
+                    </Button>
+                  ) : null}
+                  {detail?.repository ? (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => window.open(detail.repository, '_blank')}
+                    >
+                      <ExternalLink className="size-3.5" />
+                      {intl.formatMessage(i18n.openRepository)}
+                    </Button>
+                  ) : null}
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+
+      <BaseModal
+        isOpen={!!installTarget}
+        title={intl.formatMessage(i18n.installTitle, {
+          name: installTarget?.title || installTarget?.name || '',
+        })}
+        actions={
+          <div className="flex items-center justify-end gap-2 border-t border-border-secondary px-8 py-4">
+            <Button variant="outline" onClick={closeInstall} disabled={installing}>
+              {intl.formatMessage(i18n.cancel)}
+            </Button>
+            <Button onClick={() => void handleInstall()} disabled={!canConfirm}>
+              {installing
+                ? intl.formatMessage(i18n.installing)
+                : intl.formatMessage(i18n.confirmInstall)}
+            </Button>
+          </div>
+        }
+      >
+        <div className="space-y-4">
+          {installTarget?.install.steps?.length ? (
+            <div className="space-y-1">
+              <p className="text-sm font-medium text-text-primary">
+                {intl.formatMessage(i18n.installSteps)}
+              </p>
+              <ul className="space-y-1 text-xs leading-5 text-text-secondary">
+                {installTarget.install.steps.map((step) => (
+                  <li key={step}>{step}</li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+
+          {installTarget && needsExtensionDir(installTarget) ? (
+            <div className="space-y-1">
+              <label className="text-sm font-medium text-text-primary" htmlFor="marketplace-ext-dir">
+                {intl.formatMessage(i18n.extensionDirLabel)}
+              </label>
+              <Input
+                id="marketplace-ext-dir"
+                value={extensionDir}
+                onChange={(event) => setExtensionDir(event.target.value)}
+                placeholder="C:\\path\\to\\crane-desktop-ops"
+                spellCheck={false}
+              />
+              <p className="text-xs leading-5 text-text-secondary">
+                {intl.formatMessage(i18n.extensionDirHint)}
+              </p>
+            </div>
+          ) : null}
+
+          <div className="space-y-1">
+            <p className="text-sm font-medium text-text-primary">
+              {intl.formatMessage(i18n.commandPreview)}
+            </p>
+            <pre className="overflow-x-auto rounded-md bg-background-tertiary px-3 py-2 font-mono text-xs leading-5 text-text-primary">
+              {installTarget?.install.cmd ?? 'node'} {resolvedArgs.join(' ')}
+            </pre>
+          </div>
+        </div>
+      </BaseModal>
+    </FeaturePage>
+  );
+}

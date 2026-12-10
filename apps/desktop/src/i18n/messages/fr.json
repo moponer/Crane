@@ -365,6 +365,15 @@
   "chatSettings.responseStylesTitle": {
     "defaultMessage": "Styles de réponse"
   },
+  "codeBlock.collapse": {
+    "defaultMessage": "Réduire"
+  },
+  "codeBlock.doubleClickHint": {
+    "defaultMessage": "Double-clic pour développer ou réduire"
+  },
+  "codeBlock.expandAll": {
+    "defaultMessage": "Afficher les {lines} lignes"
+  },
   "configSettings.configReset": {
     "defaultMessage": "Configuration réinitialisée"
   },
@@ -2261,6 +2270,84 @@
   "markdownContent.noApplicationFound": {
     "defaultMessage": "Aucune application trouvée pour ouvrir ce lien."
   },
+  "markdownContent.openFile": {
+    "defaultMessage": "Open with default app"
+  },
+  "markdownContent.openFolder": {
+    "defaultMessage": "Open containing folder"
+  },
+  "marketplaceView.alreadyInstalled": {
+    "defaultMessage": "Installée"
+  },
+  "marketplaceView.cancel": {
+    "defaultMessage": "Annuler"
+  },
+  "marketplaceView.commandPreview": {
+    "defaultMessage": "Commande"
+  },
+  "marketplaceView.confirmInstall": {
+    "defaultMessage": "Installer"
+  },
+  "marketplaceView.description": {
+    "defaultMessage": "Installez les extensions publiées sur le marché Crane."
+  },
+  "marketplaceView.empty": {
+    "defaultMessage": "Aucune extension publiée pour le moment."
+  },
+  "marketplaceView.extensionDirHint": {
+    "defaultMessage": "Chemin absolu du dossier de l'extension téléchargée. Il remplace le jeton EXTENSION_DIR dans la commande de lancement."
+  },
+  "marketplaceView.extensionDirLabel": {
+    "defaultMessage": "Répertoire de l'extension"
+  },
+  "marketplaceView.install": {
+    "defaultMessage": "Installer"
+  },
+  "marketplaceView.installFailed": {
+    "defaultMessage": "Échec de l'installation"
+  },
+  "marketplaceView.installSteps": {
+    "defaultMessage": "Avant l'installation"
+  },
+  "marketplaceView.installTitle": {
+    "defaultMessage": "Installer {name}"
+  },
+  "marketplaceView.installed": {
+    "defaultMessage": "Extension installée"
+  },
+  "marketplaceView.installedMsg": {
+    "defaultMessage": "{name} a été ajoutée. Démarrez une nouvelle conversation pour l'utiliser."
+  },
+  "marketplaceView.installing": {
+    "defaultMessage": "Installation…"
+  },
+  "marketplaceView.loadFailed": {
+    "defaultMessage": "Impossible de charger le marché"
+  },
+  "marketplaceView.loading": {
+    "defaultMessage": "Chargement du marché…"
+  },
+  "marketplaceView.official": {
+    "defaultMessage": "Officielle"
+  },
+  "marketplaceView.openReadme": {
+    "defaultMessage": "README"
+  },
+  "marketplaceView.openRepository": {
+    "defaultMessage": "Dépôt"
+  },
+  "marketplaceView.platformUnsupported": {
+    "defaultMessage": "Indisponible sur cette plateforme"
+  },
+  "marketplaceView.refresh": {
+    "defaultMessage": "Actualiser"
+  },
+  "marketplaceView.retry": {
+    "defaultMessage": "Réessayer"
+  },
+  "marketplaceView.title": {
+    "defaultMessage": "Marché"
+  },
   "mcpAppRenderer.appFallbackTitle": {
     "defaultMessage": "Application"
   },
@@ -3005,92 +3092,26 @@
   "modelsSection.switchModel": {
     "defaultMessage": "Switch model"
   },
-  "modulesView.assetPlaceholder": {
-    "defaultMessage": "Asset de la release, par ex. *windows*.zip"
+  "moreView.description": {
+    "defaultMessage": "Skills, apps, extensions and past sessions. Skills are prompt documents; extensions add MCP tools."
   },
-  "modulesView.bridgeMissing": {
-    "defaultMessage": "Le pont de modules est absent. Exécutez `pnpm --dir apps/desktop run modules:build`, puis redémarrez Crane. Attendu : {path}"
+  "moreView.tabApps": {
+    "defaultMessage": "Apps"
   },
-  "modulesView.cliMissing": {
-    "defaultMessage": "La CLI de modules est absente : les installations et les bascules échoueront. Exécutez `pnpm --dir apps/desktop run modules:build` et redémarrez Crane. Attendu : {path}"
+  "moreView.tabExtensions": {
+    "defaultMessage": "Extensions"
   },
-  "modulesView.crashedAutoDisabled": {
-    "defaultMessage": "Crashed · auto-disabled"
+  "moreView.tabMarketplace": {
+    "defaultMessage": "Marché"
   },
-  "modulesView.description": {
-    "defaultMessage": "Enable a module to expose its tools in chats. Install new ones from a GitHub release asset, a URL, or a local zip."
+  "moreView.tabSessions": {
+    "defaultMessage": "Session History"
   },
-  "modulesView.disabled": {
-    "defaultMessage": "Disabled"
+  "moreView.tabSkills": {
+    "defaultMessage": "Skills"
   },
-  "modulesView.empty": {
-    "defaultMessage": "No modules installed"
-  },
-  "modulesView.emptyDescription": {
-    "defaultMessage": "Install a module to add tools. Install sources: a GitHub release asset, a URL, or a local zip/directory."
-  },
-  "modulesView.githubPlaceholder": {
-    "defaultMessage": "owner/repo"
-  },
-  "modulesView.install": {
-    "defaultMessage": "Install"
-  },
-  "modulesView.installFailed": {
-    "defaultMessage": "Install failed"
-  },
-  "modulesView.installing": {
-    "defaultMessage": "Installing…"
-  },
-  "modulesView.loadFailed": {
-    "defaultMessage": "Failed to load modules"
-  },
-  "modulesView.localPlaceholder": {
-    "defaultMessage": "C:\\path\\to\\module"
-  },
-  "modulesView.openFolder": {
-    "defaultMessage": "Ouvrir le dossier"
-  },
-  "modulesView.refresh": {
-    "defaultMessage": "Refresh"
-  },
-  "modulesView.running": {
-    "defaultMessage": "Running"
-  },
-  "modulesView.sourceGithub": {
-    "defaultMessage": "GitHub (repo asset)"
-  },
-  "modulesView.sourceLocal": {
-    "defaultMessage": "Local directory"
-  },
-  "modulesView.sourceUrl": {
-    "defaultMessage": "URL"
-  },
-  "modulesView.sourceZip": {
-    "defaultMessage": "Local zip"
-  },
-  "modulesView.title": {
-    "defaultMessage": "Modules"
-  },
-  "modulesView.toggleFailed": {
-    "defaultMessage": "Failed to change module state"
-  },
-  "modulesView.toolsCount": {
-    "defaultMessage": "{count,plural,other{# tools} =0{no tools}}"
-  },
-  "modulesView.tryAgain": {
-    "defaultMessage": "Try again"
-  },
-  "modulesView.uninstall": {
-    "defaultMessage": "Uninstall"
-  },
-  "modulesView.uninstallConfirm": {
-    "defaultMessage": "Uninstall module {id}?"
-  },
-  "modulesView.urlPlaceholder": {
-    "defaultMessage": "https://…/module.zip"
-  },
-  "modulesView.zipPlaceholder": {
-    "defaultMessage": "C:\\path\\to\\module.zip"
+  "moreView.title": {
+    "defaultMessage": "More"
   },
   "navigation.itemApps": {
     "defaultMessage": "Applications"
@@ -3101,8 +3122,8 @@
   "navigation.itemHome": {
     "defaultMessage": "Nouvelle discussion"
   },
-  "navigation.itemModules": {
-    "defaultMessage": "Modules"
+  "navigation.itemMore": {
+    "defaultMessage": "More"
   },
   "navigation.itemRecipes": {
     "defaultMessage": "Recettes"
@@ -3116,14 +3137,23 @@
   "navigation.itemSkills": {
     "defaultMessage": "Compétences"
   },
+  "navigation.itemWorkflow": {
+    "defaultMessage": "Workflow"
+  },
   "navigationPanel.chats": {
     "defaultMessage": "Discussions"
   },
   "navigationPanel.collapseSidebar": {
     "defaultMessage": "Collapse sidebar"
   },
+  "navigationPanel.copyProjectPath": {
+    "defaultMessage": "Copier le chemin"
+  },
   "navigationPanel.expandSidebar": {
     "defaultMessage": "Expand sidebar"
+  },
+  "navigationPanel.loadMore": {
+    "defaultMessage": "Load more"
   },
   "navigationPanel.loadingChats": {
     "defaultMessage": "Chargement des discussions…"
@@ -3143,8 +3173,26 @@
   "navigationPanel.metaUpdated": {
     "defaultMessage": "Mis à jour"
   },
+  "navigationPanel.moreActions": {
+    "defaultMessage": "More actions"
+  },
+  "navigationPanel.newChat": {
+    "defaultMessage": "New chat"
+  },
   "navigationPanel.noChats": {
     "defaultMessage": "Aucune discussion récente"
+  },
+  "navigationPanel.openProjectFolder": {
+    "defaultMessage": "Ouvrir dans le gestionnaire de fichiers"
+  },
+  "navigationPanel.pathCopied": {
+    "defaultMessage": "Chemin copié dans le presse-papiers"
+  },
+  "navigationPanel.pinSession": {
+    "defaultMessage": "Pin"
+  },
+  "navigationPanel.projectActions": {
+    "defaultMessage": "Actions du projet"
   },
   "navigationPanel.statusError": {
     "defaultMessage": "Erreur"
@@ -3157,6 +3205,9 @@
   },
   "navigationPanel.statusUnread": {
     "defaultMessage": "Activité non lue"
+  },
+  "navigationPanel.unpinSession": {
+    "defaultMessage": "Unpin"
   },
   "navigationPanel.untitledSession": {
     "defaultMessage": "Session sans titre"
@@ -3353,11 +3404,17 @@
   "permissionSetting.permissionRulesDescription": {
     "defaultMessage": "Instructions masquées qui seront transmises au fournisseur pour aider à orienter et à contextualiser vos réponses."
   },
+  "previewPanel.binaryUnavailable": {
+    "defaultMessage": "This file format cannot be previewed inline."
+  },
   "previewPanel.closePreview": {
     "defaultMessage": "Fermer l'aperçu"
   },
   "previewPanel.collapse": {
     "defaultMessage": "Collapse preview"
+  },
+  "previewPanel.documentError": {
+    "defaultMessage": "Unable to render this document."
   },
   "previewPanel.empty": {
     "defaultMessage": "Open a file from chat to preview it here."
@@ -3368,6 +3425,9 @@
   "previewPanel.loading": {
     "defaultMessage": "Chargement…"
   },
+  "previewPanel.openFolder": {
+    "defaultMessage": "Open containing folder"
+  },
   "previewPanel.openInSystem": {
     "defaultMessage": "Ouvrir dans le système"
   },
@@ -3376,6 +3436,9 @@
   },
   "previewPanel.refresh": {
     "defaultMessage": "Refresh"
+  },
+  "previewPanel.spreadsheetError": {
+    "defaultMessage": "Unable to read this spreadsheet."
   },
   "previewPanel.unsupported": {
     "defaultMessage": "Ce fichier ne peut pas être prévisualisé ici. Utilisez le bouton ci-dessus pour l'ouvrir dans le système."
@@ -4199,6 +4262,9 @@
   "remoteHost.apiUnavailable": {
     "defaultMessage": "The Remote Host bridge is not loaded. Fully restart Crane (not just reload the window)."
   },
+  "remoteHost.balance": {
+    "defaultMessage": "Balance"
+  },
   "remoteHost.baseUrl": {
     "defaultMessage": "Remote service URL"
   },
@@ -4219,6 +4285,24 @@
   },
   "remoteHost.loginFailed": {
     "defaultMessage": "Sign-in failed"
+  },
+  "remoteHost.modelDefault": {
+    "defaultMessage": "Default"
+  },
+  "remoteHost.modelEmpty": {
+    "defaultMessage": "No models available."
+  },
+  "remoteHost.modelFree": {
+    "defaultMessage": "Free"
+  },
+  "remoteHost.modelPrice": {
+    "defaultMessage": "¥{input} / M input · ¥{output} / M output"
+  },
+  "remoteHost.modelUnavailable": {
+    "defaultMessage": "Insufficient balance"
+  },
+  "remoteHost.modelsTitle": {
+    "defaultMessage": "Models from your account"
   },
   "remoteHost.noWorkspaces": {
     "defaultMessage": "Defaults to the most recent project folder."
@@ -5861,6 +5945,9 @@
   "todoPanel.done": {
     "defaultMessage": "terminées"
   },
+  "todoPanel.failed": {
+    "defaultMessage": "failed"
+  },
   "todoPanel.pending": {
     "defaultMessage": "en attente"
   },
@@ -6065,82 +6152,16 @@
   "userMessage.removeImageFromEdit": {
     "defaultMessage": "Supprimer l'image du message"
   },
-  "remoteHost.balance": {
-    "defaultMessage": "Balance"
+  "workflowsView.description": {
+    "defaultMessage": "Workflows are reusable task templates; a schedule gives a workflow a run time. Author workflows here and manage when they run."
   },
-  "remoteHost.modelsTitle": {
-    "defaultMessage": "Models from your account"
+  "workflowsView.tabSchedules": {
+    "defaultMessage": "Schedules"
   },
-  "remoteHost.modelFree": {
-    "defaultMessage": "Free"
+  "workflowsView.tabWorkflows": {
+    "defaultMessage": "Workflows"
   },
-  "remoteHost.modelDefault": {
-    "defaultMessage": "Default"
-  },
-  "remoteHost.modelUnavailable": {
-    "defaultMessage": "Insufficient balance"
-  },
-  "remoteHost.modelPrice": {
-    "defaultMessage": "¥{input} / M input · ¥{output} / M output"
-  },
-  "remoteHost.modelEmpty": {
-    "defaultMessage": "No models available."
-  },
-  "todoPanel.failed": {
-    "defaultMessage": "failed"
-  },
-  "markdownContent.openFolder": {
-    "defaultMessage": "Open containing folder"
-  },
-  "markdownContent.openFile": {
-    "defaultMessage": "Open with default app"
-  },
-  "previewPanel.openFolder": {
-    "defaultMessage": "Open containing folder"
-  },
-  "previewPanel.binaryUnavailable": {
-    "defaultMessage": "This file format cannot be previewed inline."
-  },
-  "previewPanel.spreadsheetError": {
-    "defaultMessage": "Unable to read this spreadsheet."
-  },
-  "previewPanel.documentError": {
-    "defaultMessage": "Unable to render this document."
-  },
-  "navigationPanel.newChat": {
-    "defaultMessage": "New chat"
-  },
-  "navigationPanel.moreActions": {
-    "defaultMessage": "More actions"
-  },
-  "navigationPanel.pinSession": {
-    "defaultMessage": "Pin"
-  },
-  "navigationPanel.unpinSession": {
-    "defaultMessage": "Unpin"
-  },
-  "navigationPanel.loadMore": {
-    "defaultMessage": "Load more"
-  },
-  "navigationPanel.projectActions": {
-    "defaultMessage": "Actions du projet"
-  },
-  "navigationPanel.openProjectFolder": {
-    "defaultMessage": "Ouvrir dans le gestionnaire de fichiers"
-  },
-  "navigationPanel.copyProjectPath": {
-    "defaultMessage": "Copier le chemin"
-  },
-  "navigationPanel.pathCopied": {
-    "defaultMessage": "Chemin copié dans le presse-papiers"
-  },
-  "codeBlock.expandAll": {
-    "defaultMessage": "Afficher les {lines} lignes"
-  },
-  "codeBlock.collapse": {
-    "defaultMessage": "Réduire"
-  },
-  "codeBlock.doubleClickHint": {
-    "defaultMessage": "Double-clic pour développer ou réduire"
+  "workflowsView.title": {
+    "defaultMessage": "Workflow"
   }
 }

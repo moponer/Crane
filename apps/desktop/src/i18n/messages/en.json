@@ -2276,6 +2276,78 @@
   "markdownContent.openFolder": {
     "defaultMessage": "Open containing folder"
   },
+  "marketplaceView.alreadyInstalled": {
+    "defaultMessage": "Installed"
+  },
+  "marketplaceView.cancel": {
+    "defaultMessage": "Cancel"
+  },
+  "marketplaceView.commandPreview": {
+    "defaultMessage": "Command"
+  },
+  "marketplaceView.confirmInstall": {
+    "defaultMessage": "Install"
+  },
+  "marketplaceView.description": {
+    "defaultMessage": "Install extensions published to the Crane marketplace."
+  },
+  "marketplaceView.empty": {
+    "defaultMessage": "No extensions published yet."
+  },
+  "marketplaceView.extensionDirHint": {
+    "defaultMessage": "Absolute path to the downloaded extension folder. It replaces the EXTENSION_DIR placeholder in the launch command."
+  },
+  "marketplaceView.extensionDirLabel": {
+    "defaultMessage": "Extension directory"
+  },
+  "marketplaceView.install": {
+    "defaultMessage": "Install"
+  },
+  "marketplaceView.installFailed": {
+    "defaultMessage": "Install failed"
+  },
+  "marketplaceView.installSteps": {
+    "defaultMessage": "Before installing"
+  },
+  "marketplaceView.installTitle": {
+    "defaultMessage": "Install {name}"
+  },
+  "marketplaceView.installed": {
+    "defaultMessage": "Extension installed"
+  },
+  "marketplaceView.installedMsg": {
+    "defaultMessage": "{name} has been added. Start a new chat to use it."
+  },
+  "marketplaceView.installing": {
+    "defaultMessage": "Installing…"
+  },
+  "marketplaceView.loadFailed": {
+    "defaultMessage": "Failed to load marketplace"
+  },
+  "marketplaceView.loading": {
+    "defaultMessage": "Loading marketplace…"
+  },
+  "marketplaceView.official": {
+    "defaultMessage": "Official"
+  },
+  "marketplaceView.openReadme": {
+    "defaultMessage": "README"
+  },
+  "marketplaceView.openRepository": {
+    "defaultMessage": "Repository"
+  },
+  "marketplaceView.platformUnsupported": {
+    "defaultMessage": "Not for this platform"
+  },
+  "marketplaceView.refresh": {
+    "defaultMessage": "Refresh"
+  },
+  "marketplaceView.retry": {
+    "defaultMessage": "Retry"
+  },
+  "marketplaceView.title": {
+    "defaultMessage": "Marketplace"
+  },
   "mcpAppRenderer.appFallbackTitle": {
     "defaultMessage": "App"
   },
@@ -3020,92 +3092,26 @@
   "modelsSection.switchModel": {
     "defaultMessage": "Switch model"
   },
-  "modulesView.assetPlaceholder": {
-    "defaultMessage": "Release asset, e.g. *windows*.zip"
+  "moreView.description": {
+    "defaultMessage": "Skills, apps, extensions and past sessions. Skills are prompt documents; extensions add MCP tools."
   },
-  "modulesView.bridgeMissing": {
-    "defaultMessage": "The module bridge is missing. Run `pnpm --dir apps/desktop run modules:build`, then restart Crane. Expected: {path}"
+  "moreView.tabApps": {
+    "defaultMessage": "Apps"
   },
-  "modulesView.cliMissing": {
-    "defaultMessage": "The module CLI is missing, so installs and toggles will fail. Run `pnpm --dir apps/desktop run modules:build` and restart Crane. Expected: {path}"
+  "moreView.tabExtensions": {
+    "defaultMessage": "Extensions"
   },
-  "modulesView.crashedAutoDisabled": {
-    "defaultMessage": "Crashed · auto-disabled"
+  "moreView.tabMarketplace": {
+    "defaultMessage": "Marketplace"
   },
-  "modulesView.description": {
-    "defaultMessage": "Enable a module to expose its tools in chats. Install new ones from a GitHub release asset, a URL, or a local zip."
+  "moreView.tabSessions": {
+    "defaultMessage": "Session History"
   },
-  "modulesView.disabled": {
-    "defaultMessage": "Disabled"
+  "moreView.tabSkills": {
+    "defaultMessage": "Skills"
   },
-  "modulesView.empty": {
-    "defaultMessage": "No modules installed"
-  },
-  "modulesView.emptyDescription": {
-    "defaultMessage": "Install a module to add tools. Install sources: a GitHub release asset, a URL, or a local zip/directory."
-  },
-  "modulesView.githubPlaceholder": {
-    "defaultMessage": "owner/repo"
-  },
-  "modulesView.install": {
-    "defaultMessage": "Install"
-  },
-  "modulesView.installFailed": {
-    "defaultMessage": "Install failed"
-  },
-  "modulesView.installing": {
-    "defaultMessage": "Installing…"
-  },
-  "modulesView.loadFailed": {
-    "defaultMessage": "Failed to load modules"
-  },
-  "modulesView.localPlaceholder": {
-    "defaultMessage": "C:\\path\\to\\module"
-  },
-  "modulesView.openFolder": {
-    "defaultMessage": "Open folder"
-  },
-  "modulesView.refresh": {
-    "defaultMessage": "Refresh"
-  },
-  "modulesView.running": {
-    "defaultMessage": "Running"
-  },
-  "modulesView.sourceGithub": {
-    "defaultMessage": "GitHub (repo asset)"
-  },
-  "modulesView.sourceLocal": {
-    "defaultMessage": "Local directory"
-  },
-  "modulesView.sourceUrl": {
-    "defaultMessage": "URL"
-  },
-  "modulesView.sourceZip": {
-    "defaultMessage": "Local zip"
-  },
-  "modulesView.title": {
-    "defaultMessage": "Modules"
-  },
-  "modulesView.toggleFailed": {
-    "defaultMessage": "Failed to change module state"
-  },
-  "modulesView.toolsCount": {
-    "defaultMessage": "{count,plural,other{# tools} =0{no tools}}"
-  },
-  "modulesView.tryAgain": {
-    "defaultMessage": "Try again"
-  },
-  "modulesView.uninstall": {
-    "defaultMessage": "Uninstall"
-  },
-  "modulesView.uninstallConfirm": {
-    "defaultMessage": "Uninstall module {id}?"
-  },
-  "modulesView.urlPlaceholder": {
-    "defaultMessage": "https://…/module.zip"
-  },
-  "modulesView.zipPlaceholder": {
-    "defaultMessage": "C:\\path\\to\\module.zip"
+  "moreView.title": {
+    "defaultMessage": "More"
   },
   "navigation.itemApps": {
     "defaultMessage": "Apps"
@@ -3116,8 +3122,8 @@
   "navigation.itemHome": {
     "defaultMessage": "New Chat"
   },
-  "navigation.itemModules": {
-    "defaultMessage": "Modules"
+  "navigation.itemMore": {
+    "defaultMessage": "More"
   },
   "navigation.itemRecipes": {
     "defaultMessage": "Recipes"
@@ -3130,6 +3136,9 @@
   },
   "navigation.itemSkills": {
     "defaultMessage": "Skills"
+  },
+  "navigation.itemWorkflow": {
+    "defaultMessage": "Workflow"
   },
   "navigationPanel.chats": {
     "defaultMessage": "Chats"
@@ -6142,5 +6151,17 @@
   },
   "userMessage.removeImageFromEdit": {
     "defaultMessage": "Remove image from message"
+  },
+  "workflowsView.description": {
+    "defaultMessage": "Workflows are reusable task templates; a schedule gives a workflow a run time. Author workflows here and manage when they run."
+  },
+  "workflowsView.tabSchedules": {
+    "defaultMessage": "Schedules"
+  },
+  "workflowsView.tabWorkflows": {
+    "defaultMessage": "Workflows"
+  },
+  "workflowsView.title": {
+    "defaultMessage": "Workflow"
   }
 }
