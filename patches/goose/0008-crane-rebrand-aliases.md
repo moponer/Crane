@@ -10,6 +10,9 @@
   - `name: crane-doc-guide`
   - 描述与正文改为 Crane；说明 Crane 基于 goose，上游文档仍是引擎行为依据
   - 占位符 `{{GOOSE_DOCS_ROOT}}` → `{{CRANE_DOCS_ROOT}}`
+  - **修正（2026-12-10）**：改名时旧文件 `goose_doc_guide.md` 未删除，而
+    `builtin.rs` 用 `include_dir!` 打包整个 `builtins/` 目录，导致技能页同时
+    出现 `goose-doc-guide` 和 `crane-doc-guide` 两个内置技能。已删除旧文件。
 - `skills/mod.rs`：`DEFAULT_CRANE_DOCS_ROOT`、`crane-doc-guide` 判定；
   `config/base.rs::get_goose_docs_root` 先读 `CRANE_DOCS_ROOT`，回退 `GOOSE_DOCS_ROOT`
 - 相关测试（`sources.rs`、`acp_custom_requests_test.rs`）同步改名

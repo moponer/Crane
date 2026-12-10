@@ -1,10 +1,10 @@
 ---
 name: crane-doc-guide
-description: Reference Crane documentation to create, configure, or explain Crane-specific features like recipes, extensions, sessions, and providers. Crane runs on the open-source goose engine, so upstream goose docs are authoritative for engine behavior. You MUST read the relevant docs before answering. You MUST NOT rely on training data or assumptions for any Crane-specific fields, values, names, syntax, or commands.
+description: Reference Crane documentation to create, configure, or explain Crane features like recipes, workflows, extensions, sessions, and providers. You MUST read the relevant docs before answering. You MUST NOT rely on training data or assumptions for any Crane-specific fields, values, names, syntax, or commands.
 ---
 
-Use this skill when working with **Crane-specific features**:
-- Creating or editing recipes
+Use this skill when working with **Crane features**:
+- Creating or editing recipes or workflows
 - Configuring extensions or providers
 - Explaining how Crane features work
 - Any Crane configuration or setup task
