@@ -1,6 +1,6 @@
 # crane-notify
 
-Crane 官方通知推送扩展（MCP stdio 服务器），版本 **0.1.0**。让 agent 把任务结果、告警、构建状态推到钉钉 / 飞书 / 企业微信 / Slack / Telegram，或任意自建 webhook。
+Crane 官方通知推送扩展（MCP stdio 服务器），版本 **0.2.0**。让 agent 把任务结果、告警、构建状态推到钉钉 / 飞书 / 企业微信 / Slack / Telegram，或任意自建 webhook。
 
 零原生依赖：只用 Node 18+ 内置的 `fetch` 与 `node:crypto`，不需要编译。
 
@@ -93,6 +93,25 @@ Crane 官方通知推送扩展（MCP stdio 服务器），版本 **0.1.0**。让
   }
 }
 ```
+
+## 设置面板（MCP Apps，0.2.0 起）
+
+扩展自带一个可视化设置面板，装完不用手改 `notify.json`：
+
+- 面板 URI：`ui://crane-notify/settings`（资源文件 `ui/settings.html`，`text/html;profile=mcp-app`）
+- 打开方式：Crane「更多 → 应用」里找到「消息推送设置」，点启动打开独立窗口（面板专用的三个工具对模型不可见，所以不会在对话里自动弹出）
+- 面板能力：新增/编辑/删除渠道、切换默认渠道、填 webhook 后点「测试发送」、保存后原子写回 `~/.crane/notify.json`（权限 0600）
+- 每种渠道都带获取 webhook 的中文指引：钉钉 / 飞书 / 企业微信要进对应群的「群机器人」设置加自定义机器人，Slack 在 App 管理页建 Incoming Webhook，Telegram 找 @BotFather 建机器人后取 token 与 chat_id
+
+面板专用的三个工具对模型不可见（`_meta.ui.visibility = ["app"]`），只有面板能调用，避免 agent 擅自改渠道或读到明文密钥：
+
+| 工具 | 功能 |
+|---|---|
+| `notify_config_read` | 读取当前配置（渠道名 + 字段，env 覆盖与解析错误也会回报给面板） |
+| `notify_config_write` | 整体写回渠道与默认渠道（临时文件 + rename 原子替换） |
+| `notify_config_test` | 用未保存的草稿渠道发一条测试消息，失败时返回结构化错误 |
+
+面板自测：`npm run panel`（`test/panel.mjs`，校验资源注册、app-only 可见性、配置读写往返与失败路径）。
 
 ## 冒烟测试
 

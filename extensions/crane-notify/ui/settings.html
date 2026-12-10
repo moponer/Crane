@@ -1,0 +1,1606 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Crane 消息推送设置</title>
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      :root {
+        color-scheme: light dark;
+        --bg: var(--color-background-primary, #ffffff);
+        --surface: var(--color-background-secondary, #f7f7f5);
+        --surface-2: var(--color-background-tertiary, #efefed);
+        --fg: var(--color-text-primary, #37352f);
+        --fg-2: var(--color-text-secondary, #787774);
+        --fg-3: var(--color-text-tertiary, #9b9a97);
+        --border: var(--color-border-primary, #e9e9e7);
+        --border-2: var(--color-border-secondary, #dedede);
+        --accent: var(--color-background-info, #3178c6);
+        --accent-fg: var(--color-text-inverse, #ffffff);
+        --danger: var(--color-text-danger, #e03e3e);
+        --success: var(--color-text-success, #0f7b6c);
+        --warning: var(--color-text-warning, #d9730d);
+        --radius: var(--border-radius-md, 8px);
+        --radius-sm: var(--border-radius-sm, 6px);
+        --shadow: var(--shadow-sm, 0 1px 2px rgba(55, 53, 47, 0.09));
+        --mono: var(--font-mono, ui-monospace, SFMono-Regular, Consolas, monospace);
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: auto;
+        background: var(--bg);
+        color: var(--fg);
+        font-family: var(
+          --font-sans,
+          'Inter',
+          'Segoe UI',
+          'Microsoft YaHei UI',
+          'PingFang SC',
+          system-ui,
+          sans-serif
+        );
+        font-size: 14px;
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      #root {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 20px 22px 26px;
+      }
+
+      /* header */
+      .head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 14px;
+      }
+      .head h1 {
+        margin: 0 0 4px;
+        font-size: 17px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+      .head .sub {
+        margin: 0;
+        font-size: 12.5px;
+        color: var(--fg-2);
+        max-width: 44em;
+      }
+      .head-actions {
+        display: flex;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      /* buttons */
+      .btn {
+        appearance: none;
+        border: 1px solid var(--border-2);
+        background: var(--bg);
+        color: var(--fg);
+        border-radius: var(--radius-sm);
+        padding: 5px 11px;
+        font-size: 12.5px;
+        font-family: inherit;
+        cursor: pointer;
+        transition: background 120ms ease, border-color 120ms ease, opacity 120ms ease;
+        white-space: nowrap;
+      }
+      .btn:hover:not(:disabled) {
+        background: var(--surface);
+      }
+      .btn:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      .btn.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--accent-fg);
+      }
+      .btn.primary:hover:not(:disabled) {
+        filter: brightness(0.94);
+        background: var(--accent);
+      }
+      .btn.ghost {
+        border-color: transparent;
+        background: transparent;
+        color: var(--fg-2);
+        padding: 4px 8px;
+      }
+      .btn.ghost:hover:not(:disabled) {
+        background: var(--surface-2);
+        color: var(--fg);
+      }
+      .btn.danger {
+        color: var(--danger);
+        border-color: transparent;
+        background: transparent;
+      }
+      .btn.danger:hover:not(:disabled) {
+        background: var(--surface-2);
+      }
+      .btn.tiny {
+        padding: 3px 8px;
+        font-size: 12px;
+      }
+
+      /* config path */
+      .pathbar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        font-size: 12px;
+        color: var(--fg-2);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 7px 10px;
+        margin-bottom: 14px;
+      }
+      .pathbar code {
+        font-family: var(--mono);
+        font-size: 11.5px;
+        color: var(--fg);
+        word-break: break-all;
+      }
+      .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--fg-3);
+        flex-shrink: 0;
+      }
+      .dot.ok {
+        background: var(--success);
+      }
+      .dot.warn {
+        background: var(--warning);
+      }
+
+      /* notices */
+      .notice {
+        display: none;
+        border-radius: var(--radius-sm);
+        padding: 8px 11px;
+        font-size: 12.5px;
+        margin-bottom: 12px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--fg);
+      }
+      .notice.show {
+        display: block;
+      }
+      .notice.ok {
+        border-color: color-mix(in srgb, var(--success) 35%, transparent);
+      }
+      .notice.err {
+        border-color: color-mix(in srgb, var(--danger) 35%, transparent);
+        color: var(--danger);
+      }
+      .notice .hint {
+        color: var(--fg-2);
+      }
+
+      /* list */
+      .list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--bg);
+        box-shadow: var(--shadow);
+        padding: 10px 12px;
+      }
+      .row-main {
+        flex: 1;
+        min-width: 0;
+      }
+      .row-title {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        flex-wrap: wrap;
+      }
+      .row-title strong {
+        font-weight: 600;
+        font-size: 13.5px;
+      }
+      .row-target {
+        font-family: var(--mono);
+        font-size: 11.5px;
+        color: var(--fg-3);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .row-actions {
+        display: flex;
+        gap: 4px;
+        flex-shrink: 0;
+      }
+
+      .chip {
+        display: inline-block;
+        font-size: 11px;
+        line-height: 1.6;
+        padding: 0 6px;
+        border-radius: 4px;
+        border: 1px solid var(--border-2);
+        color: var(--fg-2);
+        background: var(--surface);
+      }
+      .chip.default {
+        border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+        color: var(--accent);
+      }
+      .chip.warn {
+        border-color: color-mix(in srgb, var(--warning) 40%, transparent);
+        color: var(--warning);
+      }
+
+      /* empty */
+      .empty {
+        border: 1px dashed var(--border-2);
+        border-radius: var(--radius);
+        padding: 26px 20px;
+        text-align: center;
+        color: var(--fg-2);
+      }
+      .empty h2 {
+        margin: 0 0 6px;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--fg);
+      }
+      .empty p {
+        margin: 0 0 14px;
+        font-size: 12.5px;
+      }
+
+      /* editor */
+      .card {
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--bg);
+        box-shadow: var(--shadow);
+        padding: 16px 18px;
+      }
+      .card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 14px;
+      }
+      .card-head h2 {
+        margin: 0;
+        font-size: 14.5px;
+        font-weight: 600;
+      }
+      .field {
+        margin-bottom: 13px;
+      }
+      .field:last-of-type {
+        margin-bottom: 0;
+      }
+      .field label {
+        display: block;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--fg-2);
+        margin-bottom: 4px;
+      }
+      .field .req {
+        color: var(--danger);
+        margin-left: 2px;
+      }
+      .field input[type='text'],
+      .field input[type='password'],
+      .field select,
+      .field textarea {
+        width: 100%;
+        font-family: inherit;
+        font-size: 13px;
+        color: var(--fg);
+        background: var(--bg);
+        border: 1px solid var(--border-2);
+        border-radius: var(--radius-sm);
+        padding: 6px 9px;
+        outline: none;
+        transition: border-color 120ms ease, box-shadow 120ms ease;
+      }
+      .field textarea {
+        font-family: var(--mono);
+        font-size: 12px;
+        min-height: 62px;
+        resize: vertical;
+      }
+      .field input:focus,
+      .field select:focus,
+      .field textarea:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+      }
+      .field .help {
+        margin-top: 4px;
+        font-size: 11.5px;
+        color: var(--fg-3);
+      }
+      .field .err {
+        margin-top: 4px;
+        font-size: 11.5px;
+        color: var(--danger);
+      }
+      .field.invalid input,
+      .field.invalid select {
+        border-color: var(--danger);
+      }
+      .check {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 12.5px;
+        color: var(--fg-2);
+      }
+      .check input {
+        margin: 0;
+      }
+      .hintbox {
+        border-left: 2px solid var(--border-2);
+        padding: 2px 0 2px 10px;
+        font-size: 12px;
+        color: var(--fg-2);
+        margin-bottom: 14px;
+      }
+
+      .form-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 16px;
+        padding-top: 14px;
+        border-top: 1px solid var(--border);
+      }
+      .form-actions .spacer {
+        flex: 1;
+      }
+
+      .test-result {
+        margin-top: 12px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border);
+        background: var(--surface);
+        padding: 8px 10px;
+        font-size: 12px;
+        font-family: var(--mono);
+        white-space: pre-wrap;
+        word-break: break-all;
+        max-height: 132px;
+        overflow: auto;
+      }
+      .test-result.ok {
+        border-color: color-mix(in srgb, var(--success) 35%, transparent);
+      }
+      .test-result.err {
+        border-color: color-mix(in srgb, var(--danger) 35%, transparent);
+        color: var(--danger);
+      }
+
+      .confirm {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        color: var(--fg-2);
+      }
+
+      .footer {
+        margin-top: 18px;
+        font-size: 11.5px;
+        color: var(--fg-3);
+      }
+      .footer code {
+        font-family: var(--mono);
+      }
+
+      .booting {
+        color: var(--fg-2);
+        font-size: 13px;
+        padding: 24px 0;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <header class="head">
+        <div>
+          <h1>消息推送</h1>
+          <p class="sub">
+            配置钉钉 / 飞书 / 企业微信 / Slack / Telegram 机器人，测试通过后写回 notify.json。
+          </p>
+        </div>
+        <div class="head-actions">
+          <button class="btn" id="btn-refresh" type="button">刷新</button>
+          <button class="btn primary" id="btn-new" type="button">新增渠道</button>
+        </div>
+      </header>
+      <div class="pathbar" id="pathbar">
+        <span class="dot"></span><span>正在读取配置…</span>
+      </div>
+      <div class="notice" id="notice"></div>
+      <main id="view"><div class="booting">正在连接 Crane…</div></main>
+      <p class="footer">
+        渠道凭据只保存在本机 <code>notify.json</code>，不会发送给模型；保存后可直接让 Crane
+        「发到 <code>dev-alerts</code>」。
+      </p>
+    </div>
+
+    <script>
+      (function () {
+        'use strict';
+
+        var PROTOCOL_VERSION = '2025-11-21';
+        var CALL_TIMEOUT_MS = 45000;
+
+        // ---------------------------------------------------------------
+        // channel type metadata
+        // ---------------------------------------------------------------
+        var TYPES = [
+          {
+            value: 'dingtalk',
+            label: '钉钉',
+            hint: '钉钉群 → 群设置 → 机器人 → 添加机器人 → 自定义（Webhook 接入）→ 安全设置勾「加签」→ 复制 Webhook 与 SEC 开头的密钥。',
+          },
+          {
+            value: 'feishu',
+            label: '飞书',
+            hint: '飞书群 → 设置 → 群机器人 → 添加机器人 → 自定义机器人 → 复制 Webhook；开启「签名校验」时再填密钥。',
+          },
+          {
+            value: 'wecom',
+            label: '企业微信',
+            hint: '企业微信群 → 右上角 … → 群机器人 → 添加 → 复制 Webhook 地址（含 key=…）。',
+          },
+          {
+            value: 'slack',
+            label: 'Slack',
+            hint: 'Slack → Apps → Incoming Webhooks → Add New Webhook to Workspace → 选频道 → 复制 Webhook URL。',
+          },
+          {
+            value: 'telegram',
+            label: 'Telegram',
+            hint: 'Telegram 找 @BotFather → /newbot → 得到 token；把机器人拉进群或先私聊它，再用 @userinfobot 查 chat_id。',
+          },
+          {
+            value: 'webhook',
+            label: '自定义 Webhook',
+            hint: '任意接受 JSON POST 的地址：必须 https，localhost 可用 http；请求体为 {"text": "…"}。',
+          },
+        ];
+
+        var FIELDS_BY_TYPE = {
+          dingtalk: ['webhook', 'secret', 'at_all', 'title'],
+          feishu: ['webhook', 'secret'],
+          wecom: ['webhook', 'mention'],
+          slack: ['webhook'],
+          telegram: ['token', 'chat_id'],
+          webhook: ['webhook', 'headers', 'timeout_ms'],
+        };
+
+        var REQUIRED_BY_TYPE = {
+          dingtalk: ['webhook'],
+          feishu: ['webhook'],
+          wecom: ['webhook'],
+          slack: ['webhook'],
+          telegram: ['token', 'chat_id'],
+          webhook: ['webhook'],
+        };
+
+        var FIELD_META = {
+          webhook: {
+            label: 'Webhook 地址',
+            kind: 'text',
+            placeholder: 'https://…',
+            help: '渠道机器人地址，只在本地保存。',
+          },
+          secret: {
+            label: '签名密钥',
+            kind: 'password',
+            placeholder: 'SEC… / 可选',
+            help: '钉钉「加签」、飞书「签名校验」用的密钥；没开就不用填。',
+          },
+          token: {
+            label: 'Bot Token',
+            kind: 'password',
+            placeholder: '123456:AA…',
+            help: 'BotFather 分配的 token。',
+          },
+          chat_id: {
+            label: 'Chat ID',
+            kind: 'text',
+            placeholder: '-1001234567890',
+            help: '目标会话 id，群聊一般以 - 开头。',
+          },
+          mention: {
+            label: '提醒成员',
+            kind: 'text',
+            placeholder: 'zhangsan,lisi（@all 提醒所有人）',
+            help: '企业微信 userid 列表，逗号分隔。',
+          },
+          headers: {
+            label: '自定义请求头（JSON）',
+            kind: 'textarea',
+            placeholder: '{"x-source": "crane"}',
+            help: '可选；留空则不带额外请求头。',
+          },
+          timeout_ms: {
+            label: '超时（毫秒）',
+            kind: 'text',
+            placeholder: '10000',
+            help: '可选，默认 10000。',
+          },
+        };
+
+        // ---------------------------------------------------------------
+        // dom refs
+        // ---------------------------------------------------------------
+        var rootEl = document.getElementById('root');
+        var pathbarEl = document.getElementById('pathbar');
+        var noticeEl = document.getElementById('notice');
+        var viewEl = document.getElementById('view');
+        var btnNew = document.getElementById('btn-new');
+        var btnRefresh = document.getElementById('btn-refresh');
+
+        var state = {
+          ready: false,
+          bootError: '',
+          path: '',
+          exists: false,
+          channels: {},
+          defaults: [],
+          mode: 'list',
+          draft: null,
+          errors: {},
+          busy: false,
+          testResult: null,
+          testOk: false,
+          confirmingDelete: '',
+        };
+
+        var noticeTimer = null;
+
+        // ---------------------------------------------------------------
+        // tiny dom helper
+        // ---------------------------------------------------------------
+        function el(tag, props, children) {
+          var node = document.createElement(tag);
+          if (props) {
+            Object.keys(props).forEach(function (key) {
+              var value = props[key];
+              if (value === null || value === undefined || value === false) return;
+              if (key === 'class') node.className = value;
+              else if (key === 'text') node.textContent = value;
+              else if (key === 'html') node.innerHTML = value;
+              else if (key === 'on') {
+                Object.keys(value).forEach(function (evt) {
+                  node.addEventListener(evt, value[evt]);
+                });
+              } else if (key === 'props') {
+                Object.keys(value).forEach(function (prop) {
+                  node[prop] = value[prop];
+                });
+              } else {
+                node.setAttribute(key, value === true ? '' : String(value));
+              }
+            });
+          }
+          (children || []).forEach(function (child) {
+            if (child === null || child === undefined || child === false) return;
+            node.appendChild(typeof child === 'string' ? document.createTextNode(child) : child);
+          });
+          return node;
+        }
+
+        function clear(node) {
+          while (node.firstChild) node.removeChild(node.firstChild);
+        }
+
+        // ---------------------------------------------------------------
+        // guest bridge: JSON-RPC over postMessage (host <-> proxy <-> here)
+        // ---------------------------------------------------------------
+        var seq = 0;
+        var pending = new Map();
+        var initialized = false;
+
+        function post(message) {
+          window.parent.postMessage(message, '*');
+        }
+
+        function request(method, params) {
+          var id = 'crane-notify-' + ++seq;
+          return new Promise(function (resolve, reject) {
+            var timer = setTimeout(function () {
+              pending.delete(id);
+              reject(new Error(method + ' 超时'));
+            }, CALL_TIMEOUT_MS);
+            pending.set(id, { resolve: resolve, reject: reject, timer: timer });
+            post({ jsonrpc: '2.0', id: id, method: method, params: params || {} });
+          });
+        }
+
+        function notify(method, params) {
+          post({ jsonrpc: '2.0', method: method, params: params || {} });
+        }
+
+        window.addEventListener('message', function (event) {
+          var data = event.data;
+          if (!data || typeof data !== 'object' || data.jsonrpc !== '2.0') return;
+
+          if (data.id !== undefined && pending.has(data.id)) {
+            var entry = pending.get(data.id);
+            pending.delete(data.id);
+            clearTimeout(entry.timer);
+            if (data.error) entry.reject(new Error(data.error.message || '调用失败'));
+            else entry.resolve(data.result);
+            return;
+          }
+
+          if (data.method === 'ui/notifications/host-context-changed') {
+            applyHostContext(data.params || {});
+          }
+        });
+
+        function applyHostContext(context) {
+          if (!context) return;
+          if (context.theme === 'dark' || context.theme === 'light') {
+            document.documentElement.style.colorScheme = context.theme;
+          }
+          var variables = context.styles && context.styles.variables;
+          if (variables && typeof variables === 'object') {
+            Object.keys(variables).forEach(function (key) {
+              var value = variables[key];
+              if (typeof value === 'string') document.documentElement.style.setProperty(key, value);
+            });
+          }
+        }
+
+        function callTool(name, args) {
+          return request('tools/call', { name: name, arguments: args || {} }).then(function (result) {
+            var blocks = (result && result.content) || [];
+            var text = blocks
+              .filter(function (block) {
+                return block && block.type === 'text' && typeof block.text === 'string';
+              })
+              .map(function (block) {
+                return block.text;
+              })
+              .join('\n');
+            if (result && result.isError) throw new Error(text || '工具执行失败');
+            if (!text) return null;
+            try {
+              return JSON.parse(text);
+            } catch (err) {
+              return text;
+            }
+          });
+        }
+
+        async function connect() {
+          var result = await request('ui/initialize', {
+            appInfo: { name: 'crane-notify-settings', version: '0.1.0' },
+            appCapabilities: { tools: { listChanged: false } },
+            protocolVersion: PROTOCOL_VERSION,
+          });
+          applyHostContext(result && result.hostContext);
+          notify('ui/notifications/initialized', {});
+          initialized = true;
+        }
+
+        // keep the host iframe height in sync with the content
+        var heightTimer = null;
+        var lastHeight = 0;
+        function scheduleHeight() {
+          if (!initialized) return;
+          clearTimeout(heightTimer);
+          heightTimer = setTimeout(function () {
+            var height = Math.ceil(rootEl.getBoundingClientRect().height);
+            if (height > 0 && height !== lastHeight) {
+              lastHeight = height;
+              notify('ui/notifications/size-changed', { height: height });
+            }
+          }, 80);
+        }
+
+        // ---------------------------------------------------------------
+        // data helpers
+        // ---------------------------------------------------------------
+        function sanitizeChannels(raw) {
+          var out = {};
+          if (!raw || typeof raw !== 'object') return out;
+          Object.keys(raw).forEach(function (name) {
+            var value = raw[name];
+            if (!value || typeof value !== 'object') return;
+            var copy = {};
+            Object.keys(value).forEach(function (key) {
+              if (key !== 'name') copy[key] = value[key];
+            });
+            if (!copy.type) return;
+            out[name] = copy;
+          });
+          return out;
+        }
+
+        function typeLabel(type) {
+          for (var i = 0; i < TYPES.length; i++) {
+            if (TYPES[i].value === type) return TYPES[i].label;
+          }
+          return type || '未知';
+        }
+
+        function typeHint(type) {
+          for (var i = 0; i < TYPES.length; i++) {
+            if (TYPES[i].value === type) return TYPES[i].hint;
+          }
+          return '';
+        }
+
+        function prettyTarget(channel) {
+          if (!channel) return '';
+          if (channel.type === 'telegram') return 'chat ' + (channel.chat_id || '—');
+          var raw = channel.webhook || '';
+          if (!raw) return '未填写 webhook';
+          try {
+            var url = new URL(raw);
+            var segments = url.pathname.split('/').filter(Boolean);
+            var tail = segments.length > 1 ? '/' + segments[0] + '/…' : '';
+            return url.host + tail + (url.search ? '?…' : '');
+          } catch (err) {
+            return '已填写 webhook';
+          }
+        }
+
+        function emptyDraft(type) {
+          return {
+            name: '',
+            type: type || 'dingtalk',
+            webhook: '',
+            secret: '',
+            token: '',
+            chat_id: '',
+            mention: '',
+            at_all: false,
+            title: '',
+            headers: '',
+            timeout_ms: '',
+          };
+        }
+
+        function draftFromChannel(name, channel) {
+          var draft = emptyDraft(channel.type);
+          draft.name = name;
+          draft.webhook = channel.webhook || '';
+          draft.secret = channel.secret || '';
+          draft.token = channel.token || '';
+          draft.chat_id = channel.chat_id || '';
+          draft.mention = Array.isArray(channel.mention) ? channel.mention.join(',') : channel.mention || '';
+          draft.at_all = Boolean(channel.at_all);
+          draft.title = channel.title || '';
+          draft.headers = channel.headers ? JSON.stringify(channel.headers, null, 0) : '';
+          draft.timeout_ms =
+            typeof channel.timeout_ms === 'number' ? String(channel.timeout_ms) : '';
+          draft._extra = {};
+          Object.keys(channel).forEach(function (key) {
+            if (
+              [
+                'type',
+                'webhook',
+                'secret',
+                'token',
+                'chat_id',
+                'mention',
+                'at_all',
+                'title',
+                'headers',
+                'timeout_ms',
+              ].indexOf(key) === -1
+            ) {
+              draft._extra[key] = channel[key];
+            }
+          });
+          return draft;
+        }
+
+        function buildChannel(draft) {
+          var channel = {};
+          var extra = draft._extra || {};
+          Object.keys(extra).forEach(function (key) {
+            channel[key] = extra[key];
+          });
+          channel.type = draft.type;
+
+          if (draft.webhook.trim()) channel.webhook = draft.webhook.trim();
+          if (draft.secret.trim()) channel.secret = draft.secret.trim();
+          if (draft.token.trim()) channel.token = draft.token.trim();
+          if (draft.chat_id.trim()) channel.chat_id = draft.chat_id.trim();
+          if (draft.at_all) channel.at_all = true;
+          if (draft.title.trim()) channel.title = draft.title.trim();
+
+          if (draft.mention.trim()) {
+            channel.mention = draft.mention
+              .split(',')
+              .map(function (item) {
+                return item.trim();
+              })
+              .filter(Boolean);
+          }
+
+          if (draft.headers.trim()) {
+            channel.headers = JSON.parse(draft.headers);
+          }
+
+          if (draft.timeout_ms.trim()) {
+            channel.timeout_ms = Number(draft.timeout_ms.trim());
+          }
+
+          return channel;
+        }
+
+        // ---------------------------------------------------------------
+        // feedback
+        // ---------------------------------------------------------------
+        function showNotice(kind, message) {
+          clearTimeout(noticeTimer);
+          clear(noticeEl);
+          noticeEl.className = 'notice show ' + (kind === 'ok' ? 'ok' : kind === 'err' ? 'err' : '');
+          noticeEl.appendChild(el('span', { text: message }));
+          if (kind !== 'err') {
+            noticeTimer = setTimeout(function () {
+              noticeEl.className = 'notice';
+            }, 6000);
+          }
+        }
+
+        // ---------------------------------------------------------------
+        // persistence
+        // ---------------------------------------------------------------
+        async function loadConfig(options) {
+          var data = await callTool('notify_config_read', {});
+          state.path = (data && data.path) || '';
+          state.exists = Boolean(data && data.exists);
+          state.channels = sanitizeChannels(data && data.channels);
+          state.defaults = Array.isArray(data && data.defaults)
+            ? data.defaults.filter(function (name) {
+                return Boolean(state.channels[name]);
+              })
+            : [];
+          if (data && data.error) {
+            showNotice('err', '读取配置失败：' + data.error);
+          } else if (data && data.env_override) {
+            showNotice(
+              'err',
+              'CRANE_NOTIFY_CHANNELS 环境变量正在覆盖 notify.json，面板里的修改不会生效'
+            );
+          } else if (options && options.silent !== true) {
+            showNotice('ok', '配置已重新读取');
+          }
+          render();
+        }
+
+        async function saveConfig(nextChannels, nextDefaults, successMessage) {
+          var payload = { channels: nextChannels, defaults: nextDefaults };
+          var result = await callTool('notify_config_write', payload);
+          state.channels = sanitizeChannels((result && result.channels) || nextChannels);
+          state.defaults = (result && result.defaults) || nextDefaults;
+          state.path = (result && result.path) || state.path;
+          state.exists = true;
+          showNotice('ok', successMessage || '已保存到 ' + state.path);
+          render();
+        }
+
+        // ---------------------------------------------------------------
+        // render
+        // ---------------------------------------------------------------
+        function renderPathbar() {
+          clear(pathbarEl);
+          var ok = state.exists;
+          pathbarEl.appendChild(el('span', { class: 'dot ' + (ok ? 'ok' : 'warn') }));
+          pathbarEl.appendChild(
+            el('span', {
+              text: ok ? '配置文件' : '尚未创建配置文件，保存后生成',
+            })
+          );
+          if (state.path) pathbarEl.appendChild(el('code', { text: state.path }));
+        }
+
+        function renderList() {
+          var names = Object.keys(state.channels).sort();
+          if (!names.length) {
+            viewEl.appendChild(
+              el('div', { class: 'empty' }, [
+                el('h2', { text: '还没有配置任何渠道' }),
+                el('p', {
+                  text: '先在钉钉 / 飞书 / 企业微信里建一个群机器人拿到 Webhook，再回来填这里。',
+                }),
+                el('button', {
+                  class: 'btn primary',
+                  type: 'button',
+                  text: '新增第一个渠道',
+                  on: {
+                    click: function () {
+                      startCreate();
+                    },
+                  },
+                }),
+              ])
+            );
+            return;
+          }
+
+          var list = el('div', { class: 'list' });
+          names.forEach(function (name) {
+            var channel = state.channels[name];
+            var isDefault = state.defaults.indexOf(name) !== -1;
+
+            var actions = el('div', { class: 'row-actions' });
+
+            if (state.confirmingDelete === name) {
+              actions.appendChild(
+                el('div', { class: 'confirm' }, [
+                  el('span', { text: '删除？' }),
+                  el('button', {
+                    class: 'btn tiny danger',
+                    type: 'button',
+                    text: '确认',
+                    on: {
+                      click: function () {
+                        deleteChannel(name);
+                      },
+                    },
+                  }),
+                  el('button', {
+                    class: 'btn tiny ghost',
+                    type: 'button',
+                    text: '取消',
+                    on: {
+                      click: function () {
+                        state.confirmingDelete = '';
+                        render();
+                      },
+                    },
+                  }),
+                ])
+              );
+            } else {
+              actions.appendChild(
+                el('button', {
+                  class: 'btn tiny',
+                  type: 'button',
+                  text: '测试',
+                  props: { disabled: state.busy },
+                  on: {
+                    click: function () {
+                      testSavedChannel(name);
+                    },
+                  },
+                })
+              );
+              actions.appendChild(
+                el('button', {
+                  class: 'btn tiny',
+                  type: 'button',
+                  text: isDefault ? '取消默认' : '设为默认',
+                  props: { disabled: state.busy },
+                  on: {
+                    click: function () {
+                      toggleDefault(name);
+                    },
+                  },
+                })
+              );
+              actions.appendChild(
+                el('button', {
+                  class: 'btn tiny ghost',
+                  type: 'button',
+                  text: '编辑',
+                  props: { disabled: state.busy },
+                  on: {
+                    click: function () {
+                      startEdit(name);
+                    },
+                  },
+                })
+              );
+              actions.appendChild(
+                el('button', {
+                  class: 'btn tiny danger',
+                  type: 'button',
+                  text: '删除',
+                  props: { disabled: state.busy },
+                  on: {
+                    click: function () {
+                      state.confirmingDelete = name;
+                      render();
+                    },
+                  },
+                })
+              );
+            }
+
+            var chips = [el('span', { class: 'chip', text: typeLabel(channel.type) })];
+            if (isDefault) chips.push(el('span', { class: 'chip default', text: '默认' }));
+            if (channel.type !== 'telegram' && !channel.webhook) {
+              chips.push(el('span', { class: 'chip warn', text: '缺 webhook' }));
+            }
+            if (channel.type === 'telegram' && (!channel.token || !channel.chat_id)) {
+              chips.push(el('span', { class: 'chip warn', text: '缺 token / chat_id' }));
+            }
+
+            list.appendChild(
+              el('div', { class: 'row' }, [
+                el('div', { class: 'row-main' }, [
+                  el('div', { class: 'row-title' }, [el('strong', { text: name })].concat(chips)),
+                  el('div', { class: 'row-target', text: prettyTarget(channel) }),
+                ]),
+                actions,
+              ])
+            );
+          });
+
+          viewEl.appendChild(list);
+
+          if (!state.defaults.length) {
+            viewEl.appendChild(
+              el('div', { class: 'field', props: { style: 'margin-top:10px' } }, [
+                el('div', {
+                  class: 'help',
+                  text: '没有默认渠道：发送时要么指定渠道名，要么先点「设为默认」。',
+                }),
+              ])
+            );
+          }
+        }
+
+        function renderField(draft, fieldName, errorText) {
+          var meta = FIELD_META[fieldName] || { label: fieldName, kind: 'text' };
+          var invalid = Boolean(errorText);
+          var wrap = el('div', { class: 'field' + (invalid ? ' invalid' : '') });
+          wrap.appendChild(
+            el('label', null, [
+              meta.label,
+              (REQUIRED_BY_TYPE[draft.type] || []).indexOf(fieldName) !== -1
+                ? el('span', { class: 'req', text: '*' })
+                : null,
+            ])
+          );
+
+          var control;
+          if (meta.kind === 'textarea') {
+            control = el('textarea', { placeholder: meta.placeholder || '' });
+            control.value = draft[fieldName] || '';
+          } else {
+            control = el('input', {
+              type: meta.kind === 'password' ? 'password' : 'text',
+              placeholder: meta.placeholder || '',
+              props: { autocomplete: 'off', spellcheck: false },
+            });
+            control.value = draft[fieldName] || '';
+          }
+          control.addEventListener('input', function () {
+            draft[fieldName] = control.value;
+            if (state.errors[fieldName]) {
+              delete state.errors[fieldName];
+              render();
+            }
+          });
+          wrap.appendChild(control);
+
+          if (meta.help) wrap.appendChild(el('div', { class: 'help', text: meta.help }));
+          if (errorText) wrap.appendChild(el('div', { class: 'err', text: errorText }));
+          return wrap;
+        }
+
+        function renderEditor() {
+          var draft = state.draft;
+          var card = el('div', { class: 'card' });
+
+          card.appendChild(
+            el('div', { class: 'card-head' }, [
+              el('h2', { text: state.editingName ? '编辑渠道' : '新增渠道' }),
+              el('button', {
+                class: 'btn ghost',
+                type: 'button',
+                text: '返回列表',
+                on: {
+                  click: function () {
+                    storeDraftInvalidation();
+                    state.mode = 'list';
+                    state.draft = null;
+                    state.errors = {};
+                    state.testResult = null;
+                    render();
+                  },
+                },
+              }),
+            ])
+          );
+
+          var hint = typeHint(draft.type);
+          if (hint) card.appendChild(el('div', { class: 'hintbox', text: hint }));
+
+          // name
+          var nameField = el('div', { class: 'field' + (state.errors.name ? ' invalid' : '') });
+          nameField.appendChild(
+            el('label', null, ['渠道名称', el('span', { class: 'req', text: '*' })])
+          );
+          var nameInput = el('input', {
+            type: 'text',
+            placeholder: 'dev-alerts',
+            props: { autocomplete: 'off', spellcheck: false },
+          });
+          nameInput.value = draft.name;
+          nameInput.addEventListener('input', function () {
+            draft.name = nameInput.value;
+            if (state.errors.name) {
+              delete state.errors.name;
+              render();
+            }
+          });
+          nameField.appendChild(nameInput);
+          nameField.appendChild(
+            el('div', { class: 'help', text: '调用时用它指定目标，例如「发到 dev-alerts」。' })
+          );
+          if (state.errors.name) nameField.appendChild(el('div', { class: 'err', text: state.errors.name }));
+          card.appendChild(nameField);
+
+          // type
+          var typeField = el('div', { class: 'field' });
+          typeField.appendChild(el('label', { text: '渠道类型' }));
+          var select = el('select');
+          TYPES.forEach(function (type) {
+            var option = el('option', { text: type.label, value: type.value });
+            if (type.value === draft.type) option.selected = true;
+            select.appendChild(option);
+          });
+          select.addEventListener('change', function () {
+            draft.type = select.value;
+            state.errors = {};
+            state.testResult = null;
+            render();
+          });
+          typeField.appendChild(select);
+          card.appendChild(typeField);
+
+          // dynamic fields
+          (FIELDS_BY_TYPE[draft.type] || ['webhook']).forEach(function (fieldName) {
+            card.appendChild(renderField(draft, fieldName, state.errors[fieldName]));
+          });
+
+          // at_all for dingtalk
+          if (draft.type === 'dingtalk') {
+            var atWrap = el('div', { class: 'field' });
+            var atLabel = el('label', { class: 'check' });
+            var atInput = el('input', { type: 'checkbox' });
+            atInput.checked = Boolean(draft.at_all);
+            atInput.addEventListener('change', function () {
+              draft.at_all = atInput.checked;
+            });
+            atLabel.appendChild(atInput);
+            atLabel.appendChild(el('span', { text: '默认 @所有人' }));
+            atWrap.appendChild(atLabel);
+            card.appendChild(atWrap);
+          }
+
+          // test result
+          if (state.testResult) {
+            card.appendChild(
+              el('div', {
+                class: 'test-result ' + (state.testOk ? 'ok' : 'err'),
+                text: state.testResult,
+              })
+            );
+          }
+
+          // actions
+          var actions = el('div', { class: 'form-actions' });
+          actions.appendChild(
+            el('button', {
+              class: 'btn',
+              type: 'button',
+              text: state.busy ? '发送中…' : '测试发送',
+              props: { disabled: state.busy },
+              on: {
+                click: function () {
+                  testDraft();
+                },
+              },
+            })
+          );
+          actions.appendChild(el('div', { class: 'spacer' }));
+          actions.appendChild(
+            el('button', {
+              class: 'btn ghost',
+              type: 'button',
+              text: '取消',
+              props: { disabled: state.busy },
+              on: {
+                click: function () {
+                  state.mode = 'list';
+                  state.draft = null;
+                  state.errors = {};
+                  state.testResult = null;
+                  render();
+                },
+              },
+            })
+          );
+          actions.appendChild(
+            el('button', {
+              class: 'btn primary',
+              type: 'button',
+              text: state.busy ? '保存中…' : '保存',
+              props: { disabled: state.busy },
+              on: {
+                click: function () {
+                  saveDraft();
+                },
+              },
+            })
+          );
+          card.appendChild(actions);
+
+          viewEl.appendChild(card);
+        }
+
+        function render() {
+          clear(viewEl);
+          renderPathbar();
+          btnNew.disabled = state.busy || state.mode === 'edit';
+
+          if (!state.ready) {
+            viewEl.appendChild(el('div', { class: 'booting', text: '正在连接 Crane…' }));
+            scheduleHeight();
+            return;
+          }
+
+          if (state.bootError) {
+            viewEl.appendChild(
+              el('div', { class: 'empty' }, [
+                el('h2', { text: '面板未连接' }),
+                el('p', { text: state.bootError }),
+                el('button', {
+                  class: 'btn primary',
+                  type: 'button',
+                  text: '重试',
+                  on: {
+                    click: function () {
+                      boot();
+                    },
+                  },
+                }),
+              ])
+            );
+            scheduleHeight();
+            return;
+          }
+
+          if (state.mode === 'edit' && state.draft) renderEditor();
+          else renderList();
+
+          scheduleHeight();
+        }
+
+        // ---------------------------------------------------------------
+        // actions
+        // ---------------------------------------------------------------
+        function storeDraftInvalidation() {
+          state.errors = {};
+        }
+
+        function startCreate() {
+          state.mode = 'edit';
+          state.editingName = '';
+          state.draft = emptyDraft('dingtalk');
+          state.errors = {};
+          state.testResult = null;
+          state.testOk = false;
+          render();
+        }
+
+        function startEdit(name) {
+          var channel = state.channels[name];
+          if (!channel) return;
+          state.mode = 'edit';
+          state.editingName = name;
+          state.draft = draftFromChannel(name, channel);
+          state.errors = {};
+          state.testResult = null;
+          state.testOk = false;
+          render();
+        }
+
+        function toggleDefault(name) {
+          var next = state.defaults.slice();
+          var index = next.indexOf(name);
+          if (index === -1) next.push(name);
+          else next.splice(index, 1);
+          state.busy = true;
+          render();
+          saveConfig(state.channels, next, index === -1 ? '已设为默认渠道' : '已取消默认渠道')
+            .catch(function (error) {
+              showNotice('err', error.message);
+            })
+            .then(function () {
+              state.busy = false;
+              render();
+            });
+        }
+
+        async function deleteChannel(name) {
+          var nextChannels = {};
+          Object.keys(state.channels).forEach(function (key) {
+            if (key !== name) nextChannels[key] = state.channels[key];
+          });
+          var nextDefaults = state.defaults.filter(function (item) {
+            return item !== name;
+          });
+          state.busy = true;
+          state.confirmingDelete = '';
+          render();
+          try {
+            await saveConfig(nextChannels, nextDefaults, '已删除渠道 ' + name);
+          } catch (error) {
+            showNotice('err', error.message);
+          } finally {
+            state.busy = false;
+            render();
+          }
+        }
+
+        async function testSavedChannel(name) {
+          var channel = state.channels[name];
+          if (!channel) return;
+          state.busy = true;
+          render();
+          try {
+            var result = await callTool('notify_config_test', {
+              channel: channel,
+              text: '【Crane 测试消息】渠道 ' + name + ' 连接正常。',
+            });
+            reportTestResult(result);
+          } catch (error) {
+            showNotice('err', '测试失败：' + error.message);
+          } finally {
+            state.busy = false;
+            render();
+          }
+        }
+
+        function reportTestResult(result) {
+          var ok = Boolean(result && result.ok);
+          var detail = '';
+          if (result) {
+            detail =
+              (ok ? '发送成功' : '发送失败') +
+              ' · http ' +
+              (result.http === undefined ? '—' : result.http) +
+              (result.ms !== undefined ? ' · ' + result.ms + 'ms' : '') +
+              (result.error ? ' · ' + result.error : '');
+            var payload = result.response !== undefined ? JSON.stringify(result.response) : '';
+            if (payload && payload.length > 400) payload = payload.slice(0, 400) + '…';
+            if (payload) detail += '\n' + payload;
+          } else {
+            detail = '未收到响应';
+          }
+          if (state.mode === 'edit') {
+            state.testResult = detail;
+            state.testOk = ok;
+          }
+          showNotice(ok ? 'ok' : 'err', detail.split('\n')[0]);
+          render();
+        }
+
+        async function testDraft() {
+          var draft = state.draft;
+          if (!draft) return;
+          var validation = validateDraft(draft, false);
+          if (!validation.ok) {
+            state.errors = validation.errors;
+            showNotice('err', '请先补全必填字段');
+            render();
+            return;
+          }
+
+          state.busy = true;
+          state.testResult = null;
+          render();
+          try {
+            var result = await callTool('notify_config_test', {
+              channel: validation.channel,
+              text: '【Crane 测试消息】未保存的草稿渠道。',
+            });
+            reportTestResult(result);
+          } catch (error) {
+            state.testResult = '测试失败：' + error.message;
+            state.testOk = false;
+            showNotice('err', '测试失败：' + error.message);
+            render();
+          } finally {
+            state.busy = false;
+            render();
+          }
+        }
+
+        function validateDraft(draft, requireName) {
+          var errors = {};
+          var name = (draft.name || '').trim();
+
+          if (requireName !== false) {
+            if (!name) errors.name = '渠道名称不能为空';
+            else if (/\s/.test(name)) errors.name = '名称不能包含空格';
+            else if (state.editingName !== name && state.channels[name]) {
+              errors.name = '已有同名渠道';
+            }
+          }
+
+          var required = REQUIRED_BY_TYPE[draft.type] || [];
+          required.forEach(function (field) {
+            if (!String(draft[field] || '').trim()) {
+              errors[field] = FIELD_META[field] ? FIELD_META[field].label + '不能为空' : field + ' 不能为空';
+            }
+          });
+
+          if (!errors.webhook && draft.webhook.trim()) {
+            var value = draft.webhook.trim();
+            var isLocal = /^http:\/\/(localhost|127\.0\.0\.1|\[::1\])([:/]|$)/i.test(value);
+            if (!/^https:\/\//i.test(value) && !isLocal) {
+              errors.webhook = 'webhook 必须是 https://（localhost 可用 http）';
+            }
+          }
+
+          if (!errors.headers && draft.headers.trim()) {
+            try {
+              JSON.parse(draft.headers);
+            } catch (error) {
+              errors.headers = '不是合法 JSON';
+            }
+          }
+
+          if (!errors.timeout_ms && draft.timeout_ms.trim()) {
+            var timeout = Number(draft.timeout_ms.trim());
+            if (!Number.isFinite(timeout) || timeout < 1000 || timeout > 60000) {
+              errors.timeout_ms = '超时需在 1000–60000 之间';
+            }
+          }
+
+          if (!errors.token && draft.token.trim() && /\s/.test(draft.token.trim())) {
+            errors.token = 'token 不能包含空白字符';
+          }
+
+          var channel = null;
+          if (!Object.keys(errors).length) {
+            try {
+              channel = buildChannel(draft);
+            } catch (error) {
+              errors.headers = error.message;
+            }
+          }
+
+          return {
+            ok: !Object.keys(errors).length,
+            errors: errors,
+            channel: channel,
+          };
+        }
+
+        async function saveDraft() {
+          var draft = state.draft;
+          if (!draft) return;
+          var validation = validateDraft(draft, true);
+          if (!validation.ok || !validation.channel) {
+            state.errors = validation.errors;
+            showNotice('err', '请检查标红的字段');
+            render();
+            return;
+          }
+
+          var name = draft.name.trim();
+          var nextChannels = {};
+          Object.keys(state.channels).forEach(function (key) {
+            if (key !== state.editingName) nextChannels[key] = state.channels[key];
+          });
+          nextChannels[name] = validation.channel;
+
+          var nextDefaults = state.defaults.filter(function (item) {
+            return item !== state.editingName;
+          });
+          if (state.defaults.indexOf(state.editingName) !== -1) nextDefaults.push(name);
+          if (!nextDefaults.length) nextDefaults.push(name);
+
+          state.busy = true;
+          render();
+          try {
+            await saveConfig(nextChannels, nextDefaults, '已保存渠道 ' + name);
+            state.mode = 'list';
+            state.draft = null;
+            state.editingName = '';
+            state.errors = {};
+            state.testResult = null;
+          } catch (error) {
+            showNotice('err', '保存失败：' + error.message);
+          } finally {
+            state.busy = false;
+            render();
+          }
+        }
+
+        // ---------------------------------------------------------------
+        // boot
+        // ---------------------------------------------------------------
+        async function boot() {
+          state.ready = false;
+          state.bootError = '';
+          render();
+          try {
+            await connect();
+            await loadConfig({ silent: true });
+            state.ready = true;
+            render();
+          } catch (error) {
+            state.ready = true;
+            state.bootError = error && error.message ? error.message : String(error);
+            render();
+          }
+        }
+
+        btnNew.addEventListener('click', function () {
+          startCreate();
+        });
+
+        btnRefresh.addEventListener('click', function () {
+          if (state.busy) return;
+          state.busy = true;
+          render();
+          loadConfig({ silent: true })
+            .catch(function (error) {
+              showNotice('err', '读取失败：' + error.message);
+            })
+            .then(function () {
+              state.busy = false;
+              render();
+            });
+        });
+
+        if (typeof ResizeObserver === 'function') {
+          new ResizeObserver(function () {
+            scheduleHeight();
+          }).observe(rootEl);
+        }
+        window.addEventListener('load', scheduleHeight);
+
+        boot();
+      })();
+    </script>
+  </body>
+</html>

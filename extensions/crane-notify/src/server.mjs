@@ -18,12 +18,22 @@ import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 const DEFAULT_TIMEOUT_MS = 10000;
 const CHANNEL_TYPES = ['dingtalk', 'feishu', 'wecom', 'slack', 'telegram', 'webhook'];
 
 const CONFIG_PATH = process.env.CRANE_NOTIFY_CONFIG || path.join(os.homedir(), '.crane', 'notify.json');
+
+const SETTINGS_UI_URI = 'ui://crane-notify/settings';
+const SETTINGS_HTML_PATH = fileURLToPath(new URL('../ui/settings.html', import.meta.url));
+
+/**
+ * Panel-only tools. MCP Apps visibility filtering keeps these out of the model's
+ * tool list so a prompt-injected model cannot read or rewrite channel secrets.
+ */
+const PANEL_ONLY = { ui: { visibility: ['app'] } };
 
 const server = new McpServer({ name: 'crane-notify', version: VERSION });
 
@@ -67,6 +77,32 @@ async function loadConfig() {
     if (e.code === 'ENOENT') return { channels: {}, defaults: [], source: CONFIG_PATH, missing: true };
     throw new Error(`failed to load ${CONFIG_PATH}: ${e.message}`);
   }
+}
+
+/** Drop the synthetic `name` field that normalizeConfig adds back on read. */
+function sanitizeChannelMap(raw) {
+  const out = {};
+  for (const [name, value] of Object.entries(raw ?? {})) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) continue;
+    const { name: _ignored, ...rest } = value;
+    out[name] = rest;
+  }
+  return out;
+}
+
+/** Validate then atomically replace the config file, so a crash cannot truncate it. */
+async function writeConfig(channels, defaults) {
+  const normalized = normalizeConfig({ channels, defaults }, CONFIG_PATH);
+  const payload = {
+    channels: sanitizeChannelMap(normalized.channels),
+    defaults: normalized.defaults,
+  };
+  const text = `${JSON.stringify(payload, null, 2)}\n`;
+  await fs.mkdir(path.dirname(CONFIG_PATH), { recursive: true });
+  const tmp = `${CONFIG_PATH}.${process.pid}.${Date.now()}.tmp`;
+  await fs.writeFile(tmp, text, { encoding: 'utf8', mode: 0o600 });
+  await fs.rename(tmp, CONFIG_PATH);
+  return { path: CONFIG_PATH, channels: payload.channels, defaults: payload.defaults };
 }
 
 function pickChannels(cfg, wanted) {
@@ -475,6 +511,122 @@ server.tool(
     const picked = pickChannels(cfg, channels);
     const out = await deliverMany(picked.map((ch) => ({ ...ch, title })), { markdown });
     return jsonOut({ status, ...out });
+  }
+);
+
+// ---------------------------------------------------------------------------
+// settings panel (MCP App): one ui:// resource + panel-only config tools
+// ---------------------------------------------------------------------------
+
+server.registerResource(
+  'crane-notify-settings',
+  SETTINGS_UI_URI,
+  {
+    title: '消息推送设置',
+    description: '配置通知渠道、测试发送，并写回 ~/.crane/notify.json',
+    mimeType: 'text/html;profile=mcp-app',
+  },
+  async (uri) => {
+    const html = await fs.readFile(SETTINGS_HTML_PATH, 'utf8');
+    return {
+      contents: [
+        {
+          uri: uri.toString(),
+          mimeType: 'text/html;profile=mcp-app',
+          text: html,
+          _meta: { ui: { prefersBorder: true } },
+        },
+      ],
+    };
+  }
+);
+
+server.registerTool(
+  'notify_config_read',
+  {
+    title: '读取通知配置',
+    description:
+      'Read notify.json verbatim for the settings panel (channel credentials included). Panel-only: hidden from the model.',
+    inputSchema: {},
+    _meta: PANEL_ONLY,
+  },
+  async () => {
+    const envOverride = Boolean(process.env.CRANE_NOTIFY_CHANNELS?.trim());
+    try {
+      const cfg = await loadConfig();
+      return jsonOut({
+        path: CONFIG_PATH,
+        exists: !cfg.missing,
+        env_override: envOverride,
+        defaults: cfg.defaults,
+        channels: sanitizeChannelMap(cfg.channels),
+      });
+    } catch (e) {
+      return jsonOut({
+        path: CONFIG_PATH,
+        exists: true,
+        env_override: envOverride,
+        defaults: [],
+        channels: {},
+        error: e.message,
+      });
+    }
+  }
+);
+
+server.registerTool(
+  'notify_config_write',
+  {
+    title: '保存通知配置',
+    description:
+      'Validate and atomically rewrite notify.json with the supplied channels and defaults. Panel-only: hidden from the model.',
+    inputSchema: {
+      channels: z.record(z.string(), z.any()).describe('Channel name -> channel object (type + credentials)'),
+      defaults: z.array(z.string()).optional().describe('Default channel names used when a send omits targets'),
+    },
+    _meta: PANEL_ONLY,
+  },
+  async ({ channels, defaults }) => {
+    const saved = await writeConfig(channels ?? {}, defaults ?? []);
+    return jsonOut({ ok: true, ...saved });
+  }
+);
+
+server.registerTool(
+  'notify_config_test',
+  {
+    title: '测试通知渠道',
+    description:
+      'Send one test message through an unsaved channel draft and report the HTTP/business result. Panel-only: hidden from the model.',
+    inputSchema: {
+      channel: z.record(z.string(), z.any()).describe('Channel draft: type + webhook/token/chat_id/...'),
+      text: z.string().optional().describe('Plain-text body (defaults to a Crane test message)'),
+      markdown: z.string().optional().describe('Markdown body (takes precedence over text)'),
+    },
+    _meta: PANEL_ONLY,
+  },
+  async ({ channel, text, markdown }) => {
+    const cfg = normalizeConfig({ channels: { draft: channel } }, 'settings-panel');
+    const target = cfg.channels.draft;
+    const body = markdown
+      ? { markdown }
+      : { text: text?.trim() || `【Crane】通知渠道连接测试 v${VERSION}` };
+    try {
+      if (target.type !== 'telegram' && !target.webhook) {
+        throw new Error(`channel "${target.type}" is missing webhook`);
+      }
+      const result = await deliver(target, body);
+      return jsonOut({ ok: result?.ok !== false, ...result });
+    } catch (error) {
+      // 面板需要拿到结构化失败原因（网络不可达 / 超时 / 非 2xx / 缺字段），
+      // 直接抛异常会被 MCP 转成 protocol error，前端只能看到无上下文的报错。
+      return jsonOut({
+        ok: false,
+        type: target.type,
+        error: error?.message ?? String(error),
+        error_name: error?.name ?? 'Error',
+      });
+    }
   }
 );
 
