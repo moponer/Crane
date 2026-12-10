@@ -77,6 +77,26 @@ function replaceAll(input: string, needle: string, replacement: string): string 
   return input.split(needle).join(replacement);
 }
 
+/**
+ * 市场文档统一从主进程取（域名白名单 + 代理/直连双通道），
+ * 没有 preload 通道时（例如单元测试或旧构建）回退到渲染层 fetch。
+ */
+async function fetchMarketplaceJson<T>(url: string): Promise<T> {
+  const bridge = window.electron?.marketplaceFetch;
+  if (bridge) {
+    const result = await bridge(url);
+    if (!result.ok) {
+      throw new Error(result.error ?? `HTTP ${result.status}`);
+    }
+    return JSON.parse(result.body ?? 'null') as T;
+  }
+  const response = await fetch(url, { cache: 'no-cache' });
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}`);
+  }
+  return (await response.json()) as T;
+}
+
 function currentPlatform(): string {
   return /Windows/i.test(navigator.userAgent) ? 'windows' : /Mac/i.test(navigator.userAgent) ? 'darwin' : 'linux';
 }
@@ -102,19 +122,13 @@ export default function MarketplaceView() {
     setLoading(true);
     setError(null);
     try {
-      const response = await fetch(MARKETPLACE_INDEX_URL, { cache: 'no-cache' });
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
-      }
-      const data = (await response.json()) as MarketplaceIndex;
+      const data = await fetchMarketplaceJson<MarketplaceIndex>(MARKETPLACE_INDEX_URL);
       setIndexData(data);
 
       const entries = await Promise.all(
         data.extensions.map(async (item: MarketplaceIndexEntry) => {
           try {
-            const detailRes = await fetch(resolveEntryUrl(item.entry), { cache: 'no-cache' });
-            if (!detailRes.ok) return null;
-            return (await detailRes.json()) as MarketplaceExtension;
+            return await fetchMarketplaceJson<MarketplaceExtension>(resolveEntryUrl(item.entry));
           } catch {
             return null;
           }

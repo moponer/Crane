@@ -209,6 +209,13 @@ type ElectronAPI = {
   getSecretKey: () => Promise<string | null>;
   getAcpUrl: () => Promise<string | null>;
   restartBackend: () => Promise<{ ok: boolean; error?: string }>;
+  /** 市场索引拉取统一走主进程（域名白名单 + 代理/直连双通道）。 */
+  marketplaceFetch: (url: string) => Promise<{
+    ok: boolean;
+    status: number;
+    body?: string;
+    error?: string;
+  }>;
   skills: {
     listDisabled: () => Promise<
       Array<{ name: string; description: string; global: boolean; dir: string }>
@@ -460,6 +467,7 @@ const electronAPI: ElectronAPI = {
   getSecretKey: () => ipcRenderer.invoke('get-secret-key'),
   getAcpUrl: () => ipcRenderer.invoke('get-acp-url'),
   restartBackend: () => ipcRenderer.invoke('restart-backend'),
+  marketplaceFetch: (url: string) => ipcRenderer.invoke('marketplace:fetch', url),
   skills: {
     listDisabled: () => ipcRenderer.invoke('skills:list-disabled'),
     setEnabled: (

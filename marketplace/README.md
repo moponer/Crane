@@ -6,6 +6,7 @@ Crane 自有扩展市场的索引仓库段。本目录提供市场服务端的�
 
 - 桌面端内置「更多 → 市场」页面：拉取 `index.json` 渲染卡片，点安装后按条目 `install` 字段拼启动命令并直接写入扩展配置
 - 底层安装通道：`crane://extension` deeplink，由 `apps/desktop/src/components/settings/extensions/deeplink.ts` 解析（协议必须是 `crane:`，命令走白名单）
+- 网络路径：索引与详情统一由主进程 `marketplace:fetch` 取回（域名白名单 + `net.fetch` 走系统代理、Node fetch 直连兜底），渲染层不直接访问公网主机
 
 ## 结构
 

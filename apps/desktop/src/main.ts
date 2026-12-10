@@ -20,6 +20,7 @@ import {
 } from 'electron';
 import { pathToFileURL, fileURLToPath, format as formatUrl, URLSearchParams } from 'node:url';
 import { fetchAllowlistContent, parseAllowlistCommands } from './allowlistFetcher';
+import { fetchMarketplaceText, type MarketplaceTextFetcher } from './marketplaceFetch';
 import { Buffer } from 'node:buffer';
 import fs from 'node:fs/promises';
 import fsSync from 'node:fs';
@@ -2349,6 +2350,25 @@ ipcMain.handle(
     return { ok: true };
   }
 );
+
+// 市场索引走主进程：Chromium 栈（net.fetch，吃系统代理）优先，Node fetch（直连）兜底。
+ipcMain.handle('marketplace:fetch', async (_event, url: unknown) => {
+  const viaNet: MarketplaceTextFetcher = async (input, signal) => {
+    const response = await net.fetch(input, { signal });
+    return { status: response.status, text: await response.text() };
+  };
+  const viaNode: MarketplaceTextFetcher = async (input, signal) => {
+    const response = await globalThis.fetch(input, {
+      signal,
+      headers: { 'user-agent': 'Crane-Marketplace' },
+    });
+    return { status: response.status, text: await response.text() };
+  };
+  return fetchMarketplaceText(typeof url === 'string' ? url : '', [
+    { name: 'net', fetch: viaNet },
+    { name: 'node', fetch: viaNode },
+  ]);
+});
 
 ipcMain.handle('preview:open', async (event, filePath: string) => {
   const senderWindow = requireRegularRendererWindow(event);
