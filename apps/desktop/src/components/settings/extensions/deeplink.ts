@@ -21,6 +21,7 @@ function getStdioConfig(
     'uvx',
     'goose',
     'npx.cmd',
+    'node',
   ];
   if (!allowedCommands.includes(cmd)) {
     toastService.handleError(

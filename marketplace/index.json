@@ -1,0 +1,19 @@
+{
+  "marketplace": "crane",
+  "version": 1,
+  "updated_at": "2026-12-10",
+  "description": "Crane 扩展市场官方索引。客户端拉取本文件渲染目录；每个条目对应 extensions/ 下的同名 JSON 详情文件。",
+  "extensions": [
+    {
+      "id": "crane-desktop-ops",
+      "name": "crane-desktop-ops",
+      "version": "0.2.1",
+      "title": "Windows 桌面自动化",
+      "description": "让 agent 看到并操作 Windows 桌面：枚举窗口、截图、鼠标键盘、启动应用、聚焦窗口、读取 UIA 控件树。",
+      "author": "Crane Official",
+      "tags": ["windows", "desktop", "automation", "uia"],
+      "type": "stdio",
+      "entry": "extensions/crane-desktop-ops.json"
+    }
+  ]
+}

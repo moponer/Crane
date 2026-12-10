@@ -1,0 +1,33 @@
+{
+  "id": "crane-desktop-ops",
+  "name": "crane-desktop-ops",
+  "version": "0.2.1",
+  "title": "Windows 桌面自动化",
+  "description": "让 agent 看到并操作 Windows 桌面：枚举窗口、截图、鼠标键盘、启动应用、聚焦窗口、读取 UIA 控件树。",
+  "author": "Crane Official",
+  "license": "Apache-2.0",
+  "tags": ["windows", "desktop", "automation", "uia"],
+  "repository": "https://github.com/moponer/Crane/tree/main/extensions/crane-desktop-ops",
+  "readme": "https://raw.githubusercontent.com/moponer/Crane/main/extensions/crane-desktop-ops/README.md",
+  "install": {
+    "type": "stdio",
+    "cmd": "node",
+    "args_template": ["${EXTENSION_DIR}\\src\\server.mjs"],
+    "timeout": 60,
+    "note": "EXTENSION_DIR = 本仓库 clone 后 extensions/crane-desktop-ops 的绝对路径。安装前先 clone 仓库或下载该目录，然后把模板中的占位符替换为实际路径（JSON 里的 \\ 需转义）。",
+    "steps": [
+      "1. git clone https://github.com/moponer/Crane.git（或仅下载 extensions/crane-desktop-ops 目录）",
+      "2. cd Crane/extensions/crane-desktop-ops && npm install",
+      "3. 用本文件 deeplink 字段安装，但先将其中的 arg 路径替换为你的实际 server.mjs 绝对路径"
+    ]
+  },
+  "permissions": {
+    "recommendation": "confirm",
+    "note": "本扩展可控制真实鼠标键盘并读取屏幕，建议设为需确认模式"
+  },
+  "platforms": ["windows"],
+  "requirements": {
+    "node": ">=18",
+    "powershell": "5.1+"
+  }
+}
