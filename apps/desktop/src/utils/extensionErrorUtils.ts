@@ -4,7 +4,6 @@
 
 import type { ExtensionLoadResult } from '../types/extensions';
 import { toastService, ExtensionLoadingStatus } from '../toasts';
-import { MODULES_ENABLED } from '../featureFlags';
 
 export const MAX_ERROR_MESSAGE_LENGTH = 70;
 
@@ -43,14 +42,12 @@ export function showExtensionLoadResults(results: ExtensionLoadResult[] | null |
     return;
   }
 
-  // 模块系统关闭时，历史会话快照里的 hx-modules 会以“路径不存在”失败；
-  // 这属于已下线功能，不再打扰用户（条目由 retireStaleModulesExtension 清理）。
-  const visibleResults = MODULES_ENABLED
-    ? results
-    : results.filter((r) => {
-        const normalized = r.name.trim().toLowerCase().replace(/\s+/g, '-');
-        return normalized !== 'hx-modules';
-      });
+  // 已移除的 hx-modules 桥在历史快照里会报“路径不存在”，不再打扰用户
+  // （条目由 retireStaleModulesExtension 清理）。
+  const visibleResults = results.filter((r) => {
+    const normalized = r.name.trim().toLowerCase().replace(/\s+/g, '-');
+    return normalized !== 'hx-modules';
+  });
 
   if (visibleResults.length === 0) {
     toastService.dismiss('extension-loading');

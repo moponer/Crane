@@ -35,6 +35,10 @@ const i18n = defineMessages({
     id: 'toolCallWithResponse.toolDetails',
     defaultMessage: 'Tool Details',
   },
+  noOutput: {
+    id: 'toolCallWithResponse.noOutput',
+    defaultMessage: 'No output',
+  },
   actionShell: {
     id: 'toolCallWithResponse.actionShell',
     defaultMessage: 'Run command',
@@ -597,7 +601,7 @@ function fileKind(path: string | undefined): string {
   return extension ? extension.toUpperCase() : '';
 }
 
-const MAX_TITLE_VALUE_LENGTH = 80;
+const MAX_TITLE_VALUE_LENGTH = 60;
 
 // Helper function to extract toolcall name
 const getToolName = (toolCallName: string): string => {
@@ -771,13 +775,27 @@ function ToolCallView({
       return toolDisplayName;
     }
 
+    // 兜底分支：只取首行的首个片段，避免把 todo 清单这类多行内容整段塞进标题。
+    // 例：content 为 "- [x] 完成 A\n- [>] 调研 B" → 标题只显示 "Todo Write 完成 A"。
     const [key, value] = firstEntry;
-    const stringValue = typeof value === 'string' ? value : JSON.stringify(value);
+    const rawValue = typeof value === 'string' ? value : JSON.stringify(value);
+    const firstLine = (rawValue.split('\n')[0] ?? '')
+      .replace(/^\s*[-*]\s*\[[ xX~>\-.!fF]\]\s*/, '')
+      .replace(/^\s*\d+[.)]\s*/, '')
+      .replace(/^\s*[-*]\s+/, '')
+      .trim();
     const shortValue =
-      stringValue.length > MAX_TITLE_VALUE_LENGTH
-        ? `${stringValue.substring(0, MAX_TITLE_VALUE_LENGTH)}…`
-        : stringValue;
-    return `${toolDisplayName} ${key}: ${shortValue}`;
+      firstLine.length > MAX_TITLE_VALUE_LENGTH
+        ? `${firstLine.substring(0, MAX_TITLE_VALUE_LENGTH)}…`
+        : firstLine;
+
+    // 值的语义已经能说明动作时不再重复参数名（content/query/pattern 这类）。
+    const redundantKeys = new Set(['content', 'query', 'pattern', 'text', 'prompt']);
+    return shortValue
+      ? redundantKeys.has(key)
+        ? `${toolDisplayName} ${shortValue}`
+        : `${toolDisplayName} ${key}: ${shortValue}`
+      : toolDisplayName;
   };
   // Map LoadingStatus to ToolCallStatus
   const getToolCallStatus = (loadingStatus: LoadingStatus): ToolCallStatus => {
@@ -828,6 +846,7 @@ function ToolCallView({
     );
   }
 
+  const toolLabelText = getToolLabelContent();
   const toolLabel = (
     <span
       className={cn(
@@ -843,7 +862,10 @@ function ToolCallView({
       >
         <ToolIconWithStatus ToolIcon={getToolCallIcon(toolCall.name)} status={toolCallStatus} />
       </span>
-      <span className="truncate flex-1 min-w-0">{getToolLabelContent()}</span>
+      {/* 截断后仍可悬停看到完整内容 */}
+      <span className="truncate flex-1 min-w-0" title={toolLabelText}>
+        {toolLabelText}
+      </span>
     </span>
   );
   return (
@@ -1002,7 +1024,6 @@ function CodeModeView({ toolGraph, code }: CodeModeViewProps) {
 }
 
 function LiveOutputView({ output }: { output: string }) {
-  const intl = useIntl();
   const outputRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -1011,15 +1032,12 @@ function LiveOutputView({ output }: { output: string }) {
     }
   }, [output]);
 
+  // 不再套「输出」折叠标签：卡片标题已经说明在跑什么命令，
+  // 流式内容直接呈现，与最终结果的排版保持一致。
   return (
-    <ToolCallExpandable
-      label={<span className="pl-4 py-1 font-sans text-sm">{intl.formatMessage(i18n.output)}</span>}
-      isStartExpanded={true}
-    >
-      <div ref={outputRef} className="max-h-[20rem] overflow-y-auto px-4 py-3">
-        <CommandOutput text={output} />
-      </div>
-    </ToolCallExpandable>
+    <div ref={outputRef} className="max-h-[20rem] overflow-y-auto px-3 py-2">
+      <CommandOutput text={output} />
+    </div>
   );
 }
 
@@ -1109,66 +1127,54 @@ function ToolContentTabs({
   hasDetails: boolean;
 }) {
   const intl = useIntl();
-  const tone = TOOL_TONES[toolTone(toolCall.name)];
-  const [tab, setTab] = useState<'output' | 'details'>(
-    results.length > 0 ? 'output' : 'details'
-  );
-  const userPickedTabRef = useRef(false);
+  // 层级：输出是结果，占主体；参数是输入，降级为卡片底部的次要折叠。
+  // 两者不再是平级 Tab——之前那样会让「结果」和「入参」看起来同等重要。
+  const [detailsOpen, setDetailsOpen] = useState(false);
 
-  // While streaming, results can arrive after mount; until the user has picked
-  // a tab explicitly, follow the initial rule (output wins once it exists).
-  useEffect(() => {
-    if (!userPickedTabRef.current && results.length > 0) {
-      setTab('output');
+  // 命令成功但没输出时，不必留一整块空白灰区。
+  const hasVisibleOutput = results.some((result) => {
+    if ('text' in result && typeof (result as { text?: unknown }).text === 'string') {
+      return (result as { text: string }).text.trim().length > 0;
     }
-  }, [results.length]);
-
-  const selectTab = (next: 'output' | 'details') => {
-    userPickedTabRef.current = true;
-    setTab(next);
-  };
+    return true; // 图片/资源类结果一定有内容
+  });
 
   return (
     <div className="mx-2 mb-2 mt-1 overflow-hidden rounded-lg">
-      <div className="flex items-center gap-1 px-2 pb-0.5 pt-1">
-        {results.length > 0 && (
+      {hasVisibleOutput && (
+        <div className="px-3 pb-2 pt-1">
+          {results.map((result, index) => (
+            <ToolResultContent key={index} toolCall={toolCall} result={result} />
+          ))}
+        </div>
+      )}
+
+      {!hasVisibleOutput && results.length > 0 && (
+        <div className="px-3 py-1.5 text-[11px] text-text-tertiary">
+          {intl.formatMessage(i18n.noOutput)}
+        </div>
+      )}
+
+      {hasDetails && (
+        <div className="border-t border-border-primary/60">
           <button
             type="button"
-            onClick={() => selectTab('output')}
-            className={cn(
-              'rounded-md px-2 py-0.5 text-xs transition-colors',
-              tab === 'output'
-                ? tone.tab
-                : 'text-text-secondary hover:text-text-primary'
-            )}
+            onClick={() => setDetailsOpen((value) => !value)}
+            aria-expanded={detailsOpen}
+            className="flex w-full items-center gap-1.5 px-3 py-1.5 text-left text-[11px] text-text-tertiary transition-colors hover:text-text-secondary"
           >
-            {intl.formatMessage(i18n.output)}
-          </button>
-        )}
-        {hasDetails && (
-          <button
-            type="button"
-            onClick={() => selectTab('details')}
-            className={cn(
-              'rounded-md px-2 py-0.5 text-xs transition-colors',
-              tab === 'details'
-                ? tone.tab
-                : 'text-text-secondary hover:text-text-primary'
-            )}
-          >
+            <ChevronRight
+              className={cn('size-3 shrink-0 transition-transform', detailsOpen && 'rotate-90')}
+            />
             {intl.formatMessage(i18n.toolDetails)}
           </button>
-        )}
-      </div>
-      <div className="space-y-3 px-3 pb-3 pt-1 text-text-primary">
-        {tab === 'details' && hasDetails ? (
-          <ToolDetailsContent toolCall={toolCall} />
-        ) : (
-          results.map((result, index) => (
-            <ToolResultContent key={index} toolCall={toolCall} result={result} />
-          ))
-        )}
-      </div>
+          {detailsOpen && (
+            <div className="px-3 pb-2 text-text-primary">
+              <ToolDetailsContent toolCall={toolCall} />
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

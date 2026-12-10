@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/hx-acp", "crates/hx-module", "crates/hx-shell"]
+members = ["crates/hx-acp", "crates/hx-shell"]
 
 [workspace.package]
 version = "0.1.0"

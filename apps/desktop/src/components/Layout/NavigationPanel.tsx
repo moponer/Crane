@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import {
   AudioLines,
@@ -21,9 +21,14 @@ import {
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useNavigationContext } from './NavigationContext';
-import { useConfig } from '../ConfigContext';
 import { useNavigationSessions } from '../../hooks/useNavigationSessions';
-import { NAV_ITEMS, getNavItemLabel, type NavItem } from '../../hooks/useNavigationItems';
+import {
+  NAV_ITEMS,
+  WORKFLOW_PATHS,
+  MORE_PATHS,
+  getNavItemLabel,
+  type NavItem,
+} from '../../hooks/useNavigationItems';
 import { AppEvents } from '../../constants/events';
 import { InlineEditText } from '../common/InlineEditText';
 import { SessionIndicators } from '../SessionIndicators';
@@ -267,14 +272,10 @@ export const NavigationRail: React.FC = () => {
   const intl = useIntl();
   const location = useLocation();
   const navigate = useNavigate();
-  const { extensionsList } = useConfig();
   const { setIsNavExpanded } = useNavigationContext();
 
-  const appsExtensionEnabled = !!extensionsList.find((ext) => ext.name === 'apps')?.enabled;
-  const items = useMemo<NavItem[]>(
-    () => NAV_ITEMS.filter((item) => (item.path === '/apps' ? appsExtensionEnabled : true)),
-    [appsExtensionEnabled]
-  );
+  const isWorkflowActive = WORKFLOW_PATHS.includes(location.pathname);
+  const isMoreActive = MORE_PATHS.includes(location.pathname);
 
   return (
     <div className="flex h-full flex-col items-center gap-1 pb-3 pt-2">
@@ -293,14 +294,21 @@ export const NavigationRail: React.FC = () => {
         <TooltipContent side="right">{intl.formatMessage(i18n.expandSidebar)}</TooltipContent>
       </Tooltip>
       <div className="mt-1 flex flex-col items-center gap-1">
-        {items.map((item) => (
-          <RailButton
-            key={item.id}
-            item={item}
-            active={location.pathname === item.path}
-            onClick={() => navigate(item.path)}
-          />
-        ))}
+        <RailButton
+          item={NAV_ITEMS[0]}
+          active={location.pathname === '/'}
+          onClick={() => navigate('/')}
+        />
+        <RailButton
+          item={NAV_ITEMS[1]}
+          active={isWorkflowActive}
+          onClick={() => navigate(NAV_ITEMS[1].path)}
+        />
+        <RailButton
+          item={NAV_ITEMS[2]}
+          active={isMoreActive}
+          onClick={() => navigate(NAV_ITEMS[2].path)}
+        />
       </div>
       <div className="mt-auto">
         <AccountMenu collapsed />
@@ -696,16 +704,6 @@ export const Navigation: React.FC<{
   const intl = useIntl();
   const { isNavExpanded, setIsNavExpanded } = useNavigationContext();
   const location = useLocation();
-  const { extensionsList } = useConfig();
-
-  const appsExtensionEnabled = !!extensionsList.find((ext) => ext.name === 'apps')?.enabled;
-
-  const visibleItems = useMemo<NavItem[]>(() => {
-    return NAV_ITEMS.filter((item) => {
-      if (item.path === '/apps') return appsExtensionEnabled;
-      return true;
-    });
-  }, [appsExtensionEnabled]);
 
   const isActive = useCallback((path: string) => location.pathname === path, [location.pathname]);
 
@@ -977,14 +975,21 @@ export const Navigation: React.FC<{
       </div>
 
       <div className="px-2 flex flex-col gap-0.5">
-        {visibleItems.map((item) => (
-          <NavRow
-            key={item.id}
-            item={item}
-            active={isActive(item.path)}
-            onClick={() => handleNavClick(item.path)}
-          />
-        ))}
+        <NavRow
+          item={NAV_ITEMS[0]}
+          active={isActive('/')}
+          onClick={() => handleNavClick('/')}
+        />
+        <NavRow
+          item={NAV_ITEMS[1]}
+          active={WORKFLOW_PATHS.some(isActive)}
+          onClick={() => handleNavClick(NAV_ITEMS[1].path)}
+        />
+        <NavRow
+          item={NAV_ITEMS[2]}
+          active={MORE_PATHS.some(isActive)}
+          onClick={() => handleNavClick(NAV_ITEMS[2].path)}
+        />
       </div>
 
       <div className="flex-1 min-h-0 flex flex-col mt-3">

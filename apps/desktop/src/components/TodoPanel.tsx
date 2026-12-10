@@ -23,14 +23,29 @@ export interface TodoItem {
  * The engine's todo tool stores free-form planning notes without status
  * markers. While a turn is running, show the first unfinished note as active
  * so the panel does not claim "0 in progress" during visible work.
+ *
+ * 只在确实还有未完成项时才提升；全部完成时不再制造一个假的 active，
+ * 否则 turn 结束后会留下一个永远转圈的条目。
  */
 export function withRunningStatus(items: TodoItem[], running: boolean): TodoItem[] {
   if (!running || items.some((item) => item.status === 'active')) return items;
+  if (items.every((item) => item.status === 'done' || item.status === 'failed')) return items;
   const firstPending = items.findIndex((item) => item.status === 'pending');
   if (firstPending === -1) return items;
   return items.map((item, index) =>
     index === firstPending ? { ...item, status: 'active' } : item
   );
+}
+
+/**
+ * `chatState` 由 ACP 的 turn 结束回调驱动；引擎没回结束信号时它会停在
+ * Thinking/Streaming，让任务面板一直转圈。这里用对话本身的形态兜底：
+ * 最后一条是 assistant 且没有待处理的工具请求，就认为这一轮已经结束。
+ */
+export function isTurnLikelySettled(messages: Message[]): boolean {
+  const last = messages[messages.length - 1];
+  if (!last || last.role !== 'assistant') return false;
+  return getToolRequests(last).length === 0;
 }
 
 const CHECKBOX_RE = /^[-*]\s*\[([ xX~>\-.!fF])\]\s*(.*)$/;
@@ -143,7 +158,15 @@ export default function TodoPanel({
   const intl = useIntl();
   const content = useMemo(() => latestTodoContent(messages), [messages]);
   const items = useMemo(() => (content ? parseTodoContent(content) : []), [content]);
-  const displayItems = useMemo(() => withRunningStatus(items, running), [items, running]);
+  // chatState 可能因引擎未回结束信号而卡住；对话形态已经收尾时不再显示“进行中”。
+  const effectiveRunning = useMemo(
+    () => running && !isTurnLikelySettled(messages),
+    [running, messages]
+  );
+  const displayItems = useMemo(
+    () => withRunningStatus(items, effectiveRunning),
+    [items, effectiveRunning]
+  );
   const hideCompleted = useMemo(() => shouldHideCompletedTodo(messages), [messages]);
   const [open, setOpen] = useState(true);
 

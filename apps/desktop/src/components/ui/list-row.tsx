@@ -56,21 +56,23 @@ export const ListRow: React.FC<ListRowProps> = ({
       )}
     >
       {icon ? (
-        <div className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-md bg-background-tertiary text-text-secondary">
+        <div className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-md bg-background-tertiary text-text-secondary">
           {icon}
         </div>
       ) : null}
 
       <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <div className="flex min-w-0 items-center gap-x-2">
           <h3 className="min-w-0 truncate text-sm font-medium text-text-primary">{title}</h3>
-          {badges}
+          {badges ? <div className="flex shrink-0 items-center gap-1">{badges}</div> : null}
         </div>
         {subtitle ? (
-          <p className="mt-0.5 line-clamp-2 text-xs leading-5 text-text-secondary">{subtitle}</p>
+          <p className="mt-0.5 line-clamp-2 break-words text-xs leading-5 text-text-secondary">
+            {subtitle}
+          </p>
         ) : null}
         {meta ? (
-          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-text-tertiary">
+          <div className="mt-1 flex min-w-0 items-center gap-x-3 text-xs text-text-tertiary">
             {meta}
           </div>
         ) : null}

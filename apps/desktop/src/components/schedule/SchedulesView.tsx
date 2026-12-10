@@ -12,7 +12,7 @@ import {
   acpInspectRunningJob,
 } from '../../acp/schedules';
 import { scheduleRecipe } from '../../recipe/recipe_management';
-import { FeaturePage } from '../ui/feature-page';
+import { FeaturePage, useEmbeddedPage } from '../ui/feature-page';
 import { ListRow } from '../ui/list-row';
 import { Badge } from '../ui/badge';
 import { EmptyState, LoadingState } from '../ui/state';
@@ -224,6 +224,8 @@ const SchedulesView = () => {
   const intl = useIntl();
   const location = useLocation();
   const navigate = useNavigate();
+  // 嵌在聚合页 Tab 里时，操作按钮已经提到内容区顶部，空状态不再重复一遍。
+  const embedded = useEmbeddedPage();
   const [schedules, setSchedules] = useState<ScheduledJobDto[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -481,7 +483,7 @@ const SchedulesView = () => {
 
   // 创建计划的唯一主入口在工作流列表：这里只跳转过去，不再就地选已保存的工作流。
   const goToWorkflows = () => {
-    navigate('/recipes');
+    navigate('/workflows');
   };
 
   // 保留旧能力：尚未保存成工作流的 YAML 文件 / crane://recipe 链接仍可直接建计划。
@@ -553,17 +555,19 @@ const SchedulesView = () => {
             title={intl.formatMessage(i18n.noSchedules)}
             description={intl.formatMessage(i18n.noSchedulesDescription)}
             action={
-              <div className="flex items-center gap-2">
-                <Button onClick={openCreateModal} variant="outline" size="sm">
-                  <FileUp className="size-4" />
-                  {intl.formatMessage(i18n.addFromFileOrLink)}
-                </Button>
-                <Button onClick={goToWorkflows} size="sm">
-                  <Plus className="size-4" />
-                  {intl.formatMessage(i18n.goToWorkflows)}
-                  <ArrowRight className="size-4" />
-                </Button>
-              </div>
+              embedded ? undefined : (
+                <div className="flex items-center gap-2">
+                  <Button onClick={openCreateModal} variant="outline" size="sm">
+                    <FileUp className="size-4" />
+                    {intl.formatMessage(i18n.addFromFileOrLink)}
+                  </Button>
+                  <Button onClick={goToWorkflows} size="sm">
+                    <Plus className="size-4" />
+                    {intl.formatMessage(i18n.goToWorkflows)}
+                    <ArrowRight className="size-4" />
+                  </Button>
+                </div>
+              )
             }
           />
         )}

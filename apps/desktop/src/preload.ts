@@ -209,19 +209,6 @@ type ElectronAPI = {
   getSecretKey: () => Promise<string | null>;
   getAcpUrl: () => Promise<string | null>;
   restartBackend: () => Promise<{ ok: boolean; error?: string }>;
-  modules: {
-    list: () => Promise<Record<string, unknown>>;
-    debugLog: (message: string) => Promise<boolean>;
-    openFolder: () => Promise<string>;
-    setEnabled: (id: string, on: boolean) => Promise<{ ok: boolean; output: string }>;
-    uninstall: (id: string) => Promise<{ ok: boolean; output: string }>;
-    install: (payload: {
-      source: 'github' | 'url' | 'zip' | 'local';
-      value: string;
-      asset?: string;
-      sha256?: string;
-    }) => Promise<{ ok: boolean; output: string }>;
-  };
   skills: {
     listDisabled: () => Promise<
       Array<{ name: string; description: string; global: boolean; dir: string }>
@@ -473,19 +460,6 @@ const electronAPI: ElectronAPI = {
   getSecretKey: () => ipcRenderer.invoke('get-secret-key'),
   getAcpUrl: () => ipcRenderer.invoke('get-acp-url'),
   restartBackend: () => ipcRenderer.invoke('restart-backend'),
-  modules: {
-    list: () => ipcRenderer.invoke('modules:list'),
-    debugLog: (message: string) => ipcRenderer.invoke('modules:debug-log', message),
-    openFolder: () => ipcRenderer.invoke('modules:open-folder'),
-    setEnabled: (id: string, on: boolean) => ipcRenderer.invoke('modules:set-enabled', id, on),
-    uninstall: (id: string) => ipcRenderer.invoke('modules:uninstall', id),
-    install: (payload: {
-      source: 'github' | 'url' | 'zip' | 'local';
-      value: string;
-      asset?: string;
-      sha256?: string;
-    }) => ipcRenderer.invoke('modules:install', payload),
-  },
   skills: {
     listDisabled: () => ipcRenderer.invoke('skills:list-disabled'),
     setEnabled: (

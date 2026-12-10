@@ -32,7 +32,7 @@ interface CategoryInfo {
 }
 
 const i18n = defineMessages({
-  title: { id: 'memorySettings.title', defaultMessage: 'Memory' },
+  // memorySettings.title 仍被 context_xray/categories.ts 复用，保留定义。
   description: {
     id: 'memorySettings.description',
     defaultMessage:
@@ -698,14 +698,8 @@ export default function MemorySettingsSection() {
 
   return (
     <section className="space-y-4">
-      <div>
-        <h2 className="text-lg font-semibold text-text-primary">
-          {intl.formatMessage(i18n.title)}
-        </h2>
-        <p className="mt-1 text-sm text-text-secondary">
-          {intl.formatMessage(i18n.description)}
-        </p>
-      </div>
+      {/* 标题由 SettingsView 的 activeTabTitle 统一渲染，这里只留说明。 */}
+      <p className="text-sm text-text-secondary">{intl.formatMessage(i18n.description)}</p>
 
       <div className="space-y-1 rounded-lg border border-border-primary p-4">
         <h3 className="text-sm font-medium text-text-primary">

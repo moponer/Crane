@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Message } from '../types/message';
 import {
+  isTurnLikelySettled,
   latestTodoContent,
   latestTodoEntry,
   parseTodoContent,
@@ -151,5 +152,28 @@ describe('withRunningStatus', () => {
       'pending',
       'pending',
     ]);
+  });
+
+  it('never promotes an item when everything is already finished', () => {
+    const items = parseTodoContent('- [x] first\n- [!] second');
+    expect(withRunningStatus(items, true).map((item) => item.status)).toEqual(['done', 'failed']);
+  });
+});
+
+describe('isTurnLikelySettled', () => {
+  it('treats a trailing assistant text message as settled', () => {
+    expect(isTurnLikelySettled([textMessage('assistant', '做完了')])).toBe(true);
+  });
+
+  it('does not treat a trailing user message as settled', () => {
+    expect(isTurnLikelySettled([textMessage('user', '继续')])).toBe(false);
+  });
+
+  it('does not treat a pending tool request as settled', () => {
+    expect(isTurnLikelySettled([todoMessage('todo__todo_write', '- [ ] first')])).toBe(false);
+  });
+
+  it('treats an empty conversation as unsettled', () => {
+    expect(isTurnLikelySettled([])).toBe(false);
   });
 });

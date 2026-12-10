@@ -334,7 +334,7 @@ function UserMessage({ message, onMessageUpdate }: UserMessageProps) {
                     <div ref={contentRef}>
                       <MarkdownContent
                         content={textContent}
-                        className="!text-inherit prose-a:!text-inherit prose-headings:!text-inherit prose-strong:!text-inherit prose-em:!text-inherit prose-li:!text-inherit prose-p:!text-inherit user-message"
+                        className="!text-inherit prose-headings:!text-inherit prose-strong:!text-inherit prose-em:!text-inherit prose-li:!text-inherit prose-p:!text-inherit user-message"
                       />
                     </div>
                   </div>

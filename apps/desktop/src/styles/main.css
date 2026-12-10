@@ -600,6 +600,26 @@ pre:has(> code.bg-inline-code) {
   color: var(--color-text-primary);
 }
 
+/*
+ * 用户气泡里的链接用颜色区分，不用下划线：
+ * 全局 prose-a 带 decoration-text-info/50，气泡内文字是 text-primary，
+ * 下划线颜色与文字不协调，且 URL 很长时断行处的下划线会悬空。
+ * 这里改用 Notion 蓝 + 加粗，hover 时才出下划线。
+ */
+.user-message-bubble a {
+  color: var(--color-text-info) !important;
+  text-decoration: none !important;
+  text-underline-offset: 2px;
+  font-weight: 500;
+  /* 长 URL 优先在标点/斜杠处换行，避免断在词中间产生悬空下划线 */
+  overflow-wrap: anywhere;
+}
+
+.user-message-bubble a:hover {
+  text-decoration: underline !important;
+  text-decoration-thickness: 1px;
+}
+
 .agent-message-bubble {
   color: var(--color-text-primary);
 }
@@ -624,10 +644,6 @@ pre:has(> code.bg-inline-code) {
 
 .dark .user-message li::marker {
   color: var(--color-text-tertiary);
-}
-
-.dark .user-message a {
-  color: var(--color-text-info) !important;
 }
 
 .dark .user-message em {

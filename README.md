@@ -15,8 +15,6 @@ Crane 是一个**本地优先的 Windows 桌面 AI 助手**：Electron 界面 + 
 - **内置截图**：全局热键框选或单击整窗、矩形/箭头/画笔/文字/马赛克、撤销、复制到剪贴板或保存
 - **更新**：托盘「检查更新」读取 GitHub Releases 并打开下载页（不自动安装未签名包）
 - **记忆**：项目提示（`.cranehints`）、技能（`.agents/skills`、`.crane/skills`）、长期记忆与历史会话
-- **模块系统**：`hx-module` 模块清单/生命周期，`hx-mcp-bridge` 把模块工具聚合为一个 MCP 端点。
-  模块页的启停/安装/卸载走 `hx-mod`，启用模块后其 `contributes.tools` 才会暴露给 agent。
 - **日常使用**：多窗口、消息队列、定时计划、技能、主题（light / dark）、17 种界面语言
 - **Live Voice**：实时语音对话（需所选提供商支持）
 - **本地模型（可选）**：通过 Ollama 或 OpenAI 兼容的本地服务接入；不内置推理引擎，云端模型仍是主路径
@@ -70,10 +68,9 @@ Electron 壳（apps/desktop，React 19 + TS + Vite + Tailwind）
    │  ACP over HTTP/WS（crane serve）
    ▼
 crane-engine.exe（goose-cli v1.61.1 源码编译，版本与 sha256 钉在 goose.lock.json）
-   │  MCP
-   ▼
-hx-mcp-bridge（把 hx-module 的模块工具聚合成单一 MCP 端点）
 ```
+
+扩展工具通过 goose 的 MCP 机制接入（设置 → Extensions）。
 
 - 引擎源码随仓库跟踪：`engine/goose`（上游 v1.61.1 + Crane 补丁）。
 - 引擎二进制不入库：`node scripts/build-engine.js` 会从 `engine/goose` 编译，
@@ -89,10 +86,8 @@ apps/goose-acp-client   自动生成的 ACP 客户端类型（pnpm postinstall �
 apps/goose-acp          stdio 版 ACP，桌面端不需要，留作参考
 apps/goose-binary       平台二进制分发壳
 crates/hx-acp           ACP 客户端（Rust）
-crates/hx-module        模块清单 / 注册表 / 生命周期 / RPC / 安装管线
 crates/hx-shell         GPUI 外壳（实验线，非主路径）
 engine/goose            goose v1.61.1 源码（含 Crane 补丁，正式跟踪）
-examples/modules/echo   模块示例
 patches/goose           对 goose 底座的补丁记录
 patches/electron-builder NSIS 覆盖安装补丁记录
 branding/crane          Logo、托盘、图标生成脚本
@@ -121,9 +116,6 @@ pnpm --dir apps/desktop run start-gui
 
 # 从源码编译引擎（首次或改过 engine/goose 后）
 pnpm --dir apps/desktop run engine:build
-
-# 编译模块系统二进制（hx-mod / hx-mcp-bridge；start-gui 缺文件时会自动补）
-pnpm --dir apps/desktop run modules:build
 
 # 校验引擎产物与 goose.lock.json 的 sha256
 pnpm --dir apps/desktop run engine:check

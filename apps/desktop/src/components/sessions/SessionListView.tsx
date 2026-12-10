@@ -48,6 +48,7 @@ import { acpChatSessionActions } from '../../acp/chatSessionStore';
 import { cancelAcpPermissionRequestsForSession } from '../../acp/permissionRequests';
 import { cancelAcpElicitationRequestsForSession } from '../../acp/elicitationRequests';
 import { getSearchShortcutText } from '../../utils/keyboardShortcuts';
+import { cn } from '../../utils';
 
 const i18n = defineMessages({
   editSessionTitle: { id: 'sessions.edit.title', defaultMessage: 'Edit Session Description' },
@@ -276,9 +277,12 @@ function useDebounce<T>(value: T, delay: number): T {
 
 interface SessionListViewProps {
   onSelectSession: (sessionId: string) => void;
+  /** 嵌在聚合页的 Tab 里：不再渲染外层布局与标题栏，由聚合页提供。 */
+  embedded?: boolean;
 }
 
-const SessionListView: React.FC<SessionListViewProps> = React.memo(({ onSelectSession }) => {
+const SessionListView: React.FC<SessionListViewProps> = React.memo(
+  ({ onSelectSession, embedded = false }) => {
   const intl = useIntl();
   const [sessions, setSessions] = useState<SessionListItem[]>([]);
   const [isPrefetchingSessions, setIsPrefetchingSessions] = useState(false);
@@ -724,75 +728,79 @@ const SessionListView: React.FC<SessionListViewProps> = React.memo(({ onSelectSe
     return (
       <Card
         onClick={handleCardClick}
-        className="h-full py-3 px-4 hover:shadow-default cursor-pointer transition-all duration-150 flex flex-col justify-between relative group"
+        className="group relative flex h-full cursor-pointer flex-col gap-0 rounded-lg px-3 py-2.5 transition-all duration-150 hover:border-border-secondary hover:shadow-default"
       >
-        <div>
-          <h3 className="text-base break-words line-clamp-2 w-full mb-1">{displayName}</h3>
-          {session.sessionType === 'acp' && (
-            <span className="text-xs text-text-tertiary bg-background-secondary px-2 py-0.5 rounded-full">
-              {intl.formatMessage(i18n.acpBadge)}
+        <div className="min-w-0">
+          <div className="flex items-center gap-1.5">
+            <h3
+              className="min-w-0 flex-1 truncate text-sm font-medium leading-5"
+              title={displayName}
+            >
+              {displayName}
+            </h3>
+            {session.sessionType === 'acp' && (
+              <span className="shrink-0 rounded-full bg-background-secondary px-1.5 py-0.5 text-[10px] leading-3 text-text-tertiary">
+                {intl.formatMessage(i18n.acpBadge)}
+              </span>
+            )}
+          </div>
+          <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-xs leading-4 text-text-secondary">
+            <span className="inline-flex shrink-0 items-center gap-1">
+              <Calendar className="size-3 flex-shrink-0" />
+              {formatMessageTimestamp(Date.parse(sessionActivityAt(session)) / 1000)}
             </span>
-          )}
-          <div className="flex-1 mt-2">
-            <div className="flex items-center text-text-secondary text-xs">
-              <Calendar className="w-3 h-3 mr-1 flex-shrink-0" />
-              <span>{formatMessageTimestamp(Date.parse(sessionActivityAt(session)) / 1000)}</span>
-            </div>
-            <div className="flex items-center text-text-secondary text-xs">
-              <Folder className="w-3 h-3 mr-1 flex-shrink-0" />
-              {/* 只显示最终目录名，完整路径放 tooltip（卡片上方已有路径语境）。 */}
+            <span className="inline-flex min-w-0 items-center gap-1">
+              <Folder className="size-3 flex-shrink-0" />
+              {/* 只显示最终目录名，完整路径放 tooltip。 */}
               <span className="truncate" title={session.workingDir}>
                 {(session.workingDir ?? '').replace(/[\\/]+$/, '').split(/[\\/]/).pop() ||
                   session.workingDir}
               </span>
-            </div>
-          </div>
-        </div>
-        <div className="flex items-center justify-between mt-1">
-          <div className="flex items-center space-x-3 text-xs text-text-secondary">
-            <div className="flex items-center">
-              <MessageSquareText className="w-3 h-3 mr-1" />
+            </span>
+            <span className="inline-flex shrink-0 items-center gap-1">
+              <MessageSquareText className="size-3 flex-shrink-0" />
               <span className="font-mono">{session.messageCount}</span>
-            </div>
+            </span>
           </div>
         </div>
-        <div className="flex justify-end gap-1 opacity-0 group-hover:opacity-100 has-data-[state=open]:opacity-100 transition-opacity">
+        {/* 操作浮在右下角，不占布局高度（原先 opacity-0 仍占 ~32px）。 */}
+        <div className="absolute bottom-1 right-1 flex gap-0.5 rounded-md bg-background-primary/95 px-0.5 opacity-0 shadow-sm transition-opacity group-hover:opacity-100 has-data-[state=open]:opacity-100">
           <button
             onClick={handleOpenInNewWindowClick}
-            className="p-2 rounded hover:bg-background-secondary cursor-pointer"
+            className="rounded p-1 hover:bg-background-secondary cursor-pointer"
             title={intl.formatMessage(i18n.openInNewWindow)}
           >
-            <ExternalLink className="w-3 h-3 text-text-secondary hover:text-text-primary" />
+            <ExternalLink className="size-3 text-text-secondary hover:text-text-primary" />
           </button>
           <button
             onClick={handleEditClick}
-            className="p-2 rounded hover:bg-background-secondary cursor-pointer"
+            className="rounded p-1 hover:bg-background-secondary cursor-pointer"
             title={intl.formatMessage(i18n.editSessionName)}
           >
-            <Edit2 className="w-3 h-3 text-text-secondary hover:text-text-primary" />
+            <Edit2 className="size-3 text-text-secondary hover:text-text-primary" />
           </button>
           <button
             onClick={handleDuplicateClick}
-            className="p-2 rounded hover:bg-background-secondary cursor-pointer"
+            className="rounded p-1 hover:bg-background-secondary cursor-pointer"
             title={intl.formatMessage(i18n.duplicateSession)}
           >
-            <Copy className="w-3 h-3 text-text-secondary hover:text-text-primary" />
+            <Copy className="size-3 text-text-secondary hover:text-text-primary" />
           </button>
           <button
             onClick={handleDeleteClick}
-            className="p-2 rounded hover:bg-background-danger/10 cursor-pointer transition-colors"
+            className="rounded p-1 hover:bg-background-danger/10 cursor-pointer transition-colors"
             title={intl.formatMessage(i18n.deleteSession)}
           >
-            <Trash2 className="w-3 h-3 text-text-danger hover:text-text-danger" />
+            <Trash2 className="size-3 text-text-danger" />
           </button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
                 onClick={(e) => e.stopPropagation()}
-                className="p-2 rounded hover:bg-background-secondary cursor-pointer"
+                className="rounded p-1 hover:bg-background-secondary cursor-pointer"
                 title={intl.formatMessage(i18n.exportSession)}
               >
-                <Download className="w-3 h-3 text-text-secondary hover:text-text-primary" />
+                <Download className="size-3 text-text-secondary hover:text-text-primary" />
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-64" onClick={(e) => e.stopPropagation()}>
@@ -815,34 +823,14 @@ const SessionListView: React.FC<SessionListViewProps> = React.memo(({ onSelectSe
 
   const SessionSkeleton = React.memo(({ variant }: { variant: number }) => {
     const titleWidths = ['w-3/4', 'w-2/3', 'w-4/5', 'w-1/2'];
-    const pathWidths = ['w-32', 'w-28', 'w-36', 'w-24'];
-    const tokenWidths = ['w-12', 'w-10', 'w-14', 'w-8'];
+    const pathWidths = ['w-16', 'w-14', 'w-20', 'w-12'];
 
     return (
-      <Card className="session-skeleton h-full py-3 px-4 flex flex-col justify-between">
-        <div className="flex-1">
-          <Skeleton className={`h-5 ${titleWidths[variant % titleWidths.length]} mb-2`} />
-          <div className="flex items-center mb-1">
-            <Skeleton className="h-3 w-3 mr-1 rounded-sm" />
-            <Skeleton className="h-4 w-20" />
-          </div>
-          <div className="flex items-center mb-1">
-            <Skeleton className="h-3 w-3 mr-1 rounded-sm" />
-            <Skeleton className={`h-4 ${pathWidths[variant % pathWidths.length]}`} />
-          </div>
-        </div>
-
-        <div className="flex items-center justify-between mt-1 pt-2">
-          <div className="flex items-center space-x-3">
-            <div className="flex items-center">
-              <Skeleton className="h-3 w-3 mr-1 rounded-sm" />
-              <Skeleton className="h-4 w-8" />
-            </div>
-            <div className="flex items-center">
-              <Skeleton className="h-3 w-3 mr-1 rounded-sm" />
-              <Skeleton className={`h-4 ${tokenWidths[variant % tokenWidths.length]}`} />
-            </div>
-          </div>
+      <Card className="session-skeleton flex h-full flex-col gap-0 rounded-lg px-3 py-2.5">
+        <Skeleton className={`h-4 ${titleWidths[variant % titleWidths.length]}`} />
+        <div className="mt-1 flex items-center gap-3">
+          <Skeleton className="h-3 w-16" />
+          <Skeleton className={`h-3 ${pathWidths[variant % pathWidths.length]}`} />
         </div>
       </Card>
     );
@@ -886,13 +874,13 @@ const SessionListView: React.FC<SessionListViewProps> = React.memo(({ onSelectSe
     }
 
     return (
-      <div className="space-y-8">
+      <div className="space-y-6">
         {visibleDateGroups.map((group) => (
-          <div key={group.label} className="space-y-4">
+          <div key={group.label} className="space-y-2">
             <div className="sticky top-0 z-10 bg-background-primary/95 backdrop-blur-sm">
-              <h2 className="text-text-secondary">{group.label}</h2>
+              <h2 className="text-sm font-medium text-text-secondary">{group.label}</h2>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-2">
               {group.sessions.map((session) => (
                 <SessionItem
                   key={session.id}
@@ -943,7 +931,7 @@ const SessionListView: React.FC<SessionListViewProps> = React.memo(({ onSelectSe
                       <div className="sticky top-0 z-10 bg-background-primary/95 backdrop-blur-sm">
                         <h2 className="text-text-secondary">{group.label}</h2>
                       </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
+                      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-2">
                         {group.sessions.map((session) => (
                           <SessionItem
                             key={session.id}
@@ -975,32 +963,15 @@ const SessionListView: React.FC<SessionListViewProps> = React.memo(({ onSelectSe
     );
   };
 
+  const Shell: React.ElementType = embedded ? React.Fragment : MainPanelLayout;
+
   return (
     <>
-      <MainPanelLayout>
-        <div className="flex-1 flex flex-col min-h-0">
-          <div className="bg-background-primary px-8 pb-6 pt-10">
-            <div className="flex flex-col page-transition">
-              <div className="flex justify-between items-center mb-1">
-                <h1 className="text-2xl font-semibold tracking-tight text-text-primary">
-                  {intl.formatMessage(i18n.chatHistory)}
-                </h1>
-                <div className="flex items-center gap-2">
-                  <Button
-                    onClick={handleImportClick}
-                    variant="outline"
-                    size="sm"
-                    className="flex items-center gap-2"
-                  >
-                    <Upload className="w-4 h-4" />
-                    {intl.formatMessage(i18n.importSession)}
-                  </Button>
-                </div>
-              </div>
-              <p className="text-sm text-text-secondary mb-4">
-                {intl.formatMessage(i18n.chatHistoryDesc, { shortcut: getSearchShortcutText() })}
-              </p>
-              <label className="flex items-center gap-2 text-sm text-text-secondary mb-4 cursor-pointer w-fit">
+      <Shell>
+        <div className={cn('flex flex-col min-h-0', embedded ? 'h-full w-full' : 'flex-1')}>
+          {embedded ? (
+            <div className="flex flex-wrap items-center justify-end gap-3 pb-3">
+              <label className="flex items-center gap-2 text-sm text-text-secondary cursor-pointer w-fit">
                 <Switch
                   variant="mono"
                   checked={includeAcpSessions}
@@ -1008,8 +979,49 @@ const SessionListView: React.FC<SessionListViewProps> = React.memo(({ onSelectSe
                 />
                 {intl.formatMessage(i18n.includeAcpSessions)}
               </label>
+              <Button
+                onClick={handleImportClick}
+                variant="outline"
+                size="sm"
+                className="flex items-center gap-2"
+              >
+                <Upload className="w-4 h-4" />
+                {intl.formatMessage(i18n.importSession)}
+              </Button>
             </div>
-          </div>
+          ) : (
+            <div className="bg-background-primary px-8 pb-6 pt-10">
+              <div className="flex flex-col page-transition">
+                <div className="flex justify-between items-center mb-1">
+                  <h1 className="text-2xl font-semibold tracking-tight text-text-primary">
+                    {intl.formatMessage(i18n.chatHistory)}
+                  </h1>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      onClick={handleImportClick}
+                      variant="outline"
+                      size="sm"
+                      className="flex items-center gap-2"
+                    >
+                      <Upload className="w-4 h-4" />
+                      {intl.formatMessage(i18n.importSession)}
+                    </Button>
+                  </div>
+                </div>
+                <p className="text-sm text-text-secondary mb-4">
+                  {intl.formatMessage(i18n.chatHistoryDesc, { shortcut: getSearchShortcutText() })}
+                </p>
+                <label className="flex items-center gap-2 text-sm text-text-secondary mb-4 cursor-pointer w-fit">
+                  <Switch
+                    variant="mono"
+                    checked={includeAcpSessions}
+                    onCheckedChange={handleIncludeAcpSessionsChange}
+                  />
+                  {intl.formatMessage(i18n.includeAcpSessions)}
+                </label>
+              </div>
+            </div>
+          )}
 
           <div className="flex-1 min-h-0 relative">
             <ScrollArea handleScroll={handleScroll} className="h-full" data-search-scroll-area>
@@ -1034,7 +1046,7 @@ const SessionListView: React.FC<SessionListViewProps> = React.memo(({ onSelectSe
                       {/* Today section */}
                       <div className="space-y-4">
                         <Skeleton className="h-6 w-16" />
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
+                        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-2">
                           <SessionSkeleton variant={0} />
                           <SessionSkeleton variant={1} />
                           <SessionSkeleton variant={2} />
@@ -1046,7 +1058,7 @@ const SessionListView: React.FC<SessionListViewProps> = React.memo(({ onSelectSe
                       {/* Yesterday section */}
                       <div className="space-y-4">
                         <Skeleton className="h-6 w-20" />
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
+                        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-2">
                           <SessionSkeleton variant={1} />
                           <SessionSkeleton variant={2} />
                           <SessionSkeleton variant={3} />
@@ -1059,7 +1071,7 @@ const SessionListView: React.FC<SessionListViewProps> = React.memo(({ onSelectSe
                       {/* Additional section */}
                       <div className="space-y-4">
                         <Skeleton className="h-6 w-24" />
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
+                        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-2">
                           <SessionSkeleton variant={3} />
                           <SessionSkeleton variant={0} />
                           <SessionSkeleton variant={1} />
@@ -1081,7 +1093,7 @@ const SessionListView: React.FC<SessionListViewProps> = React.memo(({ onSelectSe
             </ScrollArea>
           </div>
         </div>
-      </MainPanelLayout>
+      </Shell>
 
       <input
         ref={fileInputRef}
@@ -1110,7 +1122,8 @@ const SessionListView: React.FC<SessionListViewProps> = React.memo(({ onSelectSe
       />
     </>
   );
-});
+  }
+);
 
 SessionListView.displayName = 'SessionListView';
 

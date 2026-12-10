@@ -1,17 +1,7 @@
-import {
-  AppWindow,
-  Boxes,
-  Clock,
-  FileText,
-  History,
-  MessageSquarePlus,
-  Puzzle,
-  Zap,
-} from 'lucide-react';
+import { MessageSquarePlus, Shapes, Workflow } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { IntlShape, MessageDescriptor } from 'react-intl';
 import { defineMessages } from '../i18n';
-import { MODULES_ENABLED } from '../featureFlags';
 
 export interface NavItem {
   id: string;
@@ -20,29 +10,40 @@ export interface NavItem {
   icon: LucideIcon;
 }
 
+// 一级导航只有三项：新对话、工作流、更多。
+// 后两项各自是一个聚合页（页内 Tab 切换子功能），不是下拉菜单。
 const ALL_NAV_ITEMS: NavItem[] = [
   { id: 'home', path: '/', label: 'New Chat', icon: MessageSquarePlus },
-  { id: 'recipes', path: '/recipes', label: 'Recipes', icon: FileText },
-  { id: 'skills', path: '/skills', label: 'Skills', icon: Zap },
-  { id: 'modules', path: '/modules', label: 'Modules', icon: Boxes },
-  { id: 'apps', path: '/apps', label: 'Apps', icon: AppWindow },
-  { id: 'scheduler', path: '/schedules', label: 'Scheduler', icon: Clock },
-  { id: 'extensions', path: '/extensions', label: 'Extensions', icon: Puzzle },
-  { id: 'sessions', path: '/sessions', label: 'Session History', icon: History },
+  { id: 'workflow', path: '/workflows', label: 'Workflow', icon: Workflow },
+  { id: 'more', path: '/more', label: 'More', icon: Shapes },
 ];
 
-/** Top-level nav items (excluding Settings which is pinned to the bottom). */
-export const NAV_ITEMS: NavItem[] = ALL_NAV_ITEMS.filter(
-  (item) => MODULES_ENABLED || item.id !== 'modules'
-);
+/** 一级入口（设置固定在底部，不在此列）。 */
+export const NAV_ITEMS: NavItem[] = ALL_NAV_ITEMS;
 
-// Translation descriptors for nav labels. Kept here next to NAV_ITEMS so the two
-// stay in sync.
+/**
+ * 归入各聚合页的子页路径。
+ * 这些子页仍保留独立路由（deeplink、旧入口、返回导航都依赖它们），
+ * 只是侧栏高亮时算作父级的激活态。
+ */
+export const WORKFLOW_PATHS = ['/workflows', '/recipes', '/schedules'];
+export const MORE_PATHS = ['/more', '/skills', '/apps', '/extensions', '/sessions'];
+
+// Translation descriptors. Kept here next to the item list so the two stay in sync.
 const navItemMessages = defineMessages({
   home: {
     id: 'navigation.itemHome',
     defaultMessage: 'New Chat',
   },
+  workflow: {
+    id: 'navigation.itemWorkflow',
+    defaultMessage: 'Workflow',
+  },
+  more: {
+    id: 'navigation.itemMore',
+    defaultMessage: 'More',
+  },
+  // 子页标题仍由各自页面渲染，这些 label 只用于面包屑/工具提示等场景。
   recipes: {
     id: 'navigation.itemRecipes',
     defaultMessage: 'Recipes',
@@ -50,10 +51,6 @@ const navItemMessages = defineMessages({
   skills: {
     id: 'navigation.itemSkills',
     defaultMessage: 'Skills',
-  },
-  modules: {
-    id: 'navigation.itemModules',
-    defaultMessage: 'Modules',
   },
   apps: {
     id: 'navigation.itemApps',

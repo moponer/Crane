@@ -7,7 +7,7 @@ Hermix Desktop 无关**；老项目代码只在 `F:\spiker\hermix-desktop-archiv
 ## 1. 项目一句话
 
 Crane = Electron 外壳（fork goose `ui/desktop`）+ Rust 引擎 `crane-engine.exe`
-（goose v1.61.1 源码编译）+ `hx-module` 模块系统，Windows 桌面、本地优先。
+（goose v1.61.1 源码编译），Windows 桌面、本地优先。扩展工具走 goose 原生 MCP 机制。
 
 ## 2. 布局与边界
 
@@ -16,7 +16,7 @@ Crane = Electron 外壳（fork goose `ui/desktop`）+ Rust 引擎 `crane-engine.
 | `apps/desktop` | 唯一主界面（Electron + React 19 + TS + Vite + Tailwind）。`package.json` 的 `name` 是 `crane-app`，版本号跟随底座 1.61.1 |
 | `apps/goose-acp-client` | ACP 客户端类型，构建产物由 `pnpm install` 的 postinstall 生成 |
 | `apps/goose-binary/*` | 平台二进制分发壳（darwin/linux 包在 Windows 上会有 platform 警告，正常） |
-| `crates/hx-acp`、`crates/hx-module` | Rust 侧 ACP 客户端与模块系统，改动要跑 `cargo check` |
+| `crates/hx-acp` | Rust 侧 ACP 客户端，改动要跑 `cargo check` |
 | `crates/hx-shell` | GPUI 实验线，**非主路径**，改动前先确认是否值得 |
 | `engine/goose` | goose v1.61.1 源码（含 Crane 补丁），**正式跟踪**；改引擎直接改这里 |
 | `vendor/`、`target/` | 构建产物，全部 gitignore，不进库 |

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Expand from './ui/Expand';
 import MarkdownContent from './MarkdownContent';
+import { cn } from '../utils';
 
 export type ToolCallArgumentValue =
   | string
@@ -52,72 +53,62 @@ export function ToolCallArguments({ args }: ToolCallArgumentsProps) {
     const isExpanded = expandedKeys[key];
     const language = languageForArgument(key, value);
     const showCode = isExpanded && (language !== 'text' || text.includes('\n'));
+    const toggle = () => needsExpansion && toggleKey(key);
 
     return (
-      <div className="mb-2 font-sans text-sm">
-        <div
-          className={`flex flex-row items-stretch ${
-            !isExpanded && needsExpansion ? 'min-w-0 truncate' : ''
-          }`}
-        >
-          <button
-            onClick={() => needsExpansion && toggleKey(key)}
-            className={`flex min-w-[140px] text-left text-text-secondary ${
-              needsExpansion ? 'cursor-pointer' : 'cursor-default'
-            }`}
-          >
-            <span className="font-medium text-text-info/80">{key}</span>
-          </button>
-          <div
-            className={`flex w-full items-stretch ${
-              !isExpanded && needsExpansion ? 'min-w-0 truncate' : ''
-            }`}
-          >
-            {isExpanded ? (
-              showCode ? (
-                <div className="min-w-0 flex-1 overflow-hidden rounded-md">
-                  <MarkdownContent
-                    content={'```' + language + '\n' + text + '\n```'}
-                    className="max-w-full overflow-x-auto"
-                  />
-                </div>
-              ) : (
-                <pre
-                  className={`max-w-full overflow-x-auto whitespace-pre-wrap font-mono text-xs ${valueTone(value)}`}
-                >
-                  {text}
-                </pre>
-              )
-            ) : (
+      <div key={key} className="mb-2 last:mb-0">
+        {/* 键在上、值在下：长路径和命令行不再被固定的 140px 键宽挤压。 */}
+        <div className="mb-0.5 text-[11px] font-medium uppercase tracking-[0.04em] text-text-tertiary">
+          {key}
+        </div>
+        {isExpanded ? (
+          showCode ? (
+            <div className="min-w-0 overflow-hidden rounded-md">
+              <MarkdownContent
+                content={'```' + language + '\n' + text + '\n```'}
+                className="max-w-full overflow-x-auto"
+              />
+            </div>
+          ) : (
+            <pre
+              className={cn(
+                'max-w-full overflow-x-auto whitespace-pre-wrap break-all font-mono text-xs leading-5',
+                valueTone(value)
+              )}
+            >
+              {text}
+            </pre>
+          )
+        ) : (
+          <div className="flex items-start gap-1.5">
+            <button
+              onClick={toggle}
+              className={cn(
+                'min-w-0 break-all text-left font-mono text-xs leading-5',
+                valueTone(value),
+                needsExpansion ? 'cursor-pointer' : 'cursor-default'
+              )}
+            >
+              {text.split('\n')[0]}
+            </button>
+            {needsExpansion ? (
               <button
-                onClick={() => needsExpansion && toggleKey(key)}
-                className={`text-left font-mono text-xs ${valueTone(value)} ${
-                  needsExpansion ? 'min-w-0 cursor-pointer truncate' : 'cursor-default'
-                }`}
+                onClick={toggle}
+                aria-expanded={isExpanded}
+                className="mt-0.5 shrink-0 rounded p-0.5 text-text-tertiary transition-colors hover:text-text-primary"
               >
-                {text.split('\n')[0]}
-              </button>
-            )}
-            {needsExpansion && (
-              <button
-                onClick={() => toggleKey(key)}
-                className="flex grow flex-row items-stretch pr-2 text-text-secondary"
-              >
-                <div className="min-w-2 grow" />
                 <Expand size={5} isExpanded={isExpanded} />
               </button>
-            )}
+            ) : null}
           </div>
-        </div>
+        )}
       </div>
     );
   };
 
   return (
     <div className="my-2">
-      {Object.entries(args).map(([key, value]) => (
-        <div key={key}>{renderValue(key, value)}</div>
-      ))}
+      {Object.entries(args).map(([key, value]) => renderValue(key, value))}
     </div>
   );
 }

@@ -31,8 +31,6 @@ import { connectRemoteBackend } from './remoteBackends';
 import { installBackendCertificateVerifiers } from './backendCertificateVerifier';
 import { configureProxy } from './proxy';
 import { startGooseServe } from './gooseServe';
-import { registerModulesIpc } from './modulesSystem';
-import { MODULES_ENABLED } from './featureFlags';
 import { getLoginShellPath } from './loginShellPath';
 import { GooseServeLeaseRegistry, type GooseServeLease } from './gooseServeLeaseRegistry';
 import { RemoteHostRuntime } from './remoteHostRuntime';
@@ -2731,13 +2729,6 @@ ipcMain.handle('get-acp-url', async (event) => {
   }
   return gooseServeLeases.getAcpUrl(windowId) ?? null;
 });
-
-// Crane 模块系统（hx-module）：模块页的数据面与 hx-mod 变更面。
-// 模块能力默认关闭（见 featureFlags.ts）：关闭时不注册模块 IPC，
-// 渲染层的模块页与其路由也随之不出现。
-if (MODULES_ENABLED) {
-  registerModulesIpc();
-}
 
 // 自绘标题栏的窗口控制（frame:false 后原生按钮没了）。
 ipcMain.on('window-controls:minimize', (event) => {

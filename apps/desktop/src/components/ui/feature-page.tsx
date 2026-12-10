@@ -1,5 +1,20 @@
-import React, { type ReactNode, type RefObject } from 'react';
+import React, { createContext, useContext, type ReactNode, type RefObject } from 'react';
 import { cn } from '../../utils';
+
+/**
+ * 内嵌模式：聚合页把子页塞进自己的 Tab 里时，子页的 FeaturePage 不再渲染
+ * 标题栏与说明（否则会出现两层标题），只保留页面级操作按钮和内容。
+ * 通过 context 传递，子页组件不需要新增 prop。
+ */
+const EmbeddedPageContext = createContext(false);
+
+export const EmbeddedPageProvider: React.FC<{ children: ReactNode }> = ({ children }) => (
+  <EmbeddedPageContext.Provider value={true}>{children}</EmbeddedPageContext.Provider>
+);
+
+export function useEmbeddedPage(): boolean {
+  return useContext(EmbeddedPageContext);
+}
 
 export interface FeaturePageProps {
   /** 页面标题（一句话说清这是哪类东西）。 */
@@ -12,6 +27,11 @@ export interface FeaturePageProps {
   toolbar?: ReactNode;
   /** full = 铺满（默认）；content = 限宽 1100px，阅读更稳。 */
   width?: 'full' | 'content';
+  /**
+   * 内容区滚动方式。默认 auto（页面自己滚）。
+   * 嵌入了自带滚动的子页（如会话历史）时传 hidden，让子页接管滚动。
+   */
+  bodyOverflow?: 'auto' | 'hidden';
   className?: string;
   scrollRef?: RefObject<HTMLDivElement | null>;
   children: ReactNode;
@@ -27,11 +47,24 @@ export const FeaturePage: React.FC<FeaturePageProps> = ({
   actions,
   toolbar,
   width = 'full',
+  bodyOverflow = 'auto',
   className,
   scrollRef,
   children,
 }) => {
+  const embedded = useEmbeddedPage();
   const constrained = width === 'content' ? 'mx-auto w-full max-w-[1100px]' : undefined;
+
+  // 内嵌：交给外层聚合页提供标题与滚动容器，这里只留操作与内容。
+  if (embedded) {
+    return (
+      <div className={cn('flex flex-col', className)}>
+        {actions ? <div className="flex shrink-0 items-center justify-end gap-2 pb-3">{actions}</div> : null}
+        {toolbar ? <div className="pb-3">{toolbar}</div> : null}
+        <div>{children}</div>
+      </div>
+    );
+  }
 
   return (
     <div className={cn('flex h-full min-h-0 flex-col bg-background-primary', className)}>
@@ -50,8 +83,14 @@ export const FeaturePage: React.FC<FeaturePageProps> = ({
         {toolbar ? <div className={cn('mt-4', constrained)}>{toolbar}</div> : null}
       </header>
 
-      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto px-8 pb-10">
-        <div className={constrained}>{children}</div>
+      <div
+        ref={scrollRef}
+        className={cn(
+          'min-h-0 flex-1 px-8 pb-10',
+          bodyOverflow === 'auto' ? 'overflow-y-auto' : 'overflow-hidden'
+        )}
+      >
+        <div className={cn(constrained, bodyOverflow === 'hidden' && 'h-full')}>{children}</div>
       </div>
     </div>
   );

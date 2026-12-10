@@ -57,7 +57,7 @@ function SkillAvatar({ name }: { name: string }) {
   return (
     <span
       aria-hidden="true"
-      className="grid size-9 place-items-center rounded-md text-sm font-semibold"
+      className="grid size-8 place-items-center rounded-md text-xs font-semibold"
       style={{ backgroundColor: `color-mix(in srgb, ${color} 16%, transparent)`, color }}
     >
       {letter}
@@ -66,6 +66,16 @@ function SkillAvatar({ name }: { name: string }) {
 }
 
 type GroupKey = 'builtin' | 'global' | 'project';
+
+/**
+ * 路径太长会撑爆行宽：只保留末两段（如 `skills/bailian-cli`），
+ * 完整路径仍放在 title 里供悬停查看。
+ */
+function shortPath(rawPath: string): string {
+  const cleaned = stripWindowsExtendedPath(rawPath).replace(/[\\/]+$/, '');
+  const parts = cleaned.split(/[\\/]/).filter(Boolean);
+  return parts.length <= 2 ? cleaned : `…/${parts.slice(-2).join('/')}`;
+}
 
 function groupOf(skill: SourceEntry): GroupKey {
   if (skill.type === 'builtinSkill') return 'builtin';
@@ -198,10 +208,11 @@ export default function SkillsView() {
               </h2>
               <span className="text-xs text-text-tertiary">{group.items.length}</span>
             </div>
-            <div className="flex flex-col gap-0.5">
+            <div className="flex flex-col gap-1">
               {group.items.map((skill) => (
                 <ListRow
                   key={`${skill.path}-${skill.name}`}
+                  className="border border-border-primary bg-background-primary hover:border-border-secondary"
                   icon={<SkillAvatar name={skill.name} />}
                   title={skill.name}
                   subtitle={skill.description || '—'}
@@ -214,7 +225,11 @@ export default function SkillsView() {
                           : intl.formatMessage(i18n.scopeProject)}
                     </Badge>
                   }
-                  meta={stripWindowsExtendedPath(skill.path)}
+                  meta={
+                    <span className="truncate" title={stripWindowsExtendedPath(skill.path)}>
+                      {shortPath(skill.path)}
+                    </span>
+                  }
                   showActions="always"
                   actions={
                     <Switch

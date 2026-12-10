@@ -8,8 +8,6 @@ import {
   setConfigExtensionEnabled,
 } from '../acp/extensions';
 import { pruneDeprecatedBundledExtensions, syncBundledExtensions } from './settings/extensions';
-import { MODULES_ENABLED } from '../featureFlags';
-import { ensureModulesBridge, retireModulesBridge } from './settings/extensions/modules-bridge';
 import { nameToKey } from './settings/extensions/utils';
 import type { ExtensionConfig } from '../types/extensions';
 import type { ProviderDetails } from '../types/providers';
@@ -193,13 +191,6 @@ export const ConfigProvider: React.FC<ConfigProviderProps> = ({ children }) => {
         };
         extensions = await pruneDeprecatedBundledExtensions(extensions, removeExtensionForSync);
         await syncBundledExtensions(extensions, addExtensionForSync);
-        // 模块能力目前默认关闭（见 featureFlags.ts）：开启时注册 hx-modules 桥，
-        // 关闭时清掉历史版本留下的条目，避免引擎继续拉起不再使用的桥接进程。
-        if (MODULES_ENABLED) {
-          await ensureModulesBridge(extensions, addExtensionForSync, removeExtensionForSync);
-        } else {
-          await retireModulesBridge(extensions, removeExtensionForSync);
-        }
         // Reload extensions after sync
         const refreshedResponse = await getConfiguredExtensions();
         extensions = refreshedResponse.extensions;
@@ -208,13 +199,6 @@ export const ConfigProvider: React.FC<ConfigProviderProps> = ({ children }) => {
         setExtensionWarnings(extensionsResponse.warnings || []);
       } catch (error) {
         console.error('Failed to load extensions:', error);
-        try {
-          void window.electron.modules?.debugLog?.(
-            `extensions-sync FAILED: ${error instanceof Error ? error.message : String(error)}`
-          );
-        } catch {
-          /* 诊断通道不可用 */
-        }
       }
     })();
   }, []);

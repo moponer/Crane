@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef, type RefObject } from 'react';
+import { useCallback, useEffect, useState, useRef, type RefObject } from 'react';
 import { IpcRendererEvent } from 'electron';
 import { HashRouter, Routes, Route, useNavigate, useLocation, useSearchParams } from 'react-router';
 import { ErrorUI } from './components/ErrorBoundary';
@@ -30,6 +30,8 @@ interface PairRouteState {
 import SettingsView, { SettingsViewOptions } from './components/settings/SettingsView';
 import SessionsView from './components/sessions/SessionsView';
 import SchedulesView from './components/schedule/SchedulesView';
+import WorkflowsView from './components/workflows/WorkflowsView';
+import MoreView from './components/more/MoreView';
 import ProviderSettings from './components/settings/providers/ProviderSettingsPage';
 import { AppLayout } from './components/Layout/AppLayout';
 // NavigationProvider 提升到这里：Windows/Linux 的 TitleBar（右上角导航折叠按钮）也要用导航状态。
@@ -47,12 +49,10 @@ import PermissionSettingsView from './components/settings/permission/PermissionS
 import ExtensionsView, { ExtensionsViewOptions } from './components/extensions/ExtensionsView';
 import RecipesView from './components/recipes/RecipesView';
 import SkillsView from './components/skills/SkillsView';
-import ModulesView from './components/modules/ModulesView';
 import { TitleBar } from './components/Layout/TitleBar';
 import AppsView from './components/apps/AppsView';
 import StandaloneAppView from './components/apps/StandaloneAppView';
 import { View, ViewOptions } from './utils/navigationUtils';
-import { MODULES_ENABLED } from './featureFlags';
 
 import { useNavigation } from './hooks/useNavigation';
 import { errorMessage } from './utils/conversionUtils';
@@ -237,6 +237,27 @@ const SessionsRoute = () => {
   return <SessionsView />;
 };
 
+const WorkflowsRoute = () => {
+  const location = useLocation();
+  const tab = new URLSearchParams(location.search).get('tab');
+  return <WorkflowsView initialTab={tab === 'schedules' ? 'schedules' : 'recipes'} />;
+};
+
+const MoreRoute = () => {
+  const location = useLocation();
+  const setView = useNavigation();
+  const tab = new URLSearchParams(location.search).get('tab');
+  const initialTab =
+    tab === 'apps' || tab === 'extensions' || tab === 'sessions' ? tab : 'skills';
+  const handleSelectSession = useCallback(
+    (sessionId: string) => {
+      setView('pair', { disableAnimation: true, resumeSessionId: sessionId });
+    },
+    [setView]
+  );
+  return <MoreView initialTab={initialTab} onSelectSession={handleSelectSession} />;
+};
+
 const SchedulesRoute = () => {
   return <SchedulesView />;
 };
@@ -247,10 +268,6 @@ const RecipesRoute = () => {
 
 const SkillsRoute = () => {
   return <SkillsView />;
-};
-
-const ModulesRoute = () => {
-  return <ModulesView />;
 };
 
 const PermissionRoute = () => {
@@ -695,11 +712,12 @@ export function AppInner() {
                 }
               />
               <Route path="apps" element={<AppsView />} />
+              <Route path="workflows" element={<WorkflowsRoute />} />
+              <Route path="more" element={<MoreRoute />} />
               <Route path="sessions" element={<SessionsRoute />} />
               <Route path="schedules" element={<SchedulesRoute />} />
               <Route path="recipes" element={<RecipesRoute />} />
               <Route path="skills" element={<SkillsRoute />} />
-              {MODULES_ENABLED ? <Route path="modules" element={<ModulesRoute />} /> : null}
               <Route path="permission" element={<PermissionRoute />} />
             </Route>
           </Routes>
