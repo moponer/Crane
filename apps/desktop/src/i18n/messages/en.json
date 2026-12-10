@@ -6023,6 +6023,9 @@
   "toolCallWithResponse.logs": {
     "defaultMessage": "Logs"
   },
+  "toolCallWithResponse.noOutput": {
+    "defaultMessage": "No output"
+  },
   "toolCallWithResponse.output": {
     "defaultMessage": "Output"
   },

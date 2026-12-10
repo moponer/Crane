@@ -6163,5 +6163,8 @@
   },
   "workflowsView.title": {
     "defaultMessage": "Workflow"
+  },
+  "toolCallWithResponse.noOutput": {
+    "defaultMessage": "No output"
   }
 }

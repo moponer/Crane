@@ -6179,5 +6179,8 @@
   },
   "workflowsView.title": {
     "defaultMessage": "工作流"
+  },
+  "toolCallWithResponse.noOutput": {
+    "defaultMessage": "无输出"
   }
 }

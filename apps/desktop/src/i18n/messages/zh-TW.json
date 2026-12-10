@@ -6179,5 +6179,8 @@
   },
   "workflowsView.title": {
     "defaultMessage": "工作流程"
+  },
+  "toolCallWithResponse.noOutput": {
+    "defaultMessage": "無輸出"
   }
 }
