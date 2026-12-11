@@ -1,0 +1,20 @@
+#!/bin/sh
+# Crane 提交前隐私检查。
+#
+# 扫描暂存区（git 索引）里即将提交的内容，命中本机用户名路径、盘符路径、
+# 凭据/私钥、个人邮箱、敏感文件名等会阻断提交。
+#
+# 安装：node scripts/install-git-hooks.js  （写入 core.hooksPath）
+# 确认被拦是误报后仍要提交：git commit --no-verify
+# 想先看全量审计：node scripts/check-privacy-leaks.js --all
+
+set -e
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+
+if ! command -v node >/dev/null 2>&1; then
+  echo "check-privacy-leaks: 未找到 node，跳过隐私检查" >&2
+  exit 0
+fi
+
+exec node "$REPO_ROOT/scripts/check-privacy-leaks.js" "$@"

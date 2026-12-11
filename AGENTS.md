@@ -50,6 +50,11 @@ pnpm --dir apps/desktop run engine:check
 - 改 Rust：`cargo check --workspace --all-targets` 必须过。
 - 改 `engine/goose`：`pnpm --dir apps/desktop run engine:build` 必须过；只改 UI 不需要重编引擎。
 - 改 i18n：`pnpm lint:check` 里含 i18n 检查。
+- 隐私：`pnpm lint:check` 里含 `scripts/check-privacy-leaks.js --all`；仓库是公开的，
+  本机用户名/盘符路径、凭据、个人邮箱一律用 `<占位>`，不要写真实值。
+- 首次克隆后执行 `node scripts/install-git-hooks.js`（或 `pnpm --dir apps/desktop run hooks:install`），
+  它把 `core.hooksPath` 指向仓库内 `scripts/githooks/`，`git commit` 时自动只扫暂存区；
+  `git commit --no-verify` 可绕过（确认是误报时用，不要习惯性用）。
 - 不要提交 `node_modules/`、`target/`、`vendor/`、`out/`、`.env*`。
 
 ## 5. 前端约定
