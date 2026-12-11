@@ -63,7 +63,7 @@ Crane 官方 Windows 桌面自动化扩展（MCP stdio 服务器），当前版�
 
 - **Type**: Standard IO
 - **ID**: `crane-desktop-ops`
-- **Command**: `node F:\spiker\hermix-next\extensions\crane-desktop-ops\src\server.mjs`
+- **Command**: `node <扩展目录>\src\server.mjs`
 
 或编辑配置文件 `extensions` 段：
 

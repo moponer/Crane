@@ -19,7 +19,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SRC_CANDIDATES = [
     os.path.join(HERE, "ink_bird_alpha.png"),
     os.path.join(HERE, "generated", "ink_bird_alpha.png"),
-    r"C:\Users\Administrator\WorkBuddy\Claw\design-previews\2026-11-29-crane-logo\generated\ink_bird_alpha.png",
 ]
 SRC = next((p for p in SRC_CANDIDATES if os.path.exists(p)), None)
 if not SRC:

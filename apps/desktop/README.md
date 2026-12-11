@@ -10,7 +10,7 @@ Crane 的桌面壳：Electron + React 19 + Vite + Tailwind 4。
 
 ```powershell
 cd next/apps
-$env:GOOSE_BINARY = "F:\spiker\hermix-next\next\vendor\goose\1.61.1\goose-package\goose.exe"
+$env:GOOSE_BINARY = "<仓库根>\next\vendor\goose\1.61.1\goose-package\goose.exe"
 pnpm --filter crane-app run start-gui
 ```
 

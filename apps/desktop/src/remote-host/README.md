@@ -223,8 +223,8 @@ Manual real-engine smoke (not part of CI, needs a provider):
 
 ```powershell
 # isolated engine so the user's data dir is untouched
-$env:GOOSE_PATH_ROOT='F:\tmp-rustc\opencode\crane-engine-smoke'
-$env:GOOSE_SERVER__SECRET_KEY='smoke-secret-key-1234567890'
+$env:GOOSE_PATH_ROOT='<tmp>\opencode\crane-engine-smoke'
+$env:GOOSE_SERVER__SECRET_KEY='<dev-smoke-key>'
 $env:GOOSE_MODE='approve'
 apps\desktop\src\bin\crane-engine.exe serve --platform desktop --host 127.0.0.1 --port 18777
 

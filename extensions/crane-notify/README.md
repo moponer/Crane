@@ -78,7 +78,7 @@ Crane 官方通知推送扩展（MCP stdio 服务器），版本 **0.2.1**。让
 
 - **Type**: Standard IO
 - **ID**: `crane-notify`
-- **Command**: `node F:\spiker\hermix-next\extensions\crane-notify\src\server.mjs`
+- **Command**: `node <扩展目录>\src\server.mjs`
 
 或编辑配置文件 `extensions` 段：
 

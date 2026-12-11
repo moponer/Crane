@@ -34,8 +34,8 @@ describe('resolveGoosePathRoot', () => {
   });
 
   it('strips Windows extended-length prefixes for display', () => {
-    expect(stripWindowsExtendedPath('\\\\?\\C:\\Users\\Administrator\\.bailian\\skills\\x')).toBe(
-      'C:\\Users\\Administrator\\.bailian\\skills\\x'
+    expect(stripWindowsExtendedPath('\\\\?\\C:\\Users\\dev\\.bailian\\skills\\x')).toBe(
+      'C:\\Users\\dev\\.bailian\\skills\\x'
     );
     expect(stripWindowsExtendedPath('\\\\?\\UNC\\server\\share\\x')).toBe('\\\\server\\share\\x');
     expect(stripWindowsExtendedPath('C:\\normal\\path')).toBe('C:\\normal\\path');

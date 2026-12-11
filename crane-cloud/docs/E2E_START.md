@@ -59,7 +59,7 @@ wss://hermix.cssso.com/ws/v1/connect
 在至少两台电脑上分别执行。先退出安装版 Crane，避免共用 userData 导致开发窗口无法启动。
 
 ```powershell
-cd F:\spiker\hermix-next
+cd <仓库根>
 pnpm --dir apps/desktop run start-gui
 ```
 
@@ -76,7 +76,7 @@ pnpm --dir apps/desktop run start-gui
 
 ## Android 启动
 
-在 `F:\spiker\crane-mobile` 使用真实 Android 手机：
+在 `<crane-mobile 仓库>` 使用真实 Android 手机：
 
 1. 按仓库脚本执行 Android development build 或 Release APK；
 2. 不使用 Expo Go 验收 `react-native-webrtc`；

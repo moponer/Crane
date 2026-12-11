@@ -1,7 +1,7 @@
 # Crane 全面代码审查报告
 
 - **日期**：2026-12-02
-- **方法**：[code-review-skill](https://github.com/awesome-skills/code-review-skill)（已安装到 `C:\Users\Administrator\.agents\skills\code-review-skill`），按其四阶段流程（上下文收集 → 高层审查 → 逐行审查 → 汇总结论）执行；三个并行子代理分别覆盖 Rust 侧、Electron 主进程/安全、React 渲染层；主代理补充门禁、构建脚本与仓库卫生检查。
+- **方法**：[code-review-skill](https://github.com/awesome-skills/code-review-skill)（已安装到 `~/.agents/skills/code-review-skill`），按其四阶段流程（上下文收集 → 高层审查 → 逐行审查 → 汇总结论）执行；三个并行子代理分别覆盖 Rust 侧、Electron 主进程/安全、React 渲染层；主代理补充门禁、构建脚本与仓库卫生检查。
 - **范围**：`apps/desktop`（React 19 + TS，558 文件，覆盖主进程全量 + 核心渲染模块）、`crates/hx-*`（Rust，16 文件全量）、`engine/goose` 的 14 个未提交改动文件、`scripts/`、`goose.lock.json`。
 - **严重度**：🔴 blocking（必须修） / 🟡 important（应修） / 🟢 nit（可选） / 💡 建议 / 🎉 praise。
 
@@ -110,13 +110,13 @@
 
 | 路径 | 释放 |
 |---|---|
-| `F:\spiker\hermix-desktop\target` | 49.77 GB（老项目 Rust 缓存） |
-| `F:\spiker\hermix-desktop-archive\...\goose\target` | 47.15 GB |
-| `F:\spiker\hermix-desktop-archive\...\goose-target` | 3.27 GB |
-| `F:\spiker\hermix-next\target` | 1.99 GB |
-| `F:\spiker\hermix-next\engine\goose\target`（大部分） | ~14.3 GB |
-| `F:\tmp-rustc`（大部分） | ~0.2 GB |
+| `<老项目>\target` | 49.77 GB（老项目 Rust 缓存） |
+| `<老项目存档>\...\goose\target` | 47.15 GB |
+| `<老项目存档>\...\goose-target` | 3.27 GB |
+| `<本仓库>\target` | 1.99 GB |
+| `<本仓库>\engine\goose\target`（大部分） | ~14.3 GB |
+| `<系统临时盘>\tmp-rustc`（大部分） | ~0.2 GB |
 
 未动的候选（需要你决定）：
-- `F:\下载专区` 53.33 GB、`pagefile.sys` 18 GB（可迁 C: 或限大小）、`devhome` 13.98 GB、`vtools` 11.84 GB、`F:\tmp`（历史 scratch：dsh-spike、hermix-scratch 等）4.13 GB、`.pnpm-store` 4 GB（`pnpm store prune`）、老项目剩余源码约 16 GB（hermix-desktop ≈ 8 GB + 归档 ≈ 8 GB，若确认不再需要可整目录删）。
+- `<下载目录>` 53.33 GB、`pagefile.sys` 18 GB（可迁 C: 或限大小）、`devhome` 13.98 GB、`vtools` 11.84 GB、`<tmp>`（历史 scratch：dsh-spike、hermix-scratch 等）4.13 GB、`.pnpm-store` 4 GB（`pnpm store prune`）、老项目剩余源码约 16 GB（hermix-desktop ≈ 8 GB + 归档 ≈ 8 GB，若确认不再需要可整目录删）。
 - `engine/goose/target` 残留 1.84 GB 与 `tmp-rustc` 少量文件被正在运行的构建进程占用，结束后可再清。

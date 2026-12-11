@@ -1,8 +1,8 @@
 # AGENTS.md — Crane
 
 给在本仓库工作的 agent 的常驻说明。**本仓库是全新重构项目（Crane），与存档的老项目
-Hermix Desktop 无关**；老项目代码只在 `F:\spiker\hermix-desktop-archive\` 与
-`F:\spiker\hermix-desktop` 里，不要从那里复制旧实现当参考默认值。
+Hermix Desktop 无关**；老项目代码只在 `<存档目录>\hermix-desktop-archive\` 与
+`<存档目录>\hermix-desktop` 里，不要从那里复制旧实现当参考默认值。
 
 ## 1. 项目一句话
 
