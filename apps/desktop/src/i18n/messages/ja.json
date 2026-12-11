@@ -2735,9 +2735,6 @@
   "messageQueue.messageQueue": {
     "defaultMessage": "メッセージキュー"
   },
-  "messageQueue.next": {
-    "defaultMessage": "次"
-  },
   "messageQueue.paused": {
     "defaultMessage": "一時停止中"
   },
@@ -2753,6 +2750,15 @@
   "messageQueue.queued": {
     "defaultMessage": "キュー内"
   },
+  "messageQueue.queuedHoursAgo": {
+    "defaultMessage": "{count}h ago"
+  },
+  "messageQueue.queuedJustNow": {
+    "defaultMessage": "just now"
+  },
+  "messageQueue.queuedMinutesAgo": {
+    "defaultMessage": "{count}m ago"
+  },
   "messageQueue.removeFromQueue": {
     "defaultMessage": "このメッセージをキューから削除"
   },
@@ -2764,6 +2770,9 @@
   },
   "messageQueue.stopAndSend": {
     "defaultMessage": "現在の処理を停止して、このメッセージを今すぐ送信"
+  },
+  "messageQueue.upNext": {
+    "defaultMessage": "Up next"
   },
   "messageQueue.waiting": {
     "defaultMessage": "待機中"
@@ -6041,6 +6050,9 @@
   "toolCallWithResponse.logs": {
     "defaultMessage": "ログ"
   },
+  "toolCallWithResponse.noOutput": {
+    "defaultMessage": "No output"
+  },
   "toolCallWithResponse.output": {
     "defaultMessage": "出力"
   },
@@ -6182,7 +6194,16 @@
   "workflowsView.title": {
     "defaultMessage": "Workflow"
   },
-  "toolCallWithResponse.noOutput": {
-    "defaultMessage": "No output"
+  "switchModelModal.badgeFree": {
+    "defaultMessage": "Free"
+  },
+  "appWindowTitleBar.minimize": {
+    "defaultMessage": "Minimize"
+  },
+  "appWindowTitleBar.maximizeRestore": {
+    "defaultMessage": "Maximize or restore"
+  },
+  "appWindowTitleBar.close": {
+    "defaultMessage": "Close"
   }
 }

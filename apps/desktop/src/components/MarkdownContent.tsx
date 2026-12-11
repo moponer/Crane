@@ -40,30 +40,53 @@ import { CODE_COLLAPSE_MASK, CodeCollapseBar, useCodeCollapse } from './ui/code-
 const FILE_PATH_EXTENSIONS =
   'mdx?|txt|log|json|jsonc|ya?ml|toml|ini|env|css|scss|less|html?|xml|jsx?|mjs|cjs|tsx?|py|rs|go|java|c|h|cpp|hpp|cs|sh|bash|ps1|sql|graphql|vue|svelte|pdf|png|jpe?g|gif|webp|svg|bmp|xlsx?|docx?|pptx?|csv|rtf|odt|ods|odp|epub|zip|7z|rar|mp4|mp3|wav|mov|avi|mkv|webm';
 
+// 绝对路径前缀：Windows 盘符、常见 POSIX 家目录、~。
+const ABS_PATH_PREFIX =
+  '(?:[A-Za-z]:[\\\\/]|\\/(?:Users|home|root|tmp|var|opt|mnt|Volumes)\\/|~[\\\\/])';
+// 绝对路径主体字符：排除空白与中日韩字符，避免把紧跟的中文吞进路径。
+const ABS_PATH_CHARS =
+  '[^\\s`\\r\\n<>|，。；、！？（）【】《》、\\u3000-\\u303f\\u3040-\\u30ff\\u3400-\\u4dbf\\u4e00-\\u9fff\\uff00-\\uffef]';
+// 绝对路径结尾边界：不能停在分隔符或标点上。
+const ABS_PATH_TAIL =
+  '[^\\s`\\r\\n<>|，。；、！？（）【】《》、.,;:!?)\\]}\\u3000-\\u303f\\u3040-\\u30ff\\u3400-\\u4dbf\\u4e00-\\u9fff\\uff00-\\uffef]';
+
+// 整段内容是否就是一个文件引用，三种形态之一：
+//  1) 带已知扩展名的路径（允许中文、空格、括号），沿用原有宽松匹配；
+//  2) 绝对路径且无已知扩展名（如 .../pre-commit、.gitattributes），保守匹配（不含空白/中日韩）；
+//  3) 带常见代码扩展名的裸文件名（如 package.json、AGENTS.md）。
 const INLINE_FILE_PATH_RE = new RegExp(
-  `^(?:[A-Za-z]:[\\\\/]|\\.{1,2}[\\\\/]|~[\\\\/]|[\\\\/]|[\\p{L}\\p{N}@._-]+[\\\\/])[^\`\\r\\n]*\\.(?:${FILE_PATH_EXTENSIONS})$`,
+  `^(?:` +
+    `(?:[A-Za-z]:[\\\\/]|\\.{1,2}[\\\\/]|~[\\\\/]|[\\\\/]|[\\p{L}\\p{N}@._-]+[\\\\/])[^\`\\r\\n]*\\.(?:${FILE_PATH_EXTENSIONS})` +
+    `|${ABS_PATH_PREFIX}${ABS_PATH_CHARS}+` +
+    `|[\\p{L}\\p{N}@._-]+\\.(?:${FILE_PATH_EXTENSIONS})` +
+    `)$`,
   'iu'
 );
 
-// Plain absolute paths inside bullets/tables/paragraphs: Windows drive paths,
-// POSIX home/system paths and ~ paths. The path may contain Chinese, spaces and
-// parentheses; the trailing boundary keeps sentence punctuation out of the link.
+// 正文里内嵌的绝对路径（不要求已知扩展名），单独成段用 INLINE_FILE_PATH_RE 处理。
+const PLAIN_ABS_PATH_RE = new RegExp(`${ABS_PATH_PREFIX}${ABS_PATH_CHARS}*${ABS_PATH_TAIL}`, 'gu');
+
+// 带已知扩展名的路径可以包含中文、空格与括号，用后缀边界把句末标点挡在外面。
+// 这类路径（如含中文的 Office 文件名）比无扩展名路径宽松得多，单独保留一条规则。
 const PLAIN_FILE_PATH_RE = new RegExp(
   `(?:[A-Za-z]:[\\\\/]|\\/(?:Users|home|root|tmp|var|opt|mnt|Volumes)\\/|~[\\\\/])[^\`\\r\\n<>|]*?\\.(?:${FILE_PATH_EXTENSIONS})(?=$|[\\s，。；、,.;:!?)\\]}*_》）】》])`,
-  'giu'
+  'gu'
 );
 
+
 /**
- * Wrap plain local file paths in inline code so the existing MarkdownCode
- * renderer turns them into clickable preview links. Code spans, links and
- * fenced blocks are already typed nodes and are skipped.
+ * 把正文里的本地文件路径/文件名包进 inlineCode，交给 MarkdownCode 渲染成可点击的
+ * 文件预览。代码/链接是独立节点类型，会自动跳过。
+ *  - 整段就是一个文件引用（绝对路径、相对路径或带代码扩展名的裸文件名）时整体包裹；
+ *  - 否则只包裹正文里内嵌的绝对路径。
+ * 这样同一份文件清单里，链接式、绝对路径式、裸文件名式的条目会得到一致的呈现。
  */
 function remarkLocalFilePaths() {
   return (tree: unknown) => {
     visit(tree as never, 'text', (node: never, index, parent) => {
       const textNode = node as { value?: unknown };
       const value = typeof textNode.value === 'string' ? textNode.value : '';
-      if (!value.includes('/') && !value.includes('\\')) return;
+      if (!value.trim()) return;
 
       const parentNode = parent as { type?: string; children?: unknown[] } | undefined;
       if (
@@ -76,18 +99,48 @@ function remarkLocalFilePaths() {
         return;
       }
 
-      const matches = [...value.matchAll(new RegExp(PLAIN_FILE_PATH_RE.source, 'giu'))];
+      // 整段即一个文件引用（如列表项里单独的文件名/路径）：整体包成 inlineCode。
+      const whole = value.trim();
+      if (INLINE_FILE_PATH_RE.test(whole)) {
+        const at = value.indexOf(whole);
+        const leading = value.slice(0, at);
+        const trailing = value.slice(at + whole.length);
+        const replacement: unknown[] = [];
+        if (leading) replacement.push({ type: 'text', value: leading });
+        replacement.push({ type: 'inlineCode', value: whole });
+        if (trailing) replacement.push({ type: 'text', value: trailing });
+        parentNode.children.splice(index, 1, ...replacement);
+        return [SKIP, index + replacement.length] as never;
+      }
+
+      if (!value.includes('/') && !value.includes('\\')) return;
+
+      // 两条规则并行：已知扩展名（可含中文/空格）优先取长的，其次无扩展名的绝对路径。
+      const candidates: { index: number; text: string }[] = [];
+      for (const re of [PLAIN_FILE_PATH_RE, PLAIN_ABS_PATH_RE]) {
+        for (const m of value.matchAll(new RegExp(re.source, 'gu'))) {
+          candidates.push({ index: m.index ?? 0, text: m[0] });
+        }
+      }
+      candidates.sort((a, b) => a.index - b.index || b.text.length - a.text.length);
+      const matches: { index: number; text: string }[] = [];
+      let cursor = 0;
+      for (const candidate of candidates) {
+        if (candidate.index < cursor) continue; // 与已选匹配重叠
+        matches.push(candidate);
+        cursor = candidate.index + candidate.text.length;
+      }
       if (matches.length === 0) return;
 
       const children: unknown[] = [];
       let lastIndex = 0;
       for (const match of matches) {
-        const start = match.index ?? 0;
-        const end = start + match[0].length;
+        const start = match.index;
+        const end = start + match.text.length;
         if (start > lastIndex) {
           children.push({ type: 'text', value: value.slice(lastIndex, start) });
         }
-        children.push({ type: 'inlineCode', value: match[0] });
+        children.push({ type: 'inlineCode', value: match.text });
         lastIndex = end;
       }
       if (lastIndex < value.length) {
@@ -96,6 +149,47 @@ function remarkLocalFilePaths() {
 
       parentNode.children.splice(index, 1, ...children);
       return [SKIP, index + children.length] as never;
+    });
+  };
+}
+
+/**
+ * GFM 自动链接在小写字母/数字之后一直吃到空白或 `<` 才停，而中文、全角标点
+ * 都不算分隔符。于是「https://x.com/a，这句话」会被整段当成一个 URL，
+ * 渲染出来就是整句带下划线、点开跳到错地址。
+ *
+ * 这里把自动链接节点的 URL 在第一个中日韩字符或全角标点处截断，
+ * 剩下的部分还原成普通文本兄弟节点。只处理「唯一子节点且文本等于 URL」
+ * 的纯自动链接，显式写在 markdown `[]()` 里的链接不受影响。
+ */
+const AUTOLINK_TERMINATOR_RE =
+  /[\u3000-\u303f\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff00-\uffef\uac00-\ud7af]/u;
+
+function remarkTrimAutolinkCjk() {
+  return (tree: unknown) => {
+    visit(tree as never, 'link', (node: never, index, parent) => {
+      const link = node as { url?: unknown; children?: { type?: string; value?: unknown }[] };
+      const children = link.children;
+      if (typeof link.url !== 'string' || !Array.isArray(children) || children.length !== 1) {
+        return;
+      }
+      const only = children[0];
+      // 只有自动链接（文本与 URL 完全一致）才需要截断。
+      if (only?.type !== 'text' || only.value !== link.url) return;
+
+      const match = AUTOLINK_TERMINATOR_RE.exec(link.url);
+      if (!match || match.index === 0) return;
+
+      const urlPart = link.url.slice(0, match.index);
+      const rest = link.url.slice(match.index);
+      link.url = urlPart;
+      only.value = urlPart;
+
+      const parentNode = parent as { children?: unknown[] } | undefined;
+      if (parentNode && Array.isArray(parentNode.children) && index !== undefined) {
+        parentNode.children.splice(index + 1, 0, { type: 'text', value: rest });
+        return [SKIP, index + 2] as never;
+      }
     });
   };
 }
@@ -512,6 +606,18 @@ const MarkdownCode = memo(
   })
 );
 
+/**
+ * 判断 markdown 链接目标是否是本地文件引用（相对路径 / 盘符路径 / 带扩展名的文件名），
+ * 而不是 http(s)、mailto、spotify: 等外部协议。用于把本地文件链接交给应用内预览。
+ */
+function isLocalFileHref(href: string): boolean {
+  const value = href.trim();
+  if (!value || value.startsWith('#')) return false;
+  if (/^[A-Za-z]:[\\/]/.test(value)) return true; // Windows 盘符
+  if (/^[A-Za-z][A-Za-z0-9+.-]*:/.test(value)) return false; // 其它协议
+  return /[\\/]/.test(value) || /\.[A-Za-z0-9]{1,8}$/.test(value); // 相对路径 / 文件名
+}
+
 // Custom URL transform to preserve deep link URLs (spotify:, vscode:, slack:, etc.)
 // React-markdown's default only allows http/https/mailto and strips all other protocols
 // We allow all protocols except dangerous ones (javascript:, data:, file:, etc.)
@@ -532,6 +638,7 @@ const MarkdownContent = memo(function MarkdownContent({
   className = '',
 }: MarkdownContentProps) {
   const intl = useIntl();
+  const previewBase = usePreviewBase();
   const processedContent = useMemo(() => {
     try {
       const isZh = intl.locale.toLowerCase().startsWith('zh');
@@ -604,7 +711,7 @@ const MarkdownContent = memo(function MarkdownContent({
     >
       <ReactMarkdown
         urlTransform={customUrlTransform}
-        remarkPlugins={[remarkGfm, remarkBreaks, remarkLocalFilePaths, [remarkMath, { singleDollarTextMath: false }]]}
+        remarkPlugins={[remarkGfm, remarkTrimAutolinkCjk, remarkBreaks, remarkLocalFilePaths, [remarkMath, { singleDollarTextMath: false }]]}
         rehypePlugins={[
           [
             rehypeKatex,
@@ -618,6 +725,37 @@ const MarkdownContent = memo(function MarkdownContent({
         ]}
         components={{
           a: (props) => {
+            const href = props.href ?? '';
+            // 本地文件链接（相对路径 / 盘符路径）：交给应用内预览，而不是外部打开，
+            // 否则点不动或弹出「找不到应用」。样式与内联文件路径一致。
+            if (isLocalFileHref(href)) {
+              const base = previewBase || getInitialWorkingDir();
+              return (
+                <button
+                  type="button"
+                  dir="ltr"
+                  title={href}
+                  className="inline break-all whitespace-pre-wrap font-mono text-[1em] leading-[inherit] text-text-info transition-opacity hover:opacity-80"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    window.dispatchEvent(
+                      new CustomEvent('crane:preview-file', { detail: { path: href, base } })
+                    );
+                  }}
+                  onContextMenu={(event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    void window.electron.preview.contextMenu(href, base, {
+                      openFolder: intl.formatMessage(i18n.openFolder),
+                      openFile: intl.formatMessage(i18n.openFile),
+                    });
+                  }}
+                >
+                  {props.children}
+                </button>
+              );
+            }
             return (
               <a
                 {...props}

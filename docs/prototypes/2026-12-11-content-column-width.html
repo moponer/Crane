@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>内容列宽度</title>
+<style>
+  :root{--bg:#fff;--bg2:#f7f7f5;--bg3:#efefed;--t1:#37352f;--t2:#787774;--t3:#9b9a97;--ok:#0f7b6c;--info:#3178c6;--bd:#e9e9e7;
+    --sans:"Inter","Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+  *{box-sizing:border-box}body{margin:0;padding:32px 26px 44px;background:#fbfbfa;color:var(--t1);font-family:var(--sans)}
+  .page{max-width:1200px;margin:0 auto}h1{font-size:19px;font-weight:600;margin:0 0 6px}
+  .sub{font-size:13px;color:var(--t2);margin:0 0 22px;line-height:1.6}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:22px}@media(max-width:960px){.cols{grid-template-columns:1fr}}
+  .ch{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+  .b{padding:2px 8px;border-radius:99px;font-size:10px}.b.old{background:#fdecec;color:#b3261e}.b.new{background:#e8f2ec;color:#0f7b6c}
+  .win{border:1px solid var(--bd);border-radius:12px;background:var(--bg);height:400px;display:flex;flex-direction:column;overflow:hidden}
+  .stream{flex:1;overflow:hidden;display:flex;flex-direction:column;gap:10px;justify-content:flex-end;padding-bottom:8px}
+  .col{display:flex;flex-direction:column;gap:10px;height:100%;justify-content:flex-end}
+  .full .col{padding:0 10px}
+  .narrow .col{margin:0 auto;width:74%;padding:0}
+  .bot{align-self:flex-start;background:var(--bg2);color:var(--t1);border-radius:10px;padding:8px 12px;font-size:12.5px;line-height:1.55;max-width:100%}
+  .user{align-self:flex-end;background:var(--bg3);border-radius:10px;padding:8px 12px;font-size:12.5px;max-width:80%}
+  .todo{border:1px solid var(--bd);border-radius:10px;background:rgba(247,247,245,.5);padding:6px 12px;font-size:11.5px;color:var(--t2)}
+  .todo .h{display:flex;gap:6px;align-items:center;font-weight:500;color:var(--t1);margin-bottom:4px}
+  .todo .r{display:flex;gap:6px;line-height:18px}.dot{width:9px;height:9px;border-radius:99px;background:var(--ok);margin-top:5px;flex-shrink:0}
+  .composer{border:1px solid var(--bd);border-radius:10px;padding:9px 11px;font-size:12.5px;color:var(--t3);margin:8px 0}
+  .full .composer{margin-left:10px;margin-right:10px}
+  .narrow .composer{margin-left:auto;margin-right:auto;width:74%}
+  .note{font-size:11.5px;color:var(--t3);margin-top:10px;line-height:1.7}.note b{color:var(--t2);font-weight:600}
+</style></head><body><div class="page">
+<h1>聊天内容列 · 收窄</h1>
+<p class="sub">消息、LLM 输出、用户气泡、任务面板、输入框一起收窄到统一阅读宽度（max-w-3xl）并居中，长行不再横跨整个窗口。</p>
+<div class="cols">
+  <div class="full">
+    <div class="ch"><span class="b old">BEFORE</span><span style="color:var(--t3);font-weight:500">铺满整宽</span></div>
+    <div class="win"><div class="stream"><div class="col">
+      <div class="bot">直接连接失败了（SSL 错误），本机配置了代理 127.0.0.1:7890，我改用代理重试，同时看看已上架的扩展现状作为参照。这一整行会一直拉到窗口最右侧，读起来非常费劲。</div>
+      <div class="user">用户消息也一样，横跨到很宽的位置，视线来回移动很累。</div>
+      <div class="todo"><div class="h">☰ 任务</div><div class="r"><span class="dot"></span><span>隐私审计：规则扫描 + 敏感文件/历史/作者/远端检查</span></div><div class="r"><span class="dot"></span><span>写 scripts/check-privacy-leaks.js（9 类规则，error/warn 分级）</span></div></div>
+      <div class="composer">给 Crane 发消息…</div>
+    </div></div></div>
+    <p class="note"><b>问题</b> 内容铺满整宽，单行过长，阅读时视线横移距离大。</p>
+  </div>
+  <div class="narrow">
+    <div class="ch"><span class="b new">AFTER</span><span style="color:var(--t3);font-weight:500">居中 · 收窄</span></div>
+    <div class="win"><div class="stream"><div class="col">
+      <div class="bot">直接连接失败了（SSL 错误），本机配置了代理 127.0.0.1:7890，我改用代理重试，同时看看已上架的扩展现状作为参照。这一整行会一直拉到窗口最右侧，读起来非常费劲。</div>
+      <div class="user">用户消息也一样，横跨到很宽的位置，视线来回移动很累。</div>
+      <div class="todo"><div class="h">☰ 任务</div><div class="r"><span class="dot"></span><span>隐私审计：规则扫描 + 敏感文件/历史/作者/远端检查</span></div><div class="r"><span class="dot"></span><span>写 scripts/check-privacy-leaks.js（9 类规则，error/warn 分级）</span></div></div>
+      <div class="composer">给 Crane 发消息…</div>
+    </div></div></div>
+    <p class="note"><b>改动</b> 整列 <code>max-w-3xl</code> 居中；消息/任务/输入框统一 24px 内缩，左侧对齐。宽屏下两侧留白，长行更易读。</p>
+  </div>
+</div>
+</div></body></html>

@@ -1349,6 +1349,14 @@ pub struct CustomProviderUpsertDto {
     pub api_key: Option<String>,
     #[serde(default)]
     pub models: Vec<String>,
+    /// Per-model context window sizes, keyed by model id.
+    ///
+    /// Gateways that front several upstream models (an account provider, a router)
+    /// know each model's real window but the engine cannot infer it from the name,
+    /// so without this the whole provider falls back to `DEFAULT_CONTEXT_LIMIT`.
+    /// Omitted or missing ids keep the existing resolution order (catalog → default).
+    #[serde(default, skip_serializing_if = "HashMap::is_empty")]
+    pub model_context_limits: HashMap<String, usize>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub supports_streaming: Option<bool>,
     #[serde(default)]

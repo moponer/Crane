@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: https:; frame-src 'self' about: data:;"
+    />
+    <title>Crane App</title>
+    <style>
+      :root {
+        --bg: #ffffff;
+        --bg2: #f7f7f5;
+        --bg3: #efefed;
+        --fg: #37352f;
+        --fg2: #787774;
+        --fg3: #9b9a97;
+        --danger: #b3261e;
+        --font: "Inter", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      }
+      html[data-theme="dark"] {
+        --bg: #191919;
+        --bg2: #202020;
+        --bg3: #2f2f2f;
+        --fg: #e6e6e5;
+        --fg2: #9b9b9b;
+        --fg3: #6f6f6f;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; overflow: hidden; font-family: var(--font); background: var(--bg); color: var(--fg); }
+      #titlebar {
+        display: flex; align-items: center; height: 36px; background: var(--bg2);
+        -webkit-app-region: drag; user-select: none; flex-shrink: 0;
+      }
+      #titlebar .brand { display: flex; align-items: center; gap: 8px; padding-left: 12px; flex: 1; min-width: 0; }
+      #titlebar .dot { width: 16px; height: 16px; border-radius: 4px; background: #3178c6; opacity: .85; }
+      #titlebar .name { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      #titlebar .ctrls { display: flex; -webkit-app-region: no-drag; }
+      #titlebar .ctrls button {
+        width: 42px; height: 30px; border: 0; background: transparent; color: var(--fg3);
+        cursor: pointer; font-size: 12px; line-height: 1;
+      }
+      #titlebar .ctrls button:hover { background: var(--bg3); color: var(--fg); }
+      #titlebar .ctrls button.close:hover { background: var(--danger); color: #fff; }
+      #frame-wrap { position: absolute; top: 36px; left: 0; right: 0; bottom: 0; }
+      #app-frame { width: 100%; height: 100%; border: 0; display: block; }
+      #splash {
+        position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+        background: var(--bg); z-index: 10; flex-direction: column; gap: 12px;
+      }
+      #splash.hidden { display: none; }
+      #splash img { max-height: 112px; max-width: 60%; object-fit: contain; animation: pulse 1.4s ease-in-out infinite; }
+      #splash .title { color: var(--fg3); font-size: 14px; }
+      @keyframes pulse { 0%,100%{opacity:.55} 50%{opacity:1} }
+    </style>
+  </head>
+  <body>
+    <div id="titlebar">
+      <div class="brand"><div class="dot"></div><div class="name" id="app-name">Crane App</div></div>
+      <div class="ctrls">
+        <button id="btn-min" title="Minimize">–</button>
+        <button id="btn-max" title="Maximize">▢</button>
+        <button id="btn-close" class="close" title="Close">✕</button>
+      </div>
+    </div>
+    <div id="frame-wrap">
+      <iframe id="app-frame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads"></iframe>
+      <div id="splash"><div class="title" id="splash-title">正在启动…</div></div>
+    </div>
+
+    <script>
+      (function () {
+        var host = window.craneHost;
+        var appNameEl = document.getElementById('app-name');
+        var splash = document.getElementById('splash');
+        var splashTitle = document.getElementById('splash-title');
+        var frame = document.getElementById('app-frame');
+        var seq = 0;
+        var pending = new Map();
+        var theme = 'light';
+        var initializeSeen = false;
+
+        document.getElementById('btn-min').onclick = function () { host.minimize(); };
+        document.getElementById('btn-max').onclick = function () { host.maximizeToggle(); };
+        document.getElementById('btn-close').onclick = function () { host.close(); };
+
+        function postToGuest(message) {
+          if (frame.contentWindow) frame.contentWindow.postMessage(message, '*');
+        }
+
+        function reply(id, result) {
+          postToGuest({ jsonrpc: '2.0', id: id, result: result });
+        }
+        function replyError(id, message) {
+          postToGuest({ jsonrpc: '2.0', id: id, error: { code: -32000, message: message } });
+        }
+
+        function hostContext() {
+          return {
+            theme: theme,
+            styles: { variables: theme === 'dark'
+              ? { '--color-text-primary': '#e6e6e5', '--color-background-primary': '#191919' }
+              : { '--color-text-primary': '#37352f', '--color-background-primary': '#ffffff' } },
+          };
+        }
+
+        window.addEventListener('message', function (event) {
+          if (event.source !== frame.contentWindow) return;
+          var data = event.data;
+          if (!data || typeof data !== 'object' || data.jsonrpc !== '2.0') return;
+
+          if (data.id !== undefined && data.method) {
+            var id = data.id;
+            var method = data.method;
+            var params = data.params || {};
+            if (method === 'ui/initialize') {
+              initializeSeen = true;
+              reply(id, { protocolVersion: params.protocolVersion || '2024-11-05', hostContext: hostContext() });
+              hideSplashSoon();
+              return;
+            }
+            if (method.indexOf('crane/') === 0) {
+              var p = params;
+              var pr;
+              if (method === 'crane/fs') pr = host.fs(p.op, p);
+              else if (method === 'crane/dialog') pr = host.dialog(p.op, p.options);
+              else if (method === 'crane/path') pr = host.path(p.op, p);
+              else if (method === 'crane/openExternal') pr = host.openExternal(p.url);
+              else pr = Promise.reject(new Error('未知 host 方法: ' + method));
+              pr.then(function (r) { reply(id, r); }).catch(function (err) {
+                replyError(id, String((err && err.message) || err));
+              });
+              return;
+            }
+            if (method === 'tools/call' || method === 'resources/read' || method === 'resources/list' || method === 'tools/list') {
+              host.rpc(method, params).then(function (result) { reply(id, result); })
+                .catch(function (err) { replyError(id, String((err && err.message) || err)); });
+              return;
+            }
+            if (method === 'ui/open-link') {
+              host.openExternal(params.url); reply(id, {}); return;
+            }
+            if (method === 'ui/message' || method === 'ui/request-display-mode' || method === 'ui/update-model-context') {
+              reply(id, {}); return;
+            }
+            reply(id, {});
+            return;
+          }
+          // notifications (no id): 忽略 size-changed / initialized 等
+        });
+
+        function hideSplashSoon() {
+          setTimeout(function () { splash.classList.add('hidden'); }, 120);
+        }
+
+        (async function boot() {
+          try {
+            var m = await host.getManifest();
+            theme = m.theme || 'light';
+            document.documentElement.setAttribute('data-theme', theme);
+            appNameEl.textContent = m.appName || 'Crane App';
+            document.title = m.appName || 'Crane App';
+            if (m.splash) {
+              splashTitle.textContent = '';
+              var img = document.createElement('img');
+              img.src = m.splash;
+              splash.insertBefore(img, splashTitle);
+            } else {
+              splashTitle.textContent = m.appName || '';
+            }
+            var html = await host.getUiHtml();
+            frame.addEventListener('load', function () {
+              // 若 guest 迟迟不发 initialize，3 秒后也撤掉 splash，避免一直盖住。
+              setTimeout(function () { splash.classList.add('hidden'); }, 3000);
+            });
+            frame.srcdoc = html;
+          } catch (err) {
+            splashTitle.textContent = '启动失败: ' + String((err && err.message) || err);
+          }
+        })();
+      })();
+    </script>
+  </body>
+</html>

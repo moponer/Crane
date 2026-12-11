@@ -1186,6 +1186,17 @@ export type CustomProviderCreateRequest_unstable = {
     apiUrl: string;
     apiKey?: string | null;
     models?: Array<string>;
+    /**
+     * Per-model context window sizes, keyed by model id.
+     *
+     * Gateways that front several upstream models (an account provider, a router)
+     * know each model's real window but the engine cannot infer it from the name,
+     * so without this the whole provider falls back to `DEFAULT_CONTEXT_LIMIT`.
+     * Omitted or missing ids keep the existing resolution order (catalog → default).
+     */
+    modelContextLimits?: {
+        [key: string]: number;
+    };
     supportsStreaming?: boolean | null;
     headers?: {
         [key: string]: string;
@@ -1249,6 +1260,17 @@ export type CustomProviderUpdateRequest_unstable = {
     apiUrl: string;
     apiKey?: string | null;
     models?: Array<string>;
+    /**
+     * Per-model context window sizes, keyed by model id.
+     *
+     * Gateways that front several upstream models (an account provider, a router)
+     * know each model's real window but the engine cannot infer it from the name,
+     * so without this the whole provider falls back to `DEFAULT_CONTEXT_LIMIT`.
+     * Omitted or missing ids keep the existing resolution order (catalog → default).
+     */
+    modelContextLimits?: {
+        [key: string]: number;
+    };
     supportsStreaming?: boolean | null;
     headers?: {
         [key: string]: string;

@@ -2561,6 +2561,14 @@
           },
           "default": []
         },
+        "modelContextLimits": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "description": "Per-model context window sizes, keyed by model id.\n\nGateways that front several upstream models (an account provider, a router)\nknow each model's real window but the engine cannot infer it from the name,\nso without this the whole provider falls back to `DEFAULT_CONTEXT_LIMIT`.\nOmitted or missing ids keep the existing resolution order (catalog → default)."
+        },
         "supportsStreaming": {
           "type": [
             "boolean",
@@ -2781,6 +2789,14 @@
             "type": "string"
           },
           "default": []
+        },
+        "modelContextLimits": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "description": "Per-model context window sizes, keyed by model id.\n\nGateways that front several upstream models (an account provider, a router)\nknow each model's real window but the engine cannot infer it from the name,\nso without this the whole provider falls back to `DEFAULT_CONTEXT_LIMIT`.\nOmitted or missing ids keep the existing resolution order (catalog → default)."
         },
         "supportsStreaming": {
           "type": [

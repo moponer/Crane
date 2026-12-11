@@ -2737,9 +2737,6 @@
   "messageQueue.messageQueue": {
     "defaultMessage": "訊息佇列"
   },
-  "messageQueue.next": {
-    "defaultMessage": "下一個"
-  },
   "messageQueue.paused": {
     "defaultMessage": "已暫停"
   },
@@ -2755,6 +2752,15 @@
   "messageQueue.queued": {
     "defaultMessage": "已排入佇列"
   },
+  "messageQueue.queuedHoursAgo": {
+    "defaultMessage": "{count}h ago"
+  },
+  "messageQueue.queuedJustNow": {
+    "defaultMessage": "just now"
+  },
+  "messageQueue.queuedMinutesAgo": {
+    "defaultMessage": "{count}m ago"
+  },
   "messageQueue.removeFromQueue": {
     "defaultMessage": "從佇列中移除此訊息"
   },
@@ -2766,6 +2772,9 @@
   },
   "messageQueue.stopAndSend": {
     "defaultMessage": "停止目前的處理並立即傳送此訊息"
+  },
+  "messageQueue.upNext": {
+    "defaultMessage": "Up next"
   },
   "messageQueue.waiting": {
     "defaultMessage": "等待中"
@@ -6057,6 +6066,9 @@
   "toolCallWithResponse.logs": {
     "defaultMessage": "記錄"
   },
+  "toolCallWithResponse.noOutput": {
+    "defaultMessage": "無輸出"
+  },
   "toolCallWithResponse.output": {
     "defaultMessage": "輸出"
   },
@@ -6198,7 +6210,16 @@
   "workflowsView.title": {
     "defaultMessage": "工作流程"
   },
-  "toolCallWithResponse.noOutput": {
-    "defaultMessage": "無輸出"
+  "switchModelModal.badgeFree": {
+    "defaultMessage": "免費"
+  },
+  "appWindowTitleBar.minimize": {
+    "defaultMessage": "最小化"
+  },
+  "appWindowTitleBar.maximizeRestore": {
+    "defaultMessage": "最大化或還原"
+  },
+  "appWindowTitleBar.close": {
+    "defaultMessage": "關閉"
   }
 }

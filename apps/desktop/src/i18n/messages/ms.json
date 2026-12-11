@@ -2735,9 +2735,6 @@
   "messageQueue.messageQueue": {
     "defaultMessage": "Baris Gilir Mesej"
   },
-  "messageQueue.next": {
-    "defaultMessage": "Seterusnya"
-  },
   "messageQueue.paused": {
     "defaultMessage": "Dijeda"
   },
@@ -2753,6 +2750,15 @@
   "messageQueue.queued": {
     "defaultMessage": "dalam baris gilir"
   },
+  "messageQueue.queuedHoursAgo": {
+    "defaultMessage": "{count}h ago"
+  },
+  "messageQueue.queuedJustNow": {
+    "defaultMessage": "just now"
+  },
+  "messageQueue.queuedMinutesAgo": {
+    "defaultMessage": "{count}m ago"
+  },
   "messageQueue.removeFromQueue": {
     "defaultMessage": "Buang mesej ini daripada baris gilir"
   },
@@ -2764,6 +2770,9 @@
   },
   "messageQueue.stopAndSend": {
     "defaultMessage": "Hentikan pemprosesan semasa dan hantar mesej ini sekarang"
+  },
+  "messageQueue.upNext": {
+    "defaultMessage": "Up next"
   },
   "messageQueue.waiting": {
     "defaultMessage": "menunggu"
@@ -6041,6 +6050,9 @@
   "toolCallWithResponse.logs": {
     "defaultMessage": "Log"
   },
+  "toolCallWithResponse.noOutput": {
+    "defaultMessage": "No output"
+  },
   "toolCallWithResponse.output": {
     "defaultMessage": "Output"
   },
@@ -6182,7 +6194,16 @@
   "workflowsView.title": {
     "defaultMessage": "Workflow"
   },
-  "toolCallWithResponse.noOutput": {
-    "defaultMessage": "No output"
+  "switchModelModal.badgeFree": {
+    "defaultMessage": "Free"
+  },
+  "appWindowTitleBar.minimize": {
+    "defaultMessage": "Minimize"
+  },
+  "appWindowTitleBar.maximizeRestore": {
+    "defaultMessage": "Maximize or restore"
+  },
+  "appWindowTitleBar.close": {
+    "defaultMessage": "Close"
   }
 }

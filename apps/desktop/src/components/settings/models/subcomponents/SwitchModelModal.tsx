@@ -26,6 +26,7 @@ import Model, {
   fetchModelsForProviders,
   getProviderMetadata,
 } from '../modelInterface';
+import ProviderLogo from '../../providers/modal/subcomponents/ProviderLogo';
 import { getPredefinedModelsFromEnv, shouldShowPredefinedModels } from '../predefinedModelsUtils';
 import type { ProviderDetails, ProviderType, ThinkingEffort } from '../../../../types/providers';
 import { trackModelChanged } from '../../../../utils/analytics';
@@ -35,6 +36,10 @@ const i18n = defineMessages({
   otherGroup: {
     id: 'switchModelModal.otherGroup',
     defaultMessage: 'Other',
+  },
+  badgeFree: {
+    id: 'switchModelModal.badgeFree',
+    defaultMessage: 'Free',
   },
   thinkingEffortOff: {
     id: 'switchModelModal.thinkingEffortOff',
@@ -314,6 +319,10 @@ export const SwitchModelModal = ({
     provider: string;
     isDisabled?: boolean;
     reasoning?: boolean;
+    /** 账号模型：是否免费，以及每百万 token 的费率（微单位）。 */
+    free?: boolean;
+    inputMicrosPerMillion?: number;
+    outputMicrosPerMillion?: number;
   };
   const [modelOptions, setModelOptions] = useState<{ label?: string; options: ModelOption[] }[]>(
     []
@@ -339,6 +348,12 @@ export const SwitchModelModal = ({
   const [userClearedModel, setUserClearedModel] = useState(false);
   const [providerErrors, setProviderErrors] = useState<Record<string, string>>({});
   const [providerWarnings, setProviderWarnings] = useState<Record<string, string>>({});
+  // 账号模型目录的免费/费率元数据，用于在模型行加徽章。
+  const [accountCatalog, setAccountCatalog] = useState<{
+    providerName: string;
+    currency: string;
+    byId: Record<string, { free: boolean; input: number; output: number }>;
+  } | null>(null);
   const [activeProvidersList, setActiveProvidersList] = useState<ProviderDetails[]>([]);
   const fetchedProviders = useRef<Set<string>>(new Set());
   const reasoningRequestId = useRef(0);
@@ -529,6 +544,33 @@ export const SwitchModelModal = ({
     })();
   }, [usePredefinedModels, intl]);
 
+  // 一次性拉取账号模型目录的免费/费率元数据。仅用于账号 provider 的模型行徽章；
+  // 未登录或非账号 provider 时保持为空，界面不受影响。
+  useEffect(() => {
+    if (usePredefinedModels) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const catalog = await window.electron.account?.modelCatalog?.();
+        if (cancelled || !catalog) return;
+        const byId: Record<string, { free: boolean; input: number; output: number }> = {};
+        for (const item of catalog.items) {
+          byId[item.id] = {
+            free: item.free,
+            input: item.inputMicrosPerMillion,
+            output: item.outputMicrosPerMillion,
+          };
+        }
+        setAccountCatalog({ providerName: catalog.providerName, currency: catalog.currency, byId });
+      } catch {
+        // 徽章是增强信息，取不到就不显示。
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [usePredefinedModels]);
+
   useEffect(() => {
     if (!provider || usePredefinedModels) return;
     if (fetchedProviders.current.has(provider)) {
@@ -646,6 +688,29 @@ export const SwitchModelModal = ({
   const filteredModelOptions = provider
     ? modelOptions.filter((group) => group.options[0]?.provider === provider)
     : [];
+
+  // 账号模型的免费/费率徽章：渲染时按 provider 显示名归属查表，避免加载顺序问题。
+  const accountBadgeFor = (
+    option: ModelOption
+  ): { free: boolean; label: string | null } | null => {
+    if (!accountCatalog) return null;
+    const meta = accountCatalog.byId[option.value];
+    if (!meta) return null;
+    const p = activeProvidersList.find((entry) => entry.name === option.provider);
+    if (!p || p.metadata.display_name !== accountCatalog.providerName) return null;
+    if (meta.free) return { free: true, label: null };
+    // 微单位/百万 token → 货币单位/百万 token。徽章空间有限，只显示输入价作代表。
+    const symbol =
+      accountCatalog.currency === 'USD' ? '$' : accountCatalog.currency === 'CNY' ? '¥' : '';
+    const perMillion = (micros: number) => {
+      const value = micros / 1_000_000;
+      const text = value >= 10 ? value.toFixed(0) : value >= 1 ? value.toFixed(1) : value.toFixed(2);
+      return `${symbol}${text}/M`;
+    };
+    const representative = meta.input > 0 ? meta.input : meta.output;
+    const label = representative > 0 ? perMillion(representative) : null;
+    return { free: false, label };
+  };
 
   useEffect(() => {
     // Don't auto-select if user explicitly cleared the model
@@ -830,7 +895,14 @@ export const SwitchModelModal = ({
                           : 'text-text-secondary hover:bg-background-secondary/60'
                       }`}
                     >
-                      <span className="truncate">{activeProvider.metadata.display_name}</span>
+                      <span className="flex min-w-0 items-center gap-2">
+                        <ProviderLogo
+                          providerName={activeProvider.name}
+                          displayName={activeProvider.metadata.display_name}
+                          compact
+                        />
+                        <span className="truncate">{activeProvider.metadata.display_name}</span>
+                      </span>
                       {activeProvider.name === currentProvider && (
                         <span className="shrink-0 rounded-full bg-background-info/10 px-1.5 py-0.5 text-[10px] font-medium text-text-info">
                           {intl.formatMessage(i18n.inUse)}
@@ -993,7 +1065,26 @@ export const SwitchModelModal = ({
                                     : 'text-text-primary hover:bg-background-secondary/60'
                                 }`}
                               >
-                                <span className="truncate">{option.label}</span>
+                                <span className="flex min-w-0 items-center gap-2">
+                                  <span className="truncate">{option.label}</span>
+                                  {(() => {
+                                    const badge = accountBadgeFor(option);
+                                    if (!badge) return null;
+                                    if (badge.free) {
+                                      return (
+                                        <span className="shrink-0 rounded-full bg-background-success/12 px-1.5 py-0.5 text-[10px] font-medium text-text-success">
+                                          {intl.formatMessage(i18n.badgeFree)}
+                                        </span>
+                                      );
+                                    }
+                                    if (!badge.label) return null;
+                                    return (
+                                      <span className="shrink-0 rounded-full bg-background-secondary px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-text-secondary">
+                                        {badge.label}
+                                      </span>
+                                    );
+                                  })()}
+                                </span>
                                 {selected && <Check className="h-4 w-4 shrink-0 text-text-info" />}
                               </button>
                             );

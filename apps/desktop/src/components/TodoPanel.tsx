@@ -179,12 +179,12 @@ export default function TodoPanel({
   const pending = displayItems.filter((item) => item.status === 'pending').length;
 
   return (
-    <div className="mx-4 mb-2 shrink-0 overflow-hidden rounded-xl border border-border-primary bg-background-secondary/40">
+    <div className="mx-6 mb-2 shrink-0 overflow-hidden rounded-xl border border-border-primary bg-background-secondary/40">
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
-        className="flex w-full items-center gap-2 px-3 py-1.5 text-left transition-colors hover:bg-background-secondary/70"
+        className="flex w-full items-center gap-2 px-4 py-1.5 text-left transition-colors hover:bg-background-secondary/70"
       >
         <ListTodo className="size-3.5 shrink-0 text-text-secondary" />
         <span className="text-xs font-medium text-text-primary">
@@ -204,7 +204,7 @@ export default function TodoPanel({
       </button>
 
       {open && (
-        <div className="max-h-36 space-y-1 overflow-auto px-3 pb-2">
+        <div className="max-h-36 space-y-1 overflow-auto px-4 pb-2.5 pt-0.5">
           {displayItems.map((item, index) => {
             const Icon =
               item.status === 'done'
@@ -230,7 +230,7 @@ export default function TodoPanel({
                 />
                 <span
                   className={cn(
-                    'min-w-0 break-words',
+                    'min-w-0 flex-1 break-words leading-5',
                     item.status === 'done'
                       ? 'text-text-secondary'
                       : item.status === 'active'

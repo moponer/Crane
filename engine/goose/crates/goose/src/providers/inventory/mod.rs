@@ -1205,10 +1205,12 @@ fn enriched_model(
             .map(|model| model.name.clone())
             .unwrap_or_else(|| model_id.to_string()),
         family: metadata.as_ref().and_then(|model| model.family.clone()),
-        context_limit: metadata
-            .as_ref()
-            .map(|model| model.limit.context)
-            .or(fallback_context_limit),
+        // An explicit provider-declared limit wins: it comes from whoever fronts the
+        // model and knows the real window, while the bundled catalog only knows the
+        // public model family (and is often stale or absent for gateway-fronted ids).
+        context_limit: fallback_context_limit
+            .filter(|limit| *limit > 0)
+            .or_else(|| metadata.as_ref().map(|model| model.limit.context)),
         reasoning: metadata.as_ref().and_then(|model| model.reasoning),
         recommended: false,
     }
@@ -1382,6 +1384,18 @@ mod tests {
 
         assert_eq!(models.len(), 1);
         assert!(models[0].name.contains("Claude"));
+    }
+
+    #[test]
+    fn configured_context_limit_overrides_canonical_metadata() {
+        // 账号网关声明的窗口是权威值：即使模型名命中公开注册表，也要用声明值。
+        let models = configured_models_to_inventory(
+            "anthropic",
+            &[ModelInfo::new("claude-sonnet-4-5").with_context_limit(200_000)],
+        );
+
+        assert_eq!(models.len(), 1);
+        assert_eq!(models[0].context_limit, Some(200_000));
     }
 
     #[test]

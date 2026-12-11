@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>应用窗口标题栏</title>
+<style>
+  :root{--bg:#fff;--bg2:#f7f7f5;--bg3:#efefed;--bd:#e9e9e7;--t1:#37352f;--t2:#787774;--t3:#9b9a97;--info:#3178c6;
+    --sans:"Inter","Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+  *{box-sizing:border-box}body{margin:0;padding:32px 26px 44px;background:#fbfbfa;color:var(--t1);font-family:var(--sans)}
+  .page{max-width:1000px;margin:0 auto}h1{font-size:19px;font-weight:600;margin:0 0 6px}
+  .sub{font-size:13px;color:var(--t2);margin:0 0 22px;line-height:1.6}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:22px}@media(max-width:900px){.cols{grid-template-columns:1fr}}
+  .ch{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+  .b{padding:2px 8px;border-radius:99px;font-size:10px}.b.old{background:#fdecec;color:#b3261e}.b.new{background:#e8f2ec;color:#0f7b6c}
+  .win{border:1px solid var(--bd);border-radius:10px;overflow:hidden;background:var(--bg)}
+  .bar{display:flex;align-items:center;gap:8px;padding:0 12px;height:36px;background:var(--bg2);font-size:12.5px}
+  .bar .brand{display:flex;align-items:center;gap:7px;flex:1}
+  .logo{width:16px;height:16px;border-radius:4px;background:var(--t2);opacity:.7}
+  .applogo{width:16px;height:16px;border-radius:4px;background:var(--info);opacity:.85}
+  .ctr{display:flex;gap:0}.ctr span{width:34px;height:26px;display:grid;place-items:center;color:var(--t3);font-size:11px}
+  .bar2{display:flex;align-items:center;gap:8px;padding:0 12px;height:42px;background:#fff;border-bottom:1px solid var(--bd);font-weight:500}
+  .content{padding:16px;font-size:12.5px;color:var(--t2);line-height:1.6;min-height:120px}
+  .tag{display:inline-block;font-size:10px;padding:1px 6px;border-radius:99px;background:var(--bg3);color:var(--t3);margin-left:8px}
+  .note{font-size:11.5px;color:var(--t3);margin-top:8px;line-height:1.7}.note b{color:var(--t2);font-weight:600}
+</style></head><body><div class="page">
+<h1>应用面板窗口 · 单一标题栏</h1>
+<p class="sub">带自带界面的应用窗口，原来有「原生/项目标题栏 + 应用自己的头部」两层；现在改为只有一个应用自己的标题栏。</p>
+<div class="cols">
+  <div>
+    <div class="ch"><span class="b old">BEFORE</span><span style="color:var(--t3);font-weight:500">双标题栏</span></div>
+    <div class="win">
+      <div class="bar"><div class="brand"><span class="logo"></span><span style="font-weight:600">Crane</span></div><div class="ctr"><span>–</span><span>▢</span><span>✕</span></div></div>
+      <div class="bar2"><span class="applogo" style="background:#0f7b6c"></span>通知中心 · 应用自己的标题栏<span class="tag">第二层</span></div>
+      <div class="content">应用内容：这里开始是插件界面。<br>上面“Crane”是我们默认的标题栏，下面这行才是应用自己的——两条叠在一起，很乱。</div>
+    </div>
+    <p class="note"><b>问题</b> App.tsx 对所有路由都渲染 <code>&lt;TitleBar/&gt;</code>（Crane 品牌），加上应用自带头部，就是两层。</p>
+  </div>
+  <div>
+    <div class="ch"><span class="b new">AFTER</span><span style="color:var(--t3);font-weight:500">应用自己的标题栏</span></div>
+    <div class="win">
+      <div class="bar"><div class="brand"><span class="applogo" style="background:#0f7b6c"></span><span style="font-weight:500">通知中心</span></div><div class="ctr"><span>–</span><span>▢</span><span>✕</span></div></div>
+      <div class="content">应用内容：这里开始是插件界面。<br>窗口只有一个应用自己的标题栏（应用名 + 窗口控制），不再有 Crane 默认栏。</div>
+    </div>
+    <p class="note"><b>改动</b> 应用窗口 <code>frame:false</code>；<code>standalone-app</code> 路由改用 <code>AppWindowTitleBar</code>（应用名 + 窗口控制）；加载动画也换成应用自身占位。</p>
+  </div>
+</div>
+</div></body></html>

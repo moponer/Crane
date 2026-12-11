@@ -14,6 +14,9 @@ node_modules/
 **/.vite/
 **/out/
 **/dist/
+# Crane 应用单 exe 打包器的中间目录
+**/.crane-build/
+.crane-app-build/
 playwright-report/
 test-results/
 

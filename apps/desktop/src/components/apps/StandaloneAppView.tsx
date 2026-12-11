@@ -27,6 +27,7 @@ export default function StandaloneAppView() {
   const [searchParams] = useSearchParams();
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [cachedHtml, setCachedHtml] = useState<string | null>(null);
+  const [splash, setSplash] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -56,6 +57,10 @@ export default function StandaloneAppView() {
 
         if (cachedApp?.text) {
           setCachedHtml(cachedApp.text);
+        }
+        const cachedSplash = cachedApp?._meta?.ui?.splash;
+        if (typeof cachedSplash === 'string' && cachedSplash.trim()) {
+          setSplash(cachedSplash);
         }
       } catch (err) {
         console.warn('Failed to load cached HTML:', err);
@@ -117,8 +122,8 @@ export default function StandaloneAppView() {
     return (
       <div
         style={{
-          width: '100vw',
-          height: '100vh',
+          width: '100%',
+          height: '100%',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -139,28 +144,38 @@ export default function StandaloneAppView() {
     return (
       <div
         style={{
-          width: '100vw',
-          height: '100vh',
+          width: '100%',
+          height: '100%',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
         }}
       >
-        <p style={{ color: 'var(--color-text-secondary, #6b7280)' }}>
-          {intl.formatMessage(i18n.initializing)}
-        </p>
+        {splash ? (
+          <img
+            src={splash}
+            alt={appName ?? ''}
+            style={{ maxHeight: '7rem', maxWidth: '60%', objectFit: 'contain' }}
+            className="animate-pulse"
+          />
+        ) : (
+          <p style={{ color: 'var(--color-text-secondary, #6b7280)' }}>
+            {intl.formatMessage(i18n.initializing)}
+          </p>
+        )}
       </div>
     );
   }
 
   return (
-    <div style={{ width: '100vw', height: '100vh', overflow: 'hidden' }}>
+    <div style={{ width: '100%', height: '100%', overflow: 'hidden' }}>
       <McpAppRenderer
         resourceUri={resourceUri!}
         extensionName={extensionName!}
         sessionId={sessionId}
         displayMode="standalone"
         cachedHtml={cachedHtml || undefined}
+        initialSplash={splash ?? undefined}
       />
     </div>
   );

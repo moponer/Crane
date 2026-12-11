@@ -257,6 +257,34 @@ console.log('Hello, World!');
       });
     });
 
+    it('trims trailing Chinese text out of a bare autolink', async () => {
+      // GFM 自动链接会把 URL 后面紧跟的中文一起吞进 href；
+      // 修复后链接只覆盖 URL，中文回到普通文本。
+      const content =
+        'https://www.dsh.so/zh/artifacts/，这个能否全面改造为我们的项目的插件或扩展，并且上架云端市场？';
+
+      renderWithIntl(<MarkdownContent content={content} />);
+
+      await waitFor(() => {
+        const link = screen.getByRole('link');
+        expect(link).toHaveAttribute('href', 'https://www.dsh.so/zh/artifacts/');
+        expect(link).toHaveTextContent('https://www.dsh.so/zh/artifacts/');
+      });
+
+      // 链接之外的文字应当作为普通文本完整保留。
+      expect(screen.getByText(/这个能否全面改造/)).toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: /这个能否/ })).not.toBeInTheDocument();
+    });
+
+    it('keeps a link made of pure ASCII URL unchanged', async () => {
+      renderWithIntl(<MarkdownContent content="see https://example.com/path?q=1 now" />);
+
+      await waitFor(() => {
+        const link = screen.getByRole('link');
+        expect(link).toHaveAttribute('href', 'https://example.com/path?q=1');
+      });
+    });
+
     it('delegates unknown protocol confirmation to the main process once', async () => {
       const openExternal = vi.fn().mockResolvedValue('cancelled');
       window.electron.openExternal = openExternal;
@@ -499,6 +527,58 @@ Another very long URL: https://www.example.com/very/long/path/with/many/segments
       );
       expect(texts).toContain('危化品运输企业安全自查表.xlsx');
       expect(texts).toContain('危化品运输企业安全生产隐患排查整治自查行动计划.docx');
+    });
+
+    it('renders a mixed file list consistently as file buttons', async () => {
+      // 链接式、内联代码式、裸文件名式混排时，应全部渲染成一致的文件按钮。
+      const content = [
+        '- [check-privacy-leaks.js](scripts/githooks/check-privacy-leaks.js)',
+        '- `C:\\work\\demo\\scripts\\githooks\\pre-commit`',
+        '- `C:\\work\\demo\\.gitattributes`',
+        '- [package.json](package.json)',
+        '- `AGENTS.md`',
+      ].join('\n');
+      const { container } = renderWithIntl(<MarkdownContent content={content} />);
+
+      const buttons = Array.from(container.querySelectorAll<HTMLButtonElement>('button'));
+      // 5 个条目全部是文件按钮，没有裸文本或普通链接。
+      expect(buttons).toHaveLength(5);
+      expect(container.querySelectorAll('a')).toHaveLength(0);
+
+      const titles = buttons.map((button) => button.title);
+      expect(titles).toEqual([
+        'scripts/githooks/check-privacy-leaks.js',
+        'C:\\work\\demo\\scripts\\githooks\\pre-commit',
+        'C:\\work\\demo\\.gitattributes',
+        'package.json',
+        'AGENTS.md',
+      ]);
+    });
+
+    it('treats a relative markdown link as an in-app file preview', async () => {
+      const previewed: string[] = [];
+      const onPreview = (event: Event) =>
+        previewed.push((event as CustomEvent<{ path: string }>).detail.path);
+      window.addEventListener('crane:preview-file', onPreview);
+      try {
+        const { container } = renderWithIntl(
+          <MarkdownContent content="[check-privacy-leaks.js](scripts/githooks/check-privacy-leaks.js)" />
+        );
+
+        const button = await waitFor(() => {
+          const element = container.querySelector<HTMLButtonElement>(
+            'button[title="scripts/githooks/check-privacy-leaks.js"]'
+          );
+          expect(element).toBeInTheDocument();
+          return element as HTMLButtonElement;
+        });
+        // 本地文件链接不再渲染成外部 <a>。
+        expect(container.querySelector('a')).toBeNull();
+        fireEvent.click(button);
+        expect(previewed).toEqual(['scripts/githooks/check-privacy-leaks.js']);
+      } finally {
+        window.removeEventListener('crane:preview-file', onPreview);
+      }
     });
   });
 

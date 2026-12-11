@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>任务面板间距</title>
+<style>
+  :root{--bg:#fff;--bg2:#f7f7f5;--bg3:#efefed;--t1:#37352f;--t2:#787774;--t3:#9b9a97;--ok:#0f7b6c;--info:#3178c6;--bd:#e9e9e7;
+    --sans:"Inter","Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+  *{box-sizing:border-box}body{margin:0;padding:34px 30px 46px;background:#fbfbfa;color:var(--t1);font-family:var(--sans)}
+  .page{max-width:1080px;margin:0 auto}h1{font-size:19px;font-weight:600;margin:0 0 6px}
+  .sub{font-size:13px;color:var(--t2);margin:0 0 24px}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:24px}@media(max-width:900px){.cols{grid-template-columns:1fr}}
+  .ch{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+  .b{padding:2px 8px;border-radius:99px;font-size:10px}.b.old{background:#fdecec;color:#b3261e}.b.new{background:#e8f2ec;color:#0f7b6c}
+  .stage{border:1px solid var(--bd);border-radius:12px;background:#fbfbfa;padding:16px 0}
+  .panel{border:1px solid var(--bd);border-radius:12px;background:rgba(247,247,245,.4);overflow:hidden}
+  .hd{display:flex;align-items:center;gap:8px;padding:6px 0;color:var(--t2);font-size:12px}
+  .body{padding-top:2px;padding-bottom:10px;display:flex;flex-direction:column;gap:5px}
+  .row{display:flex;align-items:flex-start;gap:8px;font-size:12px;line-height:20px}
+  .ic{width:14px;height:14px;border-radius:99px;flex-shrink:0;margin-top:3px;background:var(--ok)}
+  .txt{flex:1;min-width:0;color:var(--t2);word-break:break-word}
+  .old .panel{margin:0 16px}.old .hd{padding-left:12px;padding-right:12px}.old .body{padding-left:12px;padding-right:12px}
+  .new .panel{margin:0 20px}.new .hd{padding-left:16px;padding-right:16px}.new .body{padding-left:16px;padding-right:16px}
+  .note{font-size:11.5px;color:var(--t3);margin-top:10px;line-height:1.7}.note b{color:var(--t2);font-weight:600}
+  .ruler{position:relative}
+</style></head><body><div class="page">
+<h1>任务面板 · 左右留白</h1>
+<p class="sub">任务条目文字离卡片边缘太近、长句读起来挤。左：原来（mx-4 / px-3）；右：加大到（mx-5 / px-4）。</p>
+<div class="cols">
+  <div class="old">
+    <div class="ch"><span class="b old">BEFORE</span><span style="color:var(--t3);font-weight:500">贴边</span></div>
+    <div class="stage">
+      <div class="panel">
+        <div class="hd"><span>☰</span><span style="font-weight:500;color:var(--t1)">任务</span><span>8 已完成 · 0 进行中 · 0 失败 · 1 待处理</span></div>
+        <div class="body">
+          <div class="row"><span class="ic"></span><span class="txt">隐私审计：规则扫描 + 敏感文件/历史/作者/远端检查</span></div>
+          <div class="row"><span class="ic"></span><span class="txt">A 方案脱敏：10 个文件的本机路径与用户名改占位 (f34db7b)</span></div>
+          <div class="row"><span class="ic"></span><span class="txt">写 scripts/check-privacy-leaks.js（9 类规则，error/warn 分级，--self-test 18 例）</span></div>
+          <div class="row"><span class="ic"></span><span class="txt">加 scripts/githooks/pre-commit + scripts/install-git-hooks.js（core.hooksPath、幂等）</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="note"><b>问题</b> 文字几乎顶到卡片边框，长句两端都挤。</p>
+  </div>
+  <div class="new">
+    <div class="ch"><span class="b new">AFTER</span><span style="color:var(--t3);font-weight:500">有呼吸</span></div>
+    <div class="stage">
+      <div class="panel">
+        <div class="hd"><span>☰</span><span style="font-weight:500;color:var(--t1)">任务</span><span>8 已完成 · 0 进行中 · 0 失败 · 1 待处理</span></div>
+        <div class="body">
+          <div class="row"><span class="ic"></span><span class="txt">隐私审计：规则扫描 + 敏感文件/历史/作者/远端检查</span></div>
+          <div class="row"><span class="ic"></span><span class="txt">A 方案脱敏：10 个文件的本机路径与用户名改占位 (f34db7b)</span></div>
+          <div class="row"><span class="ic"></span><span class="txt">写 scripts/check-privacy-leaks.js（9 类规则，error/warn 分级，--self-test 18 例）</span></div>
+          <div class="row"><span class="ic"></span><span class="txt">加 scripts/githooks/pre-commit + scripts/install-git-hooks.js（core.hooksPath、幂等）</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="note"><b>改动</b> 外层 mx-5、内层 px-4，行高 leading-5；长句有左右留白，扫读更轻松。</p>
+  </div>
+</div>
+</div></body></html>

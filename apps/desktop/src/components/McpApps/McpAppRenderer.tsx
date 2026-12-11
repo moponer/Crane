@@ -151,6 +151,8 @@ interface McpAppRendererProps {
   append?: (text: string) => void;
   displayMode?: GooseDisplayMode;
   cachedHtml?: string;
+  /** 资源元数据读到之前，先用清单里声明的开屏动画兜底。 */
+  initialSplash?: string;
   onDisplayModeChange?: OnDisplayModeChange;
 }
 
@@ -158,9 +160,26 @@ interface ResourceMeta {
   csp: McpUiResourceCsp | null;
   permissions: SandboxPermissions | null;
   prefersBorder: boolean;
+  /** 应用自带开屏动画地址（data:image/* 或 http(s)）。 */
+  splash: string | null;
 }
 
-const DEFAULT_META: ResourceMeta = { csp: null, permissions: null, prefersBorder: true };
+const DEFAULT_META: ResourceMeta = {
+  csp: null,
+  permissions: null,
+  prefersBorder: true,
+  splash: null,
+};
+
+/** 只接受图片类 splash：data:image/* 或 http(s)。其它协议一律忽略，避免注入。 */
+function sanitizeSplash(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const url = value.trim();
+  if (!url) return null;
+  if (url.startsWith('data:image/')) return url;
+  if (/^https?:\/\//i.test(url)) return url;
+  return null;
+}
 
 type FallbackRequestHandler = {
   fallbackRequestHandler?: (
@@ -511,6 +530,7 @@ export default function McpAppRenderer({
   append,
   displayMode = 'inline',
   cachedHtml,
+  initialSplash,
   onDisplayModeChange,
 }: McpAppRendererProps) {
   const intl = useIntl();
@@ -652,6 +672,7 @@ export default function McpAppRenderer({
                     csp?: McpUiResourceCsp;
                     permissions?: McpUiResourcePermissions;
                     prefersBorder?: boolean;
+                    splash?: string;
                   };
                 }
               | undefined;
@@ -663,6 +684,7 @@ export default function McpAppRenderer({
               // https://github.com/MCP-UI-Org/mcp-ui/issues/180
               permissions: null,
               prefersBorder: rawMeta?.ui?.prefersBorder ?? true,
+              splash: sanitizeSplash(rawMeta?.ui?.splash),
             };
 
             if (resolvedHtml) {
@@ -949,6 +971,33 @@ export default function McpAppRenderer({
     }
 
     if (!isReady) {
+      // 优先展示应用自带的开屏动画：资源元数据里的 ui.splash，或调用方预取的 initialSplash。
+      const splash = meta.splash ?? sanitizeSplash(initialSplash);
+      if (splash) {
+        return (
+          <div className="flex h-full w-full items-center justify-center bg-background-primary">
+            <img
+              src={splash}
+              alt={appTitle ?? ''}
+              className="max-h-28 max-w-[60%] animate-pulse object-contain"
+            />
+          </div>
+        );
+      }
+      // 应用面板窗口不显示项目默认的飞鸟加载动画，改用应用自身的占位，
+      // 让“启动动画”属于应用而不是宿主项目。
+      if (isStandalone) {
+        return (
+          <div className="flex h-full w-full items-center justify-center bg-background-primary">
+            <div className="flex flex-col items-center gap-3">
+              <div className="size-8 animate-pulse rounded-xl bg-background-tertiary" />
+              <span className="text-sm text-text-tertiary">
+                {appTitle ?? (extensionName ? formatExtensionName(extensionName) : '')}
+              </span>
+            </div>
+          </div>
+        );
+      }
       return (
         <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded bg-black/[0.03] dark:bg-white/[0.03]">
           <div

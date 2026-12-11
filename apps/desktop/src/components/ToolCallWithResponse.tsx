@@ -710,7 +710,9 @@ function ToolCallView({
   // Get extension tooltip for the current tool
   const extensionTooltip = getExtensionTooltip(toolCall.name);
 
-  const getToolLabelContent = (): string => {
+  // 返回「动作」与「参数」两段，便于在标题里做层级配色：
+  // 动作（如「执行命令」）用主文字色，参数（命令/路径）用更浅的次要色。
+  const getToolLabelContent = (): { action: string; detail: string } => {
     const args = (toolCall.arguments ?? {}) as Record<string, ToolCallArgumentValue>;
     const toolDisplayName = snakeToTitleCase(getToolName(toolCall.name));
     const normalizedName = getToolName(toolCall.name).toLowerCase();
@@ -733,8 +735,14 @@ function ToolCallView({
     const command = stringArg('command') ?? stringArg('cmd') ?? firstString;
     const path = stringArg('path') ?? stringArg('file_path') ?? firstString;
 
-    const withKind = (action: string, target: string | undefined, kind: string) =>
-      [action, kind, shorten(target)].filter(Boolean).join(' ');
+    const withKind = (
+      action: string,
+      target: string | undefined,
+      kind: string
+    ): { action: string; detail: string } => ({
+      action,
+      detail: [kind, shorten(target)].filter(Boolean).join(' '),
+    });
 
     if (normalizedName.includes('shell') || normalizedName.includes('terminal')) {
       return withKind(intl.formatMessage(i18n.actionShell), command, '');
@@ -772,7 +780,7 @@ function ToolCallView({
     }
 
     if (!firstEntry) {
-      return toolDisplayName;
+      return { action: toolDisplayName, detail: '' };
     }
 
     // 兜底分支：只取首行的首个片段，避免把 todo 清单这类多行内容整段塞进标题。
@@ -791,11 +799,12 @@ function ToolCallView({
 
     // 值的语义已经能说明动作时不再重复参数名（content/query/pattern 这类）。
     const redundantKeys = new Set(['content', 'query', 'pattern', 'text', 'prompt']);
-    return shortValue
+    const detail = shortValue
       ? redundantKeys.has(key)
-        ? `${toolDisplayName} ${shortValue}`
-        : `${toolDisplayName} ${key}: ${shortValue}`
-      : toolDisplayName;
+        ? shortValue
+        : `${key}: ${shortValue}`
+      : '';
+    return { action: toolDisplayName, detail };
   };
   // Map LoadingStatus to ToolCallStatus
   const getToolCallStatus = (loadingStatus: LoadingStatus): ToolCallStatus => {
@@ -846,7 +855,8 @@ function ToolCallView({
     );
   }
 
-  const toolLabelText = getToolLabelContent();
+  const toolLabelParts = getToolLabelContent();
+  const toolLabelText = [toolLabelParts.action, toolLabelParts.detail].filter(Boolean).join(' ');
   const toolLabel = (
     <span
       className={cn(
@@ -862,9 +872,15 @@ function ToolCallView({
       >
         <ToolIconWithStatus ToolIcon={getToolCallIcon(toolCall.name)} status={toolCallStatus} />
       </span>
-      {/* 截断后仍可悬停看到完整内容 */}
+      {/* 截断后仍可悬停看到完整内容；动作与参数分色，形成层级 */}
       <span className="truncate flex-1 min-w-0" title={toolLabelText}>
-        {toolLabelText}
+        <span className="text-text-primary">{toolLabelParts.action}</span>
+        {toolLabelParts.detail ? (
+          <>
+            {' '}
+            <span className="text-text-tertiary">{toolLabelParts.detail}</span>
+          </>
+        ) : null}
       </span>
     </span>
   );

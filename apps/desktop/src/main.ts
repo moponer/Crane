@@ -294,6 +294,10 @@ function getSettings(): Settings {
         ...defaultSettings.remoteHost,
         ...(stored.remoteHost ?? {}),
       },
+      marketplace: {
+        ...defaultSettings.marketplace,
+        ...(stored.marketplace ?? {}),
+      },
     };
   }
   return defaultSettings;
@@ -1184,6 +1188,7 @@ remoteHostRuntime.subscribe((status) => {
 ipcMain.handle('remote-host:status', () => remoteHostRuntime.getStatus());
 ipcMain.handle('remote-host:account', () => remoteHostRuntime.accountOverview());
 ipcMain.handle('account:status', () => remoteHostRuntime.accountStatus());
+ipcMain.handle('account:model-catalog', () => remoteHostRuntime.accountModelCatalog());
 
 // The account's model catalog becomes an OpenAI-compatible engine provider so
 // signed-in chats use the cloud models instead of a locally configured route.
@@ -1218,6 +1223,7 @@ async function syncAccountModelsToEngines(
         baseUrl: config.baseUrl,
         token: config.token,
         models: config.models,
+        modelContextLimits: config.modelContextLimits,
         defaultModelId: config.defaultModelId,
         logger: log,
       })
@@ -2679,7 +2685,7 @@ function resolvePreviewTarget(
       );
   if (path.isAbsolute(filePath) || fsSync.existsSync(resolved)) return resolved;
   // 旧会话可能把相对路径记在另一个 workingDir 下；开发态回退到仓库根，
-  // 避免 F:\spiker\hermix-next 的文件被解析成当前目录下的同名路径。
+  // 避免仓库根目录下的文件被解析成当前目录下的同名路径。
   if (!app.isPackaged) {
     const repoRoot = path.resolve(process.cwd(), '..', '..');
     const fromRepo = path.resolve(repoRoot, filePath);
@@ -4301,6 +4307,9 @@ async function appMain() {
         height: gooseApp.height ?? 600,
         resizable: gooseApp.resizable ?? true,
         useContentSize: true,
+        // 无边框：应用面板由渲染层自绘标题栏（应用名 + 窗口控制），
+        // 避免原生标题栏 + 项目 TitleBar 造成双标题栏。
+        frame: false,
         icon: windowIconPath,
         webPreferences: {
           preload: path.join(__dirname, 'preload.js'),

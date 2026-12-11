@@ -150,6 +150,18 @@ type AccountStatusView = {
   currency?: string;
 };
 
+/** 账号模型目录中用于展示徽章的元数据（免费标记与费率）。 */
+type AccountModelCatalogView = {
+  providerName: string;
+  currency: string;
+  items: {
+    id: string;
+    free: boolean;
+    inputMicrosPerMillion: number;
+    outputMicrosPerMillion: number;
+  }[];
+};
+
 type ElectronAPI = {
   platform: string;
   arch: string;
@@ -271,6 +283,7 @@ type ElectronAPI = {
   };
   account: {
     status: () => Promise<AccountStatusView>;
+    modelCatalog: () => Promise<AccountModelCatalogView | null>;
     login: (input: { email: string; password: string }) => Promise<AccountStatusView>;
     logout: () => Promise<AccountStatusView>;
     onStatus: (callback: (status: AccountStatusView) => void) => () => void;
@@ -514,6 +527,7 @@ const electronAPI: ElectronAPI = {
   },
   account: {
     status: () => ipcRenderer.invoke('account:status'),
+    modelCatalog: () => ipcRenderer.invoke('account:model-catalog'),
     login: (input) => ipcRenderer.invoke('account:login', input),
     logout: () => ipcRenderer.invoke('account:logout'),
     onStatus: (callback) => {

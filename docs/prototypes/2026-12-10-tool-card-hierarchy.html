@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Crane 工具卡片 · 层次重构原型</title>
+<style>
+  :root{
+    --bg-primary:#ffffff; --bg-secondary:#f7f7f5; --bg-tertiary:#efefed;
+    --text-primary:#37352f; --text-secondary:#787774; --text-tertiary:#9b9a97;
+    --text-info:#3178c6; --border-primary:#e9e9e7;
+    --font-sans:"Inter","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    --font-mono:"IBM Plex Mono","Cascadia Code",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;padding:40px 32px 56px;background:#fbfbfa;color:var(--text-primary);
+    font-family:var(--font-sans);-webkit-font-smoothing:antialiased;
+  }
+  .page{max-width:1180px;margin:0 auto}
+  h1{font-size:20px;font-weight:600;margin:0 0 6px;letter-spacing:-.01em}
+  .sub{font-size:13px;color:var(--text-secondary);margin:0 0 32px;line-height:1.6}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+  @media(max-width:960px){.cols{grid-template-columns:1fr}}
+  .col-head{
+    display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:12px;
+    font-weight:600;text-transform:uppercase;letter-spacing:.06em;
+  }
+  .badge{padding:2px 8px;border-radius:99px;font-size:10px;font-weight:600;letter-spacing:.04em}
+  .badge-old{background:#fdecec;color:#b3261e}
+  .badge-new{background:#e8f2ec;color:#0f7b6c}
+  .frame{
+    background:var(--bg-primary);border:1px solid var(--border-primary);
+    border-radius:12px;padding:16px 14px;min-height:340px;
+  }
+  .note{font-size:11.5px;color:var(--text-tertiary);margin-top:10px;line-height:1.7}
+  .note b{color:var(--text-secondary);font-weight:600}
+
+  /* ---------- 卡片外壳 ---------- */
+  .card{background:var(--bg-tertiary);border-radius:12px;overflow:hidden;margin-bottom:10px}
+  .card-head{
+    display:flex;align-items:center;gap:8px;padding:7px 12px;
+    font-size:13px;cursor:pointer;
+  }
+  .chev{width:14px;height:14px;flex-shrink:0;opacity:.6}
+  .icon-tile{
+    width:24px;height:24px;border-radius:6px;flex-shrink:0;
+    display:grid;place-items:center;font-size:12px;background:#e3edf7;color:var(--text-info);
+  }
+  .card-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+
+  /* ---------- 旧版 ---------- */
+  .old-tabs{display:flex;gap:4px;padding:4px 8px 2px}
+  .old-tab{
+    padding:2px 8px;border-radius:6px;font-size:11px;
+    color:var(--text-secondary);background:transparent;
+  }
+  .old-tab.active{background:#e3edf7;color:var(--text-info);font-weight:500}
+  .old-body{padding:4px 12px 12px}
+  .old-args{margin-top:10px}
+  .old-argrow{display:flex;align-items:baseline;margin-bottom:6px;font-size:13px}
+  .old-argkey{min-width:140px;color:rgba(49,120,198,.8);font-weight:500;flex-shrink:0}
+  .old-argval{font-family:var(--font-mono);font-size:11.5px;color:var(--text-info)}
+  .old-argval.str{color:var(--text-primary)}
+  .old-blank{
+    background:var(--bg-secondary);border-radius:8px;height:88px;margin-top:8px;
+    display:grid;place-items:center;font-size:11px;color:var(--text-tertiary);
+    border:1px dashed var(--border-primary);
+  }
+
+  /* ---------- 新版 ---------- */
+  .new-body{padding:2px 12px 10px}
+  .new-out{
+    font-family:var(--font-mono);font-size:11px;line-height:16px;
+    background:var(--bg-secondary);border-radius:8px;padding:8px 10px;margin-top:2px;
+  }
+  .ln{display:flex;gap:8px}
+  .ln-num{width:16px;flex-shrink:0;text-align:right;color:var(--text-tertiary);user-select:none}
+  .ln-txt{flex:1;min-width:0;white-space:pre-wrap;word-break:break-all}
+  .c-warn{color:#b45309}
+  .c-dim{color:var(--text-tertiary)}
+  .c-cmd{color:var(--text-secondary)}
+  .new-divider{border-top:1px solid var(--border-primary);margin:6px 0 0}
+  .new-details{
+    display:flex;align-items:center;gap:6px;padding:8px 0 6px;
+    font-size:11px;color:rgba(155,154,151,.85);cursor:pointer;
+  }
+  .new-details .chev{width:11px;height:11px;opacity:.7}
+  .new-details-body{padding:8px 0 2px}
+  .kv{margin-bottom:10px}
+  .kv:last-child{margin-bottom:0}
+  .kv-key{
+    font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;
+    color:var(--text-tertiary);margin-bottom:3px;
+  }
+  .kv-val{font-family:var(--font-mono);font-size:11.5px;line-height:17px;word-break:break-all}
+  .kv-val.num{color:var(--text-info)}
+  .noout{padding:4px 0 8px;font-size:11px;color:var(--text-tertiary)}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>工具卡片 · 层次重构</h1>
+  <p class="sub">
+    核心变化：「输出」与「工具详情」原本是平级 Tab（结果 vs 入参，语义不对等），
+    现改为「结果为主体 + 参数降级为次要折叠」。
+  </p>
+
+  <div class="cols">
+    <!-- ================= 旧版 ================= -->
+    <div>
+      <div class="col-head">
+        <span class="badge badge-old">BEFORE</span>
+        <span style="color:var(--text-tertiary);font-weight:500">平级 Tab · 层级混乱</span>
+      </div>
+      <div class="frame">
+        <div class="card">
+          <div class="card-head">
+            <svg class="chev" viewBox="0 0 16 16" fill="none"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="icon-tile">&gt;_</span>
+            <span class="card-title">执行命令 pnpm --dir C:\work\demo\apps\desktop run typecheck</span>
+          </div>
+          <div class="old-tabs">
+            <span class="old-tab active">输出</span>
+            <span class="old-tab">工具详情</span>
+          </div>
+          <div class="old-body">
+            <div class="old-blank">（typecheck 成功，这里是一大块空白）</div>
+            <div class="old-args">
+              <div class="old-argrow">
+                <span class="old-argkey">command</span>
+                <span class="old-argval str">pnpm --dir C:\work\demo\apps…</span>
+              </div>
+              <div class="old-argrow">
+                <span class="old-argkey">timeout_secs</span>
+                <span class="old-argval">300</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="note">
+        <b>问题 1</b> 输出与入参并列，视觉权重相同，读不出主次。<br>
+        <b>问题 2</b> 键用固定 140px 宽，长路径被挤压截断。<br>
+        <b>问题 3</b> 成功但无输出时，留一整块空白灰区。
+      </p>
+    </div>
+
+    <!-- ================= 新版 ================= -->
+    <div>
+      <div class="col-head">
+        <span class="badge badge-new">AFTER</span>
+        <span style="color:var(--text-tertiary);font-weight:500">结果主体 · 参数折叠</span>
+      </div>
+      <div class="frame">
+        <div class="card">
+          <div class="card-head">
+            <svg class="chev" viewBox="0 0 16 16" fill="none"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" transform="rotate(90 8 8)"/></svg>
+            <span class="icon-tile">&gt;_</span>
+            <span class="card-title">执行命令 pnpm --dir C:\work\demo\apps\desktop run typecheck</span>
+          </div>
+          <div class="new-body">
+            <div class="new-out">
+              <div class="ln"><span class="ln-num">1</span><span class="ln-txt c-warn">WARN  Unsupported engine: wanted: {"node":"^24.22.3"} (current: {"node":"v26.12.1"})</span></div>
+              <div class="ln"><span class="ln-num">2</span><span class="ln-txt"> </span></div>
+              <div class="ln"><span class="ln-num">3</span><span class="ln-txt c-cmd">&gt; crane-app@1.61.9 typecheck</span></div>
+              <div class="ln"><span class="ln-num">4</span><span class="ln-txt c-cmd">&gt; tsc --noEmit</span></div>
+            </div>
+            <div class="new-divider"></div>
+            <div class="new-details">
+              <svg class="chev" viewBox="0 0 16 16" fill="none"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              工具详情
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <svg class="chev" viewBox="0 0 16 16" fill="none"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" transform="rotate(90 8 8)"/></svg>
+            <span class="icon-tile">&gt;_</span>
+            <span class="card-title">执行命令 git status --short</span>
+          </div>
+          <div class="new-body">
+            <div class="new-out">
+              <div class="ln"><span class="ln-num">1</span><span class="ln-txt"> M apps/desktop/src/components/ToolCallWithResponse.tsx</span></div>
+              <div class="ln"><span class="ln-num">2</span><span class="ln-txt"> M apps/desktop/src/components/ToolCallArguments.tsx</span></div>
+            </div>
+            <div class="new-divider"></div>
+            <div class="new-details">
+              <svg class="chev" viewBox="0 0 16 16" fill="none"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" transform="rotate(90 8 8)"/></svg>
+              工具详情
+            </div>
+            <div class="new-details-body">
+              <div class="kv">
+                <div class="kv-key">command</div>
+                <div class="kv-val">git status --short</div>
+              </div>
+              <div class="kv">
+                <div class="kv-key">timeout_secs</div>
+                <div class="kv-val num">300</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="note">
+        <b>改动 1</b> 结果直接呈现，无 Tab 切换；参数收进底部细线下的 11px 折叠条。<br>
+        <b>改动 2</b> 参数改为「键在上、值在下」独占整行，长路径完整可读。<br>
+        <b>改动 3</b> 无输出时显示「无输出」一行，不再留空块。
+      </p>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,5 +1,6 @@
 import { app, safeStorage } from 'electron';
 
+import { ACCOUNT_PROVIDER_NAME } from './accountProvider';
 import { parseWalletBalance, parseWalletCurrency, signInOrSignUp } from './remote-host/accountAuth';
 import type { RemoteHostConfig } from './remote-host/config';
 import { normalizeBaseUrl } from './remote-host/config';
@@ -103,6 +104,65 @@ export class RemoteHostRuntime {
   }
 
   /**
+   * 账号模型目录里与「选择模型」界面相关的元数据（免费标记与费率），
+   * 只读、不含 token。渲染层用它给模型行加徽章。
+   */
+  async accountModelCatalog(): Promise<{
+    providerName: string;
+    currency: string;
+    items: {
+      id: string;
+      free: boolean;
+      inputMicrosPerMillion: number;
+      outputMicrosPerMillion: number;
+    }[];
+  } | null> {
+    const session = (await this.getStore().load()).accountSession;
+    if (session === undefined) return null;
+    const api = this.getAccountApi();
+    let catalog: unknown;
+    try {
+      catalog = await api.accountModels(session.token);
+    } catch {
+      return null;
+    }
+    const record =
+      typeof catalog === 'object' && catalog !== null
+        ? (catalog as { items?: unknown; wallet?: unknown })
+        : {};
+    const rawItems = Array.isArray(record.items) ? record.items : [];
+    const wallet =
+      typeof record.wallet === 'object' && record.wallet !== null
+        ? (record.wallet as { currency?: unknown })
+        : {};
+    const currency = typeof wallet.currency === 'string' ? wallet.currency : 'CNY';
+
+    const items = rawItems.flatMap((item) => {
+      if (typeof item !== 'object' || item === null) return [];
+      const rec = item as {
+        id?: unknown;
+        free?: unknown;
+        pricing?: { inputMicrosPerMillion?: unknown; outputMicrosPerMillion?: unknown };
+      };
+      if (typeof rec.id !== 'string' || rec.id.trim() === '') return [];
+      const pricing = typeof rec.pricing === 'object' && rec.pricing !== null ? rec.pricing : {};
+      const num = (value: unknown) =>
+        typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : 0;
+      return [
+        {
+          id: rec.id,
+          free: rec.free === true,
+          inputMicrosPerMillion: num(pricing.inputMicrosPerMillion),
+          outputMicrosPerMillion: num(pricing.outputMicrosPerMillion),
+        },
+      ];
+    });
+
+    if (items.length === 0) return null;
+    return { providerName: ACCOUNT_PROVIDER_NAME, currency, items };
+  }
+
+  /**
    * Material for the engine-side account provider. The token never leaves the
    * main process; only the engine's secret store receives it.
    */
@@ -111,6 +171,7 @@ export class RemoteHostRuntime {
     token: string;
     defaultModelId: string | null;
     models: string[];
+    modelContextLimits: Record<string, number>;
   } | null> {
     const session = (await this.getStore().load()).accountSession;
     if (session === undefined) return null;
@@ -126,19 +187,27 @@ export class RemoteHostRuntime {
         ? (catalog as { defaultModelId?: unknown; items?: unknown })
         : {};
     const items = Array.isArray(record.items) ? record.items : [];
-    const models = items
-      .map((item) =>
-        typeof item === 'object' && item !== null && typeof (item as { id?: unknown }).id === 'string'
-          ? (item as { id: string }).id
-          : undefined
-      )
-      .filter((id): id is string => id !== undefined && id.trim() !== '');
+    const models: string[] = [];
+    // 账号网关背后是多家上游模型，引擎无法从模型名推断真实窗口；把云端声明的
+    // contextWindow 一并交给引擎，否则整条 provider 都会落到 128K 兜底值。
+    const modelContextLimits: Record<string, number> = {};
+    for (const item of items) {
+      if (typeof item !== 'object' || item === null) continue;
+      const id = (item as { id?: unknown }).id;
+      if (typeof id !== 'string' || id.trim() === '') continue;
+      models.push(id);
+      const contextWindow = (item as { contextWindow?: unknown }).contextWindow;
+      if (typeof contextWindow === 'number' && Number.isFinite(contextWindow) && contextWindow > 0) {
+        modelContextLimits[id] = Math.floor(contextWindow);
+      }
+    }
     if (models.length === 0) return null;
     return {
       baseUrl: api.baseUrl,
       token: session.token,
       defaultModelId: typeof record.defaultModelId === 'string' ? record.defaultModelId : null,
       models,
+      modelContextLimits,
     };
   }
 

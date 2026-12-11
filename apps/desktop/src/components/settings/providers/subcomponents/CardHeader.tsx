@@ -30,7 +30,7 @@ const ProviderNameAndStatus = memo(
     return (
       <div className="flex items-center justify-between w-full">
         <div className="flex min-w-0 items-center gap-2">
-          <ProviderLogo providerName={providerName} compact />
+          <ProviderLogo providerName={providerName} displayName={name} compact />
           <CardTitle name={name} />
         </div>
 

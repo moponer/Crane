@@ -348,6 +348,13 @@ fn normalize_custom_provider_upsert(
         return Err(agent_client_protocol::Error::invalid_params().data("models cannot be empty"));
     }
 
+    // Drop context limits for models the provider does not declare: a stale entry
+    // would otherwise apply to a later model list that reuses the same id space.
+    let declared: std::collections::HashSet<&String> = provider.models.iter().collect();
+    provider
+        .model_context_limits
+        .retain(|model, limit| declared.contains(model) && *limit > 0);
+
     provider.headers = provider
         .headers
         .into_iter()
@@ -384,6 +391,7 @@ fn custom_provider_models(
     names: Vec<String>,
     existing: &[ModelInfo],
     catalog_provider_id: Option<&str>,
+    context_limits: &HashMap<String, usize>,
 ) -> Vec<ModelInfo> {
     let catalog_models = catalog_provider_id
         .and_then(crate::providers::catalog::get_provider_template)
@@ -393,6 +401,12 @@ fn custom_provider_models(
     names
         .into_iter()
         .map(|name| {
+            // Precedence: a client-declared limit wins (it fronts the real model and
+            // knows the true window), then the bundled catalog, then no limit so the
+            // engine falls back to DEFAULT_CONTEXT_LIMIT.
+            if let Some(limit) = context_limits.get(&name).copied().filter(|limit| *limit > 0) {
+                return ModelInfo::new(&name).with_context_limit(limit);
+            }
             existing
                 .iter()
                 .find(|model| model.name == name)
@@ -670,6 +684,7 @@ impl AcpConnection {
                     provider.models,
                     &[],
                     provider.catalog_provider_id.as_deref(),
+                    &provider.model_context_limits,
                 ),
                 supports_streaming: provider.supports_streaming,
                 headers: custom_provider_headers(provider.headers),
@@ -748,6 +763,7 @@ impl AcpConnection {
                     provider.models,
                     &loaded.config.models,
                     provider.catalog_provider_id.as_deref(),
+                    &provider.model_context_limits,
                 ),
                 supports_streaming: provider.supports_streaming,
                 headers: Some(provider.headers),
@@ -1291,5 +1307,32 @@ mod tests {
     #[test]
     fn mask_secret_value_counts_unicode_characters() {
         assert_eq!(mask_secret_value("密碼安全令牌甲乙"), "密碼安全...");
+    }
+
+    #[test]
+    fn custom_provider_models_prefers_client_declared_context_limits() {
+        use super::custom_provider_models;
+        use std::collections::HashMap;
+
+        let limits = HashMap::from([("glm-5.3-flash".to_string(), 200_000usize)]);
+        let models = custom_provider_models(
+            vec!["glm-5.3-flash".to_string(), "unknown-model".to_string()],
+            &[],
+            None,
+            &limits,
+        );
+
+        let declared = models
+            .iter()
+            .find(|model| model.name == "glm-5.3-flash")
+            .expect("declared model");
+        assert_eq!(declared.context_limit, Some(200_000));
+
+        // 未声明的模型不编造限制，交给引擎按原有顺序回退。
+        let unknown = models
+            .iter()
+            .find(|model| model.name == "unknown-model")
+            .expect("unknown model");
+        assert_eq!(unknown.context_limit, None);
     }
 }

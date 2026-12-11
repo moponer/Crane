@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { X, Clock, Send, GripVertical, Zap, Sparkles, ChevronDown, ChevronUp } from 'lucide-react';
+import { X, Send, GripVertical, Zap, ChevronDown, ChevronUp } from 'lucide-react';
 import { Button } from './ui/button';
 import { ImageData } from '../types/message';
 import { getTextDirection } from '../utils/textDirection';
@@ -9,10 +9,6 @@ const i18n = defineMessages({
   paused: {
     id: 'messageQueue.paused',
     defaultMessage: 'Paused',
-  },
-  next: {
-    id: 'messageQueue.next',
-    defaultMessage: 'Next',
   },
   sendNow: {
     id: 'messageQueue.sendNow',
@@ -85,6 +81,22 @@ const i18n = defineMessages({
   dragToReorder: {
     id: 'messageQueue.dragToReorder',
     defaultMessage: 'Drag messages to reorder priority',
+  },
+  queuedJustNow: {
+    id: 'messageQueue.queuedJustNow',
+    defaultMessage: 'just now',
+  },
+  queuedMinutesAgo: {
+    id: 'messageQueue.queuedMinutesAgo',
+    defaultMessage: '{count}m ago',
+  },
+  queuedHoursAgo: {
+    id: 'messageQueue.queuedHoursAgo',
+    defaultMessage: '{count}h ago',
+  },
+  upNext: {
+    id: 'messageQueue.upNext',
+    defaultMessage: 'Up next',
   },
 });
 
@@ -190,12 +202,14 @@ export const MessageQueue: React.FC<MessageQueueProps> = ({
     setDragOverItem(null);
   };
 
+  // 相对时间走 i18n：原来硬编码的 'now' 在多语言界面里很突兀。
   const formatTimestamp = (timestamp: number) => {
-    const now = Date.now();
-    const diff = now - timestamp;
-    if (diff < 60000) return 'now';
-    if (diff < 3600000) return `${Math.floor(diff / 60000)}m`;
-    return `${Math.floor(diff / 3600000)}h`;
+    const diff = Date.now() - timestamp;
+    if (diff < 60_000) return intl.formatMessage(i18n.queuedJustNow);
+    if (diff < 3_600_000) {
+      return intl.formatMessage(i18n.queuedMinutesAgo, { count: Math.floor(diff / 60_000) });
+    }
+    return intl.formatMessage(i18n.queuedHoursAgo, { count: Math.floor(diff / 3_600_000) });
   };
 
   const nextMessage = queuedMessages[0];
@@ -209,43 +223,37 @@ export const MessageQueue: React.FC<MessageQueueProps> = ({
       <div className={`relative ${className}`}>
         {/* Compact Header */}
         <div
-          className="flex items-center justify-between px-4 py-2.5 bg-background-primary border-b border-border-primary/40 cursor-pointer hover:bg-background-secondary/60 transition-all duration-200"
+          className="flex cursor-pointer items-center justify-between gap-2 px-3 py-1.5 transition-colors hover:bg-background-secondary/60"
           onClick={() => setIsExpanded(true)}
         >
-          <div className="flex items-center gap-3 flex-1 min-w-0">
-            <div className="flex items-center gap-2">
-              {isPaused ? (
-                <div className="w-2 h-2 rounded-full bg-background-warning animate-pulse" />
-              ) : (
-                <div className="w-2 h-2 rounded-full bg-background-info animate-pulse" />
-              )}
-              <span className="text-sm font-medium text-text-primary">
-                {isPaused ? intl.formatMessage(i18n.paused) : intl.formatMessage(i18n.next)}
-              </span>
-            </div>
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            <div
+              className={`size-1.5 shrink-0 rounded-full ${
+                isPaused ? 'bg-background-warning' : 'bg-background-info'
+              }`}
+            />
+            <span className="shrink-0 text-xs font-medium text-text-primary">
+              {isPaused ? intl.formatMessage(i18n.paused) : intl.formatMessage(i18n.upNext)}
+            </span>
 
             {/* Next message preview */}
-            <div className="flex-1 min-w-0">
-              <p
-                dir={getTextDirection(nextMessage.content) ?? undefined}
-                className="text-sm text-text-secondary truncate"
-                title={nextMessage.content}
-              >
-                {nextMessage.content.length > 40
-                  ? `${nextMessage.content.substring(0, 40)}...`
-                  : nextMessage.content}
-              </p>
-            </div>
+            <p
+              dir={getTextDirection(nextMessage.content) ?? undefined}
+              className="min-w-0 flex-1 truncate text-xs text-text-secondary"
+              title={nextMessage.content}
+            >
+              {nextMessage.content}
+            </p>
 
             {/* Queue count */}
             {remainingCount > 0 && (
-              <div className="flex items-center gap-1 text-xs text-text-secondary bg-background-secondary border border-border-primary px-2 py-1 rounded-full font-medium">
-                <span>+{remainingCount}</span>
-              </div>
+              <span className="shrink-0 rounded-full bg-background-tertiary px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-text-secondary">
+                +{remainingCount}
+              </span>
             )}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-0.5">
             {/* Quick Send Now button */}
             {onStopAndSend && (
               <Button
@@ -257,10 +265,10 @@ export const MessageQueue: React.FC<MessageQueueProps> = ({
                   onStopAndSend(nextMessage.id);
                 }}
                 disabled={nextMessageIsSending}
-                className="h-7 px-2 text-xs text-text-info hover:text-text-info/80 hover:bg-background-info/10"
+                className="size-6 p-0 text-text-tertiary hover:bg-background-secondary hover:text-text-primary"
                 title={intl.formatMessage(i18n.sendNow)}
               >
-                <Send className="w-3 h-3" />
+                <Send className="size-3" />
               </Button>
             )}
 
@@ -268,20 +276,20 @@ export const MessageQueue: React.FC<MessageQueueProps> = ({
             <Button
               variant="ghost"
               size="sm"
-              className="h-7 w-7 p-0 text-text-secondary hover:text-text-primary"
+              className="size-6 p-0 text-text-tertiary hover:text-text-primary"
               title={intl.formatMessage(i18n.expandQueue)}
             >
-              <ChevronDown className="w-4 h-4" />
+              <ChevronDown className="size-3.5" />
             </Button>
           </div>
         </div>
 
         {/* Paused state indicator */}
         {isPaused && (
-          <div className="px-4 py-1.5 bg-background-warning/10 border-b border-border-warning/40">
-            <div className="flex items-center gap-2 text-xs text-text-warning">
-              <Zap className="w-3 h-3" />
-              <span>{intl.formatMessage(i18n.queuePausedCompact)}</span>
+          <div className="border-t border-border-warning/40 bg-background-warning/10 px-3 py-1">
+            <div className="flex items-center gap-1.5 text-[11px] text-text-warning">
+              <Zap className="size-3 shrink-0" />
+              <span className="truncate">{intl.formatMessage(i18n.queuePausedCompact)}</span>
             </div>
           </div>
         )}
@@ -291,162 +299,149 @@ export const MessageQueue: React.FC<MessageQueueProps> = ({
 
   // Expanded View
   return (
-    <div className={`relative ${className}`}>
+    <div className={`relative flex flex-col ${className}`}>
       {/* Expanded Header */}
-      <div className="flex items-center justify-between px-4 py-3 bg-background-primary border-b border-border-primary/30">
-        <div className="flex items-center gap-3">
-          <div className="relative">
-            {isPaused ? (
-              <div className="flex items-center gap-2">
-                <div className="w-2 h-2 rounded-full bg-background-warning animate-pulse" />
-                <Clock className="w-4 h-4 text-text-warning" />
-              </div>
-            ) : (
-              <div className="flex items-center gap-2">
-                <div className="w-2 h-2 rounded-full bg-background-info animate-pulse" />
-                <Sparkles className="w-4 h-4 text-text-info" />
-              </div>
-            )}
-          </div>
-          <div className="flex flex-col">
-            <span className="text-sm font-medium text-text-primary">
-              {isPaused
-                ? intl.formatMessage(i18n.queuePaused)
-                : intl.formatMessage(i18n.messageQueue)}
-            </span>
-            <span className="text-xs text-text-secondary">
-              {intl.formatMessage(i18n.messageCount, {
-                count: queuedMessages.length,
-                status: isPaused
-                  ? intl.formatMessage(i18n.waiting)
-                  : intl.formatMessage(i18n.queued),
-              })}
-            </span>
-          </div>
+      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border-primary/30 bg-background-primary px-3 py-1.5">
+        <div className="flex min-w-0 items-center gap-2">
+          <div
+            className={`size-1.5 shrink-0 rounded-full ${
+              isPaused ? 'bg-background-warning' : 'bg-background-info'
+            }`}
+          />
+          <span className="shrink-0 text-xs font-medium text-text-primary">
+            {isPaused
+              ? intl.formatMessage(i18n.queuePaused)
+              : intl.formatMessage(i18n.messageQueue)}
+          </span>
+          <span className="truncate text-[11px] text-text-tertiary">
+            {intl.formatMessage(i18n.messageCount, {
+              count: queuedMessages.length,
+              status: isPaused ? intl.formatMessage(i18n.waiting) : intl.formatMessage(i18n.queued),
+            })}
+          </span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1">
           {queuedMessages.length > 1 && (
             <Button
               variant="ghost"
               size="sm"
               onClick={onClearQueue}
               disabled={hasSendingMessages}
-              className="text-xs h-7 px-3 text-text-secondary hover:text-text-danger hover:bg-background-danger/10 transition-colors"
+              className="h-6 px-2 text-[11px] text-text-tertiary transition-colors hover:bg-background-danger/10 hover:text-text-danger"
             >
               {intl.formatMessage(i18n.clearAll)}
             </Button>
           )}
 
-          {/* Collapse button */}
           <Button
             variant="ghost"
             size="sm"
             onClick={() => setIsExpanded(false)}
-            className="h-7 w-7 p-0 text-text-secondary hover:text-text-primary"
+            className="size-6 p-0 text-text-tertiary hover:text-text-primary"
             title={intl.formatMessage(i18n.collapseQueue)}
           >
-            <ChevronUp className="w-4 h-4" />
+            <ChevronUp className="size-3.5" />
           </Button>
         </div>
       </div>
 
       {/* Status Banner for Paused State */}
       {isPaused && (
-        <div className="px-4 py-2 bg-background-warning/10 border-b border-border-warning/40">
-          <div className="flex items-center gap-2 text-sm text-text-warning">
-            <Zap className="w-4 h-4" />
-            <span>{intl.formatMessage(i18n.queuePausedExpanded)}</span>
+        <div className="border-b border-border-warning/40 bg-background-warning/10 px-3 py-1">
+          <div className="flex items-center gap-1.5 text-[11px] text-text-warning">
+            <Zap className="size-3 shrink-0" />
+            <span className="truncate">{intl.formatMessage(i18n.queuePausedExpanded)}</span>
           </div>
         </div>
       )}
 
       {/* Message Bubbles */}
-      <div className="p-4 space-y-3 bg-background-primary max-h-80 overflow-y-auto">
-        {queuedMessages.map((message, index) => {
-          const isSending = isSendingMessage(message.id);
-          const isEditing = editingMessage === message.id;
-          return (
-            <div
-              key={message.id}
-              className="group relative"
-              draggable={Boolean(onReorderMessages && !isSending)}
-              onDragStart={(e) => handleDragStart(e, message.id)}
-              onDragOver={(e) => handleDragOver(e, message.id)}
-              onDragLeave={handleDragLeave}
-              onDrop={(e) => handleDrop(e, message.id)}
-              onDragEnd={handleDragEnd}
-              onMouseEnter={() => setHoveredMessage(message.id)}
-              onMouseLeave={() => setHoveredMessage(null)}
-            >
-              {/* Main message bubble */}
+      {/*
+        高度策略：单条消息压成一行，容器上限随条目数增长但有天花板，
+        保证队列再长也不会把输入框挤出视口（原来固定 max-h-80 会在窄窗口下顶掉输入区）。
+      */}
+      <div
+        className="min-h-0 flex-1 overflow-y-auto bg-background-primary px-2 py-1.5"
+        style={{ maxHeight: 'min(38vh, 15rem)' }}
+      >
+        <div className="space-y-1">
+          {queuedMessages.map((message, index) => {
+            const isSending = isSendingMessage(message.id);
+            const isEditing = editingMessage === message.id;
+            const isNext = index === 0;
+            return (
               <div
-                className={`relative flex items-center gap-3 rounded-xl px-4 py-3 border transition-all duration-300 ease-out ${
-                  draggedItem === message.id
-                    ? 'bg-background-info/20 border-border-info opacity-60 scale-105 shadow-lg rotate-2'
-                    : dragOverItem === message.id
-                      ? 'bg-background-success/20 border-border-success shadow-lg scale-102'
-                      : hoveredMessage === message.id
-                        ? 'bg-background-tertiary/90 border-border-primary shadow-md scale-101'
-                        : 'bg-background-tertiary/60 hover:bg-background-tertiary/80 border-border-primary/60 hover:border-border-primary dark:border-border-primary/60 dark:hover:border-border-primary'
-                } ${isSending ? 'opacity-60' : ''} backdrop-blur-sm`}
+                key={message.id}
+                className="group relative"
+                draggable={Boolean(onReorderMessages && !isSending)}
+                onDragStart={(e) => handleDragStart(e, message.id)}
+                onDragOver={(e) => handleDragOver(e, message.id)}
+                onDragLeave={handleDragLeave}
+                onDrop={(e) => handleDrop(e, message.id)}
+                onDragEnd={handleDragEnd}
+                onMouseEnter={() => setHoveredMessage(message.id)}
+                onMouseLeave={() => setHoveredMessage(null)}
               >
-                {/* Priority indicator */}
-                <div className="flex items-center gap-2">
+                <div
+                  className={`relative flex items-center gap-2 rounded-lg px-2 py-1.5 transition-colors ${
+                    draggedItem === message.id
+                      ? 'opacity-50'
+                      : dragOverItem === message.id
+                        ? 'bg-background-success/15 ring-1 ring-border-success'
+                        : hoveredMessage === message.id
+                          ? 'bg-background-tertiary'
+                          : isNext
+                            ? 'bg-background-info/5'
+                            : 'hover:bg-background-tertiary/70'
+                  } ${isSending ? 'opacity-50' : ''}`}
+                >
+                  {/* 序号兼拖拽把手：悬停时替换为抓手图标，省掉独立一列 */}
                   <div
-                    className={`flex items-center justify-center w-6 h-6 rounded-full text-xs font-semibold transition-colors ${
-                      index === 0
-                        ? 'bg-background-info text-text-inverse shadow-md'
+                    className={`grid size-5 shrink-0 place-items-center rounded-full text-[10px] font-semibold tabular-nums ${
+                      isNext
+                        ? 'bg-background-info text-text-inverse'
                         : 'bg-background-tertiary text-text-secondary'
                     }`}
+                    title={
+                      onReorderMessages ? intl.formatMessage(i18n.dragToReorder) : undefined
+                    }
                   >
-                    {index + 1}
+                    {onReorderMessages && !isSending && hoveredMessage === message.id ? (
+                      <GripVertical className="size-3 cursor-grab active:cursor-grabbing" />
+                    ) : (
+                      index + 1
+                    )}
                   </div>
 
-                  {/* Drag handle */}
-                  {onReorderMessages && !isSending && (
-                    <div
-                      className={`opacity-0 group-hover:opacity-60 hover:opacity-100 transition-all duration-200 cursor-grab active:cursor-grabbing ${
-                        hoveredMessage === message.id ? 'opacity-40' : ''
-                      }`}
-                    >
-                      <GripVertical className="w-4 h-4 text-text-secondary hover:text-text-primary" />
-                    </div>
-                  )}
-                </div>
-
-                {/* Message content */}
-                <div className="flex-1 min-w-0">
-                  {isEditing ? (
-                    <div className="space-y-2">
-                      <textarea
-                        value={editContent}
-                        onChange={(e) => setEditContent(e.target.value)}
-                        disabled={isSending}
-                        dir={getTextDirection(editContent) ?? undefined}
-                        className="w-full text-sm bg-background-primary border border-border-primary rounded-md px-2 py-1 resize-none focus:outline-none focus:ring-2 focus:ring-ring-info/30 focus:border-border-info/60"
-                        rows={Math.min(Math.ceil(editContent.length / 60), 4)}
-                        autoFocus
-                      />
-                      <div className="flex gap-2">
+                  {/* 内容：单行，编辑时就地换成输入框 */}
+                  <div className="min-w-0 flex-1">
+                    {isEditing ? (
+                      <div className="flex items-center gap-1.5">
+                        <textarea
+                          value={editContent}
+                          onChange={(e) => setEditContent(e.target.value)}
+                          disabled={isSending}
+                          dir={getTextDirection(editContent) ?? undefined}
+                          className="w-full resize-none rounded border border-border-primary bg-background-primary px-1.5 py-1 text-xs focus:border-border-info/60 focus:outline-none focus:ring-2 focus:ring-ring-info/30"
+                          rows={Math.min(Math.ceil(editContent.length / 60), 3)}
+                          autoFocus
+                        />
                         <Button
                           variant="outline"
                           size="sm"
                           disabled={isSending}
                           onClick={() => {
                             if (isSending) return;
-                            if (onEditMessage) {
-                              onEditMessage(message.id, editContent);
-                            }
+                            if (onEditMessage) onEditMessage(message.id, editContent);
                             setEditingMessage(null);
                             if (editingMessageIdRef) editingMessageIdRef.current = null;
-                            // Trigger queue processing if system is ready
                             if (onTriggerQueueProcessing) {
                               setTimeout(() => onTriggerQueueProcessingRef.current?.(), 100);
                             }
                             setEditContent('');
                           }}
-                          className="h-6 px-2 text-xs"
+                          className="h-6 shrink-0 px-1.5 text-[11px]"
                         >
                           {intl.formatMessage(i18n.save)}
                         </Button>
@@ -456,101 +451,78 @@ export const MessageQueue: React.FC<MessageQueueProps> = ({
                           onClick={() => {
                             setEditingMessage(null);
                             if (editingMessageIdRef) editingMessageIdRef.current = null;
-                            // Trigger queue processing if system is ready
                             if (onTriggerQueueProcessing) {
                               setTimeout(() => onTriggerQueueProcessingRef.current?.(), 100);
                             }
                             setEditContent('');
                           }}
-                          className="h-6 px-2 text-xs"
+                          className="h-6 shrink-0 px-1.5 text-[11px]"
                         >
                           {intl.formatMessage(i18n.cancel)}
                         </Button>
                       </div>
-                    </div>
-                  ) : (
-                    <p
-                      dir={getTextDirection(message.content) ?? undefined}
-                      className={`text-sm text-text-primary leading-relaxed rounded px-1 py-0.5 transition-colors ${
-                        isSending ? 'cursor-not-allowed' : 'cursor-pointer hover:bg-background-secondary/60'
-                      }`}
-                      title={intl.formatMessage(i18n.clickToEdit, { content: message.content })}
-                      onClick={() => {
-                        if (isSending) return;
-                        setEditingMessage(message.id);
-                        if (editingMessageIdRef) editingMessageIdRef.current = message.id;
-                        setEditContent(message.content);
-                      }}
+                    ) : (
+                      <p
+                        dir={getTextDirection(message.content) ?? undefined}
+                        className={`truncate rounded px-0.5 text-xs leading-5 ${
+                          isSending
+                            ? 'cursor-not-allowed text-text-secondary'
+                            : 'cursor-pointer text-text-primary hover:bg-background-secondary/60'
+                        }`}
+                        title={intl.formatMessage(i18n.clickToEdit, {
+                          content: message.content,
+                        })}
+                        onClick={() => {
+                          if (isSending) return;
+                          setEditingMessage(message.id);
+                          if (editingMessageIdRef) editingMessageIdRef.current = message.id;
+                          setEditContent(message.content);
+                        }}
+                      >
+                        {message.content}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* 右侧：相对时间 + 操作，平时只显示时间，悬停才露出按钮 */}
+                  <div className="flex shrink-0 items-center gap-0.5">
+                    <span className="text-[10px] text-text-tertiary tabular-nums">
+                      {formatTimestamp(message.timestamp)}
+                    </span>
+                    {onStopAndSend && !isSending && (
+                      <button
+                        onClick={() => onStopAndSend(message.id)}
+                        disabled={isEditing}
+                        className="rounded p-1 text-text-tertiary opacity-0 transition-opacity hover:bg-background-secondary hover:text-text-primary group-hover:opacity-100 disabled:opacity-30"
+                        title={
+                          isEditing
+                            ? intl.formatMessage(i18n.cannotSendWhileEditing)
+                            : intl.formatMessage(i18n.stopAndSend)
+                        }
+                      >
+                        <Send className="size-3" />
+                      </button>
+                    )}
+                    <button
+                      onClick={() => onRemoveMessage(message.id)}
+                      disabled={isSending}
+                      className="rounded p-1 text-text-tertiary opacity-0 transition-opacity hover:bg-background-danger/15 hover:text-text-danger group-hover:opacity-100 disabled:opacity-30"
+                      title={intl.formatMessage(i18n.removeFromQueue)}
                     >
-                      {message.content.length > 80
-                        ? `${message.content.substring(0, 80)}...`
-                        : message.content}
-                    </p>
-                  )}
-                </div>
-
-                {/* Right side actions */}
-                <div className="flex items-center gap-2 flex-shrink-0">
-                  <span className="text-xs text-text-secondary font-mono">
-                    {formatTimestamp(message.timestamp)}
-                  </span>
-
-                  {/* Send Now button - inline */}
-                  {onStopAndSend && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => onStopAndSend(message.id)}
-                      disabled={isEditing || isSending}
-                      className={`h-7 w-7 p-0 rounded-full transition-all duration-200 ${
-                        isEditing || isSending
-                          ? 'opacity-30 cursor-not-allowed'
-                          : 'hover:bg-background-tertiary/50'
-                      }`}
-                      title={
-                        isEditing
-                          ? intl.formatMessage(i18n.cannotSendWhileEditing)
-                          : intl.formatMessage(i18n.stopAndSend)
-                      }
-                    >
-                      <Send className="w-3 h-3" />
-                    </Button>
-                  )}
-
-                  {/* Remove button */}
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    disabled={isSending}
-                    onClick={() => onRemoveMessage(message.id)}
-                    className="opacity-60 hover:opacity-100 transition-opacity h-6 w-6 p-0 hover:bg-background-danger/20 hover:text-text-danger rounded-full"
-                    title={intl.formatMessage(i18n.removeFromQueue)}
-                  >
-                    <X className="w-3 h-3" />
-                  </Button>
+                      <X className="size-3" />
+                    </button>
+                  </div>
                 </div>
               </div>
-
-              {/* Drop indicator with enhanced visuals */}
-              {dragOverItem === message.id && draggedItem !== message.id && (
-                <div className="absolute inset-0 border-2 border-border-success rounded-xl pointer-events-none animate-pulse bg-background-success/20" />
-              )}
-
-              {/* Next up indicator */}
-              {index === 0 && !isPaused && (
-                <div className="absolute -top-2 -right-2 bg-background-info text-text-inverse text-xs px-2 py-1 rounded-full font-medium shadow-md">
-                  {intl.formatMessage(i18n.next)}
-                </div>
-              )}
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
 
       {/* Drag instructions */}
       {onReorderMessages && queuedMessages.length > 1 && (
-        <div className="px-4 pb-3 text-xs text-text-secondary flex items-center gap-2 opacity-60 hover:opacity-100 transition-opacity">
-          <GripVertical className="w-3 h-3" />
+        <div className="flex items-center gap-1.5 px-3 pb-1.5 pt-0.5 text-[10px] text-text-tertiary">
+          <GripVertical className="size-2.5" />
           <span>{intl.formatMessage(i18n.dragToReorder)}</span>
         </div>
       )}

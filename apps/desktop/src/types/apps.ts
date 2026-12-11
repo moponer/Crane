@@ -17,6 +17,8 @@ export type UiMetadata = {
   domain?: string | null;
   permissions?: PermissionsMetadata;
   prefersBorder?: boolean | null;
+  /** 应用自带开屏动画：data:image/* 或 http(s) 图片地址，加载时优先展示。 */
+  splash?: string | null;
 };
 
 export type ResourceMetadata = {

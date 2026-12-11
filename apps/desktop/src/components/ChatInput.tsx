@@ -1571,7 +1571,8 @@ export default function ChatInput({
         accept="*/*"
       />
       {/* Message Queue Display — 浮在输入卡上方的独立层，而不是嵌在卡片
-          里的内嵌块（浅色主题下嵌在内部像“藏在后面”的卡片）。 */}
+          里的内嵌块（浅色主题下嵌在内部像“藏在后面”的卡片）。
+          max-h 限制整体高度：队列再长也只占视口的一小部分，不会把消息区顶没。 */}
       {queuedMessages.length > 0 && (
         <MessageQueue
           queuedMessages={queuedMessages}
@@ -1584,7 +1585,7 @@ export default function ChatInput({
           editingMessageIdRef={editingMessageIdRef}
           sendingMessageIds={sendNowInFlightMessageIds}
           isPaused={queuePausedRef.current}
-          className="absolute bottom-full left-2 right-2 mb-2 z-30 rounded-xl border border-border-primary bg-background-primary shadow-lg overflow-hidden"
+          className="absolute bottom-full left-2 right-2 mb-2 z-30 max-h-[45vh] overflow-hidden rounded-xl border border-border-primary bg-background-primary shadow-lg"
         />
       )}
       {/* Attachments sit above the text, like the reference composer. */}

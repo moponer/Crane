@@ -97,4 +97,36 @@ describe('StandaloneAppView', () => {
 
     expect(await screen.findByTestId('renderer')).toHaveTextContent('session-1');
   });
+
+  it('shows the app-declared splash while initializing', async () => {
+    let resolveSession: (value: { sessionId: string }) => void = () => {};
+    acpNewSession.mockReturnValue(
+      new Promise<{ sessionId: string }>((resolve) => {
+        resolveSession = resolve;
+      })
+    );
+    const splash = 'data:image/png;base64,iVBORw0KGgo=';
+    listMcpApps.mockImplementation(async (sessionId?: string) =>
+      sessionId
+        ? []
+        : [
+            {
+              uri: 'ui://crane-notify/settings',
+              name: 'settings',
+              mcpServers: ['crane-notify'],
+              text: '<html></html>',
+              _meta: { ui: { splash } },
+            },
+          ]
+    );
+
+    renderView();
+
+    const img = await screen.findByRole('img');
+    expect(img).toHaveAttribute('src', splash);
+    expect(screen.queryByText('Initializing app...')).toBeNull();
+
+    resolveSession({ sessionId: 'session-1' });
+    expect(await screen.findByTestId('renderer')).toBeInTheDocument();
+  });
 });

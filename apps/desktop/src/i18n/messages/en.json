@@ -95,6 +95,15 @@
   "appLayout.openNavigation": {
     "defaultMessage": "Open navigation"
   },
+  "appWindowTitleBar.close": {
+    "defaultMessage": "Close"
+  },
+  "appWindowTitleBar.maximizeRestore": {
+    "defaultMessage": "Maximize or restore"
+  },
+  "appWindowTitleBar.minimize": {
+    "defaultMessage": "Minimize"
+  },
   "appsView.customApp": {
     "defaultMessage": "Custom app"
   },
@@ -2735,9 +2744,6 @@
   "messageQueue.messageQueue": {
     "defaultMessage": "Message Queue"
   },
-  "messageQueue.next": {
-    "defaultMessage": "Next"
-  },
   "messageQueue.paused": {
     "defaultMessage": "Paused"
   },
@@ -2753,6 +2759,15 @@
   "messageQueue.queued": {
     "defaultMessage": "queued"
   },
+  "messageQueue.queuedHoursAgo": {
+    "defaultMessage": "{count}h ago"
+  },
+  "messageQueue.queuedJustNow": {
+    "defaultMessage": "just now"
+  },
+  "messageQueue.queuedMinutesAgo": {
+    "defaultMessage": "{count}m ago"
+  },
   "messageQueue.removeFromQueue": {
     "defaultMessage": "Remove this message from queue"
   },
@@ -2764,6 +2779,9 @@
   },
   "messageQueue.stopAndSend": {
     "defaultMessage": "Stop current processing and send this message now"
+  },
+  "messageQueue.upNext": {
+    "defaultMessage": "Up next"
   },
   "messageQueue.waiting": {
     "defaultMessage": "waiting"
@@ -5740,6 +5758,9 @@
   },
   "switchModelModal.backToModelList": {
     "defaultMessage": "Back to model list"
+  },
+  "switchModelModal.badgeFree": {
+    "defaultMessage": "Free"
   },
   "switchModelModal.cancel": {
     "defaultMessage": "Cancel"

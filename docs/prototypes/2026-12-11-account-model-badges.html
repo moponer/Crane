@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Crane 账号模型 · 免费/费率徽章</title>
+<style>
+  :root{
+    --bg-primary:#ffffff; --bg-secondary:#f7f7f5; --bg-tertiary:#efefed;
+    --text-primary:#37352f; --text-secondary:#787774; --text-tertiary:#9b9a97;
+    --text-info:#3178c6; --border-primary:#e9e9e7; --success:#0f7b6c;
+    --font-sans:"Inter","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:34px 30px 48px;background:#fbfbfa;color:var(--text-primary);
+    font-family:var(--font-sans);-webkit-font-smoothing:antialiased}
+  .page{max-width:1080px;margin:0 auto}
+  h1{font-size:19px;font-weight:600;margin:0 0 6px}
+  .sub{font-size:13px;color:var(--text-secondary);margin:0 0 26px;line-height:1.6}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  @media(max-width:900px){.cols{grid-template-columns:1fr}}
+  .col-head{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:12px;
+    font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+  .badge-old{background:#fdecec;color:#b3261e;padding:2px 8px;border-radius:99px;font-size:10px}
+  .badge-new{background:#e8f2ec;color:#0f7b6c;padding:2px 8px;border-radius:99px;font-size:10px}
+
+  .panel{border:1px solid var(--border-primary);border-radius:12px;background:var(--bg-primary);
+    overflow:hidden;display:flex;height:330px}
+  .providers{width:140px;border-right:1px solid var(--border-primary);padding:10px 6px;
+    display:flex;flex-direction:column;gap:2px;font-size:12.5px;flex-shrink:0}
+  .provider{padding:6px 8px;border-radius:6px;color:var(--text-secondary);display:flex;
+    align-items:center;justify-content:space-between;gap:4px}
+  .provider.active{background:var(--bg-secondary);color:var(--text-primary);font-weight:500}
+  .using{font-size:9px;background:#e3edf7;color:var(--text-info);padding:1px 5px;border-radius:99px}
+  .models{flex:1;padding:10px 10px;overflow-y:auto;display:flex;flex-direction:column;gap:1px}
+  .search{border:1px solid var(--border-primary);border-radius:6px;padding:5px 9px;
+    font-size:12px;color:var(--text-tertiary);margin-bottom:8px}
+  .group-label{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;
+    color:var(--text-tertiary);padding:4px 8px 2px}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;
+    border-radius:6px;font-size:12.5px}
+  .row:hover{background:var(--bg-secondary)}
+  .row.sel{background:var(--bg-secondary);font-weight:500}
+  .row .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .left{display:flex;align-items:center;gap:7px;min-width:0}
+  .chip{flex-shrink:0;font-size:10px;font-weight:500;padding:1px 6px;border-radius:99px;white-space:nowrap}
+  .chip.free{background:rgba(15,123,108,.12);color:var(--success)}
+  .chip.price{background:var(--bg-tertiary);color:var(--text-secondary);font-variant-numeric:tabular-nums}
+  .check{color:var(--text-info);flex-shrink:0;font-size:12px}
+  .foot{border-top:1px solid var(--border-primary);padding:6px 10px;font-size:12px;color:var(--text-tertiary)}
+  .note{font-size:11.5px;color:var(--text-tertiary);margin-top:10px;line-height:1.7}
+  .note b{color:var(--text-secondary);font-weight:600}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>账号模型 · 免费/费率徽章</h1>
+  <p class="sub">在「Crane 账号」的模型列表中，为每个模型显示「免费」或每百万 token 的输入/输出费率。</p>
+
+  <div class="cols">
+    <div>
+      <div class="col-head"><span class="badge-old">BEFORE</span>
+        <span style="color:var(--text-tertiary);font-weight:500">只有模型名</span></div>
+      <div class="panel">
+        <div class="providers">
+          <div class="provider">Atomic Chat</div>
+          <div class="provider">Claude Code CLI</div>
+          <div class="provider active">Crane 账号 <span class="using">使用中</span></div>
+          <div class="provider">Gemini CLI</div>
+          <div class="provider">Llama Swap</div>
+        </div>
+        <div class="models">
+          <div class="search">🔍 搜索模型…</div>
+          <div class="group-label">其他</div>
+          <div class="row sel"><span class="left"><span class="name">agnes-2.5-flash</span></span><span class="check">✓</span></div>
+          <div class="row"><span class="left"><span class="name">agnes-3.0-flash</span></span></div>
+          <div class="row"><span class="left"><span class="name">beam-free</span></span></div>
+          <div class="row"><span class="left"><span class="name">big-pickle</span></span></div>
+          <div class="row"><span class="left"><span class="name">deepseek-v4-flash</span></span></div>
+          <div class="row"><span class="left"><span class="name">deepseek-v4.1-flash</span></span></div>
+          <div class="row"><span class="left"><span class="name">deepseek-v4.1-flash-free</span></span></div>
+        </div>
+      </div>
+      <p class="note"><b>问题</b> 光看名字分不清哪些免费、哪些收费，得点进去试才知道。</p>
+    </div>
+
+    <div>
+      <div class="col-head"><span class="badge-new">AFTER</span>
+        <span style="color:var(--text-tertiary);font-weight:500">徽章标注免费/费率</span></div>
+      <div class="panel">
+        <div class="providers">
+          <div class="provider">Atomic Chat</div>
+          <div class="provider">Claude Code CLI</div>
+          <div class="provider active">Crane 账号 <span class="using">使用中</span></div>
+          <div class="provider">Gemini CLI</div>
+          <div class="provider">Llama Swap</div>
+        </div>
+        <div class="models">
+          <div class="search">🔍 搜索模型…</div>
+          <div class="group-label">其他</div>
+          <div class="row sel"><span class="left"><span class="name">agnes-2.5-flash</span><span class="chip free">免费</span></span><span class="check">✓</span></div>
+          <div class="row"><span class="left"><span class="name">agnes-3.0-flash</span><span class="chip free">免费</span></span></div>
+          <div class="row"><span class="left"><span class="name">beam-free</span><span class="chip free">免费</span></span></div>
+          <div class="row"><span class="left"><span class="name">big-pickle</span><span class="chip price">¥4/M</span></span></div>
+          <div class="row"><span class="left"><span class="name">deepseek-v4-flash</span><span class="chip price">¥1/M</span></span></div>
+          <div class="row"><span class="left"><span class="name">deepseek-v4.1-flash</span><span class="chip price">¥1/M</span></span></div>
+          <div class="row"><span class="left"><span class="name">deepseek-v4.1-flash-free</span><span class="chip free">免费</span></span></div>
+        </div>
+      </div>
+      <p class="note"><b>改动</b> 云端目录已有 <code>free</code> / <code>pricing</code> 字段，主进程通过 IPC 交给渲染层，模型行按 id 匹配后显示徽章。免费绿色、付费灰色费率，不改变原有交互。</p>
+    </div>
+  </div>
+</div>
+</body>
+</html>

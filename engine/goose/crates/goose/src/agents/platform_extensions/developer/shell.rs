@@ -559,7 +559,11 @@ async fn build_shell_command(
                 command.args(["-NoProfile", "-NonInteractive", "-Command", command_line]);
             }
             "cmd" => {
-                command.arg("/C").raw_arg(command_line);
+                // 中文 Windows 的 cmd 默认用 OEM 代码页（936/GBK）输出，而 pnpm、git
+                // 等工具写的是 UTF-8 字节。两者混在一起就会出现「欸稔ARN鈥�」这类乱码，
+                // 而且 GBK 字节常常恰好是合法 UTF-8，解码时不会报错，兜底也就不会触发。
+                // 把控制台代码页切到 UTF-8（65001），让子进程输出与我们的解码一致。
+                command.arg("/C").raw_arg(format!("chcp 65001>nul & {command_line}"));
             }
             // POSIX-like shells (bash, zsh, etc.) on Windows (e.g. Cygwin/MSYS2)
             _ => {
@@ -671,9 +675,24 @@ fn split_lines(lines: &[(bool, String)]) -> (String, String, String) {
 
 /// Windows 控制台默认按本地代码页（中文系统为 GBK）输出；先按 UTF-8 解析，
 /// 失败再按 GB18030（GBK 超集）解码，避免中文变成 U+FFFD 乱码。
+///
+/// 注意：GBK 的双字节序列有时恰好是合法 UTF-8（如「欸稔」），此时 `from_utf8`
+/// 不会报错，纯靠「是否解析失败」判断会漏掉这类乱码。因此额外做一次启发式：
+/// 若 UTF-8 结果里出现「私用区/罕见符号」等典型错位特征，也按 GB18030 重解。
 fn decode_console_line(bytes: &[u8]) -> String {
     match std::str::from_utf8(bytes) {
-        Ok(text) => text.to_string(),
+        Ok(text) => {
+            #[cfg(windows)]
+            if looks_like_mojibake(text) {
+                let (decoded, _, _) = encoding_rs::GB18030.decode(bytes);
+                let candidate = decoded.into_owned();
+                // 只在重解结果更像正常文本时才采用，避免误伤真正的 UTF-8 内容。
+                if !looks_like_mojibake(&candidate) && !candidate.contains('\u{FFFD}') {
+                    return candidate;
+                }
+            }
+            text.to_string()
+        }
         Err(_) => {
             #[cfg(windows)]
             {
@@ -686,6 +705,31 @@ fn decode_console_line(bytes: &[u8]) -> String {
             }
         }
     }
+}
+
+/// 判断一段文本是否像「UTF-8 字节被当作 GBK 读」产生的错位乱码。
+///
+/// 典型特征是混入大量私用区字符、注音符号、日文假名等——中文技术日志里
+/// 不该出现这些，出现基本就是编码错位。
+#[cfg(windows)]
+fn looks_like_mojibake(text: &str) -> bool {
+    let mut suspicious = 0usize;
+    let mut total = 0usize;
+    for ch in text.chars() {
+        if ch.is_ascii() || ch.is_whitespace() {
+            continue;
+        }
+        total += 1;
+        let code = ch as u32;
+        // 私用区、注音符号（ㄅ-ㄩ）、部分日文假名、以及常见的错位区间。
+        if (0xE000..=0xF8FF).contains(&code)
+            || (0x3100..=0x312F).contains(&code)
+            || (0x30A0..=0x30FF).contains(&code)
+        {
+            suspicious += 1;
+        }
+    }
+    total >= 3 && suspicious * 2 >= total
 }
 
 /// Collect lines from stdout and stderr and send `(is_stderr, line)` tuples to `tx`.

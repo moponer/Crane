@@ -63,6 +63,8 @@ export type UpdateCustomProviderRequest = {
   engine: string;
   headers?: Record<string, string> | null;
   models: string[];
+  /** Per-model context windows, keyed by model id (gateway-fronted models). */
+  model_context_limits?: Record<string, number> | null;
   preserves_thinking?: boolean | null;
   requires_auth: boolean;
   supports_streaming?: boolean | null;

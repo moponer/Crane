@@ -2735,9 +2735,6 @@
   "messageQueue.messageQueue": {
     "defaultMessage": "메시지 대기열"
   },
-  "messageQueue.next": {
-    "defaultMessage": "다음"
-  },
   "messageQueue.paused": {
     "defaultMessage": "일시 중지됨"
   },
@@ -2753,6 +2750,15 @@
   "messageQueue.queued": {
     "defaultMessage": "대기 중"
   },
+  "messageQueue.queuedHoursAgo": {
+    "defaultMessage": "{count}h ago"
+  },
+  "messageQueue.queuedJustNow": {
+    "defaultMessage": "just now"
+  },
+  "messageQueue.queuedMinutesAgo": {
+    "defaultMessage": "{count}m ago"
+  },
   "messageQueue.removeFromQueue": {
     "defaultMessage": "대기열에서 이 메시지 제거"
   },
@@ -2764,6 +2770,9 @@
   },
   "messageQueue.stopAndSend": {
     "defaultMessage": "현재 처리를 중지하고 이 메시지 지금 보내기"
+  },
+  "messageQueue.upNext": {
+    "defaultMessage": "Up next"
   },
   "messageQueue.waiting": {
     "defaultMessage": "대기 중"
@@ -6041,6 +6050,9 @@
   "toolCallWithResponse.logs": {
     "defaultMessage": "로그"
   },
+  "toolCallWithResponse.noOutput": {
+    "defaultMessage": "No output"
+  },
   "toolCallWithResponse.output": {
     "defaultMessage": "출력"
   },
@@ -6182,7 +6194,16 @@
   "workflowsView.title": {
     "defaultMessage": "Workflow"
   },
-  "toolCallWithResponse.noOutput": {
-    "defaultMessage": "No output"
+  "switchModelModal.badgeFree": {
+    "defaultMessage": "Free"
+  },
+  "appWindowTitleBar.minimize": {
+    "defaultMessage": "Minimize"
+  },
+  "appWindowTitleBar.maximizeRestore": {
+    "defaultMessage": "Maximize or restore"
+  },
+  "appWindowTitleBar.close": {
+    "defaultMessage": "Close"
   }
 }

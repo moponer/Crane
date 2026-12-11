@@ -467,7 +467,7 @@ export default function BaseChat({
         <PreviewPanelProvider>
         <div className="flex flex-1 min-h-0 flex-row">
           <PreviewBaseContext.Provider value={session?.working_dir}>
-          <div className="flex flex-1 min-w-0 min-h-0 flex-col">
+          <div className="mx-auto flex w-full max-w-3xl min-w-0 flex-1 min-h-0 flex-col">
             {/* Chat container with sticky recipe header */}
             <div className="flex flex-col flex-1 min-h-0 relative">
               <SessionActionsHeader
@@ -577,7 +577,7 @@ export default function BaseChat({
               className={cn(
                 // 底边距收紧：卡内还有工具栏自身留白，外层只留 8px，
                 // 工具栏到窗口底边约 15px，视觉上钉住。
-                'relative z-30 mx-4 mb-2 shrink-0',
+                'relative z-30 mx-6 mb-2 shrink-0',
                 !disableAnimation && 'animate-[fadein_400ms_ease-in_forwards]'
               )}
             >

@@ -2735,9 +2735,6 @@
   "messageQueue.messageQueue": {
     "defaultMessage": "Nachrichtenwarteschlange"
   },
-  "messageQueue.next": {
-    "defaultMessage": "Weiter"
-  },
   "messageQueue.paused": {
     "defaultMessage": "Angehalten"
   },
@@ -2753,6 +2750,15 @@
   "messageQueue.queued": {
     "defaultMessage": "in der Warteschlange"
   },
+  "messageQueue.queuedHoursAgo": {
+    "defaultMessage": "{count}h ago"
+  },
+  "messageQueue.queuedJustNow": {
+    "defaultMessage": "just now"
+  },
+  "messageQueue.queuedMinutesAgo": {
+    "defaultMessage": "{count}m ago"
+  },
   "messageQueue.removeFromQueue": {
     "defaultMessage": "Diese Nachricht aus der Warteschlange entfernen"
   },
@@ -2764,6 +2770,9 @@
   },
   "messageQueue.stopAndSend": {
     "defaultMessage": "Aktuelle Verarbeitung stoppen und diese Nachricht jetzt senden"
+  },
+  "messageQueue.upNext": {
+    "defaultMessage": "Up next"
   },
   "messageQueue.waiting": {
     "defaultMessage": "wartet"
@@ -6041,6 +6050,9 @@
   "toolCallWithResponse.logs": {
     "defaultMessage": "Protokolle"
   },
+  "toolCallWithResponse.noOutput": {
+    "defaultMessage": "No output"
+  },
   "toolCallWithResponse.output": {
     "defaultMessage": "Ausgabe"
   },
@@ -6182,7 +6194,16 @@
   "workflowsView.title": {
     "defaultMessage": "Workflow"
   },
-  "toolCallWithResponse.noOutput": {
-    "defaultMessage": "No output"
+  "switchModelModal.badgeFree": {
+    "defaultMessage": "Free"
+  },
+  "appWindowTitleBar.minimize": {
+    "defaultMessage": "Minimize"
+  },
+  "appWindowTitleBar.maximizeRestore": {
+    "defaultMessage": "Maximize or restore"
+  },
+  "appWindowTitleBar.close": {
+    "defaultMessage": "Close"
   }
 }

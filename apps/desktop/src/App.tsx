@@ -50,6 +50,7 @@ import ExtensionsView, { ExtensionsViewOptions } from './components/extensions/E
 import RecipesView from './components/recipes/RecipesView';
 import SkillsView from './components/skills/SkillsView';
 import { TitleBar } from './components/Layout/TitleBar';
+import { AppWindowTitleBar } from './components/apps/AppWindowTitleBar';
 import AppsView from './components/apps/AppsView';
 import StandaloneAppView from './components/apps/StandaloneAppView';
 import { View, ViewOptions } from './utils/navigationUtils';
@@ -673,6 +674,10 @@ export function AppInner() {
         <div className="relative w-screen h-screen overflow-hidden bg-background-secondary flex flex-col">
           {(window?.electron?.platform || '') === 'darwin' ? (
             <div className="titlebar-drag-region" />
+          ) : location.pathname === '/standalone-app' ? (
+            // 应用面板窗口用「应用自己的」标题栏（应用名 + 窗口控制），
+            // 不再渲染项目默认的 Crane TitleBar。
+            <AppWindowTitleBar />
           ) : (
             <TitleBar />
           )}

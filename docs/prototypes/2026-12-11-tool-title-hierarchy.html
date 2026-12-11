@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>工具标题配色</title>
+<style>
+  :root{--bg:#fff;--bg2:#f7f7f5;--bd:#e9e9e7;--t1:#37352f;--t2:#787774;--t3:#9b9a97;--info:#3178c6;
+    --sans:"Inter","Microsoft YaHei","PingFang SC",system-ui,sans-serif;--mono:"IBM Plex Mono",Consolas,monospace}
+  *{box-sizing:border-box}body{margin:0;padding:34px 30px 46px;background:#fbfbfa;color:var(--t1);font-family:var(--sans)}
+  .page{max-width:960px;margin:0 auto}h1{font-size:19px;font-weight:600;margin:0 0 6px}
+  .sub{font-size:13px;color:var(--t2);margin:0 0 24px;line-height:1.6}
+  .cols{display:grid;grid-template-columns:1fr;gap:22px}
+  .ch{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+  .b{padding:2px 8px;border-radius:99px;font-size:10px}.b.old{background:#fdecec;color:#b3261e}.b.new{background:#e8f2ec;color:#0f7b6c}
+  .card{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;font-size:13px}
+  .card:hover{background:var(--bg2)}
+  .ic{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;background:#e3edf7;color:var(--info);font-size:12px;flex-shrink:0}
+  .lbl{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chev{color:var(--t3)}
+  .same{color:var(--t1)}
+  .act{color:var(--t1)}.det{color:var(--t3)}
+  .note{font-size:11.5px;color:var(--t3);margin-top:8px;line-height:1.7}.note b{color:var(--t2);font-weight:600}
+  .box{border:1px solid var(--bd);border-radius:12px;background:var(--bg);padding:10px 12px}
+</style></head><body><div class="page">
+<h1>工具调用标题 · 层级配色</h1>
+<p class="sub">「执行命令」是动作、后面是参数（命令内容）。参数用更浅的灰色，动作保持主文字色，一眼能分清层级。</p>
+<div class="cols">
+  <div>
+    <div class="ch"><span class="b old">BEFORE</span><span style="color:var(--t3);font-weight:500">整行同色</span></div>
+    <div class="box">
+      <div class="card"><span class="ic">&gt;_</span><span class="lbl same">执行命令 dir /b "E:\Crane" &amp;&amp; echo --- &amp;&amp; dir /b /s "E:\Crane\.crane" 2&gt; nul</span><span class="chev">›</span></div>
+      <div class="card"><span class="ic">&gt;_</span><span class="lbl same">执行命令 for /d %d in ("%USERPROFILE%\.config\crane\*") do @echo %d &amp;&amp; ...</span><span class="chev">›</span></div>
+    </div>
+    <p class="note"><b>问题</b> 动作和命令一个颜色，长命令更容易和动作糊在一起，扫读时抓不住「这是在干什么」。</p>
+  </div>
+  <div>
+    <div class="ch"><span class="b new">AFTER</span><span style="color:var(--t3);font-weight:500">动作深 · 命令浅</span></div>
+    <div class="box">
+      <div class="card"><span class="ic">&gt;_</span><span class="lbl"><span class="act">执行命令</span> <span class="det">dir /b "E:\Crane" &amp;&amp; echo --- &amp;&amp; dir /b /s "E:\Crane\.crane" 2&gt; nul</span></span><span class="chev">›</span></div>
+      <div class="card"><span class="ic">&gt;_</span><span class="lbl"><span class="act">执行命令</span> <span class="det">for /d %d in ("%USERPROFILE%\.config\crane\*") do @echo %d &amp;&amp; ...</span></span><span class="chev">›</span></div>
+    </div>
+    <p class="note"><b>改动</b> 动作（执行命令/读取文件…）用 <code>text-text-primary</code>，参数用 <code>text-text-tertiary</code>，中间保留空格。层级更清楚，命令仍可一键展开查看。</p>
+  </div>
+</div>
+</div></body></html>

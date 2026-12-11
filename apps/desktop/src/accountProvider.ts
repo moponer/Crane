@@ -29,6 +29,8 @@ export interface AccountProviderInput {
   token: string;
   /** Public model ids from `/v1/config/models`. */
   models: string[];
+  /** Per-model context windows declared by the account catalog, keyed by model id. */
+  modelContextLimits?: Record<string, number>;
   defaultModelId?: string | null;
   logger: Logger;
 }
@@ -192,6 +194,9 @@ async function syncNow(acpUrl: string, input: AccountProviderInput): Promise<str
       apiUrl: `${input.baseUrl.replace(/\/+$/, '')}/v1`,
       apiKey: input.token,
       models: input.models,
+      // 账号网关聚合多家上游模型，引擎无法从模型名推断窗口大小；
+      // 把云端声明的 contextWindow 一并下发，避免统一落到 128K 兜底。
+      modelContextLimits: input.modelContextLimits ?? {},
       supportsStreaming: true,
       headers: {},
       requiresAuth: true,

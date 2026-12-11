@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><title>文件清单渲染</title>
+<style>
+  :root{--bg:#fff;--bg2:#f7f7f5;--bg3:#efefed;--t1:#37352f;--t2:#787774;--t3:#9b9a97;--info:#3178c6;--bd:#e9e9e7;
+    --mono:"IBM Plex Mono",Consolas,monospace;--sans:"Inter","Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+  *{box-sizing:border-box}body{margin:0;padding:34px 30px 46px;background:#fbfbfa;color:var(--t1);font-family:var(--sans)}
+  .page{max-width:1060px;margin:0 auto}h1{font-size:19px;font-weight:600;margin:0 0 6px}
+  .sub{font-size:13px;color:var(--t2);margin:0 0 26px;line-height:1.6}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:24px}@media(max-width:900px){.cols{grid-template-columns:1fr}}
+  .ch{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+  .b{padding:2px 8px;border-radius:99px;font-size:10px}.b.old{background:#fdecec;color:#b3261e}.b.new{background:#e8f2ec;color:#0f7b6c}
+  .panel{border:1px solid var(--bd);border-radius:12px;background:var(--bg);padding:14px 16px;min-height:250px}
+  .lead{font-size:13px;color:var(--t1);margin:0 0 10px}
+  ul{margin:0;padding-left:22px}li{margin:5px 0;font-size:13px;line-height:1.7}
+  .lnk{color:var(--info);text-decoration:none;font-weight:400}
+  .lnk:hover{text-decoration:underline}
+  .code{font-family:var(--mono);font-size:.92em;color:var(--t1);background:var(--bg3);border-radius:4px;padding:1px 5px}
+  .file{color:var(--info);font-family:var(--mono);font-size:.95em;cursor:pointer}
+  .file:hover{opacity:.75}
+  .note{font-size:11.5px;color:var(--t3);margin-top:10px;line-height:1.7}.note b{color:var(--t2);font-weight:600}
+</style></head><body><div class="page">
+<h1>文件清单 · 渲染一致性</h1>
+<p class="sub">同一份「新增/改动的文件」清单，左右对比。左：链接是蓝色、内联代码是灰色药丸，风格打架；右：统一成文件预览按钮。</p>
+<div class="cols">
+  <div>
+    <div class="ch"><span class="b old">BEFORE</span><span style="color:var(--t3);font-weight:500">混排 · 风格不一致</span></div>
+    <div class="panel">
+      <p class="lead">新增/改动的文件：</p>
+      <ul>
+        <li><a class="lnk" href="#">check-privacy-leaks.js</a></li>
+        <li><span class="code">C:\work\demo\scripts\githooks\pre-commit</span></li>
+        <li><a class="lnk" href="#">install-git-hooks.js</a></li>
+        <li><span class="code">C:\work\demo\.gitattributes</span></li>
+        <li><a class="lnk" href="#">package.json</a></li>
+        <li><span class="code">AGENTS.md</span></li>
+      </ul>
+    </div>
+    <p class="note"><b>问题</b> 链接式（蓝）与内联代码式（灰药丸）混在一起，同一份清单两种风格；且相对路径链接点开走「外部打开」，根本打不开文件。</p>
+  </div>
+  <div>
+    <div class="ch"><span class="b new">AFTER</span><span style="color:var(--t3);font-weight:500">统一为文件预览</span></div>
+    <div class="panel">
+      <p class="lead">新增/改动的文件：</p>
+      <ul>
+        <li><span class="file">check-privacy-leaks.js</span></li>
+        <li><span class="file">pre-commit</span></li>
+        <li><span class="file">install-git-hooks.js</span></li>
+        <li><span class="file">.gitattributes</span></li>
+        <li><span class="file">package.json</span></li>
+        <li><span class="file">AGENTS.md</span></li>
+      </ul>
+    </div>
+    <p class="note"><b>改动</b> 链接式、绝对路径式、裸文件名式统一识别为文件引用，渲染成一致的蓝色预览按钮；点击在应用内打开预览面板（相对路径正确解析），不再走外部打开。</p>
+  </div>
+</div>
+</div></body></html>

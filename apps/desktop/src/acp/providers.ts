@@ -85,6 +85,7 @@ function updateRequestToCreate(
     apiUrl: request.api_url,
     apiKey: request.api_key || null,
     models: request.models,
+    modelContextLimits: request.model_context_limits ?? undefined,
     supportsStreaming: request.supports_streaming ?? null,
     headers: request.headers ?? undefined,
     requiresAuth: request.requires_auth,
