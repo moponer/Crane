@@ -59,6 +59,24 @@ node scripts/build-app-bundle.mjs extensions/crane-notify [--splash splash.gif] 
 > 注意：本仓库的开发 shell 里若存在 `ELECTRON_RUN_AS_NODE=1`，直接运行 Electron 程序会被当作
 > Node 解释器而无法启动窗口；本地验证时先清除该变量（终端用户环境不受影响）。
 
+## 标题栏约定（强制）
+
+应用窗口是**无边框**的，应用 UI 必须自带标题栏，否则构建/加载会缺标题、看起来是裸窗口。约定：
+
+- 应用 UI 顶部放一个带 `data-crane-titlebar` 的标题栏元素，例如：
+  ```html
+  <header data-crane-titlebar class="crane-titlebar">
+    <h1>应用名</h1>
+  </header>
+  ```
+- 壳只保留一条**细窗控条**（拖拽 + 最小化/最大化/关闭），不画品牌名，应用自己的标题栏即窗口标题。
+
+`build-app-bundle.mjs` 会强制校验：
+
+- UI 含 `data-crane-titlebar` → 应用自带标题栏模式；
+- 否则必须在 `package.json` 声明 `"crane": { "titleBar": "host" }` 改用壳自带标题栏（应用名+窗口控制）；
+- **两者都没有 → 直接报错并给出改法**，避免产出裸窗口应用。
+
 ## 宿主本地能力（应用 UI 可直接调用）
 
 应用 UI 在 iframe 里，通过 JSON-RPC over postMessage 向宿主发请求。除标准的

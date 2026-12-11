@@ -1,11 +1,9 @@
-// 应用面板窗口的自绘标题栏（frame:false）。
-// 与应用内的界面配合，替代项目默认的 Crane TitleBar，让窗口只有一个「应用自己的」标题栏。
-// macOS 走原生隐藏标题栏，不渲染这里。
+// 应用面板窗口的细窗控条（frame:false）。
+// 应用自带标题栏（UI 顶部的 data-crane-titlebar），这里只保留拖拽区与窗口控制，
+// 不再画 Crane 品牌，避免与「应用自己的标题栏」重复成两条。
 
-import { AppWindow, Minus, Square, X } from 'lucide-react';
-import { useSearchParams } from 'react-router';
+import { Minus, Square, X } from 'lucide-react';
 import { cn } from '../../utils';
-import { formatAppName } from '../../utils/conversionUtils';
 import { defineMessages, useIntl } from '../../i18n';
 
 const i18n = defineMessages({
@@ -18,22 +16,13 @@ const i18n = defineMessages({
 });
 
 const winBtnClass =
-  'no-drag grid h-[30px] w-[42px] place-items-center text-text-secondary transition-colors hover:bg-background-tertiary hover:text-text-primary';
+  'no-drag grid h-[26px] w-[42px] place-items-center text-text-secondary transition-colors hover:bg-background-tertiary hover:text-text-primary';
 
-export const AppWindowTitleBar: React.FC = () => {
+export const AppWindowTitleBar = () => {
   const intl = useIntl();
-  const [searchParams] = useSearchParams();
-  const appName = searchParams.get('appName');
-  const title = appName ? formatAppName(appName) : '';
-
   return (
-    <div className="titlebar-drag flex h-[36px] flex-shrink-0 select-none items-center bg-background-secondary">
-      {/* 应用品牌区（拖拽由外层 titlebar-drag 提供） */}
-      <div className="flex h-full flex-1 items-center gap-2 pl-3">
-        <AppWindow className="size-4 shrink-0 text-text-secondary" aria-hidden="true" />
-        <span className="truncate text-[13px] font-medium text-text-primary">{title}</span>
-      </div>
-      {/* 窗口控制 */}
+    <div className="titlebar-drag flex h-[28px] flex-shrink-0 select-none items-center bg-background-secondary">
+      <div className="flex-1" />
       <div className="flex items-center">
         <button
           onClick={() => window.electron.windowControls.minimize()}
@@ -41,7 +30,7 @@ export const AppWindowTitleBar: React.FC = () => {
           aria-label={intl.formatMessage(i18n.minimize)}
           title={intl.formatMessage(i18n.minimize)}
         >
-          <Minus className="size-4" />
+          <Minus className="size-3.5" />
         </button>
         <button
           onClick={() => window.electron.windowControls.maximizeToggle()}
@@ -57,7 +46,7 @@ export const AppWindowTitleBar: React.FC = () => {
           aria-label={intl.formatMessage(i18n.close)}
           title={intl.formatMessage(i18n.close)}
         >
-          <X className="size-4" />
+          <X className="size-3.5" />
         </button>
       </div>
     </div>

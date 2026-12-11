@@ -44,6 +44,11 @@
       #titlebar .ctrls button.close:hover { background: var(--danger); color: #fff; }
       #frame-wrap { position: absolute; top: 36px; left: 0; right: 0; bottom: 0; }
       #app-frame { width: 100%; height: 100%; border: 0; display: block; }
+      #titlebar .ctrls { margin-left: auto; }
+      /* 应用自带标题栏模式：隐藏宿主品牌区，只留一条细窗控条；应用自己的 header 即标题栏 */
+      body.app-owned-titlebar #titlebar { height: 28px; }
+      body.app-owned-titlebar #titlebar .brand { display: none; }
+      body.app-owned-titlebar #frame-wrap { top: 28px; }
       #splash {
         position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
         background: var(--bg); z-index: 10; flex-direction: column; gap: 12px;
@@ -158,6 +163,7 @@
             var m = await host.getManifest();
             theme = m.theme || 'light';
             document.documentElement.setAttribute('data-theme', theme);
+            if (m.titleBar === 'app') document.body.classList.add('app-owned-titlebar');
             appNameEl.textContent = m.appName || 'Crane App';
             document.title = m.appName || 'Crane App';
             if (m.splash) {

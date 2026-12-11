@@ -140,6 +140,7 @@ ipcMain.handle('crane:manifest', () => ({
   appName: manifest.appName || manifest.name || 'Crane App',
   theme: nativeTheme.shouldUseDarkColors ? 'dark' : 'light',
   splash: manifest.splash ?? null,
+  titleBar: manifest.titleBar === 'app' ? 'app' : 'host',
 }));
 
 ipcMain.handle('crane:ui-html', () => {

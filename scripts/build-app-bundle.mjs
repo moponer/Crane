@@ -51,6 +51,34 @@ function findUiHtml() {
 const uiHtmlPath = findUiHtml();
 if (!uiHtmlPath) fail('未找到应用 UI 入口（ui/index.html 或 ui/*.html）');
 
+// 强制标题栏约定：应用 UI 必须自带标题栏（元素带 data-crane-titlebar），
+// 或在 package.json 显式声明 crane.titleBar:"host" 改用壳自带标题栏。二者皆无 → 报错。
+const uiHtml = fs.readFileSync(uiHtmlPath, 'utf8');
+const hasTitleBarMarker = /data-crane-titlebar/.test(uiHtml);
+const declaredTitleBar = pkg.crane?.titleBar;
+let titleBarMode;
+if (declaredTitleBar === 'host') {
+  titleBarMode = 'host';
+} else if (declaredTitleBar === 'app') {
+  if (!hasTitleBarMarker) {
+    fail(
+      '应用声明了 crane.titleBar:"app" 但 UI 里没有标题栏：请在 UI 顶部加入带 data-crane-titlebar 的元素。'
+    );
+  }
+  titleBarMode = 'app';
+} else if (hasTitleBarMarker) {
+  titleBarMode = 'app';
+} else {
+  fail(
+    [
+      '应用界面缺少标题栏。二选一：',
+      '  A) 在 UI 顶部加一个标题栏元素，例如 <header data-crane-titlebar>应用名</header>（推荐，应用自带标题栏）；',
+      '  B) 在 package.json 设 "crane": { "titleBar": "host" } 使用壳自带的标题栏（应用名+窗口控制）。',
+    ].join('\n')
+  );
+}
+log(`标题栏模式: ${titleBarMode}（${hasTitleBarMarker ? 'UI 含标题栏标记' : '使用壳标题栏'}）`);
+
 // 2) 构建内置 MCP server exe（sidecar）
 log(`构建应用服务器 exe: ${appName}`);
 execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'build-app-exe.mjs'), appDir], {
@@ -91,6 +119,7 @@ const manifest = {
   width: pkg.crane?.width ?? 920,
   height: pkg.crane?.height ?? 700,
   resizable: pkg.crane?.resizable ?? true,
+  titleBar: titleBarMode,
   splash,
 };
 fs.writeFileSync(path.join(resources, 'manifest.json'), JSON.stringify(manifest, null, 2));
