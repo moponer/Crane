@@ -18,6 +18,8 @@ import { WalletService } from './wallet/service.js'
 import { registerWalletRoutes } from './wallet/routes.js'
 import { BillingReconciler } from './wallet/reconcile.js'
 import { registerReconcileRoutes } from './wallet/reconcileRoutes.js'
+import { MarketplaceService } from './marketplace/service.js'
+import { registerMarketplaceRoutes } from './marketplace/routes.js'
 
 export type CloudApp = {
   fastify: FastifyInstance
@@ -99,11 +101,13 @@ export async function createCloudApp(pool: Pool, config: AppConfig): Promise<Clo
   )
   const wallet = new WalletService(pool)
   const models = new ModelService(pool, config, undefined, wallet)
+  const market = new MarketplaceService(pool, config.publicUrl)
   const gatewayKeys = config.magpieWebKey ? new AccountGatewayKeyService(pool, config) : undefined
   registerModelRoutes(fastify, auth, models, config, pool, gatewayKeys)
+  registerMarketplaceRoutes(fastify, auth, market, pool)
   registerWalletRoutes(fastify, auth, wallet, models, pool)
   registerReconcileRoutes(fastify, config, new BillingReconciler(pool))
-  registerAdminRoutes(fastify, pool, store, gateway, models, config, wallet)
+  registerAdminRoutes(fastify, pool, store, gateway, models, config, wallet, market)
   registerMagpieAdminProxy(fastify, config)
   registerHomeRoute(fastify)
   registerRoutes(fastify, {

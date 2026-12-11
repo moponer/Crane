@@ -7,6 +7,8 @@ import type { RemoteStore } from '../store/types.js'
 import type { RemoteGateway } from '../gateway.js'
 import type { ModelService } from '../models/service.js'
 import type { WalletService } from '../wallet/service.js'
+import type { MarketplaceService } from '../marketplace/service.js'
+import { marketplaceReviewSchema, marketplaceTakedownSchema } from '../marketplace/types.js'
 import { AuditLog } from './audit.js'
 import { checkAdminCredentials, createAdminSession, isAdminSession, requireAdminSession, adminSessionCookieName } from './auth.js'
 import { adminPage } from './page.js'
@@ -24,7 +26,7 @@ async function magpieWebSession(config: AppConfig): Promise<string> {
   return cookie
 }
 
-export function registerAdminRoutes(app: FastifyInstance, pool: Pool, store: RemoteStore, gateway: RemoteGateway, models: ModelService, config: AppConfig, wallet: WalletService): void {
+export function registerAdminRoutes(app: FastifyInstance, pool: Pool, store: RemoteStore, gateway: RemoteGateway, models: ModelService, config: AppConfig, wallet: WalletService, market: MarketplaceService): void {
   const audit = new AuditLog(pool)
   const operator = config.adminUser ?? 'admin'
   const recordAudit = (entry: Parameters<AuditLog['record']>[0]) =>
@@ -254,6 +256,51 @@ export function registerAdminRoutes(app: FastifyInstance, pool: Pool, store: Rem
     requireAdmin(request, config)
     const { modelId } = z.object({ modelId: z.string().max(64) }).parse(request.params)
     await models.remove(modelId)
+    return { status: 'ok' }
+  })
+
+  // 扩展市场：投稿审核、下架与恢复。公开索引只消费 published 状态。
+  app.get('/v1/admin/marketplace', async request => {
+    requireAdmin(request, config)
+    return { items: await market.adminList() }
+  })
+
+  app.post('/v1/admin/marketplace/versions/:id/:version/review', async request => {
+    requireAdmin(request, config)
+    const params = z.object({
+      id: z.string().min(1).max(64),
+      version: z.string().min(1).max(32),
+    }).parse(request.params)
+    const body = marketplaceReviewSchema.parse(request.body)
+    await market.review(params.id, params.version, body.decision, body.reason, operator)
+    await recordAudit({
+      operator,
+      action: body.decision === 'publish' ? 'marketplace.publish' : 'marketplace.reject',
+      detail: { id: params.id, version: params.version, reason: body.reason ?? null },
+      ip: request.ip,
+    })
+    return { status: 'ok' }
+  })
+
+  app.post('/v1/admin/marketplace/:id/takedown', async request => {
+    requireAdmin(request, config)
+    const { id } = z.object({ id: z.string().min(1).max(64) }).parse(request.params)
+    const body = marketplaceTakedownSchema.parse(request.body)
+    await market.takedown(id, body.version, body.allVersions === true, body.reason, operator)
+    await recordAudit({
+      operator,
+      action: 'marketplace.takedown',
+      detail: { id, version: body.version ?? null, allVersions: body.allVersions === true, reason: body.reason },
+      ip: request.ip,
+    })
+    return { status: 'ok' }
+  })
+
+  app.post('/v1/admin/marketplace/:id/restore', async request => {
+    requireAdmin(request, config)
+    const { id } = z.object({ id: z.string().min(1).max(64) }).parse(request.params)
+    await market.restore(id, operator)
+    await recordAudit({ operator, action: 'marketplace.restore', detail: { id }, ip: request.ip })
     return { status: 'ok' }
   })
 

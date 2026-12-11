@@ -7,6 +7,10 @@ export type AuditAction =
   | 'user.quota'
   | 'user.password_reset'
   | 'device.revoke'
+  | 'marketplace.publish'
+  | 'marketplace.reject'
+  | 'marketplace.takedown'
+  | 'marketplace.restore'
 
 export interface AuditEntry {
   operator: string
