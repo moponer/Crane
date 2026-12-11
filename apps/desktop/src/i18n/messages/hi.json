@@ -95,6 +95,15 @@
   "appLayout.openNavigation": {
     "defaultMessage": "नेविगेशन खोलें"
   },
+  "appWindowTitleBar.close": {
+    "defaultMessage": "Close"
+  },
+  "appWindowTitleBar.maximizeRestore": {
+    "defaultMessage": "Maximize or restore"
+  },
+  "appWindowTitleBar.minimize": {
+    "defaultMessage": "Minimize"
+  },
   "appsView.customApp": {
     "defaultMessage": "कस्टम ऐप"
   },
@@ -2276,6 +2285,63 @@
   "markdownContent.openFolder": {
     "defaultMessage": "Open containing folder"
   },
+  "marketplaceSubmit.argsLabel": {
+    "defaultMessage": "आर्ग �टे�म्पलेट (कॉमा से अलग करें)"
+  },
+  "marketplaceSubmit.authorLabel": {
+    "defaultMessage": "लेखक (वैकल्पिक)"
+  },
+  "marketplaceSubmit.cancel": {
+    "defaultMessage": "रद्द करें"
+  },
+  "marketplaceSubmit.cmdLabel": {
+    "defaultMessage": "कमांड"
+  },
+  "marketplaceSubmit.description": {
+    "defaultMessage": "समीक्षा के लिए लोकल एक्सटेंशन डायरेक्टरी अपलोड करें। स्वीकृति के बाद य मार्केटप्�लेस मे�ं दिखाई दे�गा।"
+  },
+  "marketplaceSubmit.descriptionLabel": {
+    "defaultMessage": "विवरण"
+  },
+  "marketplaceSubmit.dirLabel": {
+    "defaultMessage": "एक्सटेंशन डायरेक्टरी"
+  },
+  "marketplaceSubmit.failed": {
+    "defaultMessage": "सबमिशन वि�फल"
+  },
+  "marketplaceSubmit.idLabel": {
+    "defaultMessage": "आईडी"
+  },
+  "marketplaceSubmit.installDeps": {
+    "defaultMessage": "डाउनलोड के बाद npm install चलाएँ"
+  },
+  "marketplaceSubmit.nameLabel": {
+    "defaultMessage": "नाम"
+  },
+  "marketplaceSubmit.signInRequired": {
+    "defaultMessage": "सबमिट करने से पहले अपने Crane खाते में सा�इन इन करें (से�टि�ंग्स → रिमोट)।"
+  },
+  "marketplaceSubmit.submit": {
+    "defaultMessage": "समीक्षा के लिए सबमिट करें"
+  },
+  "marketplaceSubmit.submitting": {
+    "defaultMessage": "सबमिट हो रहा है…"
+  },
+  "marketplaceSubmit.success": {
+    "defaultMessage": "समीक्षा के लिए सबमिट हो गया"
+  },
+  "marketplaceSubmit.tagsLabel": {
+    "defaultMessage": "टैग (कॉमा से अलग करें)"
+  },
+  "marketplaceSubmit.title": {
+    "defaultMessage": "एक्सटेंशन सबमिट करें"
+  },
+  "marketplaceSubmit.titleLabel": {
+    "defaultMessage": "शीर्�षक"
+  },
+  "marketplaceSubmit.versionLabel": {
+    "defaultMessage": "संस्करण"
+  },
   "marketplaceView.alreadyInstalled": {
     "defaultMessage": "इंस्टॉल है"
   },
@@ -2359,6 +2425,18 @@
   },
   "marketplaceView.retry": {
     "defaultMessage": "फिर से कोशिश करें"
+  },
+  "marketplaceView.revoked": {
+    "defaultMessage": "हटाया गया"
+  },
+  "marketplaceView.staleCache": {
+    "defaultMessage": "अंतिम कैश्�ड कैटलॉग दिखाया जा रहा है — क्�लाउड अनुपलब्ध है।"
+  },
+  "marketplaceView.submit": {
+    "defaultMessage": "सबमिट करें"
+  },
+  "marketplaceView.submitTitle": {
+    "defaultMessage": "एक्सटेंशन सबमिट करें"
   },
   "marketplaceView.title": {
     "defaultMessage": "मार्केटप्लेस"
@@ -5750,6 +5828,9 @@
   "switchModelModal.backToModelList": {
     "defaultMessage": "मॉडल सूची पर वापस जाएँ"
   },
+  "switchModelModal.badgeFree": {
+    "defaultMessage": "Free"
+  },
   "switchModelModal.cancel": {
     "defaultMessage": "रद्द करें"
   },
@@ -6194,16 +6275,7 @@
   "workflowsView.title": {
     "defaultMessage": "Workflow"
   },
-  "switchModelModal.badgeFree": {
-    "defaultMessage": "Free"
-  },
-  "appWindowTitleBar.minimize": {
-    "defaultMessage": "Minimize"
-  },
-  "appWindowTitleBar.maximizeRestore": {
-    "defaultMessage": "Maximize or restore"
-  },
-  "appWindowTitleBar.close": {
-    "defaultMessage": "Close"
+  "appsView.missingTitleBar": {
+    "defaultMessage": "This app has no title bar. Apps must render their own title bar (an element with data-crane-titlebar) before they can be imported."
   }
 }

@@ -134,6 +134,9 @@
   "appsView.loading": {
     "defaultMessage": "Loading apps..."
   },
+  "appsView.missingTitleBar": {
+    "defaultMessage": "This app has no title bar. Apps must render their own title bar (an element with data-crane-titlebar) before they can be imported."
+  },
   "appsView.noAppsDescription": {
     "defaultMessage": "Open a chat and ask Crane for the app you want to have. It can build one for you and that will appear here. Or if somebody shared an app, you can import it using the button above."
   },
@@ -2285,6 +2288,63 @@
   "markdownContent.openFolder": {
     "defaultMessage": "Open containing folder"
   },
+  "marketplaceSubmit.argsLabel": {
+    "defaultMessage": "Args template (comma separated)"
+  },
+  "marketplaceSubmit.authorLabel": {
+    "defaultMessage": "Author (optional)"
+  },
+  "marketplaceSubmit.cancel": {
+    "defaultMessage": "Cancel"
+  },
+  "marketplaceSubmit.cmdLabel": {
+    "defaultMessage": "Command"
+  },
+  "marketplaceSubmit.description": {
+    "defaultMessage": "Upload a local extension directory for review. After approval it appears in the marketplace."
+  },
+  "marketplaceSubmit.descriptionLabel": {
+    "defaultMessage": "Description"
+  },
+  "marketplaceSubmit.dirLabel": {
+    "defaultMessage": "Extension directory"
+  },
+  "marketplaceSubmit.failed": {
+    "defaultMessage": "Submit failed"
+  },
+  "marketplaceSubmit.idLabel": {
+    "defaultMessage": "ID"
+  },
+  "marketplaceSubmit.installDeps": {
+    "defaultMessage": "Run npm install after download"
+  },
+  "marketplaceSubmit.nameLabel": {
+    "defaultMessage": "Name"
+  },
+  "marketplaceSubmit.signInRequired": {
+    "defaultMessage": "Sign in with your Crane account (Settings → Remote) before submitting."
+  },
+  "marketplaceSubmit.submit": {
+    "defaultMessage": "Submit for review"
+  },
+  "marketplaceSubmit.submitting": {
+    "defaultMessage": "Submitting…"
+  },
+  "marketplaceSubmit.success": {
+    "defaultMessage": "Submitted for review"
+  },
+  "marketplaceSubmit.tagsLabel": {
+    "defaultMessage": "Tags (comma separated)"
+  },
+  "marketplaceSubmit.title": {
+    "defaultMessage": "Submit extension"
+  },
+  "marketplaceSubmit.titleLabel": {
+    "defaultMessage": "Title"
+  },
+  "marketplaceSubmit.versionLabel": {
+    "defaultMessage": "Version"
+  },
   "marketplaceView.alreadyInstalled": {
     "defaultMessage": "Installed"
   },
@@ -2368,6 +2428,18 @@
   },
   "marketplaceView.retry": {
     "defaultMessage": "Retry"
+  },
+  "marketplaceView.revoked": {
+    "defaultMessage": "Taken down"
+  },
+  "marketplaceView.staleCache": {
+    "defaultMessage": "Showing the last cached catalog — the cloud is unreachable."
+  },
+  "marketplaceView.submit": {
+    "defaultMessage": "Submit"
+  },
+  "marketplaceView.submitTitle": {
+    "defaultMessage": "Submit an extension"
   },
   "marketplaceView.title": {
     "defaultMessage": "Marketplace"

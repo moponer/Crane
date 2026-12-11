@@ -97,6 +97,15 @@
     "id": "appLayout.openNavigation",
     "defaultMessage": "打开导航"
   },
+  "appWindowTitleBar.close": {
+    "defaultMessage": "关闭"
+  },
+  "appWindowTitleBar.maximizeRestore": {
+    "defaultMessage": "最大化或还原"
+  },
+  "appWindowTitleBar.minimize": {
+    "defaultMessage": "最小化"
+  },
   "appsView.customApp": {
     "defaultMessage": "自定义应用"
   },
@@ -2278,6 +2287,63 @@
   "markdownContent.openFolder": {
     "defaultMessage": "打开所在文件夹"
   },
+  "marketplaceSubmit.argsLabel": {
+    "defaultMessage": "参数模板（逗号分隔）"
+  },
+  "marketplaceSubmit.authorLabel": {
+    "defaultMessage": "作者（可选）"
+  },
+  "marketplaceSubmit.cancel": {
+    "defaultMessage": "取消"
+  },
+  "marketplaceSubmit.cmdLabel": {
+    "defaultMessage": "命令"
+  },
+  "marketplaceSubmit.description": {
+    "defaultMessage": "上传本地扩展目录供审核，通过后会出现在市场。"
+  },
+  "marketplaceSubmit.descriptionLabel": {
+    "defaultMessage": "描述"
+  },
+  "marketplaceSubmit.dirLabel": {
+    "defaultMessage": "扩展目录"
+  },
+  "marketplaceSubmit.failed": {
+    "defaultMessage": "提交失败"
+  },
+  "marketplaceSubmit.idLabel": {
+    "defaultMessage": "ID"
+  },
+  "marketplaceSubmit.installDeps": {
+    "defaultMessage": "下载后执行 npm install"
+  },
+  "marketplaceSubmit.nameLabel": {
+    "defaultMessage": "名称"
+  },
+  "marketplaceSubmit.signInRequired": {
+    "defaultMessage": "投稿前请先用 Crane 账号登录（设置 → Remote）。"
+  },
+  "marketplaceSubmit.submit": {
+    "defaultMessage": "提交审核"
+  },
+  "marketplaceSubmit.submitting": {
+    "defaultMessage": "提交中…"
+  },
+  "marketplaceSubmit.success": {
+    "defaultMessage": "已提交审核"
+  },
+  "marketplaceSubmit.tagsLabel": {
+    "defaultMessage": "标签（逗号分隔）"
+  },
+  "marketplaceSubmit.title": {
+    "defaultMessage": "投稿扩展"
+  },
+  "marketplaceSubmit.titleLabel": {
+    "defaultMessage": "标题"
+  },
+  "marketplaceSubmit.versionLabel": {
+    "defaultMessage": "版本"
+  },
   "marketplaceView.alreadyInstalled": {
     "defaultMessage": "已安装"
   },
@@ -2361,6 +2427,18 @@
   },
   "marketplaceView.retry": {
     "defaultMessage": "重试"
+  },
+  "marketplaceView.revoked": {
+    "defaultMessage": "已下架"
+  },
+  "marketplaceView.staleCache": {
+    "defaultMessage": "正在显示最近缓存的目录——云端不可达。"
+  },
+  "marketplaceView.submit": {
+    "defaultMessage": "投稿"
+  },
+  "marketplaceView.submitTitle": {
+    "defaultMessage": "投稿扩展"
   },
   "marketplaceView.title": {
     "defaultMessage": "扩展市场"
@@ -5766,6 +5844,9 @@
   "switchModelModal.backToModelList": {
     "defaultMessage": "返回模型列表"
   },
+  "switchModelModal.badgeFree": {
+    "defaultMessage": "免费"
+  },
   "switchModelModal.cancel": {
     "defaultMessage": "取消"
   },
@@ -6210,16 +6291,7 @@
   "workflowsView.title": {
     "defaultMessage": "工作流"
   },
-  "switchModelModal.badgeFree": {
-    "defaultMessage": "免费"
-  },
-  "appWindowTitleBar.minimize": {
-    "defaultMessage": "最小化"
-  },
-  "appWindowTitleBar.maximizeRestore": {
-    "defaultMessage": "最大化或还原"
-  },
-  "appWindowTitleBar.close": {
-    "defaultMessage": "关闭"
+  "appsView.missingTitleBar": {
+    "defaultMessage": "这个应用没有标题栏。应用必须先渲染自己的标题栏（带 data-crane-titlebar 的元素）才能导入。"
   }
 }

@@ -95,6 +95,15 @@
   "appLayout.openNavigation": {
     "defaultMessage": "Открыть навигацию"
   },
+  "appWindowTitleBar.close": {
+    "defaultMessage": "Close"
+  },
+  "appWindowTitleBar.maximizeRestore": {
+    "defaultMessage": "Maximize or restore"
+  },
+  "appWindowTitleBar.minimize": {
+    "defaultMessage": "Minimize"
+  },
   "appsView.customApp": {
     "defaultMessage": "Пользовательское приложение"
   },
@@ -2276,6 +2285,63 @@
   "markdownContent.openFolder": {
     "defaultMessage": "Open containing folder"
   },
+  "marketplaceSubmit.argsLabel": {
+    "defaultMessage": "Шаблон аргументов (через запятую)"
+  },
+  "marketplaceSubmit.authorLabel": {
+    "defaultMessage": "Автор (необязательно)"
+  },
+  "marketplaceSubmit.cancel": {
+    "defaultMessage": "Отмена"
+  },
+  "marketplaceSubmit.cmdLabel": {
+    "defaultMessage": "Команда"
+  },
+  "marketplaceSubmit.description": {
+    "defaultMessage": "Загрузите локальный каталог расширения на проверку. После одобрения он появится в маркетплейсе."
+  },
+  "marketplaceSubmit.descriptionLabel": {
+    "defaultMessage": "Описание"
+  },
+  "marketplaceSubmit.dirLabel": {
+    "defaultMessage": "Каталог расширения"
+  },
+  "marketplaceSubmit.failed": {
+    "defaultMessage": "Не удалось отправить"
+  },
+  "marketplaceSubmit.idLabel": {
+    "defaultMessage": "ID"
+  },
+  "marketplaceSubmit.installDeps": {
+    "defaultMessage": "Запустить npm install после загрузки"
+  },
+  "marketplaceSubmit.nameLabel": {
+    "defaultMessage": "Имя"
+  },
+  "marketplaceSubmit.signInRequired": {
+    "defaultMessage": "Перед отправкой войдите в аккаунт Crane (Настройки → Remote)."
+  },
+  "marketplaceSubmit.submit": {
+    "defaultMessage": "Отправить на проверку"
+  },
+  "marketplaceSubmit.submitting": {
+    "defaultMessage": "Отправка…"
+  },
+  "marketplaceSubmit.success": {
+    "defaultMessage": "Отправлено на проверку"
+  },
+  "marketplaceSubmit.tagsLabel": {
+    "defaultMessage": "Теги (через запятую)"
+  },
+  "marketplaceSubmit.title": {
+    "defaultMessage": "Отправить расширение"
+  },
+  "marketplaceSubmit.titleLabel": {
+    "defaultMessage": "Заголовок"
+  },
+  "marketplaceSubmit.versionLabel": {
+    "defaultMessage": "Версия"
+  },
   "marketplaceView.alreadyInstalled": {
     "defaultMessage": "Установлено"
   },
@@ -2359,6 +2425,18 @@
   },
   "marketplaceView.retry": {
     "defaultMessage": "Повторить"
+  },
+  "marketplaceView.revoked": {
+    "defaultMessage": "Отозвано"
+  },
+  "marketplaceView.staleCache": {
+    "defaultMessage": "Показан последний кэшированный каталог — облако недоступно."
+  },
+  "marketplaceView.submit": {
+    "defaultMessage": "Отправить"
+  },
+  "marketplaceView.submitTitle": {
+    "defaultMessage": "Отправить расширение"
   },
   "marketplaceView.title": {
     "defaultMessage": "Маркетплейс"
@@ -5750,6 +5828,9 @@
   "switchModelModal.backToModelList": {
     "defaultMessage": "Назад к списку моделей"
   },
+  "switchModelModal.badgeFree": {
+    "defaultMessage": "Free"
+  },
   "switchModelModal.cancel": {
     "defaultMessage": "Отмена"
   },
@@ -6194,16 +6275,7 @@
   "workflowsView.title": {
     "defaultMessage": "Workflow"
   },
-  "switchModelModal.badgeFree": {
-    "defaultMessage": "Free"
-  },
-  "appWindowTitleBar.minimize": {
-    "defaultMessage": "Minimize"
-  },
-  "appWindowTitleBar.maximizeRestore": {
-    "defaultMessage": "Maximize or restore"
-  },
-  "appWindowTitleBar.close": {
-    "defaultMessage": "Close"
+  "appsView.missingTitleBar": {
+    "defaultMessage": "This app has no title bar. Apps must render their own title bar (an element with data-crane-titlebar) before they can be imported."
   }
 }

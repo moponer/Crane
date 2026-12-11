@@ -95,6 +95,15 @@
   "appLayout.openNavigation": {
     "defaultMessage": "Mở điều hướng"
   },
+  "appWindowTitleBar.close": {
+    "defaultMessage": "Close"
+  },
+  "appWindowTitleBar.maximizeRestore": {
+    "defaultMessage": "Maximize or restore"
+  },
+  "appWindowTitleBar.minimize": {
+    "defaultMessage": "Minimize"
+  },
   "appsView.customApp": {
     "defaultMessage": "Ứng dụng tùy chỉnh"
   },
@@ -2276,6 +2285,63 @@
   "markdownContent.openFolder": {
     "defaultMessage": "Open containing folder"
   },
+  "marketplaceSubmit.argsLabel": {
+    "defaultMessage": "Mẫu tham số (phân tách bằng dấu phẩy)"
+  },
+  "marketplaceSubmit.authorLabel": {
+    "defaultMessage": "Tác giả (tùy chọn)"
+  },
+  "marketplaceSubmit.cancel": {
+    "defaultMessage": "Hủy"
+  },
+  "marketplaceSubmit.cmdLabel": {
+    "defaultMessage": "Lệnh"
+  },
+  "marketplaceSubmit.description": {
+    "defaultMessage": "Tải lên thư mục tiện ích mở rộng cục bộ để xét duyệt. Sau khi được phê duyệt, nó sẽ xuất hiện trên chợ tiện ích."
+  },
+  "marketplaceSubmit.descriptionLabel": {
+    "defaultMessage": "Mô tả"
+  },
+  "marketplaceSubmit.dirLabel": {
+    "defaultMessage": "Thư mục tiện ích mở rộng"
+  },
+  "marketplaceSubmit.failed": {
+    "defaultMessage": "Gửi thất bại"
+  },
+  "marketplaceSubmit.idLabel": {
+    "defaultMessage": "ID"
+  },
+  "marketplaceSubmit.installDeps": {
+    "defaultMessage": "Chạy npm install sau khi tải xuống"
+  },
+  "marketplaceSubmit.nameLabel": {
+    "defaultMessage": "Tên"
+  },
+  "marketplaceSubmit.signInRequired": {
+    "defaultMessage": "Đăng nhập bằng tài khoản Crane (Cài đặt → Remote) trước khi gửi."
+  },
+  "marketplaceSubmit.submit": {
+    "defaultMessage": "Gửi để xét duyệt"
+  },
+  "marketplaceSubmit.submitting": {
+    "defaultMessage": "Đang gửi…"
+  },
+  "marketplaceSubmit.success": {
+    "defaultMessage": "Đã gửi để xét duyệt"
+  },
+  "marketplaceSubmit.tagsLabel": {
+    "defaultMessage": "Thẻ (phân tách bằng dấu phẩy)"
+  },
+  "marketplaceSubmit.title": {
+    "defaultMessage": "Gửi tiện ích mở rộng"
+  },
+  "marketplaceSubmit.titleLabel": {
+    "defaultMessage": "Tiêu đề"
+  },
+  "marketplaceSubmit.versionLabel": {
+    "defaultMessage": "Phiên bản"
+  },
   "marketplaceView.alreadyInstalled": {
     "defaultMessage": "Đã cài"
   },
@@ -2359,6 +2425,18 @@
   },
   "marketplaceView.retry": {
     "defaultMessage": "Thử lại"
+  },
+  "marketplaceView.revoked": {
+    "defaultMessage": "Đã gỡ xuống"
+  },
+  "marketplaceView.staleCache": {
+    "defaultMessage": "Đang hiển thị danh mục được cache lần cuối — không thể truy cập đám mây."
+  },
+  "marketplaceView.submit": {
+    "defaultMessage": "Gửi"
+  },
+  "marketplaceView.submitTitle": {
+    "defaultMessage": "Gửi tiện ích mở rộng"
   },
   "marketplaceView.title": {
     "defaultMessage": "Chợ tiện ích"
@@ -5750,6 +5828,9 @@
   "switchModelModal.backToModelList": {
     "defaultMessage": "Quay lại danh sách mô hình"
   },
+  "switchModelModal.badgeFree": {
+    "defaultMessage": "Free"
+  },
   "switchModelModal.cancel": {
     "defaultMessage": "Hủy"
   },
@@ -6194,16 +6275,7 @@
   "workflowsView.title": {
     "defaultMessage": "Workflow"
   },
-  "switchModelModal.badgeFree": {
-    "defaultMessage": "Free"
-  },
-  "appWindowTitleBar.minimize": {
-    "defaultMessage": "Minimize"
-  },
-  "appWindowTitleBar.maximizeRestore": {
-    "defaultMessage": "Maximize or restore"
-  },
-  "appWindowTitleBar.close": {
-    "defaultMessage": "Close"
+  "appsView.missingTitleBar": {
+    "defaultMessage": "This app has no title bar. Apps must render their own title bar (an element with data-crane-titlebar) before they can be imported."
   }
 }

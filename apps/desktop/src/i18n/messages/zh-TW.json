@@ -97,6 +97,15 @@
     "id": "appLayout.openNavigation",
     "defaultMessage": "開啟導覽"
   },
+  "appWindowTitleBar.close": {
+    "defaultMessage": "關閉"
+  },
+  "appWindowTitleBar.maximizeRestore": {
+    "defaultMessage": "最大化或還原"
+  },
+  "appWindowTitleBar.minimize": {
+    "defaultMessage": "最小化"
+  },
   "appsView.customApp": {
     "defaultMessage": "自訂應用程式"
   },
@@ -2278,6 +2287,63 @@
   "markdownContent.openFolder": {
     "defaultMessage": "開啟所在資料夾"
   },
+  "marketplaceSubmit.argsLabel": {
+    "defaultMessage": "參數範本（逗號分隔）"
+  },
+  "marketplaceSubmit.authorLabel": {
+    "defaultMessage": "作者（選填）"
+  },
+  "marketplaceSubmit.cancel": {
+    "defaultMessage": "取消"
+  },
+  "marketplaceSubmit.cmdLabel": {
+    "defaultMessage": "命令"
+  },
+  "marketplaceSubmit.description": {
+    "defaultMessage": "上傳本機擴充目錄供審核，通過後會出現在市集。"
+  },
+  "marketplaceSubmit.descriptionLabel": {
+    "defaultMessage": "描述"
+  },
+  "marketplaceSubmit.dirLabel": {
+    "defaultMessage": "擴充目錄"
+  },
+  "marketplaceSubmit.failed": {
+    "defaultMessage": "送出失敗"
+  },
+  "marketplaceSubmit.idLabel": {
+    "defaultMessage": "ID"
+  },
+  "marketplaceSubmit.installDeps": {
+    "defaultMessage": "下載後執行 npm install"
+  },
+  "marketplaceSubmit.nameLabel": {
+    "defaultMessage": "名稱"
+  },
+  "marketplaceSubmit.signInRequired": {
+    "defaultMessage": "送出前請先用 Crane 帳號登入（設定 → Remote）。"
+  },
+  "marketplaceSubmit.submit": {
+    "defaultMessage": "送出審核"
+  },
+  "marketplaceSubmit.submitting": {
+    "defaultMessage": "送出中…"
+  },
+  "marketplaceSubmit.success": {
+    "defaultMessage": "已送出審核"
+  },
+  "marketplaceSubmit.tagsLabel": {
+    "defaultMessage": "標籤（逗號分隔）"
+  },
+  "marketplaceSubmit.title": {
+    "defaultMessage": "投稿擴充"
+  },
+  "marketplaceSubmit.titleLabel": {
+    "defaultMessage": "標題"
+  },
+  "marketplaceSubmit.versionLabel": {
+    "defaultMessage": "版本"
+  },
   "marketplaceView.alreadyInstalled": {
     "defaultMessage": "已安裝"
   },
@@ -2361,6 +2427,18 @@
   },
   "marketplaceView.retry": {
     "defaultMessage": "重試"
+  },
+  "marketplaceView.revoked": {
+    "defaultMessage": "已下架"
+  },
+  "marketplaceView.staleCache": {
+    "defaultMessage": "正在顯示最近快取的目錄——雲端無法連線。"
+  },
+  "marketplaceView.submit": {
+    "defaultMessage": "投稿"
+  },
+  "marketplaceView.submitTitle": {
+    "defaultMessage": "投稿擴充"
   },
   "marketplaceView.title": {
     "defaultMessage": "擴充市集"
@@ -5766,6 +5844,9 @@
   "switchModelModal.backToModelList": {
     "defaultMessage": "返回模型清單"
   },
+  "switchModelModal.badgeFree": {
+    "defaultMessage": "免費"
+  },
   "switchModelModal.cancel": {
     "defaultMessage": "取消"
   },
@@ -6210,16 +6291,7 @@
   "workflowsView.title": {
     "defaultMessage": "工作流程"
   },
-  "switchModelModal.badgeFree": {
-    "defaultMessage": "免費"
-  },
-  "appWindowTitleBar.minimize": {
-    "defaultMessage": "最小化"
-  },
-  "appWindowTitleBar.maximizeRestore": {
-    "defaultMessage": "最大化或還原"
-  },
-  "appWindowTitleBar.close": {
-    "defaultMessage": "關閉"
+  "appsView.missingTitleBar": {
+    "defaultMessage": "這個應用沒有標題列。應用必須先渲染自己的標題列（帶 data-crane-titlebar 的元素）才能匯入。"
   }
 }

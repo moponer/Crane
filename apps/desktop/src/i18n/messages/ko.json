@@ -95,6 +95,15 @@
   "appLayout.openNavigation": {
     "defaultMessage": "탐색 열기"
   },
+  "appWindowTitleBar.close": {
+    "defaultMessage": "Close"
+  },
+  "appWindowTitleBar.maximizeRestore": {
+    "defaultMessage": "Maximize or restore"
+  },
+  "appWindowTitleBar.minimize": {
+    "defaultMessage": "Minimize"
+  },
   "appsView.customApp": {
     "defaultMessage": "사용자 지정 앱"
   },
@@ -2276,6 +2285,63 @@
   "markdownContent.openFolder": {
     "defaultMessage": "Open containing folder"
   },
+  "marketplaceSubmit.argsLabel": {
+    "defaultMessage": "인수 템플릿(쉼표로 구분)"
+  },
+  "marketplaceSubmit.authorLabel": {
+    "defaultMessage": "작성자(선택)"
+  },
+  "marketplaceSubmit.cancel": {
+    "defaultMessage": "취소"
+  },
+  "marketplaceSubmit.cmdLabel": {
+    "defaultMessage": "명령"
+  },
+  "marketplaceSubmit.description": {
+    "defaultMessage": "검토를 위해 로컬 확장 디렉터리를 업로드하세요. 승인 후 마켓플레이스에 표시됩니다."
+  },
+  "marketplaceSubmit.descriptionLabel": {
+    "defaultMessage": "설명"
+  },
+  "marketplaceSubmit.dirLabel": {
+    "defaultMessage": "확장 디렉터리"
+  },
+  "marketplaceSubmit.failed": {
+    "defaultMessage": "제출 실패"
+  },
+  "marketplaceSubmit.idLabel": {
+    "defaultMessage": "ID"
+  },
+  "marketplaceSubmit.installDeps": {
+    "defaultMessage": "다운로드 후 npm install 실행"
+  },
+  "marketplaceSubmit.nameLabel": {
+    "defaultMessage": "이름"
+  },
+  "marketplaceSubmit.signInRequired": {
+    "defaultMessage": "제출 전에 Crane 계정으로 로그인하세요(설정 → 원격)."
+  },
+  "marketplaceSubmit.submit": {
+    "defaultMessage": "검토 요청"
+  },
+  "marketplaceSubmit.submitting": {
+    "defaultMessage": "제출 중…"
+  },
+  "marketplaceSubmit.success": {
+    "defaultMessage": "검토 요청됨"
+  },
+  "marketplaceSubmit.tagsLabel": {
+    "defaultMessage": "태그(쉼표로 구분)"
+  },
+  "marketplaceSubmit.title": {
+    "defaultMessage": "확장 제출"
+  },
+  "marketplaceSubmit.titleLabel": {
+    "defaultMessage": "제목"
+  },
+  "marketplaceSubmit.versionLabel": {
+    "defaultMessage": "버전"
+  },
   "marketplaceView.alreadyInstalled": {
     "defaultMessage": "설치됨"
   },
@@ -2359,6 +2425,18 @@
   },
   "marketplaceView.retry": {
     "defaultMessage": "다시 시도"
+  },
+  "marketplaceView.revoked": {
+    "defaultMessage": "게시 중단됨"
+  },
+  "marketplaceView.staleCache": {
+    "defaultMessage": "�시된 마지막 카탈로그를 표시하는 중 — 클라우드에 연결할 수 없습니다."
+  },
+  "marketplaceView.submit": {
+    "defaultMessage": "제출"
+  },
+  "marketplaceView.submitTitle": {
+    "defaultMessage": "확장 제출"
   },
   "marketplaceView.title": {
     "defaultMessage": "마켓플레이스"
@@ -5750,6 +5828,9 @@
   "switchModelModal.backToModelList": {
     "defaultMessage": "모델 목록으로 돌아가기"
   },
+  "switchModelModal.badgeFree": {
+    "defaultMessage": "Free"
+  },
   "switchModelModal.cancel": {
     "defaultMessage": "취소"
   },
@@ -6194,16 +6275,7 @@
   "workflowsView.title": {
     "defaultMessage": "Workflow"
   },
-  "switchModelModal.badgeFree": {
-    "defaultMessage": "Free"
-  },
-  "appWindowTitleBar.minimize": {
-    "defaultMessage": "Minimize"
-  },
-  "appWindowTitleBar.maximizeRestore": {
-    "defaultMessage": "Maximize or restore"
-  },
-  "appWindowTitleBar.close": {
-    "defaultMessage": "Close"
+  "appsView.missingTitleBar": {
+    "defaultMessage": "This app has no title bar. Apps must render their own title bar (an element with data-crane-titlebar) before they can be imported."
   }
 }

@@ -95,6 +95,15 @@
   "appLayout.openNavigation": {
     "defaultMessage": "Buka navigasi"
   },
+  "appWindowTitleBar.close": {
+    "defaultMessage": "Close"
+  },
+  "appWindowTitleBar.maximizeRestore": {
+    "defaultMessage": "Maximize or restore"
+  },
+  "appWindowTitleBar.minimize": {
+    "defaultMessage": "Minimize"
+  },
   "appsView.customApp": {
     "defaultMessage": "Aplikasi khusus"
   },
@@ -2276,6 +2285,63 @@
   "markdownContent.openFolder": {
     "defaultMessage": "Open containing folder"
   },
+  "marketplaceSubmit.argsLabel": {
+    "defaultMessage": "Templat argumen (dipisah koma)"
+  },
+  "marketplaceSubmit.authorLabel": {
+    "defaultMessage": "Penulis (opsional)"
+  },
+  "marketplaceSubmit.cancel": {
+    "defaultMessage": "Batal"
+  },
+  "marketplaceSubmit.cmdLabel": {
+    "defaultMessage": "Perintah"
+  },
+  "marketplaceSubmit.description": {
+    "defaultMessage": "Unggah direktori ekstensi lokal untuk ditinjau. Setelah disetujui, akan muncul di marketplace."
+  },
+  "marketplaceSubmit.descriptionLabel": {
+    "defaultMessage": "Deskripsi"
+  },
+  "marketplaceSubmit.dirLabel": {
+    "defaultMessage": "Direktori ekstensi"
+  },
+  "marketplaceSubmit.failed": {
+    "defaultMessage": "Pengiriman gagal"
+  },
+  "marketplaceSubmit.idLabel": {
+    "defaultMessage": "ID"
+  },
+  "marketplaceSubmit.installDeps": {
+    "defaultMessage": "Jalankan npm install setelah diunduh"
+  },
+  "marketplaceSubmit.nameLabel": {
+    "defaultMessage": "Nama"
+  },
+  "marketplaceSubmit.signInRequired": {
+    "defaultMessage": "Masuk dengan akun Crane Anda (Pengaturan → Remote) sebelum mengirim."
+  },
+  "marketplaceSubmit.submit": {
+    "defaultMessage": "Kirim untuk ditinjau"
+  },
+  "marketplaceSubmit.submitting": {
+    "defaultMessage": "Mengirim…"
+  },
+  "marketplaceSubmit.success": {
+    "defaultMessage": "Terkirim untuk ditinjau"
+  },
+  "marketplaceSubmit.tagsLabel": {
+    "defaultMessage": "Tag (dipisah koma)"
+  },
+  "marketplaceSubmit.title": {
+    "defaultMessage": "Kirim ekstensi"
+  },
+  "marketplaceSubmit.titleLabel": {
+    "defaultMessage": "Judul"
+  },
+  "marketplaceSubmit.versionLabel": {
+    "defaultMessage": "Versi"
+  },
   "marketplaceView.alreadyInstalled": {
     "defaultMessage": "Terpasang"
   },
@@ -2359,6 +2425,18 @@
   },
   "marketplaceView.retry": {
     "defaultMessage": "Coba lagi"
+  },
+  "marketplaceView.revoked": {
+    "defaultMessage": "Ditarik"
+  },
+  "marketplaceView.staleCache": {
+    "defaultMessage": "Menampilkan katalog terakhir yang di-cache — cloud tidak dapat dijangkau."
+  },
+  "marketplaceView.submit": {
+    "defaultMessage": "Kirim"
+  },
+  "marketplaceView.submitTitle": {
+    "defaultMessage": "Kirim ekstensi"
   },
   "marketplaceView.title": {
     "defaultMessage": "Marketplace"
@@ -5750,6 +5828,9 @@
   "switchModelModal.backToModelList": {
     "defaultMessage": "Kembali ke daftar model"
   },
+  "switchModelModal.badgeFree": {
+    "defaultMessage": "Free"
+  },
   "switchModelModal.cancel": {
     "defaultMessage": "Batal"
   },
@@ -6194,16 +6275,7 @@
   "workflowsView.title": {
     "defaultMessage": "Workflow"
   },
-  "switchModelModal.badgeFree": {
-    "defaultMessage": "Free"
-  },
-  "appWindowTitleBar.minimize": {
-    "defaultMessage": "Minimize"
-  },
-  "appWindowTitleBar.maximizeRestore": {
-    "defaultMessage": "Maximize or restore"
-  },
-  "appWindowTitleBar.close": {
-    "defaultMessage": "Close"
+  "appsView.missingTitleBar": {
+    "defaultMessage": "This app has no title bar. Apps must render their own title bar (an element with data-crane-titlebar) before they can be imported."
   }
 }

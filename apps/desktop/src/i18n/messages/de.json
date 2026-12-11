@@ -95,6 +95,15 @@
   "appLayout.openNavigation": {
     "defaultMessage": "Navigation öffnen"
   },
+  "appWindowTitleBar.close": {
+    "defaultMessage": "Close"
+  },
+  "appWindowTitleBar.maximizeRestore": {
+    "defaultMessage": "Maximize or restore"
+  },
+  "appWindowTitleBar.minimize": {
+    "defaultMessage": "Minimize"
+  },
   "appsView.customApp": {
     "defaultMessage": "Benutzerdefinierte App"
   },
@@ -2276,6 +2285,63 @@
   "markdownContent.openFolder": {
     "defaultMessage": "Open containing folder"
   },
+  "marketplaceSubmit.argsLabel": {
+    "defaultMessage": "Argumentvorlage (durch Kommas getrennt)"
+  },
+  "marketplaceSubmit.authorLabel": {
+    "defaultMessage": "Autor (optional)"
+  },
+  "marketplaceSubmit.cancel": {
+    "defaultMessage": "Abbrechen"
+  },
+  "marketplaceSubmit.cmdLabel": {
+    "defaultMessage": "Befehl"
+  },
+  "marketplaceSubmit.description": {
+    "defaultMessage": "Lade ein lokales Erweiterungsverzeichnis zur Prüfung hoch. Nach der Freigabe erscheint es im Marketplace."
+  },
+  "marketplaceSubmit.descriptionLabel": {
+    "defaultMessage": "Beschreibung"
+  },
+  "marketplaceSubmit.dirLabel": {
+    "defaultMessage": "Erweiterungsverzeichnis"
+  },
+  "marketplaceSubmit.failed": {
+    "defaultMessage": "Einreichen fehlgeschlagen"
+  },
+  "marketplaceSubmit.idLabel": {
+    "defaultMessage": "ID"
+  },
+  "marketplaceSubmit.installDeps": {
+    "defaultMessage": "npm install nach dem Herunterladen ausführen"
+  },
+  "marketplaceSubmit.nameLabel": {
+    "defaultMessage": "Name"
+  },
+  "marketplaceSubmit.signInRequired": {
+    "defaultMessage": "Melde dich mit deinem Crane-Konto (Einstellungen → Remote) an, bevor du einreichst."
+  },
+  "marketplaceSubmit.submit": {
+    "defaultMessage": "Zur Prüfung einreichen"
+  },
+  "marketplaceSubmit.submitting": {
+    "defaultMessage": "Reiche ein…"
+  },
+  "marketplaceSubmit.success": {
+    "defaultMessage": "Zur Prüfung eingereicht"
+  },
+  "marketplaceSubmit.tagsLabel": {
+    "defaultMessage": "Tags (durch Kommas getrennt)"
+  },
+  "marketplaceSubmit.title": {
+    "defaultMessage": "Erweiterung einreichen"
+  },
+  "marketplaceSubmit.titleLabel": {
+    "defaultMessage": "Titel"
+  },
+  "marketplaceSubmit.versionLabel": {
+    "defaultMessage": "Version"
+  },
   "marketplaceView.alreadyInstalled": {
     "defaultMessage": "Installiert"
   },
@@ -2359,6 +2425,18 @@
   },
   "marketplaceView.retry": {
     "defaultMessage": "Erneut versuchen"
+  },
+  "marketplaceView.revoked": {
+    "defaultMessage": "Zurückgezogen"
+  },
+  "marketplaceView.staleCache": {
+    "defaultMessage": "Der letzte zwischengespeicherte Katalog wird angezeigt — die Cloud ist nicht erreichbar."
+  },
+  "marketplaceView.submit": {
+    "defaultMessage": "Einreichen"
+  },
+  "marketplaceView.submitTitle": {
+    "defaultMessage": "Erweiterung einreichen"
   },
   "marketplaceView.title": {
     "defaultMessage": "Marktplatz"
@@ -5750,6 +5828,9 @@
   "switchModelModal.backToModelList": {
     "defaultMessage": "Zurück zur Modellliste"
   },
+  "switchModelModal.badgeFree": {
+    "defaultMessage": "Free"
+  },
   "switchModelModal.cancel": {
     "defaultMessage": "Abbrechen"
   },
@@ -6194,16 +6275,7 @@
   "workflowsView.title": {
     "defaultMessage": "Workflow"
   },
-  "switchModelModal.badgeFree": {
-    "defaultMessage": "Free"
-  },
-  "appWindowTitleBar.minimize": {
-    "defaultMessage": "Minimize"
-  },
-  "appWindowTitleBar.maximizeRestore": {
-    "defaultMessage": "Maximize or restore"
-  },
-  "appWindowTitleBar.close": {
-    "defaultMessage": "Close"
+  "appsView.missingTitleBar": {
+    "defaultMessage": "This app has no title bar. Apps must render their own title bar (an element with data-crane-titlebar) before they can be imported."
   }
 }

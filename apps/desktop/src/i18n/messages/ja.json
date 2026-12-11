@@ -95,6 +95,15 @@
   "appLayout.openNavigation": {
     "defaultMessage": "ナビゲーションを開く"
   },
+  "appWindowTitleBar.close": {
+    "defaultMessage": "Close"
+  },
+  "appWindowTitleBar.maximizeRestore": {
+    "defaultMessage": "Maximize or restore"
+  },
+  "appWindowTitleBar.minimize": {
+    "defaultMessage": "Minimize"
+  },
   "appsView.customApp": {
     "defaultMessage": "カスタムアプリ"
   },
@@ -2276,6 +2285,63 @@
   "markdownContent.openFolder": {
     "defaultMessage": "Open containing folder"
   },
+  "marketplaceSubmit.argsLabel": {
+    "defaultMessage": "引数テンプレート（カンマ区切り）"
+  },
+  "marketplaceSubmit.authorLabel": {
+    "defaultMessage": "作者（任意）"
+  },
+  "marketplaceSubmit.cancel": {
+    "defaultMessage": "キャンセル"
+  },
+  "marketplaceSubmit.cmdLabel": {
+    "defaultMessage": "コマンド"
+  },
+  "marketplaceSubmit.description": {
+    "defaultMessage": "レビュー用にローカルの拡張機能ディレクトリをアップロードします。承認後にマーケットプレースに表示されます。"
+  },
+  "marketplaceSubmit.descriptionLabel": {
+    "defaultMessage": "説明"
+  },
+  "marketplaceSubmit.dirLabel": {
+    "defaultMessage": "拡張機能ディレクトリ"
+  },
+  "marketplaceSubmit.failed": {
+    "defaultMessage": "送信に失敗しました"
+  },
+  "marketplaceSubmit.idLabel": {
+    "defaultMessage": "ID"
+  },
+  "marketplaceSubmit.installDeps": {
+    "defaultMessage": "ダウンロード後に npm install を実行"
+  },
+  "marketplaceSubmit.nameLabel": {
+    "defaultMessage": "名前"
+  },
+  "marketplaceSubmit.signInRequired": {
+    "defaultMessage": "送信前に Crane アカウントでサインインしてください（設定 → リモート）。"
+  },
+  "marketplaceSubmit.submit": {
+    "defaultMessage": "レビューに送信"
+  },
+  "marketplaceSubmit.submitting": {
+    "defaultMessage": "送信中…"
+  },
+  "marketplaceSubmit.success": {
+    "defaultMessage": "レビューに送信しました"
+  },
+  "marketplaceSubmit.tagsLabel": {
+    "defaultMessage": "タグ（カンマ区切り）"
+  },
+  "marketplaceSubmit.title": {
+    "defaultMessage": "拡張機能を送信"
+  },
+  "marketplaceSubmit.titleLabel": {
+    "defaultMessage": "タイトル"
+  },
+  "marketplaceSubmit.versionLabel": {
+    "defaultMessage": "バージョン"
+  },
   "marketplaceView.alreadyInstalled": {
     "defaultMessage": "インストール済み"
   },
@@ -2359,6 +2425,18 @@
   },
   "marketplaceView.retry": {
     "defaultMessage": "再試行"
+  },
+  "marketplaceView.revoked": {
+    "defaultMessage": "公開停止"
+  },
+  "marketplaceView.staleCache": {
+    "defaultMessage": "キャッシュされた最新のカタログを表示しています — クラウドに接続できません。"
+  },
+  "marketplaceView.submit": {
+    "defaultMessage": "送信"
+  },
+  "marketplaceView.submitTitle": {
+    "defaultMessage": "拡張機能を送信"
   },
   "marketplaceView.title": {
     "defaultMessage": "マーケット"
@@ -5750,6 +5828,9 @@
   "switchModelModal.backToModelList": {
     "defaultMessage": "モデル一覧に戻る"
   },
+  "switchModelModal.badgeFree": {
+    "defaultMessage": "Free"
+  },
   "switchModelModal.cancel": {
     "defaultMessage": "キャンセル"
   },
@@ -6194,16 +6275,7 @@
   "workflowsView.title": {
     "defaultMessage": "Workflow"
   },
-  "switchModelModal.badgeFree": {
-    "defaultMessage": "Free"
-  },
-  "appWindowTitleBar.minimize": {
-    "defaultMessage": "Minimize"
-  },
-  "appWindowTitleBar.maximizeRestore": {
-    "defaultMessage": "Maximize or restore"
-  },
-  "appWindowTitleBar.close": {
-    "defaultMessage": "Close"
+  "appsView.missingTitleBar": {
+    "defaultMessage": "This app has no title bar. Apps must render their own title bar (an element with data-crane-titlebar) before they can be imported."
   }
 }

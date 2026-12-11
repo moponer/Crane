@@ -95,6 +95,15 @@
   "appLayout.openNavigation": {
     "defaultMessage": "Gezinmeyi aç"
   },
+  "appWindowTitleBar.close": {
+    "defaultMessage": "Close"
+  },
+  "appWindowTitleBar.maximizeRestore": {
+    "defaultMessage": "Maximize or restore"
+  },
+  "appWindowTitleBar.minimize": {
+    "defaultMessage": "Minimize"
+  },
   "appsView.customApp": {
     "defaultMessage": "Özel uygulama"
   },
@@ -2276,6 +2285,63 @@
   "markdownContent.openFolder": {
     "defaultMessage": "Open containing folder"
   },
+  "marketplaceSubmit.argsLabel": {
+    "defaultMessage": "Argüman şablonu (virgülle ayrılmış)"
+  },
+  "marketplaceSubmit.authorLabel": {
+    "defaultMessage": "Yazar (isteğe bağlı)"
+  },
+  "marketplaceSubmit.cancel": {
+    "defaultMessage": "İptal"
+  },
+  "marketplaceSubmit.cmdLabel": {
+    "defaultMessage": "Komut"
+  },
+  "marketplaceSubmit.description": {
+    "defaultMessage": "İnceleme için yerel bir eklenti dizini yükleyin. Onaylandıktan sonra markette görünür."
+  },
+  "marketplaceSubmit.descriptionLabel": {
+    "defaultMessage": "Açıklama"
+  },
+  "marketplaceSubmit.dirLabel": {
+    "defaultMessage": "Eklenti dizini"
+  },
+  "marketplaceSubmit.failed": {
+    "defaultMessage": "Gönderim başarısız"
+  },
+  "marketplaceSubmit.idLabel": {
+    "defaultMessage": "Kimlik"
+  },
+  "marketplaceSubmit.installDeps": {
+    "defaultMessage": "İndirdikten sonra npm install çalıştır"
+  },
+  "marketplaceSubmit.nameLabel": {
+    "defaultMessage": "Ad"
+  },
+  "marketplaceSubmit.signInRequired": {
+    "defaultMessage": "Göndermeden önce Crane hesabınızla oturum açın (Ayarlar → Remote)."
+  },
+  "marketplaceSubmit.submit": {
+    "defaultMessage": "İncelemeye gönder"
+  },
+  "marketplaceSubmit.submitting": {
+    "defaultMessage": "Gönderiliyor…"
+  },
+  "marketplaceSubmit.success": {
+    "defaultMessage": "İncelemeye gönderildi"
+  },
+  "marketplaceSubmit.tagsLabel": {
+    "defaultMessage": "Etiketler (virgülle ayrılmış)"
+  },
+  "marketplaceSubmit.title": {
+    "defaultMessage": "Eklenti gönder"
+  },
+  "marketplaceSubmit.titleLabel": {
+    "defaultMessage": "Başlık"
+  },
+  "marketplaceSubmit.versionLabel": {
+    "defaultMessage": "Sürüm"
+  },
   "marketplaceView.alreadyInstalled": {
     "defaultMessage": "Yüklü"
   },
@@ -2359,6 +2425,18 @@
   },
   "marketplaceView.retry": {
     "defaultMessage": "Yeniden dene"
+  },
+  "marketplaceView.revoked": {
+    "defaultMessage": "Yayından kaldırıldı"
+  },
+  "marketplaceView.staleCache": {
+    "defaultMessage": "Önbelleğe alınmış son katalog gösteriliyor — buluta erişilemiyor."
+  },
+  "marketplaceView.submit": {
+    "defaultMessage": "Gönder"
+  },
+  "marketplaceView.submitTitle": {
+    "defaultMessage": "Eklenti gönder"
   },
   "marketplaceView.title": {
     "defaultMessage": "Pazar"
@@ -5750,6 +5828,9 @@
   "switchModelModal.backToModelList": {
     "defaultMessage": "Model listesine geri dön"
   },
+  "switchModelModal.badgeFree": {
+    "defaultMessage": "Free"
+  },
   "switchModelModal.cancel": {
     "defaultMessage": "İptal"
   },
@@ -6194,16 +6275,7 @@
   "workflowsView.title": {
     "defaultMessage": "Workflow"
   },
-  "switchModelModal.badgeFree": {
-    "defaultMessage": "Free"
-  },
-  "appWindowTitleBar.minimize": {
-    "defaultMessage": "Minimize"
-  },
-  "appWindowTitleBar.maximizeRestore": {
-    "defaultMessage": "Maximize or restore"
-  },
-  "appWindowTitleBar.close": {
-    "defaultMessage": "Close"
+  "appsView.missingTitleBar": {
+    "defaultMessage": "This app has no title bar. Apps must render their own title bar (an element with data-crane-titlebar) before they can be imported."
   }
 }

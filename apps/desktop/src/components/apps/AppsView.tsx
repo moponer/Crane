@@ -31,6 +31,11 @@ const i18n = defineMessages({
     id: 'appsView.importApp',
     defaultMessage: 'Import App',
   },
+  missingTitleBar: {
+    id: 'appsView.missingTitleBar',
+    defaultMessage:
+      'This app has no title bar. Apps must render their own title bar (an element with data-crane-titlebar) before they can be imported.',
+  },
   description: {
     id: 'appsView.description',
     defaultMessage:
@@ -254,6 +259,12 @@ export default function AppsView() {  const intl = useIntl();
 
     try {
       const text = await file.text();
+      // 强制应用自带标题栏：导入的应用 UI 必须含 data-crane-titlebar，否则拒绝。
+      if (!/data-crane-titlebar/.test(text)) {
+        setError(intl.formatMessage(i18n.missingTitleBar));
+        event.target.value = '';
+        return;
+      }
       await importMcpApp(text);
 
       const cachedApps = await listMcpApps();

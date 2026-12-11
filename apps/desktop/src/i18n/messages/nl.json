@@ -95,6 +95,15 @@
   "appLayout.openNavigation": {
     "defaultMessage": "Navigatie openen"
   },
+  "appWindowTitleBar.close": {
+    "defaultMessage": "Close"
+  },
+  "appWindowTitleBar.maximizeRestore": {
+    "defaultMessage": "Maximize or restore"
+  },
+  "appWindowTitleBar.minimize": {
+    "defaultMessage": "Minimize"
+  },
   "appsView.customApp": {
     "defaultMessage": "Eigen app"
   },
@@ -2276,6 +2285,63 @@
   "markdownContent.openFolder": {
     "defaultMessage": "Open containing folder"
   },
+  "marketplaceSubmit.argsLabel": {
+    "defaultMessage": "Argumentensjabloon (door komma’s gescheiden)"
+  },
+  "marketplaceSubmit.authorLabel": {
+    "defaultMessage": "Auteur (optioneel)"
+  },
+  "marketplaceSubmit.cancel": {
+    "defaultMessage": "Annuleren"
+  },
+  "marketplaceSubmit.cmdLabel": {
+    "defaultMessage": "Opdracht"
+  },
+  "marketplaceSubmit.description": {
+    "defaultMessage": "Upload een lokale extensiemap ter beoordeling. Na goedkeuring verschijnt deze in de marketplace."
+  },
+  "marketplaceSubmit.descriptionLabel": {
+    "defaultMessage": "Beschrijving"
+  },
+  "marketplaceSubmit.dirLabel": {
+    "defaultMessage": "Extensiemap"
+  },
+  "marketplaceSubmit.failed": {
+    "defaultMessage": "Verzenden mislukt"
+  },
+  "marketplaceSubmit.idLabel": {
+    "defaultMessage": "ID"
+  },
+  "marketplaceSubmit.installDeps": {
+    "defaultMessage": "npm install uitvoeren na downloaden"
+  },
+  "marketplaceSubmit.nameLabel": {
+    "defaultMessage": "Naam"
+  },
+  "marketplaceSubmit.signInRequired": {
+    "defaultMessage": "Meld je aan met je Crane-account (Instellingen → Remote) voordat je verzendt."
+  },
+  "marketplaceSubmit.submit": {
+    "defaultMessage": "Ter beoordeling verzenden"
+  },
+  "marketplaceSubmit.submitting": {
+    "defaultMessage": "Verzenden…"
+  },
+  "marketplaceSubmit.success": {
+    "defaultMessage": "Ter beoordeling verzonden"
+  },
+  "marketplaceSubmit.tagsLabel": {
+    "defaultMessage": "Tags (door komma’s gescheiden)"
+  },
+  "marketplaceSubmit.title": {
+    "defaultMessage": "Extensie verzenden"
+  },
+  "marketplaceSubmit.titleLabel": {
+    "defaultMessage": "Titel"
+  },
+  "marketplaceSubmit.versionLabel": {
+    "defaultMessage": "Versie"
+  },
   "marketplaceView.alreadyInstalled": {
     "defaultMessage": "Geïnstalleerd"
   },
@@ -2359,6 +2425,18 @@
   },
   "marketplaceView.retry": {
     "defaultMessage": "Opnieuw proberen"
+  },
+  "marketplaceView.revoked": {
+    "defaultMessage": "Teruggetrokken"
+  },
+  "marketplaceView.staleCache": {
+    "defaultMessage": "Laatste gecachte catalogus wordt getoond — de cloud is onbereikbaar."
+  },
+  "marketplaceView.submit": {
+    "defaultMessage": "Verzenden"
+  },
+  "marketplaceView.submitTitle": {
+    "defaultMessage": "Extensie verzenden"
   },
   "marketplaceView.title": {
     "defaultMessage": "Marktplaats"
@@ -5750,6 +5828,9 @@
   "switchModelModal.backToModelList": {
     "defaultMessage": "Terug naar de lijst met modellen"
   },
+  "switchModelModal.badgeFree": {
+    "defaultMessage": "Free"
+  },
   "switchModelModal.cancel": {
     "defaultMessage": "Annuleren"
   },
@@ -6194,16 +6275,7 @@
   "workflowsView.title": {
     "defaultMessage": "Workflow"
   },
-  "switchModelModal.badgeFree": {
-    "defaultMessage": "Free"
-  },
-  "appWindowTitleBar.minimize": {
-    "defaultMessage": "Minimize"
-  },
-  "appWindowTitleBar.maximizeRestore": {
-    "defaultMessage": "Maximize or restore"
-  },
-  "appWindowTitleBar.close": {
-    "defaultMessage": "Close"
+  "appsView.missingTitleBar": {
+    "defaultMessage": "This app has no title bar. Apps must render their own title bar (an element with data-crane-titlebar) before they can be imported."
   }
 }
