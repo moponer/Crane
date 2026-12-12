@@ -46,6 +46,11 @@ export interface RemoteHostSettings {
   workspaceRoots: string[];
 }
 
+export interface MarketplaceSettings {
+  /** Crane 云端市场服务地址，例如 https://hermix.cssso.com；空表示未配置。 */
+  baseUrl: string;
+}
+
 export interface Settings {
   // Desktop app settings
   showMenuBarIcon: boolean;
@@ -71,6 +76,7 @@ export interface Settings {
   memoryExpiryDays: number;
   hideWindowOnScreenshot: boolean;
   remoteHost: RemoteHostSettings;
+  marketplace: MarketplaceSettings;
 }
 
 export type SettingKey = keyof Settings;
@@ -123,6 +129,9 @@ export const defaultSettings: Settings = {
     baseUrl: '',
     deviceName: 'Crane Desktop',
     workspaceRoots: [],
+  },
+  marketplace: {
+    baseUrl: '',
   },
 };
 

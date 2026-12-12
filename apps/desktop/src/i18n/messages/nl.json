@@ -6277,5 +6277,26 @@
   },
   "appsView.missingTitleBar": {
     "defaultMessage": "This app has no title bar. Apps must render their own title bar (an element with data-crane-titlebar) before they can be imported."
+  },
+  "markdownContent.quotaExhausted": {
+    "defaultMessage": "Today's free quota is used up, so free models are unavailable for now. Switch to a priced paid model in the model picker to continue, or wait for the quota to reset at 00:00."
+  },
+  "markdownContent.insufficientBalance": {
+    "defaultMessage": "Wallet balance is insufficient for paid models. Top up, or switch to a free model while free quota remains."
+  },
+  "markdownContent.paidNotEnabled": {
+    "defaultMessage": "Paid models are not enabled for this account. Ask an admin to enable them, or switch to a free model."
+  },
+  "switchModelModal.accountQuota": {
+    "defaultMessage": "Free tokens left today: {remaining} / {total}"
+  },
+  "switchModelModal.accountQuotaExhausted": {
+    "defaultMessage": "Free quota used up today — switch to a priced paid model below to continue"
+  },
+  "switchModelModal.accountWallet": {
+    "defaultMessage": "Wallet balance: {amount}"
+  },
+  "switchModelModal.accountPaidDisabled": {
+    "defaultMessage": "Paid models not enabled"
   }
 }

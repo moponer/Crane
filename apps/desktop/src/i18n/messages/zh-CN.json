@@ -6293,5 +6293,26 @@
   },
   "appsView.missingTitleBar": {
     "defaultMessage": "这个应用没有标题栏。应用必须先渲染自己的标题栏（带 data-crane-titlebar 的元素）才能导入。"
+  },
+  "markdownContent.quotaExhausted": {
+    "defaultMessage": "今天的免费额度已用完，免费模型暂时用不了。可以在模型选择里切换到带价格的付费模型继续，或等次日 0 点额度重置。"
+  },
+  "markdownContent.insufficientBalance": {
+    "defaultMessage": "钱包余额不足，无法使用付费模型。请先充值，或切换到免费模型（免费额度未用完时）。"
+  },
+  "markdownContent.paidNotEnabled": {
+    "defaultMessage": "当前账号未开启付费模型。请联系管理员开通，或切换到免费模型。"
+  },
+  "switchModelModal.accountQuota": {
+    "defaultMessage": "今日免费额度剩余 {remaining} / {total}"
+  },
+  "switchModelModal.accountQuotaExhausted": {
+    "defaultMessage": "今日免费额度已用完 · 切换到下方带价格的付费模型继续"
+  },
+  "switchModelModal.accountWallet": {
+    "defaultMessage": "钱包余额 {amount}"
+  },
+  "switchModelModal.accountPaidDisabled": {
+    "defaultMessage": "付费模型未开通"
   }
 }

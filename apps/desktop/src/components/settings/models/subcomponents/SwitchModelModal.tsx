@@ -41,6 +41,22 @@ const i18n = defineMessages({
     id: 'switchModelModal.badgeFree',
     defaultMessage: 'Free',
   },
+  accountQuota: {
+    id: 'switchModelModal.accountQuota',
+    defaultMessage: 'Free tokens left today: {remaining} / {total}',
+  },
+  accountQuotaExhausted: {
+    id: 'switchModelModal.accountQuotaExhausted',
+    defaultMessage: 'Free quota used up today — switch to a priced paid model below to continue',
+  },
+  accountWallet: {
+    id: 'switchModelModal.accountWallet',
+    defaultMessage: 'Wallet balance: {amount}',
+  },
+  accountPaidDisabled: {
+    id: 'switchModelModal.accountPaidDisabled',
+    defaultMessage: 'Paid models are not enabled for this account',
+  },
   thinkingEffortOff: {
     id: 'switchModelModal.thinkingEffortOff',
     defaultMessage: 'Off - No extended thinking',
@@ -352,6 +368,9 @@ export const SwitchModelModal = ({
   const [accountCatalog, setAccountCatalog] = useState<{
     providerName: string;
     currency: string;
+    allowPaid: boolean;
+    freeQuota: { dailyTokens: number; usedTokens: number; remainingTokens: number } | null;
+    wallet: { balanceMicros: number; availableMicros: number };
     byId: Record<string, { free: boolean; input: number; output: number }>;
   } | null>(null);
   const [activeProvidersList, setActiveProvidersList] = useState<ProviderDetails[]>([]);
@@ -561,7 +580,14 @@ export const SwitchModelModal = ({
             output: item.outputMicrosPerMillion,
           };
         }
-        setAccountCatalog({ providerName: catalog.providerName, currency: catalog.currency, byId });
+        setAccountCatalog({
+          providerName: catalog.providerName,
+          currency: catalog.currency,
+          allowPaid: catalog.allowPaid,
+          freeQuota: catalog.freeQuota,
+          wallet: catalog.wallet,
+          byId,
+        });
       } catch {
         // 徽章是增强信息，取不到就不显示。
       }
@@ -1019,6 +1045,39 @@ export const SwitchModelModal = ({
                       className="pl-9"
                     />
                   </div>
+                  {accountCatalog && (
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-background-secondary px-3 py-2 text-xs">
+                      {accountCatalog.freeQuota &&
+                        (accountCatalog.freeQuota.remainingTokens <= 0 ? (
+                          <span className="font-medium text-text-danger">
+                            {intl.formatMessage(i18n.accountQuotaExhausted)}
+                          </span>
+                        ) : (
+                          <span className="text-text-secondary">
+                            {intl.formatMessage(i18n.accountQuota, {
+                              remaining: accountCatalog.freeQuota.remainingTokens,
+                              total: accountCatalog.freeQuota.dailyTokens,
+                            })}
+                          </span>
+                        ))}
+                      <span className="text-text-secondary">
+                        {intl.formatMessage(i18n.accountWallet, {
+                          amount:
+                            (accountCatalog.currency === 'USD'
+                              ? '$'
+                              : accountCatalog.currency === 'CNY'
+                                ? '¥'
+                                : '') +
+                            (accountCatalog.wallet.availableMicros / 1_000_000).toFixed(2),
+                        })}
+                      </span>
+                      {!accountCatalog.allowPaid && (
+                        <span className="text-text-warning">
+                          {intl.formatMessage(i18n.accountPaidDisabled)}
+                        </span>
+                      )}
+                    </div>
+                  )}
                   <div className="min-h-0 flex-1 space-y-0.5 overflow-y-auto sm:max-h-[300px]">
                     {loadingModels ? (
                       <div className="px-2 py-6 text-center text-sm text-text-secondary">

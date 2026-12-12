@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
 import {
   installMarketplacePackage,
@@ -140,5 +141,36 @@ describe('marketplaceInstall', () => {
     await expect(
       installMarketplacePackage({ id: 'x', version: '1', files: [] }, io)
     ).rejects.toThrow(/no install files/);
+  });
+
+  it('writes files whose sha256 matches and refuses mismatched content', async () => {
+    const body = 'console.log(1)\n';
+    const goodHash = createHash('sha256').update(body, 'utf8').digest('hex');
+    const ok = createIO({ fetchText: vi.fn(async () => body) });
+    const okResult = await installMarketplacePackage(
+      {
+        id: 'hashed',
+        version: '1.0.0',
+        files: [{ path: 'index.js', url: 'https://cloud.example/a', sha256: goodHash }],
+      },
+      ok
+    );
+    expect(okResult.fileCount).toBe(1);
+    expect(ok.writes[0].data).toBe(body);
+
+    const bad = createIO({ fetchText: vi.fn(async () => body) });
+    await expect(
+      installMarketplacePackage(
+        {
+          id: 'hashed',
+          version: '1.0.0',
+          files: [{ path: 'index.js', url: 'https://cloud.example/a', sha256: '0'.repeat(64) }],
+        },
+        bad
+      )
+    ).rejects.toThrow(/sha256 mismatch/);
+    // 失败后清理半成品目录
+    expect(bad.removed.filter((dir) => dir === 'C:\\root\\hashed@1.0.0')).toHaveLength(2);
+    expect(bad.writes).toHaveLength(0);
   });
 });

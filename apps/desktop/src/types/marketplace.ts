@@ -1,4 +1,4 @@
-/** 云端市场索引与条目类型。索引文件 marketplace/index.json 是唯一准入清单。 */
+/** 云端市场索引与条目类型。云端 API 是唯一事实源，不再读 GitHub 静态索引。 */
 
 export interface MarketplaceIndexEntry {
   id: string;
@@ -10,7 +10,7 @@ export interface MarketplaceIndexEntry {
   tags?: string[];
   /** 安装通道类型，目前只消费 stdio。 */
   type: string;
-  /** 详情条目文件相对索引所在目录的路径。 */
+  /** 详情条目路径，相对索引地址解析。 */
   entry: string;
   /** 该扩展是否自带 MCP Apps 界面（ui:// 资源）。客户端据此在市场卡片上打角标。 */
   has_ui?: boolean;
@@ -18,10 +18,17 @@ export interface MarketplaceIndexEntry {
 
 export interface MarketplaceIndex {
   marketplace: string;
+  /** 云端 revision，用于 ETag 与增量同步。 */
   version: number;
   updated_at: string;
   description?: string;
   extensions: MarketplaceIndexEntry[];
+}
+
+/** 已被管理员下架的版本；桌面端据此禁用本机已装副本。 */
+export interface MarketplaceRevokedVersion {
+  id: string;
+  version: string;
 }
 
 export interface MarketplaceInstallFile {
@@ -29,6 +36,8 @@ export interface MarketplaceInstallFile {
   path: string;
   /** 文件正文地址，必须指向白名单内的 https 主机。 */
   url: string;
+  /** 文件内容的 sha256 十六进制摘要，下载后校验；缺失时跳过校验。 */
+  sha256?: string;
 }
 
 export interface MarketplaceInstallSpec {

@@ -6293,5 +6293,26 @@
   },
   "appsView.missingTitleBar": {
     "defaultMessage": "這個應用沒有標題列。應用必須先渲染自己的標題列（帶 data-crane-titlebar 的元素）才能匯入。"
+  },
+  "markdownContent.quotaExhausted": {
+    "defaultMessage": "今天的免費額度已用完，免費模型暫時用不了。可以在模型選擇裡切換到帶價格的付費模型繼續，或等次日 0 點額度重置。"
+  },
+  "markdownContent.insufficientBalance": {
+    "defaultMessage": "錢包餘額不足，無法使用付費模型。請先儲值，或切換到免費模型（免費額度未用完時）。"
+  },
+  "markdownContent.paidNotEnabled": {
+    "defaultMessage": "目前帳號未開啟付費模型。請聯絡管理員開通，或切換到免費模型。"
+  },
+  "switchModelModal.accountQuota": {
+    "defaultMessage": "今日免費額度剩餘 {remaining} / {total}"
+  },
+  "switchModelModal.accountQuotaExhausted": {
+    "defaultMessage": "今日免費額度已用完 · 切換到下方帶價格的付費模型繼續"
+  },
+  "switchModelModal.accountWallet": {
+    "defaultMessage": "錢包餘額 {amount}"
+  },
+  "switchModelModal.accountPaidDisabled": {
+    "defaultMessage": "付費模型未開通"
   }
 }

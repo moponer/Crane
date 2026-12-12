@@ -6,13 +6,14 @@ import type { ExtensionEntry } from '../../types/extensions';
 import MarketplaceView from './MarketplaceView';
 
 const addExtension = vi.fn();
+const setExtensionEnabled = vi.fn();
 const marketplaceInstall = vi.fn();
 const marketplaceInstallDir = vi.fn();
 const handleError = vi.fn();
 let extensionsList: ExtensionEntry[] = [];
 
 vi.mock('../ConfigContext', () => ({
-  useConfig: () => ({ addExtension, extensionsList }),
+  useConfig: () => ({ addExtension, extensionsList, setExtensionEnabled }),
 }));
 
 vi.mock('../../toasts', () => ({
@@ -81,13 +82,13 @@ function jsonResponse(body: unknown, ok = true) {
   return { ok, status: ok ? 200 : 500, json: async () => body } as unknown as Response;
 }
 
-function mockFetch(detail: unknown, overrides: { index?: Response } = {}) {
+const marketplaceIndex = vi.fn();
+
+function mockFetch(detail: unknown) {
   return vi.fn(async (input: string | URL) => {
     const url = String(input);
-    if (url.endsWith('/index.json')) {
-      return overrides.index ?? jsonResponse(indexPayload);
-    }
-    if (url.includes('crane-desktop-ops.json')) {
+    // 详情走一方可信 origin 下的 extensions/<id>/<version>（经 fetch 兜底通道）。
+    if (url.includes('crane-desktop-ops')) {
       return jsonResponse(detail);
     }
     throw new Error(`unexpected fetch ${url}`);
@@ -95,10 +96,11 @@ function mockFetch(detail: unknown, overrides: { index?: Response } = {}) {
 }
 
 function stubElectronBridge() {
-  // 全局 setup.ts 已经定义了不可重定义的 window.electron，这里只补两个安装通道。
+  // 全局 setup.ts 已经定义了不可重定义的 window.electron，这里只补市场通道。
   const bridge = window.electron as unknown as Record<string, unknown>;
   bridge.marketplaceInstall = marketplaceInstall;
   bridge.marketplaceInstallDir = marketplaceInstallDir;
+  bridge.marketplaceIndex = marketplaceIndex;
 }
 
 /** 打开安装弹窗并返回底部按钮区（用 Cancel 定位，避免与卡片上的 Install 重名）。 */
@@ -112,9 +114,17 @@ describe('MarketplaceView', () => {
   beforeEach(() => {
     extensionsList = [];
     addExtension.mockReset();
+    setExtensionEnabled.mockReset();
     handleError.mockReset();
     marketplaceInstall.mockReset();
     marketplaceInstallDir.mockReset();
+    marketplaceIndex.mockReset();
+    marketplaceIndex.mockResolvedValue({
+      index: indexPayload,
+      stale: false,
+      revoked: [],
+      baseUrl: 'https://cloud.example.com',
+    });
     marketplaceInstall.mockResolvedValue({
       dir: INSTALLED_DIR,
       fileCount: 2,
@@ -133,6 +143,7 @@ describe('MarketplaceView', () => {
     const bridge = window.electron as unknown as Record<string, unknown>;
     delete bridge.marketplaceInstall;
     delete bridge.marketplaceInstallDir;
+    delete bridge.marketplaceIndex;
   });
 
   it('renders a card from the index and the entry detail', async () => {
@@ -256,11 +267,29 @@ describe('MarketplaceView', () => {
   });
 
   it('shows the error state when the index cannot be loaded', async () => {
-    vi.stubGlobal('fetch', mockFetch(oneClickDetail, { index: jsonResponse({}, false) }));
+    marketplaceIndex.mockRejectedValue(new Error('HTTP 500'));
     render(<MarketplaceView />, { wrapper: IntlTestWrapper });
 
     expect(await screen.findByText('Failed to load marketplace')).toBeInTheDocument();
     expect(screen.getByText('HTTP 500')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Retry' })).toBeEnabled();
+  });
+
+  it('disables the local copy and blocks reinstall when the version is revoked', async () => {
+    extensionsList = [{ name: 'crane-desktop-ops', enabled: true } as ExtensionEntry];
+    marketplaceIndex.mockResolvedValue({
+      index: indexPayload,
+      stale: false,
+      revoked: [{ id: 'crane-desktop-ops', version: '0.2.1' }],
+      baseUrl: 'https://cloud.example.com',
+    });
+    vi.stubGlobal('fetch', mockFetch(oneClickDetail));
+    render(<MarketplaceView />, { wrapper: IntlTestWrapper });
+
+    expect(await screen.findAllByText('Taken down')).toHaveLength(2);
+    await waitFor(() =>
+      expect(setExtensionEnabled).toHaveBeenCalledWith('crane-desktop-ops', false)
+    );
+    expect(screen.getByRole('button', { name: 'Taken down' })).toBeDisabled();
   });
 });

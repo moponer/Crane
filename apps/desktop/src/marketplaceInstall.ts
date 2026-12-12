@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 
 /**
@@ -10,6 +11,8 @@ export interface MarketplaceInstallFile {
   path: string;
   /** 文件内容地址，必须走主进程的白名单通道拉取。 */
   url: string;
+  /** 期望的 sha256 十六进制摘要；提供时下载后必须一致。 */
+  sha256?: string;
 }
 
 export interface MarketplaceInstallInput {
@@ -113,6 +116,8 @@ export async function installMarketplacePackage(
   const planned = files.map((file) => ({
     url: file.url,
     target: resolveTargetPath(dir, file.path),
+    sha256: file.sha256?.toLowerCase(),
+    displayPath: file.path,
   }));
 
   await io.removeDir(dir);
@@ -121,6 +126,15 @@ export async function installMarketplacePackage(
     for (const item of planned) {
       await io.mkdir(path.dirname(item.target));
       const body = await withTimeout(io.fetchText(item.url), downloadTimeoutMs, `download ${item.url}`);
+      if (item.sha256) {
+        // 下载即校验，不落盘未验证内容；失败走统一的半成品清理。
+        const digest = createHash('sha256').update(body, 'utf8').digest('hex');
+        if (digest !== item.sha256) {
+          throw new Error(
+            `sha256 mismatch for ${item.displayPath}: expected ${item.sha256}, got ${digest}`
+          );
+        }
+      }
       await io.writeFile(item.target, body);
     }
 

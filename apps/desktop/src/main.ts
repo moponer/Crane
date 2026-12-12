@@ -25,6 +25,12 @@ import {
   type NamedFetcher,
 } from './marketplaceFetch';
 import { installMarketplacePackage } from './marketplaceInstall';
+import { MarketplaceSync, fetchRevoked } from './marketplaceSync';
+import {
+  buildSubmission,
+  collectExtensionFiles,
+  submitToCloud,
+} from './marketplaceSubmit';
 import { Buffer } from 'node:buffer';
 import fs from 'node:fs/promises';
 import fsSync from 'node:fs';
@@ -2392,9 +2398,52 @@ async function fetchMarketplacePackageFile(url: string): Promise<string> {
   return result.body;
 }
 
+// 市场事实源在 Crane 云端：baseUrl 来自设置或环境变量，作为第一方可信
+// origin 加入白名单；静态白名单仅保留兼容旧条目资产地址的兜底。
+function marketplaceBaseUrl(): string {
+  const settings = getSettings();
+  const fromEnv = process.env.CRANE_MARKETPLACE_BASE_URL?.trim();
+  return (fromEnv || settings.marketplace.baseUrl || settings.remoteHost.baseUrl || '')
+    .trim()
+    .replace(/\/+$/, '');
+}
+
+function marketplaceTrustedOrigins(): string[] {
+  const base = marketplaceBaseUrl();
+  if (!base) return [];
+  try {
+    const origin = new URL(base).origin;
+    return origin.startsWith('https://') ? [origin] : [];
+  } catch {
+    return [];
+  }
+}
+
 ipcMain.handle('marketplace:fetch', async (_event, url: unknown) =>
-  fetchMarketplaceText(typeof url === 'string' ? url : '', marketplaceFetchers)
+  fetchMarketplaceText(
+    typeof url === 'string' ? url : '',
+    marketplaceFetchers,
+    8_000,
+    marketplaceTrustedOrigins()
+  )
 );
+
+// 市场同步按需构建：baseUrl 跟随设置，缓存目录与扩展根目录同源
+// （appData/crane），dev 与安装版共用一份。
+function getMarketplaceSync(): MarketplaceSync {
+  return new MarketplaceSync({
+    baseUrl: marketplaceBaseUrl(),
+    cacheDir: path.join(marketplaceExtensionRoot(), 'marketplace-cache'),
+    fetchers: marketplaceFetchers,
+    readFile: (file) => fs.readFile(file, 'utf8'),
+    writeFile: (file, data) => fs.writeFile(file, data, 'utf8'),
+    mkdir: async (dir) => {
+      await fs.mkdir(dir, { recursive: true });
+    },
+  });
+}
+
+
 
 // 安装根目录与 config.yaml 同源（appData/crane），dev 与安装版共用一份，不会装两遍。
 function marketplaceExtensionRoot(): string {
@@ -2472,11 +2521,15 @@ ipcMain.handle('marketplace:install', async (event, payload: unknown) => {
     if (!raw || typeof raw !== 'object') {
       throw new Error('marketplace:install received an invalid file entry');
     }
-    const file = raw as { path?: unknown; url?: unknown };
+    const file = raw as { path?: unknown; url?: unknown; sha256?: unknown };
     if (typeof file.path !== 'string' || typeof file.url !== 'string') {
       throw new Error('marketplace:install requires path and url for each file');
     }
-    return { path: file.path, url: file.url };
+    return {
+      path: file.path,
+      url: file.url,
+      ...(typeof file.sha256 === 'string' && file.sha256 ? { sha256: file.sha256 } : {}),
+    };
   });
 
   return installMarketplacePackage(
@@ -2501,6 +2554,101 @@ ipcMain.handle('marketplace:install', async (event, payload: unknown) => {
       downloadTimeoutMs: 20_000,
     }
   );
+});
+
+// ---- 市场同步与账号投稿 ----
+
+ipcMain.handle('marketplace:index', async () => {
+  const state = await getMarketplaceSync().sync();
+  const revoked = await fetchRevoked(marketplaceBaseUrl(), marketplaceFetchers);
+  return {
+    index: state.index,
+    stale: state.stale,
+    revoked,
+    baseUrl: marketplaceBaseUrl(),
+  };
+});
+
+function broadcastMarketplaceUpdated(indexVersion: number): void {
+  for (const window of BrowserWindow.getAllWindows()) {
+    window.webContents.send('marketplace:updated', indexVersion);
+  }
+}
+
+// 每 30 分钟对齐一次云端索引；revision 变化才广播，避免无谓的界面刷新。
+let marketplaceLastSeenVersion = 0;
+void app.whenReady().then(() => {
+  setInterval(() => {
+    void getMarketplaceSync()
+      .sync()
+      .then((state) => {
+        if (state.stale || !state.index) return;
+        if (state.index.version !== marketplaceLastSeenVersion) {
+          marketplaceLastSeenVersion = state.index.version;
+          broadcastMarketplaceUpdated(state.index.version);
+        }
+      })
+      .catch(() => undefined);
+  }, 30 * 60_000);
+});
+
+ipcMain.handle('marketplace:submit', async (event, payload: unknown) => {
+  requireRegularRendererWindow(event);
+  const base = marketplaceBaseUrl();
+  if (!base) throw new Error('MARKETPLACE_NOT_CONFIGURED');
+  const token = await remoteHostRuntime.accountCloudToken();
+  if (!token) throw new Error('ACCOUNT_AUTH_REQUIRED');
+  if (!payload || typeof payload !== 'object') {
+    throw new Error('marketplace:submit requires a payload');
+  }
+  const input = payload as {
+    dir?: unknown;
+    id?: unknown;
+    name?: unknown;
+    version?: unknown;
+    title?: unknown;
+    description?: unknown;
+    author?: unknown;
+    tags?: unknown;
+    cmd?: unknown;
+    argsTemplate?: unknown;
+    installDeps?: unknown;
+  };
+  if (typeof input.dir !== 'string' || input.dir.trim() === '') {
+    throw new Error('marketplace:submit requires dir');
+  }
+  if (
+    typeof input.id !== 'string' ||
+    typeof input.name !== 'string' ||
+    typeof input.version !== 'string' ||
+    typeof input.title !== 'string' ||
+    typeof input.description !== 'string'
+  ) {
+    throw new Error('marketplace:submit requires id, name, version, title and description');
+  }
+  const files = await collectExtensionFiles(input.dir);
+  const submission = buildSubmission(
+    {
+      id: input.id,
+      name: input.name,
+      version: input.version,
+      title: input.title,
+      description: input.description,
+      ...(typeof input.author === 'string' && input.author.trim() ? { author: input.author } : {}),
+      ...(Array.isArray(input.tags)
+        ? { tags: input.tags.filter((tag): tag is string => typeof tag === 'string') }
+        : {}),
+      ...(typeof input.cmd === 'string' && input.cmd.trim() ? { cmd: input.cmd } : {}),
+      ...(Array.isArray(input.argsTemplate)
+        ? {
+            argsTemplate: input.argsTemplate.filter((arg): arg is string => typeof arg === 'string'),
+          }
+        : {}),
+      ...(input.installDeps === true ? { installDeps: true } : {}),
+    },
+    files
+  );
+  return submitToCloud(base, token, submission);
 });
 
 ipcMain.handle('preview:open', async (event, filePath: string) => {

@@ -2279,6 +2279,9 @@
   "markdownContent.failedToOpenLink": {
     "defaultMessage": "Failed to Open Link"
   },
+  "markdownContent.insufficientBalance": {
+    "defaultMessage": "钱包余额不足，无法使用付费模型。请先充值，或切换到免费模型（免费额度未用完时）。"
+  },
   "markdownContent.noApplicationFound": {
     "defaultMessage": "No application found to open this link."
   },
@@ -2287,6 +2290,12 @@
   },
   "markdownContent.openFolder": {
     "defaultMessage": "Open containing folder"
+  },
+  "markdownContent.paidNotEnabled": {
+    "defaultMessage": "当前账号未开启付费模型。请联系管理员开通，或切换到免费模型。"
+  },
+  "markdownContent.quotaExhausted": {
+    "defaultMessage": "今天的免费额度已用完，免费模型暂时用不了。可以在模型选择里切换到带价格的付费模型继续，或等次日 0 点额度重置。"
   },
   "marketplaceSubmit.argsLabel": {
     "defaultMessage": "Args template (comma separated)"
@@ -5824,6 +5833,18 @@
   },
   "subagentSessionNotice.notice": {
     "defaultMessage": "Subagent progress isn't shown live here."
+  },
+  "switchModelModal.accountPaidDisabled": {
+    "defaultMessage": "Paid models are not enabled for this account"
+  },
+  "switchModelModal.accountQuota": {
+    "defaultMessage": "Free tokens left today: {remaining} / {total}"
+  },
+  "switchModelModal.accountQuotaExhausted": {
+    "defaultMessage": "Free quota used up today — switch to a priced paid model below to continue"
+  },
+  "switchModelModal.accountWallet": {
+    "defaultMessage": "Wallet balance: {amount}"
   },
   "switchModelModal.addProvider": {
     "defaultMessage": "Add provider"

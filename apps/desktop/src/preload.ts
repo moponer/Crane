@@ -10,7 +10,12 @@ import type {
 import type { OpenExternalUrlResult } from './utils/urlSecurity';
 import type { MemoryEpisode } from './utils/memoryEpisodes';
 import type { MemoryMetaFile } from './utils/memoryMeta';
-import type { MarketplaceInstallRequest, MarketplaceInstallResult } from './types/marketplace';
+import type {
+  MarketplaceInstallRequest,
+  MarketplaceInstallResult,
+  MarketplaceIndex,
+  MarketplaceRevokedVersion,
+} from './types/marketplace';
 
 // Mapping from settings keys to their old localStorage keys for lazy migration
 const localStorageKeyMap: Partial<Record<SettingKey, string>> = {
@@ -154,6 +159,9 @@ type AccountStatusView = {
 type AccountModelCatalogView = {
   providerName: string;
   currency: string;
+  allowPaid: boolean;
+  freeQuota: { dailyTokens: number; usedTokens: number; remainingTokens: number } | null;
+  wallet: { balanceMicros: number; availableMicros: number };
   items: {
     id: string;
     free: boolean;
@@ -233,6 +241,29 @@ type ElectronAPI = {
   marketplaceInstallDir: () => Promise<string>;
   /** 市场一键安装：下载源文件并按需装依赖，返回落地目录。 */
   marketplaceInstall: (payload: MarketplaceInstallRequest) => Promise<MarketplaceInstallResult>;
+  /** 云端市场索引 + 下架清单（主进程同步缓存）。 */
+  marketplaceIndex: () => Promise<{
+    index: MarketplaceIndex | null;
+    stale: boolean;
+    revoked: MarketplaceRevokedVersion[];
+    baseUrl: string;
+  }>;
+  /** 账号投稿：主进程收集目录文件并附 Bearer 提交，渲染层不接触 token。 */
+  marketplaceSubmit: (payload: {
+    dir: string;
+    id: string;
+    name: string;
+    version: string;
+    title: string;
+    description: string;
+    author?: string;
+    tags?: string[];
+    cmd?: string;
+    argsTemplate?: string[];
+    installDeps?: boolean;
+  }) => Promise<{ id: string; version: string; status: string }>;
+  /** 订阅云端索引更新广播（revision 变化时触发）。 */
+  onMarketplaceUpdated: (listener: (indexVersion: number) => void) => () => void;
   skills: {
     listDisabled: () => Promise<
       Array<{ name: string; description: string; global: boolean; dir: string }>
@@ -489,6 +520,13 @@ const electronAPI: ElectronAPI = {
   marketplaceInstallDir: () => ipcRenderer.invoke('marketplace:install-dir'),
   marketplaceInstall: (payload: MarketplaceInstallRequest) =>
     ipcRenderer.invoke('marketplace:install', payload),
+  marketplaceIndex: () => ipcRenderer.invoke('marketplace:index'),
+  marketplaceSubmit: (payload: unknown) => ipcRenderer.invoke('marketplace:submit', payload),
+  onMarketplaceUpdated: (listener: (indexVersion: number) => void) => {
+    const wrapped = (_event: unknown, indexVersion: number) => listener(indexVersion);
+    ipcRenderer.on('marketplace:updated', wrapped);
+    return () => ipcRenderer.removeListener('marketplace:updated', wrapped);
+  },
   skills: {
     listDisabled: () => ipcRenderer.invoke('skills:list-disabled'),
     setEnabled: (

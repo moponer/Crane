@@ -220,6 +220,20 @@ const i18n = defineMessages({
     defaultMessage:
       'Ran into this error: {detail}\n\nPlease retry if you think this is a transient or recoverable error.',
   },
+  quotaExhausted: {
+    id: 'markdownContent.quotaExhausted',
+    defaultMessage:
+      '今天的免费额度已用完，免费模型暂时用不了。可以在模型选择里切换到带价格的付费模型继续，或等次日 0 点额度重置。',
+  },
+  insufficientBalance: {
+    id: 'markdownContent.insufficientBalance',
+    defaultMessage:
+      '钱包余额不足，无法使用付费模型。请先充值，或切换到免费模型（免费额度未用完时）。',
+  },
+  paidNotEnabled: {
+    id: 'markdownContent.paidNotEnabled',
+    defaultMessage: '当前账号未开启付费模型。请联系管理员开通，或切换到免费模型。',
+  },
   engineCompactError: {
     id: 'markdownContent.engineCompactError',
     defaultMessage: 'Ran into this error trying to compact: {detail}',
@@ -643,21 +657,30 @@ const MarkdownContent = memo(function MarkdownContent({
     try {
       const isZh = intl.locale.toLowerCase().startsWith('zh');
       let text = content;
-      if (isZh) {
-        const wrapped = ENGINE_ERROR_RE.exec(content.trim());
-        if (wrapped) {
+      const trimmed = content.trim();
+      const wrapped = ENGINE_ERROR_RE.exec(trimmed);
+      if (wrapped) {
+        const rawDetail = wrapped[1];
+        // 额度/余额类错误给出可操作的提示（不限语言），其余仍走通用本地化。
+        if (/FREE_QUOTA_EXHAUSTED/i.test(rawDetail)) {
+          text = intl.formatMessage(i18n.quotaExhausted);
+        } else if (/INSUFFICIENT_BALANCE/i.test(rawDetail)) {
+          text = intl.formatMessage(i18n.insufficientBalance);
+        } else if (/PAID_MODEL_NOT_ENABLED/i.test(rawDetail)) {
+          text = intl.formatMessage(i18n.paidNotEnabled);
+        } else if (isZh) {
           text = intl.formatMessage(i18n.engineError, {
-            detail: localizeEngineErrorDetail(wrapped[1]),
+            detail: localizeEngineErrorDetail(rawDetail),
           });
-        } else {
-          const compact = ENGINE_COMPACT_ERROR_RE.exec(content.trim());
-          if (compact) {
-            text = intl.formatMessage(i18n.engineCompactError, {
-              detail: localizeEngineErrorDetail(compact[1]),
-            });
-          } else if (content.trim().toLowerCase() === 'compaction complete') {
-            text = intl.formatMessage(i18n.compactionComplete);
-          }
+        }
+      } else if (isZh) {
+        const compact = ENGINE_COMPACT_ERROR_RE.exec(trimmed);
+        if (compact) {
+          text = intl.formatMessage(i18n.engineCompactError, {
+            detail: localizeEngineErrorDetail(compact[1]),
+          });
+        } else if (trimmed.toLowerCase() === 'compaction complete') {
+          text = intl.formatMessage(i18n.compactionComplete);
         }
       }
       // remark-breaks turns every newline into <br>; trailing newlines then

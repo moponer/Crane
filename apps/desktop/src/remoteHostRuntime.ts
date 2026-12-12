@@ -110,6 +110,9 @@ export class RemoteHostRuntime {
   async accountModelCatalog(): Promise<{
     providerName: string;
     currency: string;
+    allowPaid: boolean;
+    freeQuota: { dailyTokens: number; usedTokens: number; remainingTokens: number } | null;
+    wallet: { balanceMicros: number; availableMicros: number };
     items: {
       id: string;
       free: boolean;
@@ -128,14 +131,32 @@ export class RemoteHostRuntime {
     }
     const record =
       typeof catalog === 'object' && catalog !== null
-        ? (catalog as { items?: unknown; wallet?: unknown })
+        ? (catalog as { items?: unknown; wallet?: unknown; freeQuota?: unknown; allowPaid?: unknown })
         : {};
     const rawItems = Array.isArray(record.items) ? record.items : [];
-    const wallet =
+    const num = (value: unknown) =>
+      typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : 0;
+    const walletRec =
       typeof record.wallet === 'object' && record.wallet !== null
-        ? (record.wallet as { currency?: unknown })
+        ? (record.wallet as { currency?: unknown; balanceMicros?: unknown; availableMicros?: unknown })
         : {};
-    const currency = typeof wallet.currency === 'string' ? wallet.currency : 'CNY';
+    const currency = typeof walletRec.currency === 'string' ? walletRec.currency : 'CNY';
+    const wallet = {
+      balanceMicros: num(walletRec.balanceMicros),
+      availableMicros: num(walletRec.availableMicros),
+    };
+    const freeQuotaRec =
+      typeof record.freeQuota === 'object' && record.freeQuota !== null
+        ? (record.freeQuota as { dailyTokens?: unknown; usedTokens?: unknown; remainingTokens?: unknown })
+        : null;
+    const freeQuota = freeQuotaRec
+      ? {
+          dailyTokens: num(freeQuotaRec.dailyTokens),
+          usedTokens: num(freeQuotaRec.usedTokens),
+          remainingTokens: num(freeQuotaRec.remainingTokens),
+        }
+      : null;
+    const allowPaid = record.allowPaid === true;
 
     const items = rawItems.flatMap((item) => {
       if (typeof item !== 'object' || item === null) return [];
@@ -146,8 +167,6 @@ export class RemoteHostRuntime {
       };
       if (typeof rec.id !== 'string' || rec.id.trim() === '') return [];
       const pricing = typeof rec.pricing === 'object' && rec.pricing !== null ? rec.pricing : {};
-      const num = (value: unknown) =>
-        typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : 0;
       return [
         {
           id: rec.id,
@@ -159,7 +178,7 @@ export class RemoteHostRuntime {
     });
 
     if (items.length === 0) return null;
-    return { providerName: ACCOUNT_PROVIDER_NAME, currency, items };
+    return { providerName: ACCOUNT_PROVIDER_NAME, currency, allowPaid, freeQuota, wallet, items };
   }
 
   /**
@@ -215,6 +234,16 @@ export class RemoteHostRuntime {
     this.accountListeners.add(listener);
     return () => this.accountListeners.delete(listener);
   }
+
+  /**
+   * Main-process-only access to the account bearer, for first-party cloud
+   * calls such as marketplace submissions. Never exposed to the renderer.
+   */
+  async accountCloudToken(): Promise<string | undefined> {
+    const session = (await this.getStore().load()).accountSession;
+    return session?.token;
+  }
+
 
   /** Login state exposed to the renderer: never includes tokens. */
   async accountStatus(): Promise<AccountStatus> {

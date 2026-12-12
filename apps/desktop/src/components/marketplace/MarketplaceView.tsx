@@ -1,8 +1,8 @@
-// 云端扩展市场：拉取远程 index.json 渲染目录，一键把条目装成本地 MCP 扩展。
-// 索引是唯一事实源（marketplace/index.json），发布 = 提交推送，无需服务端。
+// 云端扩展市场：从 Crane 云端拉取索引渲染目录，一键把条目装成本地 MCP 扩展。
+// 云端 API 是唯一事实源；本机已装版本被下架时自动禁用并提示。
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Download, ExternalLink, RefreshCw } from 'lucide-react';
+import { Download, ExternalLink, RefreshCw, Upload } from 'lucide-react';
 import { FeaturePage } from '../ui/feature-page';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
@@ -11,15 +11,16 @@ import { BaseModal } from '../ui/BaseModal';
 import { Input } from '../ui/input';
 import { useConfig, type FixedExtensionEntry } from '../ConfigContext';
 import { toastService } from '../../toasts';
+import { matchRevoked } from '../../marketplaceSync';
 import { defineMessages, useIntl } from '../../i18n';
 import type {
   MarketplaceExtension,
   MarketplaceIndex,
   MarketplaceIndexEntry,
+  MarketplaceRevokedVersion,
 } from '../../types/marketplace';
+import SubmitModal from './SubmitModal';
 
-const MARKETPLACE_INDEX_URL =
-  'https://raw.githubusercontent.com/moponer/Crane/main/marketplace/index.json';
 const EXTENSION_DIR_PLACEHOLDER = '${EXTENSION_DIR}';
 
 const i18n = defineMessages({
@@ -86,11 +87,17 @@ const i18n = defineMessages({
     defaultMessage:
       'After installing, open "{panel}" in More → Apps to finish the setup — no config file editing needed.',
   },
+  submit: { id: 'marketplaceView.submit', defaultMessage: 'Submit' },
+  submitTitle: { id: 'marketplaceView.submitTitle', defaultMessage: 'Submit an extension' },
+  revoked: { id: 'marketplaceView.revoked', defaultMessage: 'Taken down' },
+  staleCache: {
+    id: 'marketplaceView.staleCache',
+    defaultMessage: 'Showing the last cached catalog — the cloud is unreachable.',
+  },
 });
 
-function resolveEntryUrl(entry: string): string {
-  const base = MARKETPLACE_INDEX_URL.slice(0, MARKETPLACE_INDEX_URL.lastIndexOf('/') + 1);
-  return base + entry;
+function resolveEntryUrl(baseUrl: string, entry: string): string {
+  return `${baseUrl.replace(/\/+$/, '')}/api/v1/marketplace/${entry.replace(/^\/+/, '')}`;
 }
 
 function replaceAll(input: string, needle: string, replacement: string): string {
@@ -152,12 +159,15 @@ function currentPlatform(): string {
 
 export default function MarketplaceView() {
   const intl = useIntl();
-  const { addExtension, extensionsList } = useConfig();
+  const { addExtension, extensionsList, setExtensionEnabled } = useConfig();
   const [indexData, setIndexData] = useState<MarketplaceIndex | null>(null);
   const [details, setDetails] = useState<Record<string, MarketplaceExtension>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [installTarget, setInstallTarget] = useState<MarketplaceExtension | null>(null);
+  const [stale, setStale] = useState(false);
+  const [revoked, setRevoked] = useState<MarketplaceRevokedVersion[]>([]);
+  const [submitOpen, setSubmitOpen] = useState(false);
   /** 旧条目（没有 files 清单）才需要手填目录；一键安装条目留空。 */
   const [extensionDir, setExtensionDir] = useState('');
   const [installRoot, setInstallRoot] = useState('');
@@ -173,13 +183,27 @@ export default function MarketplaceView() {
     setLoading(true);
     setError(null);
     try {
-      const data = await fetchMarketplaceJson<MarketplaceIndex>(MARKETPLACE_INDEX_URL);
-      setIndexData(data);
+      const bridge = window.electron?.marketplaceIndex;
+      if (!bridge) {
+        throw new Error('marketplace index bridge is unavailable');
+      }
+      const snapshot = await bridge();
+      if (!snapshot.baseUrl) {
+        throw new Error('MARKETPLACE_NOT_CONFIGURED');
+      }
+      setStale(snapshot.stale);
+      setRevoked(snapshot.revoked ?? []);
+      if (!snapshot.index) {
+        throw new Error('marketplace index is empty');
+      }
+      setIndexData(snapshot.index);
 
       const entries = await Promise.all(
-        data.extensions.map(async (item: MarketplaceIndexEntry) => {
+        snapshot.index.extensions.map(async (item: MarketplaceIndexEntry) => {
           try {
-            return await fetchMarketplaceJson<MarketplaceExtension>(resolveEntryUrl(item.entry));
+            return await fetchMarketplaceJson<MarketplaceExtension>(
+              resolveEntryUrl(snapshot.baseUrl, item.entry)
+            );
           } catch {
             return null;
           }
@@ -200,6 +224,33 @@ export default function MarketplaceView() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  // 云端 revision 变化（后台定时同步或手动刷新）时自动重拉索引。
+  useEffect(() => {
+    const off = window.electron?.onMarketplaceUpdated?.(() => void load());
+    return () => off?.();
+  }, [load]);
+
+  // 本机已装版本命中下架清单 → 立即禁用（含手工安装无法反解版本的条目）。
+  const revokedMatches = useMemo(
+    () =>
+      matchRevoked(
+        [...installedVersions.entries()].map(([name, version]) => ({ name, version })),
+        revoked
+      ),
+    [installedVersions, revoked]
+  );
+  useEffect(() => {
+    if (revokedMatches.length === 0) return;
+    const revokedNames = new Set(revokedMatches.map((entry) => entry.id));
+    for (const extension of extensionsList) {
+      if (extension.enabled && revokedNames.has(extension.name)) {
+        void Promise.resolve(setExtensionEnabled(extension.configKey ?? extension.name, false)).catch(
+          () => undefined
+        );
+      }
+    }
+  }, [revokedMatches, extensionsList, setExtensionEnabled]);
 
   // 安装根目录用于在弹窗里提前告诉用户装到哪，取不到就退回相对路径展示。
   useEffect(() => {
@@ -329,10 +380,16 @@ export default function MarketplaceView() {
       title={intl.formatMessage(i18n.title)}
       description={intl.formatMessage(i18n.description)}
       actions={
-        <Button variant="outline" onClick={() => void load()} disabled={loading}>
-          <RefreshCw className={loading ? 'size-4 animate-spin' : 'size-4'} />
-          {intl.formatMessage(i18n.refresh)}
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" onClick={() => setSubmitOpen(true)}>
+            <Upload className="size-4" />
+            {intl.formatMessage(i18n.submit)}
+          </Button>
+          <Button variant="outline" onClick={() => void load()} disabled={loading}>
+            <RefreshCw className={loading ? 'size-4 animate-spin' : 'size-4'} />
+            {intl.formatMessage(i18n.refresh)}
+          </Button>
+        </div>
       }
     >
       {loading ? (
@@ -351,12 +408,19 @@ export default function MarketplaceView() {
             </Button>
           </CardContent>
         </Card>
+      ) : stale ? (
+        <p className="mb-3 rounded-md border border-border-primary bg-background-info/10 px-3 py-2 text-xs leading-5 text-text-secondary">
+          {intl.formatMessage(i18n.staleCache)}
+        </p>
       ) : items.length === 0 ? (
         <p className="text-sm text-text-secondary">{intl.formatMessage(i18n.empty)}</p>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {items.map((item) => {
             const detail = details[item.id];
+            const isRevokedVersion =
+              revoked.some((entry) => entry.id === item.name && entry.version === item.version) ||
+              revokedMatches.some((entry) => entry.id === item.name);
             const installed = installedVersions.has(item.name);
             const installedVersion = installedVersions.get(item.name) ?? undefined;
             const upToDate = installed && (!installedVersion || installedVersion === item.version);
@@ -373,6 +437,9 @@ export default function MarketplaceView() {
                       <Badge tone="neutral">v{item.version}</Badge>
                       {item.author === 'Crane Official' ? (
                         <Badge tone="info">{intl.formatMessage(i18n.official)}</Badge>
+                      ) : null}
+                      {isRevokedVersion ? (
+                        <Badge tone="danger">{intl.formatMessage(i18n.revoked)}</Badge>
                       ) : null}
                       {Boolean(detail?.ui?.resources?.length) || item.has_ui === true ? (
                         <Badge tone="info">{intl.formatMessage(i18n.hasPanel)}</Badge>
@@ -395,17 +462,19 @@ export default function MarketplaceView() {
                     <Button
                       variant="default"
                       className="whitespace-nowrap"
-                      disabled={upToDate || unsupported || !detail}
+                      disabled={upToDate || unsupported || !detail || isRevokedVersion}
                       onClick={() => detail && openInstall(detail)}
                     >
                       <Download className="size-4" />
-                      {unsupported
-                        ? intl.formatMessage(i18n.platformUnsupported)
-                        : upToDate
-                          ? intl.formatMessage(i18n.alreadyInstalled)
-                          : installedVersion
-                            ? intl.formatMessage(i18n.update)
-                            : intl.formatMessage(i18n.install)}
+                      {isRevokedVersion
+                        ? intl.formatMessage(i18n.revoked)
+                        : unsupported
+                          ? intl.formatMessage(i18n.platformUnsupported)
+                          : upToDate
+                            ? intl.formatMessage(i18n.alreadyInstalled)
+                            : installedVersion
+                              ? intl.formatMessage(i18n.update)
+                              : intl.formatMessage(i18n.install)}
                     </Button>
                   </CardAction>
                 </CardHeader>
@@ -543,6 +612,11 @@ export default function MarketplaceView() {
           </div>
         </div>
       </BaseModal>
+      <SubmitModal
+        isOpen={submitOpen}
+        onClose={() => setSubmitOpen(false)}
+        onSubmitted={() => void load()}
+      />
     </FeaturePage>
   );
 }
