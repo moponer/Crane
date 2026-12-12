@@ -108,6 +108,9 @@ fn is_permanent_request_failure(message: &str) -> bool {
 
 pub fn should_retry(error: &ProviderError, config: &RetryConfig) -> bool {
     match error {
+        // 配额用尽（免费额度 / 订阅额度）是永久性失败：重试不可能成功，
+        // 只会让界面一直停在“处理中”。不能按限流去退避重试。
+        ProviderError::RateLimitExceeded { details, .. } if is_quota_exhausted(details) => false,
         ProviderError::RateLimitExceeded { .. }
         | ProviderError::ServerError(_)
         | ProviderError::NetworkError(_) => true,
@@ -115,6 +118,15 @@ pub fn should_retry(error: &ProviderError, config: &RetryConfig) -> bool {
         ProviderError::RequestFailed(_) => !config.transient_only,
         _ => false,
     }
+}
+
+/// 判断错误文本是否表示「配额/额度用尽」。这类 429 重试无意义。
+fn is_quota_exhausted(details: &str) -> bool {
+    let d = details.to_ascii_lowercase();
+    d.contains("free_quota_exhausted")
+        || d.contains("insufficient_quota")
+        || d.contains("quota exceeded")
+        || d.contains("exceeded your current quota")
 }
 
 pub async fn retry_operation<F, Fut, T>(
@@ -326,6 +338,34 @@ mod tests {
         let config = RetryConfig::default().transient_only();
         let error = ProviderError::RequestFailed("Bad request (400): model not found".into());
         assert!(!should_retry(&error, &config));
+    }
+
+    #[test]
+    fn quota_exhausted_rate_limit_is_not_retried() {
+        // 免费额度用尽：重试无意义，必须立即失败让界面复位。
+        let config = RetryConfig::default();
+        for details in [
+            "Rate limit exceeded: FREE_QUOTA_EXHAUSTED",
+            "insufficient_quota",
+            "You exceeded your current quota, please check your plan",
+            "quota exceeded",
+        ] {
+            let error = ProviderError::RateLimitExceeded {
+                details: details.into(),
+                retry_delay: None,
+            };
+            assert!(!should_retry(&error, &config), "should not retry: {details}");
+        }
+    }
+
+    #[test]
+    fn ordinary_rate_limit_is_still_retried() {
+        let config = RetryConfig::default();
+        let error = ProviderError::RateLimitExceeded {
+            details: "too many requests".into(),
+            retry_delay: None,
+        };
+        assert!(should_retry(&error, &config));
     }
 
     #[test]
