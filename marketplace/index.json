@@ -1,7 +1,7 @@
 {
   "marketplace": "crane",
-  "version": 6,
-  "updated_at": "2026-12-10",
+  "version": 7,
+  "updated_at": "2026-12-12",
   "description": "Crane 扩展市场官方索引。客户端拉取本文件渲染目录；每个条目对应 extensions/ 下的同名 JSON 详情文件。",
   "extensions": [
     {
@@ -43,6 +43,25 @@
       "type": "stdio",
       "has_ui": true,
       "entry": "extensions/crane-notify.json"
+    },
+    {
+      "id": "crane-office",
+      "name": "crane-office",
+      "version": "0.1.0",
+      "title": "Office 文档批量处理（docx 正文 / 页眉 / 页脚）",
+      "description": "批量修改成套 docx 的正文、页眉与页脚文本：跨 run 安全替换，保留字体样式、页眉图片、页码域与表格；默认先预览命中数，写入前自动 .bak 备份。自带可视化面板。",
+      "author": "Crane Official",
+      "tags": [
+        "office",
+        "docx",
+        "word",
+        "batch",
+        "document",
+        "mcp-app"
+      ],
+      "type": "stdio",
+      "has_ui": true,
+      "entry": "extensions/crane-office.json"
     }
   ]
 }

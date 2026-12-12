@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Office 文档批量处理</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #ffffff;
+        --bg-soft: #f6f7f9;
+        --bg-hover: #eef0f4;
+        --fg: #1f2328;
+        --fg-soft: #616a75;
+        --line: #e3e6ea;
+        --accent: #2383e2;
+        --danger: #c8434b;
+        --success: #0f7b6c;
+        --warn: #9a6700;
+      }
+      html.dark {
+        --bg: #1b1d21;
+        --bg-soft: #23262b;
+        --bg-hover: #2b2f35;
+        --fg: #e9ecef;
+        --fg-soft: #9aa3ad;
+        --line: #33383f;
+        --accent: #4a9eff;
+        --danger: #f27a80;
+        --success: #4ec9a8;
+        --warn: #d9a441;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; }
+      body {
+        background: var(--bg);
+        color: var(--fg);
+        font: 13px/1.5 -apple-system, "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+      }
+      .titlebar {
+        display: flex; align-items: center; gap: 8px;
+        padding: 9px 14px; border-bottom: 1px solid var(--line); background: var(--bg-soft);
+      }
+      .titlebar .glyph {
+        width: 20px; height: 20px; border-radius: 5px; display: grid; place-items: center;
+        background: var(--accent); color: #fff; font-size: 11px; font-weight: 700;
+      }
+      .titlebar h1 { margin: 0; font-size: 13px; font-weight: 600; }
+      .titlebar .hint { margin-left: auto; color: var(--fg-soft); font-size: 11px; }
+      main { padding: 14px; display: flex; flex-direction: column; gap: 12px; height: calc(100% - 40px); overflow: auto; }
+      .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+      label { font-size: 12px; color: var(--fg-soft); }
+      input[type="text"], select, button {
+        font: inherit; border-radius: 6px; border: 1px solid var(--line);
+        background: var(--bg); color: var(--fg); padding: 6px 9px;
+      }
+      input[type="text"] { min-width: 220px; }
+      input[type="text"]:focus, select:focus { outline: 2px solid color-mix(in srgb, var(--accent) 40%, transparent); }
+      button { cursor: pointer; }
+      button:hover { background: var(--bg-hover); }
+      button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+      button.primary:hover { filter: brightness(1.05); }
+      button:disabled { opacity: 0.5; cursor: not-allowed; }
+      .card { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+      .card > header {
+        padding: 8px 12px; background: var(--bg-soft); border-bottom: 1px solid var(--line);
+        font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 8px;
+      }
+      .card > header .count { margin-left: auto; color: var(--fg-soft); font-weight: 400; }
+      .list { max-height: 210px; overflow: auto; }
+      .item {
+        display: flex; align-items: center; gap: 8px; padding: 7px 12px;
+        border-bottom: 1px solid var(--line); cursor: pointer;
+      }
+      .item:last-child { border-bottom: 0; }
+      .item:hover { background: var(--bg-hover); }
+      .item.active { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+      .item .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .item .meta { color: var(--fg-soft); font-size: 11px; font-variant-numeric: tabular-nums; }
+      .empty { padding: 18px 12px; color: var(--fg-soft); text-align: center; font-size: 12px; }
+      .preview { padding: 10px 12px; max-height: 240px; overflow: auto; white-space: pre-wrap; font-size: 12px; color: var(--fg); }
+      .tags { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 10px; }
+      .tag {
+        font-size: 11px; padding: 2px 7px; border-radius: 999px;
+        background: var(--bg-soft); border: 1px solid var(--line); color: var(--fg-soft);
+      }
+      .tag.ok { color: var(--success); border-color: color-mix(in srgb, var(--success) 35%, var(--line)); }
+      .tag.warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 35%, var(--line)); }
+      .result { font-size: 12px; }
+      .result table { width: 100%; border-collapse: collapse; }
+      .result th, .result td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); }
+      .result th { color: var(--fg-soft); font-weight: 500; font-size: 11px; }
+      .result td.num { font-variant-numeric: tabular-nums; }
+      .err { color: var(--danger); }
+      .banner { padding: 8px 12px; border-radius: 8px; font-size: 12px; }
+      .banner.error { background: color-mix(in srgb, var(--danger) 10%, transparent); color: var(--danger); }
+      .banner.info { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+      .spacer { flex: 1; }
+    </style>
+  </head>
+  <body>
+    <div class="titlebar" data-crane-titlebar>
+      <div class="glyph">O</div>
+      <h1>Office 文档批量处理</h1>
+      <span class="hint" id="status">连接中…</span>
+    </div>
+
+    <main>
+      <div class="banner error" id="error" hidden></div>
+
+      <div class="row">
+        <label for="dir">目录</label>
+        <input type="text" id="dir" placeholder="例如 C:\\work\\体系文件" />
+        <button id="load" class="primary">加载 docx</button>
+        <span class="spacer"></span>
+        <label for="scope">范围</label>
+        <select id="scope">
+          <option value="all">全部（正文+页眉+页脚）</option>
+          <option value="body">仅正文</option>
+          <option value="headers">仅页眉</option>
+          <option value="footers">仅页脚</option>
+        </select>
+      </div>
+
+      <div class="card">
+        <header>
+          文件
+          <span class="count" id="file-count">0 个</span>
+        </header>
+        <div class="list" id="files">
+          <div class="empty">输入目录后点「加载 docx」</div>
+        </div>
+      </div>
+
+      <div class="card" id="preview-card" hidden>
+        <header>
+          <span id="preview-name">预览</span>
+          <span class="count" id="preview-meta"></span>
+        </header>
+        <div class="tags" id="preview-tags"></div>
+        <div class="preview" id="preview-body"></div>
+      </div>
+
+      <div class="card">
+        <header>批量替换</header>
+        <div style="padding: 12px; display: flex; flex-direction: column; gap: 10px">
+          <div class="row">
+            <label for="find" style="width: 42px">查找</label>
+            <input type="text" id="find" placeholder="原标题" style="flex: 1" />
+          </div>
+          <div class="row">
+            <label for="replace" style="width: 42px">替换</label>
+            <input type="text" id="replace" placeholder="新标题" style="flex: 1" />
+          </div>
+          <div class="row">
+            <label><input type="checkbox" id="regex" /> 正则</label>
+            <label><input type="checkbox" id="recursive" checked /> 递归子目录</label>
+            <span class="spacer"></span>
+            <button id="dry">预览命中</button>
+            <button id="apply" class="primary">执行替换</button>
+          </div>
+          <div class="result" id="result"></div>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      (function () {
+        'use strict';
+        var PROTOCOL_VERSION = '2025-06-18';
+        var CALL_TIMEOUT_MS = 60000;
+
+        var statusEl = document.getElementById('status');
+        var errorEl = document.getElementById('error');
+        var dirEl = document.getElementById('dir');
+        var filesEl = document.getElementById('files');
+        var fileCountEl = document.getElementById('file-count');
+        var resultEl = document.getElementById('result');
+        var previewCard = document.getElementById('preview-card');
+        var previewName = document.getElementById('preview-name');
+        var previewMeta = document.getElementById('preview-meta');
+        var previewTags = document.getElementById('preview-tags');
+        var previewBody = document.getElementById('preview-body');
+
+        var seq = 0;
+        var pending = new Map();
+        var initialized = false;
+
+        function post(message) { window.parent.postMessage(message, '*'); }
+
+        function request(method, params) {
+          var id = 'crane-office-' + ++seq;
+          return new Promise(function (resolve, reject) {
+            var timer = setTimeout(function () {
+              pending.delete(id);
+              reject(new Error(method + ' 超时'));
+            }, CALL_TIMEOUT_MS);
+            pending.set(id, { resolve: resolve, reject: reject, timer: timer });
+            post({ jsonrpc: '2.0', id: id, method: method, params: params || {} });
+          });
+        }
+
+        function notify(method, params) {
+          post({ jsonrpc: '2.0', method: method, params: params || {} });
+        }
+
+        window.addEventListener('message', function (event) {
+          var data = event.data;
+          if (!data || typeof data !== 'object' || data.jsonrpc !== '2.0') return;
+          if (data.id !== undefined && pending.has(data.id)) {
+            var entry = pending.get(data.id);
+            pending.delete(data.id);
+            clearTimeout(entry.timer);
+            if (data.error) entry.reject(new Error(data.error.message || '调用失败'));
+            else entry.resolve(data.result);
+            return;
+          }
+          if (data.method === 'ui/notifications/host-context-changed') applyHostContext(data.params || {});
+        });
+
+        function applyHostContext(context) {
+          if (!context) return;
+          if (context.theme === 'dark') document.documentElement.classList.add('dark');
+          if (context.theme === 'light') document.documentElement.classList.remove('dark');
+          var variables = context.styles && context.styles.variables;
+          if (variables && typeof variables === 'object') {
+            Object.keys(variables).forEach(function (key) {
+              if (typeof variables[key] === 'string') {
+                document.documentElement.style.setProperty(key, variables[key]);
+              }
+            });
+          }
+        }
+
+        function callTool(name, args) {
+          return request('tools/call', { name: name, arguments: args || {} }).then(function (result) {
+            var blocks = (result && result.content) || [];
+            var text = blocks
+              .filter(function (b) { return b && b.type === 'text' && typeof b.text === 'string'; })
+              .map(function (b) { return b.text; })
+              .join('\n');
+            if (result && result.isError) throw new Error(text || '工具执行失败');
+            if (!text) return null;
+            try { return JSON.parse(text); } catch (e) { return text; }
+          });
+        }
+
+        async function connect() {
+          var result = await request('ui/initialize', {
+            appInfo: { name: 'crane-office-panel', version: '0.1.0' },
+            appCapabilities: { tools: { listChanged: false } },
+            protocolVersion: PROTOCOL_VERSION,
+          });
+          applyHostContext(result && result.hostContext);
+          notify('ui/notifications/initialized', {});
+          initialized = true;
+          statusEl.textContent = '就绪';
+        }
+
+        function showError(message) {
+          if (!message) { errorEl.hidden = true; errorEl.textContent = ''; return; }
+          errorEl.hidden = false;
+          errorEl.textContent = message;
+        }
+
+        function formatSize(bytes) {
+          if (bytes < 1024) return bytes + ' B';
+          if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+          return (bytes / 1024 / 1024).toFixed(1) + ' MB';
+        }
+
+        var currentFiles = [];
+        var activeFile = null;
+
+        function renderFiles(files) {
+          filesEl.innerHTML = '';
+          fileCountEl.textContent = files.length + ' 个';
+          if (files.length === 0) {
+            var empty = document.createElement('div');
+            empty.className = 'empty';
+            empty.textContent = '该目录没有 .docx';
+            filesEl.appendChild(empty);
+            return;
+          }
+          files.forEach(function (file) {
+            var item = document.createElement('div');
+            item.className = 'item' + (activeFile === file.path ? ' active' : '');
+            var name = document.createElement('span');
+            name.className = 'name';
+            name.textContent = file.name;
+            var meta = document.createElement('span');
+            meta.className = 'meta';
+            meta.textContent = formatSize(file.size);
+            item.appendChild(name);
+            item.appendChild(meta);
+            item.addEventListener('click', function () { openFile(file); });
+            filesEl.appendChild(item);
+          });
+        }
+
+        function addTag(label, kind) {
+          var tag = document.createElement('span');
+          tag.className = 'tag' + (kind ? ' ' + kind : '');
+          tag.textContent = label;
+          previewTags.appendChild(tag);
+        }
+
+        async function openFile(file) {
+          activeFile = file.path;
+          Array.prototype.forEach.call(filesEl.children, function (child) {
+            child.classList.toggle('active', child.querySelector('.name') &&
+              child.querySelector('.name').textContent === file.name);
+          });
+          previewCard.hidden = false;
+          previewName.textContent = file.name;
+          previewMeta.textContent = '';
+          previewTags.innerHTML = '<span class="tag">读取中…</span>';
+          previewBody.textContent = '';
+          try {
+            var info = await callTool('docx_read_text', { file: file.path });
+            previewTags.innerHTML = '';
+            previewMeta.textContent = info.paragraphs + ' 段 · ' + info.sections.length + ' 个 section';
+            addTag('表格 ' + info.tables);
+            if (info.mediaCount) addTag('图片 ' + info.mediaCount);
+            info.sections.forEach(function (section) {
+              section.references.forEach(function (ref) {
+                addTag('s' + section.index + ' ' + (ref.kind === 'header' ? '页眉' : '页脚') + ':' + ref.type);
+              });
+            });
+            info.headers.forEach(function (header) {
+              if (header.hasField) addTag('页码域', 'warn');
+              if (header.hasImage) addTag('页眉图片', 'warn');
+            });
+            previewBody.textContent = (info.body || '').slice(0, 4000);
+          } catch (error) {
+            previewTags.innerHTML = '';
+            previewBody.textContent = '读取失败：' + error.message;
+          }
+        }
+
+        function renderResult(payload, title) {
+          resultEl.innerHTML = '';
+          if (!payload) return;
+          var head = document.createElement('div');
+          head.style.marginBottom = '6px';
+          if (payload.directory) {
+            head.textContent = title + '：' + payload.files + ' 个文件，命中 ' + payload.totalHits + ' 处' +
+              (payload.dryRun ? '（预览，未写入）' : '（已写入）');
+          } else {
+            head.textContent = title + '：命中 ' + payload.hits + ' 处' +
+              (payload.written ? '（已写入，备份 ' + (payload.backedUp || '无') + '）' : '（未写入）');
+          }
+          resultEl.appendChild(head);
+
+          var table = document.createElement('table');
+          var thead = document.createElement('thead');
+          var headRow = document.createElement('tr');
+          ['文件 / 部件', '命中', '备注'].forEach(function (label) {
+            var th = document.createElement('th');
+            th.textContent = label;
+            headRow.appendChild(th);
+          });
+          thead.appendChild(headRow);
+          table.appendChild(thead);
+
+          var tbody = document.createElement('tbody');
+          var rows = payload.results || payload.parts || [];
+          rows.forEach(function (row) {
+            var tr = document.createElement('tr');
+            var name = document.createElement('td');
+            name.textContent = (row.file || row.part || '').split(/[\\/]/).pop();
+            var hits = document.createElement('td');
+            hits.className = 'num';
+            hits.textContent = row.ok === false ? '—' : String(row.hits);
+            var note = document.createElement('td');
+            if (row.ok === false) {
+              note.className = 'err';
+              note.textContent = row.error;
+            } else if (row.skippedFields) {
+              note.textContent = '跳过含域匹配 ' + row.skippedFields + ' 处';
+            } else if (row.backedUp) {
+              note.textContent = '已备份';
+            }
+            tr.appendChild(name);
+            tr.appendChild(hits);
+            tr.appendChild(note);
+            tbody.appendChild(tr);
+          });
+          table.appendChild(tbody);
+          resultEl.appendChild(table);
+        }
+
+        document.getElementById('load').addEventListener('click', async function () {
+          showError(null);
+          var directory = dirEl.value.trim();
+          if (!directory) { showError('请先填目录'); return; }
+          statusEl.textContent = '读取中…';
+          try {
+            var payload = await callTool('docx_list_dir', { directory: directory, limit: 300 });
+            currentFiles = payload.files || [];
+            activeFile = null;
+            renderFiles(currentFiles);
+            previewCard.hidden = true;
+            statusEl.textContent = '找到 ' + currentFiles.length + ' 个 docx';
+          } catch (error) {
+            showError(error.message);
+            statusEl.textContent = '出错';
+          }
+        });
+
+        function runReplace(dryRun) {
+          return async function () {
+            showError(null);
+            var find = document.getElementById('find').value;
+            var replace = document.getElementById('replace').value;
+            if (!find) { showError('查找内容不能为空'); return; }
+            var args = {
+              find: find,
+              replace: replace,
+              scope: document.getElementById('scope').value,
+              regex: document.getElementById('regex').checked,
+              recursive: document.getElementById('recursive').checked,
+              dryRun: dryRun,
+            };
+            var payload;
+            try {
+              if (activeFile) {
+                args.file = activeFile;
+                payload = await callTool('docx_replace', args);
+              } else {
+                var directory = dirEl.value.trim();
+                if (!directory) { showError('请先填目录，或选中一个文件'); return; }
+                args.directory = directory;
+                payload = await callTool('docx_batch', args);
+              }
+              renderResult(payload, dryRun ? '预览' : '执行');
+            } catch (error) {
+              showError(error.message);
+            }
+          };
+        }
+
+        document.getElementById('dry').addEventListener('click', function () {
+          var target = activeFile ? '当前文件' : '整个目录';
+          if (!confirm('对' + target + '预览命中（不写入）？')) return;
+          runReplace(true)();
+        });
+
+        document.getElementById('apply').addEventListener('click', function () {
+          var target = activeFile ? '当前文件' : '整个目录';
+          if (!confirm('对' + target + '执行替换？会先自动备份为 .bak')) return;
+          runReplace(false)();
+        });
+
+        connect().catch(function (error) {
+          statusEl.textContent = '连接失败';
+          showError(error.message);
+        });
+      })();
+    </script>
+  </body>
+</html>

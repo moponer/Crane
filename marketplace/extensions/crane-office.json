@@ -1,0 +1,70 @@
+{
+  "id": "crane-office",
+  "name": "crane-office",
+  "version": "0.1.0",
+  "title": "Office 文档批量处理（docx 正文 / 页眉 / 页脚）",
+  "description": "批量修改成套 docx 的正文、页眉与页脚文本：跨 run 安全替换，保留字体样式、页眉图片、页码域与表格；默认先预览命中数，写入前自动 .bak 备份。自带可视化面板。",
+  "author": "Crane Official",
+  "license": "Apache-2.0",
+  "tags": ["office", "docx", "word", "batch", "document", "mcp-app"],
+  "repository": "https://github.com/moponer/Crane/tree/main/extensions/crane-office",
+  "readme": "https://raw.githubusercontent.com/moponer/Crane/main/extensions/crane-office/README.md",
+  "install": {
+    "type": "stdio",
+    "cmd": "node",
+    "args_template": ["${EXTENSION_DIR}/src/server.mjs"],
+    "timeout": 60,
+    "files": [
+      {
+        "path": "src/server.mjs",
+        "url": "https://raw.githubusercontent.com/moponer/Crane/main/extensions/crane-office/src/server.mjs"
+      },
+      {
+        "path": "src/docx.mjs",
+        "url": "https://raw.githubusercontent.com/moponer/Crane/main/extensions/crane-office/src/docx.mjs"
+      },
+      {
+        "path": "src/zip.mjs",
+        "url": "https://raw.githubusercontent.com/moponer/Crane/main/extensions/crane-office/src/zip.mjs"
+      },
+      {
+        "path": "src/files.mjs",
+        "url": "https://raw.githubusercontent.com/moponer/Crane/main/extensions/crane-office/src/files.mjs"
+      },
+      {
+        "path": "ui/index.html",
+        "url": "https://raw.githubusercontent.com/moponer/Crane/main/extensions/crane-office/ui/index.html"
+      },
+      {
+        "path": "package.json",
+        "url": "https://raw.githubusercontent.com/moponer/Crane/main/extensions/crane-office/package.json"
+      },
+      {
+        "path": "README.md",
+        "url": "https://raw.githubusercontent.com/moponer/Crane/main/extensions/crane-office/README.md"
+      }
+    ],
+    "install_deps": true,
+    "install_deps_timeout": 180,
+    "note": "安装后到「更多 → 应用」打开「Office 文档批量处理」面板，填目录即可批量改 docx。默认只预览命中，确认后再写入，写入前自动备份 .bak。"
+  },
+  "ui": {
+    "resources": [
+      {
+        "uri": "ui://crane-office/panel",
+        "title": "Office 文档批量处理",
+        "path": "ui/index.html",
+        "width": 900,
+        "height": 720
+      }
+    ]
+  },
+  "permissions": {
+    "recommendation": "confirm",
+    "note": "本扩展会读写本地 docx 文件（写入前自动备份），建议设为需确认模式"
+  },
+  "platforms": ["windows", "darwin", "linux"],
+  "requirements": {
+    "node": ">=18"
+  }
+}
