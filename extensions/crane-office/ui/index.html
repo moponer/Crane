@@ -442,6 +442,10 @@ section.${e}>footer { z-index: 1; }
           renderNote.textContent = marks > 0
             ? '已高亮 ' + marks + ' 处匹配（黄色标记）'
             : '当前文档里没有匹配「查找 / 替换」的文本';
+          // pdf 的提示（扫描件/内嵌状态）比"高亮几处"更重要，保留原提示
+          if (activeKind === 'pdf') {
+            renderNote.textContent = '文本预览 + 内嵌 pdf（若浏览器不显示内嵌，用文本标签查看）';
+          }
         }
 
         /** xlsx：把单元格渲染成表格，并按查找词高亮命中格。 */
@@ -561,6 +565,65 @@ section.${e}>footer { z-index: 1; }
             var info = await callTool('pptx_inspect', { file: file.path });
             var data = await callTool('pptx_read', { file: file.path, includeNotes: true });
             renderPptxCards({ info: info, data: data });
+          } catch (error) {
+            renderNote.textContent = '读取失败：' + error.message;
+          }
+        }
+
+        async function openPdf(file) {
+          setTab('render');
+          gridHost.dataset.active = '0';
+          renderHost.dataset.active = '1';
+          renderHost.hidden = false;
+          gridHost.hidden = true;
+          renderHost.innerHTML = '';
+          renderNote.textContent = '读取中…';
+          try {
+            var info = await callTool('pdf_inspect', { file: file.path });
+            var text = await callTool('pdf_extract_text', { file: file.path });
+            previewTags.innerHTML = '';
+            previewMeta.textContent = info.pageCount + ' 页 · ' + info.textChars + ' 字符';
+            if (info.pages.some(function (p) { return p.landscape; })) addTag('含横向页');
+            if (info.looksScanned) addTag('可能是扫描件（无文字层）', 'warn');
+            if (info.title) addTag('标题：' + info.title);
+
+            // 文本预览（可高亮）
+            var find = document.getElementById('find').value.trim();
+            var wrap = document.createElement('div');
+            wrap.className = 'pdf-text';
+            text.pages.forEach(function (page) {
+              var card = document.createElement('div');
+              card.className = 'slide-card';
+              if (find && page.text.indexOf(find) !== -1) card.classList.add('hit');
+              var head = document.createElement('div');
+              head.className = 'slide-head';
+              head.textContent = '第 ' + page.index + ' 页 · ' + page.chars + ' 字符';
+              var body = document.createElement('div');
+              body.className = 'slide-body';
+              body.textContent = page.text || '（本页无文字层）';
+              card.appendChild(head);
+              card.appendChild(body);
+              wrap.appendChild(card);
+            });
+            renderHost.appendChild(wrap);
+
+            // 内嵌预览（blob URL）
+            try {
+              var bin = await callTool('pdf_read_binary', { file: file.path });
+              var raw = atob(bin.base64 || '');
+              var bytes = new Uint8Array(raw.length);
+              for (var i = 0; i < raw.length; i += 1) bytes[i] = raw.charCodeAt(i);
+              var url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+              var embed = document.createElement('embed');
+              embed.src = url;
+              embed.type = 'application/pdf';
+              embed.className = 'pdf-embed';
+              renderHost.insertBefore(embed, renderHost.firstChild);
+              addTag('已内嵌预览');
+            } catch (embedError) {
+              addTag('内嵌预览不可用', 'warn');
+            }
+            renderNote.textContent = '文本预览 + 内嵌 pdf（若浏览器不显示内嵌，用文本标签查看）';
           } catch (error) {
             renderNote.textContent = '读取失败：' + error.message;
           }
@@ -702,6 +765,10 @@ section.${e}>footer { z-index: 1; }
           }
           if (activeKind === 'pptx') {
             await openPptx(file);
+            return;
+          }
+          if (activeKind === 'pdf') {
+            await openPdf(file);
             return;
           }
 

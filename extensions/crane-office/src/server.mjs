@@ -28,6 +28,14 @@ import {
 } from './files.mjs';
 import { inspectXlsx, readXlsx, replaceInXlsx, writeXlsxCells } from './xlsx.mjs';
 import { inspectPptx, openPptx, readPptx } from './pptx.mjs';
+import {
+  extractPdfText,
+  inspectPdf,
+  mergePdfs,
+  readPdfBinary,
+  splitPdf,
+  watermarkPdf,
+} from './pdf.mjs';
 
 const VERSION = '0.1.0';
 const PANEL_URI = 'ui://crane-office/panel';
@@ -69,6 +77,22 @@ async function assertPptx(filePath) {
   if (/\.ppt$/i.test(filePath)) throw new Error('不支持旧版 .ppt，请先用 PowerPoint 另存为 .pptx');
   if (!/\.pptx$/i.test(filePath)) throw new Error('只支持 .pptx 文件');
   if (stat.size === 0) throw new Error('文件为空');
+  return stat;
+}
+
+async function assertPdf(filePath) {
+  const stat = await fs.stat(filePath).catch(() => null);
+  if (!stat || !stat.isFile()) throw new Error(`文件不存在：${filePath}`);
+  if (!/\.pdf$/i.test(filePath)) throw new Error('只支持 .pdf 文件');
+  if (stat.size === 0) throw new Error('文件为空');
+  const head = Buffer.alloc(5);
+  const handle = await fs.open(filePath, 'r');
+  try {
+    await handle.read(head, 0, 5, 0);
+  } finally {
+    await handle.close();
+  }
+  if (head.toString('latin1') !== '%PDF-') throw new Error('不是有效的 pdf（缺少 %PDF- 头）');
   return stat;
 }
 
@@ -464,6 +488,152 @@ server.registerTool(
         dryRun: dryRun ?? true,
       });
       return text(result);
+    } catch (error) {
+      return fail(error);
+    }
+  }
+);
+
+// ---------------------------------------------------------------------------
+// pdf tools（非重排操作）
+// ---------------------------------------------------------------------------
+
+server.registerTool(
+  'pdf_inspect',
+  {
+    title: '查看 pdf 概况',
+    description: '页数、每页尺寸与横竖版、可抽取文字量（判断是否扫描件）、标题与作者。',
+    inputSchema: { file: z.string().describe('pdf 绝对路径') },
+  },
+  async ({ file }) => {
+    try {
+      await assertPdf(file);
+      return text(await inspectPdf(file));
+    } catch (error) {
+      return fail(error);
+    }
+  }
+);
+
+server.registerTool(
+  'pdf_extract_text',
+  {
+    title: '抽取 pdf 文本',
+    description: '按页抽取文本（按行合并）。扫描件没有文字层，只能得到空结果。',
+    inputSchema: {
+      file: z.string().describe('pdf 绝对路径'),
+      pages: z.array(z.number().int().min(1)).optional().describe('只抽取这些页（默认全部）'),
+    },
+  },
+  async ({ file, pages }) => {
+    try {
+      await assertPdf(file);
+      return text(await extractPdfText({ filePath: file, pages }));
+    } catch (error) {
+      return fail(error);
+    }
+  }
+);
+
+server.registerTool(
+  'pdf_merge',
+  {
+    title: '合并 pdf',
+    description: '按给定顺序把多个 pdf 合并成一个；页面内容原样保留。',
+    inputSchema: {
+      inputs: z.array(z.string()).min(2).describe('pdf 路径列表（按合并顺序）'),
+      output: z.string().describe('输出 pdf 绝对路径'),
+      dryRun: z.boolean().optional(),
+    },
+  },
+  async ({ inputs, output, dryRun }) => {
+    try {
+      for (const input of inputs) await assertPdf(input);
+      return text(await mergePdfs({ inputs, output, dryRun: dryRun ?? false }));
+    } catch (error) {
+      return fail(error);
+    }
+  }
+);
+
+server.registerTool(
+  'pdf_split',
+  {
+    title: '拆分 pdf',
+    description: '按页码范围或每页一个拆分成多个 pdf。ranges 例：["1-3","4-6"]。',
+    inputSchema: {
+      file: z.string().describe('pdf 绝对路径'),
+      outputDir: z.string().describe('输出目录'),
+      ranges: z.array(z.string()).optional().describe('页码范围，如 1-3；与 everyPage 二选一'),
+      everyPage: z.boolean().optional().describe('每页拆成一个文件'),
+      prefix: z.string().optional().describe('输出文件名前缀（默认源文件名）'),
+      dryRun: z.boolean().optional(),
+    },
+  },
+  async ({ file, outputDir, ranges, everyPage, prefix, dryRun }) => {
+    try {
+      await assertPdf(file);
+      return text(
+        await splitPdf({ filePath: file, outputDir, ranges, everyPage, prefix, dryRun: dryRun ?? false })
+      );
+    } catch (error) {
+      return fail(error);
+    }
+  }
+);
+
+server.registerTool(
+  'pdf_watermark',
+  {
+    title: '给 pdf 加水印',
+    description:
+      '在每页叠加文字水印（居中、可调透明度/字号/角度），不改动原有内容。中文水印需要系统中文字体（.ttf）。',
+    inputSchema: {
+      file: z.string().describe('pdf 绝对路径'),
+      text: z.string().min(1),
+      output: z.string().optional().describe('输出路径（默认覆盖原文件；覆盖前自动备份）'),
+      opacity: z.number().min(0.02).max(1).optional().describe('默认 0.18'),
+      size: z.number().min(8).max(200).optional().describe('字号，默认 48'),
+      rotation: z.number().min(-90).max(90).optional().describe('角度，默认 35'),
+      dryRun: z.boolean().optional(),
+    },
+  },
+  async ({ file, text: value, output, opacity, size, rotation, dryRun }) => {
+    try {
+      await assertPdf(file);
+      const overwrite = !output || output === file;
+      let backup;
+      if (overwrite && !dryRun) backup = await backupFile(file);
+      const target = output ?? file;
+      const result = await watermarkPdf({
+        filePath: file,
+        output: target,
+        text: value,
+        opacity,
+        size,
+        rotation,
+        dryRun: dryRun ?? false,
+      });
+      return text({ ...result, backedUp: backup });
+    } catch (error) {
+      return fail(error);
+    }
+  }
+);
+
+// 面板专用：返回 pdf 原始字节，供面板内嵌预览
+server.registerTool(
+  'pdf_read_binary',
+  {
+    title: '读取 pdf 字节（面板用）',
+    description: '面板用：把 pdf 以 base64 返回，用于内嵌预览。',
+    inputSchema: { file: z.string() },
+    annotations: PANEL_ONLY,
+  },
+  async ({ file }) => {
+    try {
+      await assertPdf(file);
+      return text(await readPdfBinary(file));
     } catch (error) {
       return fail(error);
     }

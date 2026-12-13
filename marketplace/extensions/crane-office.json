@@ -1,9 +1,9 @@
 {
   "id": "crane-office",
   "name": "crane-office",
-  "version": "0.4.0",
-  "title": "Office 文档批量处理（docx / xlsx / pptx）",
-  "description": "批量修改成套 Office 文件：docx 正文/页眉/页脚（保留图片与页码域）、xlsx 单元格（跳过公式、保留合并与样式）、pptx 幻灯片与备注（保留版式与图表）。面板内预览并高亮命中，默认先预览，写入前自动 .bak 备份。",
+  "version": "0.5.0",
+  "title": "Office 文档批量处理（docx / xlsx / pptx / pdf）",
+  "description": "批量修改成套 Office 文件：docx 正文/页眉/页脚（保留图片与页码域）、xlsx 单元格（跳过公式、保留合并与样式）、pptx 幻灯片与备注（保留版式与图表）；PDF 支持抽取文本、合并、拆分与加水印（不改正文）。面板内预览并高亮命中，写入前自动 .bak 备份。",
   "author": "Crane Official",
   "license": "Apache-2.0",
   "tags": [
@@ -63,11 +63,15 @@
       {
         "path": "src/pptx.mjs",
         "url": "https://raw.githubusercontent.com/moponer/Crane/main/extensions/crane-office/src/pptx.mjs"
+      },
+      {
+        "path": "src/pdf.mjs",
+        "url": "https://raw.githubusercontent.com/moponer/Crane/main/extensions/crane-office/src/pdf.mjs"
       }
     ],
     "install_deps": true,
     "install_deps_timeout": 180,
-    "note": "安装后到「更多 → 应用」打开「Office 文档批量处理」面板：填目录、点文件看预览、填查找/替换，先「预览命中」再「执行替换」，写入前自动备份 .bak。"
+    "note": "安装后到「更多 → 应用」打开「Office 文档批量处理」面板：选文件看预览，docx/xlsx/pptx 可批量替换，pdf 可抽取/合并/拆分/加水印。写入前自动备份 .bak。"
   },
   "ui": {
     "resources": [
