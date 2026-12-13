@@ -25,6 +25,15 @@ import { RemoteServerApi, ServerApiError } from './serverApi';
 import { SecureTunnel } from './tunnel';
 import { WorkspaceAuthority } from './workspaces';
 
+/**
+ * The Cloud Relay closes a peer that sends more than 120 messages (or 16 MiB)
+ * in one second, and the Noise layer splits every message into 48 KiB Relay
+ * frames. Pace the frames actually put on the wire, not the ACP frames that
+ * produced them: one 500 KiB tool result is eleven Relay messages.
+ */
+const RELAY_FRAME_BUDGET = 90;
+const RELAY_BYTE_BUDGET = 4 * 1024 * 1024;
+
 export type RemoteHostState =
   | 'disabled'
   | 'starting'
@@ -102,6 +111,8 @@ export class RemoteHostService {
   private acpStarting: Promise<void> | undefined;
   private channel: ControlChannel | undefined;
   private readonly tunnels = new Map<string, ActiveTunnel>();
+  /** One Relay budget per Host: every tunnel shares the same control socket. */
+  private relayWindow: { startedAt: number; frames: number; bytes: number; tail: Promise<void> } | undefined;
   private readonly handshakeTimers = new Map<string, ReturnType<typeof setTimeout>>();
   private status: RemoteHostStatus;
   private running = false;
@@ -112,6 +123,38 @@ export class RemoteHostService {
   private account: string | undefined;
   private stopGate: Promise<void> = Promise.resolve();
   private resolveStopGate: (() => void) | undefined;
+
+  /**
+   * Serialise Relay frames so a long turn cannot trip the Relay's per-second
+   * message budget (which surfaces as `4001 RATE_LIMITED` and a reconnect loop).
+   * Every tunnel shares the control socket, so the window is per Host.
+   */
+  private paceRelayFrame(bytes: number): Promise<void> {
+    let window = this.relayWindow;
+    if (window === undefined) {
+      window = { startedAt: this.now(), frames: 0, bytes: 0, tail: Promise.resolve() };
+      this.relayWindow = window;
+    }
+    const current = window;
+    current.tail = current.tail.then(async () => {
+      const started = this.now();
+      if (started - current.startedAt >= 1000) {
+        current.startedAt = started;
+        current.frames = 0;
+        current.bytes = 0;
+      }
+      if (current.frames >= RELAY_FRAME_BUDGET || current.bytes + bytes > RELAY_BYTE_BUDGET) {
+        const wait = 1000 - (this.now() - current.startedAt);
+        if (wait > 0) await new Promise<void>((resolve) => setTimeout(resolve, wait));
+        current.startedAt = this.now();
+        current.frames = 0;
+        current.bytes = 0;
+      }
+      current.frames += 1;
+      current.bytes += bytes;
+    });
+    return current.tail;
+  }
 
   private constructor(
     private readonly options: RemoteHostServiceOptions,
@@ -557,6 +600,7 @@ export class RemoteHostService {
       log: this.log,
       transport: {
         sendCiphertext: async (counter, ciphertext) => {
+          await this.paceRelayFrame(ciphertext.byteLength);
           this.channel?.sendControl('relay', {
             connectionId,
             targetDeviceId: clientDeviceId,

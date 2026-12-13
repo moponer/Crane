@@ -38,7 +38,7 @@ export type AcpEventName = 'agent.acp.frame' | 'agent.acp.stream.closed' | 'agen
  * that burst and disconnects the Host mid-load, so keep a safety margin.
  */
 const OUTBOUND_FRAME_BUDGET = 90;
-const OUTBOUND_BYTE_BUDGET = 8 * 1024 * 1024;
+const OUTBOUND_BYTE_BUDGET = 4 * 1024 * 1024;
 
 export interface AcpPeerChannel {
   readonly connectionId: string;

@@ -227,6 +227,12 @@ plugin routes, file/terminal tools, archive APIs, transfer streams and
   Ownership is released when its connection drops.
 - **Approvals belong to the initiating connection.** No multi-device broadcast;
   `allow_once`/`reject_once` only, mapped to the upstream option ids.
+- **Relay frame pacing.** The Noise layer fragments every message into 48 KiB
+  Relay frames and the Relay counts messages, so one 500 KiB tool result is
+  eleven of them. Pacing only ACP frames let a busy turn exceed the Relay's
+  120-per-second budget, which closes the channel with `4001 RATE_LIMITED` and
+  loops the client through reconnect. The Host now paces the frames it actually
+  puts on the wire (90/s, 4 MiB/s), shared by every tunnel on the control socket.
 - **Relay only.** Hello advertises `transport.relay`; P2P/TURN signaling is
   ignored. The coordinator must use the control-WebSocket Relay path
   (`relay` frames); independent `relay.attach` data sockets are not implemented.
