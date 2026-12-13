@@ -20,10 +20,9 @@ if (!fs.existsSync(updateConfigPath)) {
 
 const updateConfig = fs.readFileSync(updateConfigPath, 'utf8');
 const requiredLines = [
-  'provider: github',
-  'owner: moponer',
-  'repo: Crane',
-  'updaterCacheDirName: Crane-updater',
+  'provider: generic',
+  'url: https://hermix.cssso.com/updates',
+  'updaterCacheDirName: crane-updater',
 ];
 
 for (const line of requiredLines) {

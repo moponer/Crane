@@ -1,6 +1,3 @@
-provider: github
-owner: crane
-repo: crane
+provider: generic
+url: https://hermix.cssso.com/updates
 updaterCacheDirName: crane-updater
-publisherName:
-  - 'Crane'

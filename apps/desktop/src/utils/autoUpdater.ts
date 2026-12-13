@@ -340,6 +340,18 @@ export function registerUpdateIpcHandlers() {
   });
 }
 
+/**
+ * Resolve the auto-update feed base from environment overrides. Kept pure so
+ * the feed can be verified without booting Electron.
+ */
+export function resolveUpdateFeedBase(): string {
+  const base =
+    process.env.CRANE_UPDATE_URL ||
+    process.env.CRANE_REMOTE_BASE_URL ||
+    'https://hermix.cssso.com';
+  return base.replace(/\/+$/, '');
+}
+
 // Configure auto-updater
 export function setupAutoUpdater() {
   log.info('Setting up auto-updater...');
@@ -350,15 +362,17 @@ export function setupAutoUpdater() {
   log.info(`App path: ${app.getAppPath()}`);
   log.info(`Resources path: ${process.resourcesPath}`);
 
-  // Set the feed URL for GitHub releases. UPDATES_ENABLED is false until our own
-  // release repository exists; the upstream goose feed must never be used here.
+  // The feed lives on our own server, not GitHub: releases there only carry the
+  // setup exe, with no channel manifest for electron-updater to resolve. The
+  // generic provider reads `<url>/installer.yml` (installer copies) or
+  // `<url>/latest.yml` (ZIP copies) from that base. The upstream goose feed must
+  // never be used, or users would be upgraded back to goose.
+  const feedUrl = resolveUpdateFeedBase();
   const feedConfig = {
-    provider: 'github' as const,
-    owner: process.env.GITHUB_OWNER || 'moponer',
-    repo: process.env.GITHUB_REPO || 'Crane',
-    releaseType: 'release' as const,
-    // The installer manifest has its own name (scripts/generate-windows-update-manifest.js) so
-    // ZIP copies, which request latest.yml, are never moved onto the installer.
+    provider: 'generic' as const,
+    url: `${feedUrl}/updates`,
+    // Installer copies use the installer-specific channel so a ZIP copy's
+    // manifest never redirects an installed copy onto a directory swap.
     ...(isInstallerManaged(app.getPath('exe')) ? { channel: 'installer' } : {}),
   };
 
