@@ -9,9 +9,20 @@
  * 所以匹配在「段落拼接后的文本」上做，再把结果回填到各 run。
  */
 import { readEntryText, readZip, writeZip } from './zip.mjs';
+import {
+  decodeXml as decodeXmlGeneric,
+  encodeXml as encodeXmlGeneric,
+  findParagraphs as findParagraphsGeneric,
+  findTextNodes as findTextNodesGeneric,
+  partText as partTextGeneric,
+  replaceInXml as replaceInXmlGeneric,
+} from './textxml.mjs';
 
 const WORD_NS_PREFIX = /^w:/;
 export const DOCX_MAIN = 'word/document.xml';
+const DOCX_TAGS = { paragraphTag: 'w:p', textTag: 'w:t' };
+// 段落内含域代码时不做替换（避免破坏页码/日期/TOC 等域）
+const DOCX_SKIP_WHEN = /<w:fldSimple\b|<w:instrText\b/;
 
 export function isDocxBuffer(buffer) {
   return Buffer.isBuffer(buffer) && buffer.length > 4 && buffer.readUInt32LE(0) === 0x04034b50;
@@ -61,220 +72,43 @@ export function saveDocx(doc, modified) {
 // XML 文本节点
 // ---------------------------------------------------------------------------
 
+
 export function decodeXml(text) {
-  return text
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&apos;/g, "'")
-    .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
-    .replace(/&#x([0-9a-fA-F]+);/g, (_, code) => String.fromCodePoint(parseInt(code, 16)))
-    .replace(/&amp;/g, '&');
+  return decodeXmlGeneric(text);
 }
 
 export function encodeXml(text) {
-  return text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
+  return encodeXmlGeneric(text);
 }
 
-/** `<w:t ...>text</w:t>` 或 `<w:t/>`，返回 [{start, end, open, close, inner, text}] */
+/** 段落内的文本节点（docx 用 w:t）。 */
 function findTextNodes(xml) {
-  const nodes = [];
-  const openRe = /<w:t\b([^>]*)>/g;
-  let match;
-  while ((match = openRe.exec(xml)) !== null) {
-    const attrs = match[1] ?? '';
-    const start = match.index;
-    const selfClosing = attrs.trimEnd().endsWith('/');
-    if (selfClosing) {
-      nodes.push({
-        start,
-        end: openRe.lastIndex,
-        selfClosing: true,
-        open: match[0],
-        inner: '',
-        text: '',
-      });
-      continue;
-    }
-    const closeIdx = xml.indexOf('</w:t>', openRe.lastIndex);
-    if (closeIdx === -1) break;
-    const inner = xml.slice(openRe.lastIndex, closeIdx);
-    nodes.push({
-      start,
-      end: closeIdx + '</w:t>'.length,
-      selfClosing: false,
-      open: match[0],
-      inner,
-      text: decodeXml(inner),
-    });
-    openRe.lastIndex = closeIdx + '</w:t>'.length;
-  }
-  return nodes;
+  return findTextNodesGeneric(xml, DOCX_TAGS.textTag);
 }
 
-/**
- * 段落区间 `<w:p>…</w:p>`（只取最外层 w:p）。
- *
- * 用 token 扫描而不是找第一个 `</w:p>`：段落里可能嵌 `<w:pPr>`（名字也以 `<w:p`
- * 开头）以及嵌套段落。`<w:p(?=[\s/>])` 的前瞻把 `<w:pPr>`、`<w:pStyle>` 排除掉。
- */
+/** 段落区间（docx 用 w:p）。 */
 function findParagraphs(xml) {
-  const spans = [];
-  const re = /<w:p(?=[\s/>])([^>]*?)(\/?)>|<\/w:p>/g;
-  let depth = 0;
-  let start = -1;
-  let match;
-  while ((match = re.exec(xml)) !== null) {
-    const isClose = match[0] === '</w:p>';
-    if (isClose) {
-      if (depth === 0) continue;
-      depth -= 1;
-      if (depth === 0) spans.push({ start, end: re.lastIndex });
-      continue;
-    }
-    if (match[2] === '/') continue; // <w:p/>
-    if (depth === 0) start = match.index;
-    depth += 1;
-  }
-  return spans;
+  return findParagraphsGeneric(xml, DOCX_TAGS.paragraphTag);
 }
 
 /**
- * 对一段 XML（一个 part 的全文）做文本替换。
+ * 对一部分 docx XML 做文本替换。
  * @param {string} xml
- * @param {{ find: string|RegExp, replace: string, limit?: number }} options
+ * @param {{ find: string|RegExp, replace: string }} options
  * @returns {{ xml: string, hits: number, skippedFields: number }}
  */
 export function replaceInXml(xml, options) {
-  const { find, replace } = options;
-  if (typeof find === 'string' && find.length === 0) throw new Error('find 不能为空');
-  const global = typeof find === 'string' ? null : new RegExp(find.source, find.flags.includes('g') ? find.flags : `${find.flags}g`);
-
-  let hits = 0;
-  let skippedFields = 0;
-  const paragraphs = findParagraphs(xml);
-  const nodesByParagraph = [];
-  for (const span of paragraphs) {
-    nodesByParagraph.push(findTextNodes(xml.slice(span.start, span.end)));
-  }
-
-  // 从后往前改，避免位移影响
-  let out = xml;
-  for (let p = paragraphs.length - 1; p >= 0; p -= 1) {
-    const span = paragraphs[p];
-    const nodes = nodesByParagraph[p];
-    if (nodes.length === 0) continue;
-    const paragraphXml = xml.slice(span.start, span.end);
-    // 段落里如果有域代码，替换仍可进行（域不在 w:t 里），但跨域匹配不安全 → 记录
-    const hasField = /<w:fldSimple\b|<w:instrText\b/.test(paragraphXml);
-
-    const pieces = [];
-    for (let i = 0; i < nodes.length; i += 1) {
-      const local = new Array(nodes[i].text.length).fill(i);
-      pieces.push(...local);
-    }
-    const concatenated = nodes.map((n) => n.text).join('');
-    if (!concatenated) continue;
-
-    // 全局字符下标 → (run 序号, run 内偏移)
-    const owner = [];
-    const localIndex = [];
-    for (let runIdx = 0; runIdx < nodes.length; runIdx += 1) {
-      for (let k = 0; k < nodes[runIdx].text.length; k += 1) {
-        owner.push(runIdx);
-        localIndex.push(k);
-      }
-    }
-
-    const matches = [];
-    if (global) {
-      global.lastIndex = 0;
-      let m;
-      while ((m = global.exec(concatenated)) !== null) {
-        matches.push({ start: m.index, end: m.index + m[0].length });
-        if (m[0].length === 0) global.lastIndex += 1;
-      }
-    } else {
-      let from = 0;
-      for (;;) {
-        const idx = concatenated.indexOf(find, from);
-        if (idx === -1) break;
-        matches.push({ start: idx, end: idx + find.length });
-        from = idx + find.length;
-      }
-    }
-    if (matches.length === 0) continue;
-
-    // 每个 run 的编辑指令
-    const edits = nodes.map(() => ({ deletions: new Set(), insertions: new Map() }));
-    let applied = 0;
-    for (const match of matches) {
-      if (hasField) {
-        skippedFields += 1;
-        continue;
-      }
-      if (match.end <= match.start) continue;
-      edits[owner[match.start]].insertions.set(localIndex[match.start], replace);
-      for (let i = match.start; i < match.end; i += 1) {
-        edits[owner[i]].deletions.add(localIndex[i]);
-      }
-      applied += 1;
-      hits += 1;
-    }
-    if (applied === 0) continue;
-
-    // 重建每个 run 的文本
-    const rebuilt = nodes.map((node, runIdx) => {
-      const edit = edits[runIdx];
-      let text = '';
-      for (let i = 0; i <= node.text.length; i += 1) {
-        if (edit.insertions.has(i)) text += edit.insertions.get(i);
-        if (i === node.text.length) break;
-        if (edit.deletions.has(i)) continue;
-        text += node.text[i];
-      }
-      return text;
-    });
-
-    // 回填到段落 XML
-    let newParagraph = '';
-    let cursor = 0;
-    for (let i = 0; i < nodes.length; i += 1) {
-      const node = nodes[i];
-      newParagraph += paragraphXml.slice(cursor, node.start);
-      const text = rebuilt[i];
-      const needPreserve = /^\s|\s$/.test(text) || text.includes('  ');
-      if (node.selfClosing) {
-        newParagraph +=
-          text === '' ? node.open : `<w:t xml:space="preserve">${encodeXml(text)}</w:t>`;
-      } else {
-        const open = needPreserve && !/xml:space=/.test(node.open)
-          ? node.open.replace('<w:t', '<w:t xml:space="preserve"')
-          : node.open;
-        newParagraph += `${open}${encodeXml(text)}</w:t>`;
-      }
-      cursor = node.end;
-    }
-    newParagraph += paragraphXml.slice(cursor);
-
-    const before = out.slice(0, span.start);
-    const after = out.slice(span.end);
-    out = before + newParagraph + after;
-  }
-
-  return { xml: out, hits, skippedFields };
+  const result = replaceInXmlGeneric(xml, {
+    ...options,
+    ...DOCX_TAGS,
+    skipWhen: DOCX_SKIP_WHEN,
+  });
+  return { xml: result.xml, hits: result.hits, skippedFields: result.skipped };
 }
 
 /** part 的纯文本（段落之间换行）。 */
 export function partText(xml) {
-  const paragraphs = findParagraphs(xml).map((span) => {
-    const nodes = findTextNodes(xml.slice(span.start, span.end));
-    return nodes.map((n) => n.text).join('');
-  });
-  return paragraphs.join('\n');
+  return partTextGeneric(xml, DOCX_TAGS.paragraphTag, DOCX_TAGS.textTag);
 }
 
 // ---------------------------------------------------------------------------

@@ -1,7 +1,7 @@
 {
   "name": "crane-office",
-  "version": "0.3.0",
-  "description": "Crane Office extension - batch-edit docx text/headers/footers and xlsx cells over MCP stdio, preserving styles, images, page fields, formulas and merged cells",
+  "version": "0.4.0",
+  "description": "Crane Office extension - batch-edit docx text/headers/footers, xlsx cells and pptx slides/notes over MCP stdio, preserving styles, images, page fields, formulas, merged cells and layout",
   "type": "module",
   "main": "src/server.mjs",
   "bin": {
@@ -13,7 +13,8 @@
     "fixtures": "python test/make-fixtures.py",
     "panel": "node scripts/build-panel.mjs",
     "panel:check": "node scripts/build-panel.mjs --check",
-    "fixtures:xlsx": "python test/make-xlsx-fixtures.py"
+    "fixtures:xlsx": "python test/make-xlsx-fixtures.py",
+    "fixtures:pptx": "python test/make-pptx-fixtures.py"
   },
   "keywords": [
     "crane",

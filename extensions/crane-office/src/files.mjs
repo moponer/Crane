@@ -182,12 +182,12 @@ function escapeXml(value) {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
-/** 批量：对目录下（可递归）所有 docx / xlsx 执行一次替换。 */
+/** 批量：对目录下（可递归）所有 docx / xlsx / pptx 执行一次替换。 */
 export async function replaceInDirectory(options) {
   const { directory, find, replace, dryRun } = options;
   const recursive = options.recursive ?? true;
   const scope = options.scope ?? 'all';
-  const kinds = options.kinds ?? ['docx', 'xlsx'];
+  const kinds = options.kinds ?? ['docx', 'xlsx', 'pptx'];
   const files = [];
 
   async function walk(dir, depth) {
@@ -203,7 +203,14 @@ export async function replaceInDirectory(options) {
       if (/^~\$/.test(item.name)) continue; // Office 临时锁文件
       const isDocx = /\.docx$/i.test(item.name);
       const isXlsx = /\.xlsx$/i.test(item.name);
-      if ((isDocx && kinds.includes('docx')) || (isXlsx && kinds.includes('xlsx'))) files.push(full);
+      const isPptx = /\.pptx$/i.test(item.name);
+      if (
+        (isDocx && kinds.includes('docx')) ||
+        (isXlsx && kinds.includes('xlsx')) ||
+        (isPptx && kinds.includes('pptx'))
+      ) {
+        files.push(full);
+      }
     }
   }
   await walk(directory, 0);
@@ -224,6 +231,18 @@ export async function replaceInDirectory(options) {
         });
         continue;
       }
+      if (/\.pptx$/i.test(file)) {
+        const result = await replaceInPptxFile({ filePath: file, find, replace, dryRun });
+        results.push({
+          file,
+          kind: 'pptx',
+          ok: true,
+          hits: result.hits,
+          skippedFields: 0,
+          backedUp: result.backedUp,
+        });
+        continue;
+      }
       const result = await replaceInDocxFile({ filePath: file, find, replace, scope, dryRun });
       results.push({
         file,
@@ -239,6 +258,20 @@ export async function replaceInDirectory(options) {
   }
   const totalHits = results.reduce((sum, r) => sum + (r.ok ? r.hits : 0), 0);
   return { directory, files: results.length, totalHits, dryRun: Boolean(dryRun), results };
+}
+
+/** pptx 文件级替换（含备份与原子写）。 */
+export async function replaceInPptxFile(options) {
+  const { openPptx, replaceInPptxXml, savePptx } = await import('./pptx.mjs');
+  const buffer = await fs.readFile(options.filePath);
+  const pptx = openPptx(buffer);
+  const result = replaceInPptxXml(pptx, { find: options.find, replace: options.replace, scope: options.scope });
+  if (result.hits === 0 || options.dryRun) {
+    return { file: options.filePath, hits: result.hits, parts: result.perPart, written: false };
+  }
+  const backup = await backupFile(options.filePath);
+  await writeAtomic(options.filePath, savePptx(pptx, result.modified));
+  return { file: options.filePath, hits: result.hits, parts: result.perPart, backedUp: backup, written: true };
 }
 
 /** 单文件概况 + 正文/页眉/页脚文本，供面板展示。 */

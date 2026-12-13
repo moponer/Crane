@@ -23,9 +23,11 @@ import {
   PART_SCOPES,
   replaceInDirectory,
   replaceInDocxFile,
+  replaceInPptxFile,
   setHeaderFooterText,
 } from './files.mjs';
 import { inspectXlsx, readXlsx, replaceInXlsx, writeXlsxCells } from './xlsx.mjs';
+import { inspectPptx, openPptx, readPptx } from './pptx.mjs';
 
 const VERSION = '0.1.0';
 const PANEL_URI = 'ui://crane-office/panel';
@@ -57,6 +59,15 @@ async function assertXlsx(filePath) {
   if (!stat || !stat.isFile()) throw new Error(`文件不存在：${filePath}`);
   if (/\.xls$/i.test(filePath)) throw new Error('不支持旧版 .xls，请先用 Excel 另存为 .xlsx');
   if (!/\.xlsx$/i.test(filePath)) throw new Error('只支持 .xlsx 文件');
+  if (stat.size === 0) throw new Error('文件为空');
+  return stat;
+}
+
+async function assertPptx(filePath) {
+  const stat = await fs.stat(filePath).catch(() => null);
+  if (!stat || !stat.isFile()) throw new Error(`文件不存在：${filePath}`);
+  if (/\.ppt$/i.test(filePath)) throw new Error('不支持旧版 .ppt，请先用 PowerPoint 另存为 .pptx');
+  if (!/\.pptx$/i.test(filePath)) throw new Error('只支持 .pptx 文件');
   if (stat.size === 0) throw new Error('文件为空');
   return stat;
 }
@@ -180,13 +191,13 @@ server.registerTool(
   {
     title: '批量替换目录下的 Office 文件',
     description:
-      '对目录（可递归）里所有 .docx 与 .xlsx 执行同一次替换，返回每文件命中数与失败原因。默认 dryRun 只预览。每个被改文件都会生成 .bak 备份。',
+      '对目录（可递归）里所有 .docx / .xlsx / .pptx 执行同一次替换，返回每文件命中数与失败原因。默认 dryRun 只预览。每个被改文件都会生成 .bak 备份。',
     inputSchema: {
       directory: z.string().describe('目录绝对路径'),
       find: z.string().min(1),
       replace: z.string(),
       scope: z.enum(PART_SCOPES).optional().describe('docx 替换范围（xlsx 忽略）'),
-      kinds: z.array(z.enum(['docx', 'xlsx'])).optional().describe('只处理这些类型（默认两者）'),
+      kinds: z.array(z.enum(['docx', 'xlsx', 'pptx'])).optional().describe('只处理这些类型（默认全部）'),
       regex: z.boolean().optional(),
       recursive: z.boolean().optional().describe('是否递归子目录（默认是）'),
       dryRun: z.boolean().optional().describe('默认 true'),
@@ -380,6 +391,85 @@ server.registerTool(
   }
 );
 
+// ---------------------------------------------------------------------------
+// pptx tools
+// ---------------------------------------------------------------------------
+
+server.registerTool(
+  'pptx_inspect',
+  {
+    title: '查看 pptx 结构',
+    description: '列出每页段落数、文本片段数、是否含图片/表格/图表，以及演讲者备注数量。',
+    inputSchema: { file: z.string().describe('pptx 绝对路径') },
+  },
+  async ({ file }) => {
+    try {
+      await assertPptx(file);
+      const pptx = openPptx(await fs.readFile(file));
+      return text({ file, ...inspectPptx(pptx) });
+    } catch (error) {
+      return fail(error);
+    }
+  }
+);
+
+server.registerTool(
+  'pptx_read',
+  {
+    title: '读取 pptx 文本',
+    description: '导出每页（可选某页）的文本与演讲者备注，不做任何修改。',
+    inputSchema: {
+      file: z.string().describe('pptx 绝对路径'),
+      slideIndex: z.number().int().min(1).optional().describe('只看某页（从 1 开始）'),
+      includeNotes: z.boolean().optional().describe('是否包含演讲者备注（默认是）'),
+    },
+  },
+  async ({ file, slideIndex, includeNotes }) => {
+    try {
+      await assertPptx(file);
+      const pptx = openPptx(await fs.readFile(file));
+      return text({
+        file,
+        ...readPptx(pptx, { slideIndex, includeNotes: includeNotes ?? true }),
+      });
+    } catch (error) {
+      return fail(error);
+    }
+  }
+);
+
+server.registerTool(
+  'pptx_replace',
+  {
+    title: '替换 pptx 文本',
+    description:
+      '替换幻灯片 / 演讲者备注里的文本（跨 run 安全，保留版式、图片、表格、图表）。默认 dryRun 只返回命中数；写入前自动备份。',
+    inputSchema: {
+      file: z.string().describe('pptx 绝对路径'),
+      find: z.string().min(1),
+      replace: z.string(),
+      scope: z.enum(['slides', 'notes', 'all']).optional().describe('默认 all'),
+      regex: z.boolean().optional(),
+      dryRun: z.boolean().optional().describe('默认 true'),
+    },
+  },
+  async ({ file, find, replace, scope, regex, dryRun }) => {
+    try {
+      await assertPptx(file);
+      const result = await replaceInPptxFile({
+        filePath: file,
+        find: regex ? new RegExp(find, 'g') : find,
+        replace,
+        scope,
+        dryRun: dryRun ?? true,
+      });
+      return text(result);
+    } catch (error) {
+      return fail(error);
+    }
+  }
+);
+
 // 面板专用：列出目录里的 docx 与 xlsx（模型不可见）
 server.registerTool(
   'office_list_dir',
@@ -402,13 +492,14 @@ server.registerTool(
         if (!entry.isFile() || /^~\$/.test(entry.name)) continue;
         const isDocx = /\.docx$/i.test(entry.name);
         const isXlsx = /\.xlsx$/i.test(entry.name);
-        if (!isDocx && !isXlsx) continue;
+        const isPptx = /\.pptx$/i.test(entry.name);
+        if (!isDocx && !isXlsx && !isPptx) continue;
         const full = path.join(directory, entry.name);
         const info = await fs.stat(full);
         files.push({
           name: entry.name,
           path: full,
-          kind: isDocx ? 'docx' : 'xlsx',
+          kind: isDocx ? 'docx' : isXlsx ? 'xlsx' : 'pptx',
           size: info.size,
           mtime: info.mtime.toISOString(),
         });

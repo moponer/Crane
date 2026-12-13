@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 
 import { inspectDocx, openDocx, partText, DOCX_MAIN } from '../src/docx.mjs';
 import { inspectXlsx, readXlsx } from '../src/xlsx.mjs';
+import { inspectPptx, openPptx, readPptx } from '../src/pptx.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
@@ -33,7 +34,7 @@ if (!filePath) {
   process.exit(1);
 }
 
-const kind = /\.xlsx$/i.test(filePath) ? 'xlsx' : 'docx';
+const kind = /\.xlsx$/i.test(filePath) ? 'xlsx' : /\.pptx$/i.test(filePath) ? 'pptx' : 'docx';
 const buffer = await fs.readFile(filePath);
 const b64 = buffer.toString('base64');
 const baseName = path.basename(filePath);
@@ -43,6 +44,8 @@ const panel = await fs.readFile(path.join(root, 'ui/index.html'), 'utf8');
 let docxText = null;
 let xlsxInfo = null;
 let xlsxData = null;
+let pptxInfo = null;
+let pptxData = null;
 if (kind === 'docx') {
   const doc = openDocx(buffer);
   const info = inspectDocx(doc);
@@ -68,6 +71,10 @@ if (kind === 'docx') {
       hasField: /<w:fldSimple\b|<w:instrText\b/.test(xml),
     };
   });
+} else if (kind === 'pptx') {
+  const pptx = openPptx(buffer);
+  pptxInfo = inspectPptx(pptx);
+  pptxData = readPptx(pptx, { includeNotes: true });
 } else {
   xlsxInfo = await inspectXlsx(filePath);
   xlsxData = await readXlsx({ filePath, limit: 200 });
@@ -80,6 +87,8 @@ window.confirm = function () { return true; };
   var DOCX_TEXT = ${JSON.stringify(docxText)};
   var XLSX_INFO = ${JSON.stringify(xlsxInfo)};
   var XLSX_DATA = ${JSON.stringify(xlsxData)};
+  var PPTX_INFO = ${JSON.stringify(pptxInfo)};
+  var PPTX_DATA = ${JSON.stringify(pptxData)};
   window.parent = window;
   var real = window.postMessage.bind(window);
   window.postMessage = function (message) {
@@ -97,6 +106,9 @@ window.confirm = function () { return true; };
       else if (name === 'docx_read_binary') payload = { file: '.', size: 1, base64: window.__b64 };
       else if (name === 'xlsx_inspect') payload = XLSX_INFO;
       else if (name === 'xlsx_read') payload = XLSX_DATA;
+      else if (name === 'pptx_inspect') payload = PPTX_INFO;
+      else if (name === 'pptx_read') payload = PPTX_DATA;
+      else if (name === 'pptx_replace') payload = { file: '.', hits: 2, parts: [{ part: 'ppt/slides/slide1.xml', hits: 2 }] };
       else if (name === 'xlsx_replace') payload = { file: '.', hits: 2, scanned: 12, skippedFormulas: 1, sheets: [{ sheet: XLSX_DATA ? XLSX_DATA.sheet : 'S', hits: 2 }] };
       else payload = { hits: 1, parts: [{ part: 'word/document.xml', hits: 1 }] };
       respond({ jsonrpc: '2.0', id: message.id, result: { content: [{ type: 'text', text: JSON.stringify(payload) }] } });
@@ -177,6 +189,9 @@ const expr = `JSON.stringify({
   gridCols: document.getElementById('grid-host').querySelectorAll('thead th').length,
   gridHitCells: document.getElementById('grid-host').querySelectorAll('td.hit').length,
   gridFormulaCells: document.getElementById('grid-host').querySelectorAll('td.formula').length,
+  slideCards: document.getElementById('grid-host').querySelectorAll('.slide-card').length,
+  slideHitCards: document.getElementById('grid-host').querySelectorAll('.slide-card.hit').length,
+  slideText: (document.getElementById('grid-host').textContent || '').replace(/\\s+/g, ' ').trim().slice(0, 140),
   resultRows: document.querySelectorAll('#result tbody tr').length,
   steps: (window.__craneOfficeDebug || {}).steps,
 })`;

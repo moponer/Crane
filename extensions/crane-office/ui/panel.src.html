@@ -105,6 +105,14 @@
         font-size: 10px; padding: 1px 5px; border-radius: 4px; background: var(--bg-hover);
         color: var(--fg-soft); margin-right: 6px; text-transform: uppercase;
       }
+      .slide-card {
+        border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin-bottom: 8px;
+        background: var(--bg);
+      }
+      .slide-card.hit { border-color: #d9a441; background: #fffdf3; }
+      .slide-card.notes { background: var(--bg-soft); }
+      .slide-head { font-size: 11px; color: var(--fg-soft); margin-bottom: 4px; }
+      .slide-body { font-size: 12px; white-space: pre-wrap; }
       .tags { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 10px; }
       .tag {
         font-size: 11px; padding: 2px 7px; border-radius: 999px;
@@ -337,6 +345,10 @@
               renderGrid(lastGridData);
               return;
             }
+            if (gridHost.dataset.active === '1' && lastPptxData) {
+              renderPptxCards(lastPptxData);
+              return;
+            }
             if (!renderHost.hidden && renderHost.children.length > 0) highlightTerms();
           }, 200);
         }
@@ -412,6 +424,7 @@
         /** xlsx：把单元格渲染成表格，并按查找词高亮命中格。 */
         function renderGrid(data) {
           lastGridData = data;
+          lastPptxData = null;
           gridHost.innerHTML = '';
           gridHost.dataset.active = '1';
           renderHost.dataset.active = '0';
@@ -461,8 +474,78 @@
           gridHost.appendChild(table);
         }
 
+        /** pptx：按页渲染文本卡片（含备注），命中页高亮。 */
+        function renderPptxCards(bundle) {
+          var info = bundle.info;
+          var data = bundle.data;
+          lastPptxData = bundle;
+          lastGridData = null;
+          gridHost.innerHTML = '';
+          renderHost.dataset.active = '0';
+          gridHost.dataset.active = '1';
+          var find = document.getElementById('find').value.trim();
+
+          previewTags.innerHTML = '';
+          previewMeta.textContent = info.slideCount + ' 页' + (info.notesCount ? ' · 备注 ' + info.notesCount : '');
+          if (info.notesCount) addTag('演讲者备注');
+          var pics = info.slides.filter(function (s) { return s.hasPicture; }).length;
+          var tables = info.slides.filter(function (s) { return s.hasTable; }).length;
+          if (pics) addTag('图片页 ' + pics, 'warn');
+          if (tables) addTag('表格页 ' + tables);
+
+          data.slides.forEach(function (slide) {
+            var card = document.createElement('div');
+            card.className = 'slide-card';
+            var head = document.createElement('div');
+            head.className = 'slide-head';
+            head.textContent = '第 ' + slide.index + ' 页';
+            var body = document.createElement('div');
+            body.className = 'slide-body';
+            body.textContent = slide.text || '（本页无文本）';
+            card.appendChild(head);
+            card.appendChild(body);
+            if (find && body.textContent.indexOf(find) !== -1) card.classList.add('hit');
+            gridHost.appendChild(card);
+          });
+          (data.notes || []).forEach(function (note) {
+            if (!note.text || !note.text.trim()) return;
+            var card = document.createElement('div');
+            card.className = 'slide-card notes';
+            var head = document.createElement('div');
+            head.className = 'slide-head';
+            head.textContent = '第 ' + note.index + ' 页 · 备注';
+            var body = document.createElement('div');
+            body.className = 'slide-body';
+            body.textContent = note.text;
+            card.appendChild(head);
+            card.appendChild(body);
+            if (find && body.textContent.indexOf(find) !== -1) card.classList.add('hit');
+            gridHost.appendChild(card);
+          });
+          renderNote.textContent = '文本预览（pptx 暂不做图形渲染）';
+        }
+
+        async function openPptx(file) {
+          setTab('render');
+          gridHost.dataset.active = '1';
+          renderHost.dataset.active = '0';
+          gridHost.hidden = false;
+          renderHost.hidden = true;
+          gridHost.innerHTML = '';
+          previewTags.innerHTML = '';
+          renderNote.textContent = '读取中…';
+          try {
+            var info = await callTool('pptx_inspect', { file: file.path });
+            var data = await callTool('pptx_read', { file: file.path, includeNotes: true });
+            renderPptxCards({ info: info, data: data });
+          } catch (error) {
+            renderNote.textContent = '读取失败：' + error.message;
+          }
+        }
+
         var activeKind = 'docx';
         var lastGridData = null;
+        var lastPptxData = null;
 
         async function openXlsx(file) {
           setTab('render');
@@ -576,7 +659,7 @@
         async function openFile(file) {
           activeFile = file.path;
           activeFileName = file.name;
-          activeKind = file.kind || (/\.xlsx$/i.test(file.name) ? 'xlsx' : 'docx');
+          activeKind = file.kind || (/\.xlsx$/i.test(file.name) ? 'xlsx' : /\.pptx$/i.test(file.name) ? 'pptx' : 'docx');
           Array.prototype.forEach.call(filesEl.children, function (child) {
             child.classList.toggle('active', child.querySelector('.name') &&
               child.querySelector('.name').textContent === file.name);
@@ -592,6 +675,10 @@
 
           if (activeKind === 'xlsx') {
             await openXlsx(file);
+            return;
+          }
+          if (activeKind === 'pptx') {
+            await openPptx(file);
             return;
           }
 
@@ -710,6 +797,9 @@
               if (activeFile && activeKind === 'xlsx') {
                 args.file = activeFile;
                 payload = await callTool('xlsx_replace', args);
+              } else if (activeFile && activeKind === 'pptx') {
+                args.file = activeFile;
+                payload = await callTool('pptx_replace', args);
               } else if (activeFile) {
                 args.file = activeFile;
                 payload = await callTool('docx_replace', args);
