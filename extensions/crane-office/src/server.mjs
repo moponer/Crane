@@ -18,12 +18,14 @@ import { fileURLToPath } from 'node:url';
 
 import { inspectDocx, openDocx, outline, partText } from './docx.mjs';
 import {
+  backupFile,
   describeDocx,
   PART_SCOPES,
   replaceInDirectory,
   replaceInDocxFile,
   setHeaderFooterText,
 } from './files.mjs';
+import { inspectXlsx, readXlsx, replaceInXlsx, writeXlsxCells } from './xlsx.mjs';
 
 const VERSION = '0.1.0';
 const PANEL_URI = 'ui://crane-office/panel';
@@ -46,6 +48,15 @@ async function assertDocx(filePath) {
   if (!stat || !stat.isFile()) throw new Error(`文件不存在：${filePath}`);
   if (/\.doc$/i.test(filePath)) throw new Error('不支持旧版 .doc，请先用 Word 另存为 .docx');
   if (!/\.docx$/i.test(filePath)) throw new Error('只支持 .docx 文件');
+  if (stat.size === 0) throw new Error('文件为空');
+  return stat;
+}
+
+async function assertXlsx(filePath) {
+  const stat = await fs.stat(filePath).catch(() => null);
+  if (!stat || !stat.isFile()) throw new Error(`文件不存在：${filePath}`);
+  if (/\.xls$/i.test(filePath)) throw new Error('不支持旧版 .xls，请先用 Excel 另存为 .xlsx');
+  if (!/\.xlsx$/i.test(filePath)) throw new Error('只支持 .xlsx 文件');
   if (stat.size === 0) throw new Error('文件为空');
   return stat;
 }
@@ -167,20 +178,21 @@ server.registerTool(
 server.registerTool(
   'docx_batch',
   {
-    title: '批量替换目录下的 docx',
+    title: '批量替换目录下的 Office 文件',
     description:
-      '对目录（可递归）里所有 .docx 执行同一次替换，返回每文件命中数与失败原因。默认 dryRun 只预览。每个被改文件都会生成 .bak 备份。',
+      '对目录（可递归）里所有 .docx 与 .xlsx 执行同一次替换，返回每文件命中数与失败原因。默认 dryRun 只预览。每个被改文件都会生成 .bak 备份。',
     inputSchema: {
       directory: z.string().describe('目录绝对路径'),
       find: z.string().min(1),
       replace: z.string(),
-      scope: z.enum(PART_SCOPES).optional(),
+      scope: z.enum(PART_SCOPES).optional().describe('docx 替换范围（xlsx 忽略）'),
+      kinds: z.array(z.enum(['docx', 'xlsx'])).optional().describe('只处理这些类型（默认两者）'),
       regex: z.boolean().optional(),
       recursive: z.boolean().optional().describe('是否递归子目录（默认是）'),
       dryRun: z.boolean().optional().describe('默认 true'),
     },
   },
-  async ({ directory, find, replace, scope, regex, recursive, dryRun }) => {
+  async ({ directory, find, replace, scope, kinds, regex, recursive, dryRun }) => {
     try {
       const stat = await fs.stat(directory).catch(() => null);
       if (!stat || !stat.isDirectory()) throw new Error(`目录不存在：${directory}`);
@@ -189,6 +201,7 @@ server.registerTool(
         find: regex ? new RegExp(find, 'g') : find,
         replace,
         scope: scope ?? 'all',
+        kinds,
         recursive: recursive ?? true,
         dryRun: dryRun ?? true,
       });
@@ -250,6 +263,158 @@ server.registerTool(
       if (stat.size > limit) throw new Error(`文件过大（${stat.size} 字节 > ${limit}），不返回二进制`);
       const buffer = await fs.readFile(file);
       return text({ file, size: stat.size, base64: buffer.toString('base64') });
+    } catch (error) {
+      return fail(error);
+    }
+  }
+);
+
+// ---------------------------------------------------------------------------
+// xlsx tools
+// ---------------------------------------------------------------------------
+
+server.registerTool(
+  'xlsx_inspect',
+  {
+    title: '查看 xlsx 结构',
+    description: '列出工作表名称、行列数、公式数量与首行表头，用于改之前确认范围。',
+    inputSchema: { file: z.string().describe('xlsx 绝对路径') },
+  },
+  async ({ file }) => {
+    try {
+      await assertXlsx(file);
+      return text(await inspectXlsx(file));
+    } catch (error) {
+      return fail(error);
+    }
+  }
+);
+
+server.registerTool(
+  'xlsx_read',
+  {
+    title: '读取 xlsx 单元格',
+    description: '读取指定工作表（默认第一个）的单元格值，返回二维数组；公式单元格标记 f=true。',
+    inputSchema: {
+      file: z.string().describe('xlsx 绝对路径'),
+      sheet: z.string().optional().describe('工作表名（默认第一个）'),
+      fromRow: z.number().int().min(1).optional(),
+      limit: z.number().int().min(1).max(2000).optional().describe('最多返回行数（默认 200）'),
+    },
+  },
+  async ({ file, sheet, fromRow, limit }) => {
+    try {
+      await assertXlsx(file);
+      return text(await readXlsx({ filePath: file, sheet, fromRow, limit }));
+    } catch (error) {
+      return fail(error);
+    }
+  }
+);
+
+server.registerTool(
+  'xlsx_replace',
+  {
+    title: '替换 xlsx 单元格文本',
+    description:
+      '在工作表单元格里做字符串/正则替换，自动跳过公式单元格并报告跳过数；默认 dryRun 只返回命中数。',
+    inputSchema: {
+      file: z.string().describe('xlsx 绝对路径'),
+      find: z.string().min(1),
+      replace: z.string(),
+      sheets: z.array(z.string()).optional().describe('只改这些工作表（默认全部）'),
+      regex: z.boolean().optional(),
+      matchWholeCell: z.boolean().optional().describe('整格精确匹配（默认包含即替换）'),
+      dryRun: z.boolean().optional().describe('默认 true'),
+    },
+  },
+  async ({ file, find, replace, sheets, regex, matchWholeCell, dryRun }) => {
+    try {
+      await assertXlsx(file);
+      const result = await replaceInXlsx({
+        filePath: file,
+        find: regex ? new RegExp(find, 'g') : find,
+        replace,
+        sheets,
+        matchWholeCell,
+        dryRun: dryRun ?? true,
+        onBackup: backupFile,
+      });
+      return text(result);
+    } catch (error) {
+      return fail(error);
+    }
+  }
+);
+
+server.registerTool(
+  'xlsx_write_cells',
+  {
+    title: '写入 xlsx 单元格',
+    description: '按地址或行列写入单元格值；拒绝覆盖公式单元格。写入前自动备份。',
+    inputSchema: {
+      file: z.string().describe('xlsx 绝对路径'),
+      sheet: z.string().optional(),
+      cells: z
+        .array(
+          z.object({
+            address: z.string().optional().describe('如 B2'),
+            row: z.number().int().min(1).optional(),
+            col: z.number().int().min(1).optional(),
+            value: z.union([z.string(), z.number(), z.null()]),
+          })
+        )
+        .min(1),
+      dryRun: z.boolean().optional(),
+    },
+  },
+  async ({ file, sheet, cells, dryRun }) => {
+    try {
+      await assertXlsx(file);
+      return text(
+        await writeXlsxCells({ filePath: file, sheet, cells, dryRun: dryRun ?? false, onBackup: backupFile })
+      );
+    } catch (error) {
+      return fail(error);
+    }
+  }
+);
+
+// 面板专用：列出目录里的 docx 与 xlsx（模型不可见）
+server.registerTool(
+  'office_list_dir',
+  {
+    title: '列出目录中的 Office 文件（面板用）',
+    description: '面板用：列出目录里的 docx / xlsx 与基本信息。',
+    inputSchema: {
+      directory: z.string(),
+      limit: z.number().int().min(1).max(500).optional(),
+    },
+    annotations: PANEL_ONLY,
+  },
+  async ({ directory, limit }) => {
+    try {
+      const stat = await fs.stat(directory).catch(() => null);
+      if (!stat || !stat.isDirectory()) throw new Error(`目录不存在：${directory}`);
+      const entries = await fs.readdir(directory, { withFileTypes: true });
+      const files = [];
+      for (const entry of entries) {
+        if (!entry.isFile() || /^~\$/.test(entry.name)) continue;
+        const isDocx = /\.docx$/i.test(entry.name);
+        const isXlsx = /\.xlsx$/i.test(entry.name);
+        if (!isDocx && !isXlsx) continue;
+        const full = path.join(directory, entry.name);
+        const info = await fs.stat(full);
+        files.push({
+          name: entry.name,
+          path: full,
+          kind: isDocx ? 'docx' : 'xlsx',
+          size: info.size,
+          mtime: info.mtime.toISOString(),
+        });
+        if (limit && files.length >= limit) break;
+      }
+      return text({ directory, count: files.length, files });
     } catch (error) {
       return fail(error);
     }

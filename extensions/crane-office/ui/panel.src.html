@@ -91,6 +91,20 @@
       }
       .render-note { padding: 6px 12px 10px; color: var(--fg-soft); font-size: 11px; }
       mark.crane-hit { background: #ffe27a; outline: 1px solid #d9a441; }
+      .grid-host { padding: 10px 12px; max-height: 360px; overflow: auto; }
+      .grid-host table { border-collapse: collapse; font-size: 12px; }
+      .grid-host th, .grid-host td {
+        border: 1px solid var(--line); padding: 3px 8px; text-align: left; white-space: nowrap;
+        max-width: 320px; overflow: hidden; text-overflow: ellipsis;
+      }
+      .grid-host th { background: var(--bg-soft); font-weight: 600; position: sticky; top: 0; }
+      .grid-host td.formula { color: var(--warn); font-style: italic; }
+      .grid-host td.hit { background: #fff3bf; outline: 1px solid #d9a441; }
+      .grid-host caption { text-align: left; color: var(--fg-soft); font-size: 11px; padding-bottom: 6px; }
+      .kind {
+        font-size: 10px; padding: 1px 5px; border-radius: 4px; background: var(--bg-hover);
+        color: var(--fg-soft); margin-right: 6px; text-transform: uppercase;
+      }
       .tags { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 10px; }
       .tag {
         font-size: 11px; padding: 2px 7px; border-radius: 999px;
@@ -155,6 +169,7 @@
           <button id="tab-text">文本</button>
         </div>
         <div class="render-host" id="render-host"></div>
+        <div class="grid-host" id="grid-host" hidden></div>
         <div class="render-note" id="render-note"></div>
         <div class="preview" id="preview-body" hidden></div>
       </div>
@@ -203,6 +218,7 @@
         var previewTags = document.getElementById('preview-tags');
         var previewBody = document.getElementById('preview-body');
         var renderHost = document.getElementById('render-host');
+        var gridHost = document.getElementById('grid-host');
         var renderNote = document.getElementById('render-note');
         var tabRender = document.getElementById('tab-render');
         var tabText = document.getElementById('tab-text');
@@ -302,8 +318,10 @@
           var render = which === 'render';
           tabRender.classList.toggle('active', render);
           tabText.classList.toggle('active', !render);
-          renderHost.hidden = !render;
+          var isGrid = gridHost.dataset.active === '1';
+          renderHost.hidden = !render || isGrid;
           renderNote.hidden = !render;
+          gridHost.hidden = !render || !isGrid;
           previewBody.hidden = render;
         }
 
@@ -315,6 +333,10 @@
         function scheduleHighlight() {
           clearTimeout(highlightTimer);
           highlightTimer = setTimeout(function () {
+            if (gridHost.dataset.active === '1' && lastGridData) {
+              renderGrid(lastGridData);
+              return;
+            }
             if (!renderHost.hidden && renderHost.children.length > 0) highlightTerms();
           }, 200);
         }
@@ -387,7 +409,89 @@
             : '当前文档里没有匹配「查找 / 替换」的文本';
         }
 
+        /** xlsx：把单元格渲染成表格，并按查找词高亮命中格。 */
+        function renderGrid(data) {
+          lastGridData = data;
+          gridHost.innerHTML = '';
+          gridHost.dataset.active = '1';
+          renderHost.dataset.active = '0';
+          var table = document.createElement('table');
+          var caption = document.createElement('caption');
+          caption.textContent = data.sheet + ' · ' + data.totalRows + ' 行' + (data.truncated ? '（已截断）' : '');
+          table.appendChild(caption);
+          var thead = document.createElement('thead');
+          var headRow = document.createElement('tr');
+          var corner = document.createElement('th');
+          corner.textContent = '#';
+          headRow.appendChild(corner);
+          var columns = data.columnCount || (data.rows[0] ? data.rows[0].values.length : 0);
+          for (var c = 1; c <= columns; c += 1) {
+            var th = document.createElement('th');
+            th.textContent = String(c);
+            headRow.appendChild(th);
+          }
+          thead.appendChild(headRow);
+          table.appendChild(thead);
+          var tbody = document.createElement('tbody');
+          data.rows.forEach(function (row) {
+            var tr = document.createElement('tr');
+            var num = document.createElement('th');
+            num.textContent = String(row.row);
+            tr.appendChild(num);
+            row.values.forEach(function (cell) {
+              var td = document.createElement('td');
+              if (cell.f && cell.fx) {
+                td.textContent = '=' + cell.fx;
+                td.className = 'formula';
+                td.title = '公式：' + cell.fx;
+              } else {
+                td.textContent = cell.v === '' ? '' : String(cell.v);
+              }
+              if (cell.f && !cell.fx) td.className = 'formula';
+              else if (cell.m) td.className = 'merged';
+              else if (!cell.f) {
+                var find = document.getElementById('find').value.trim();
+                if (find && String(cell.v).indexOf(find) !== -1) td.className = 'hit';
+              }
+              tr.appendChild(td);
+            });
+            tbody.appendChild(tr);
+          });
+          table.appendChild(tbody);
+          gridHost.appendChild(table);
+        }
+
+        var activeKind = 'docx';
+        var lastGridData = null;
+
+        async function openXlsx(file) {
+          setTab('render');
+          gridHost.dataset.active = '1';
+          renderHost.dataset.active = '0';
+          gridHost.hidden = false;
+          renderHost.hidden = true;
+          gridHost.innerHTML = '';
+          renderNote.textContent = '读取中…';
+          try {
+            var info = await callTool('xlsx_inspect', { file: file.path });
+            var data = await callTool('xlsx_read', { file: file.path, limit: 200 });
+            previewTags.innerHTML = '';
+            previewMeta.textContent = info.sheetCount + ' 个工作表 · ' + data.totalRows + ' 行';
+            info.sheets.forEach(function (sheet) {
+              addTag(sheet.name + ' ' + sheet.rowCount + '行');
+              if (sheet.formulaCount) addTag('公式 ' + sheet.formulaCount, 'warn');
+            });
+            renderGrid(data);
+            renderNote.textContent = '表格预览（公式单元格以斜体标出）';
+          } catch (error) {
+            renderNote.textContent = '读取失败：' + error.message;
+          }
+        }
+
         async function renderDocx(file) {
+          renderHost.dataset.active = '1';
+          gridHost.dataset.active = '0';
+          gridHost.hidden = true;
           renderHost.innerHTML = '';
           renderNote.textContent = '';
           var debug = (window.__craneOfficeDebug = window.__craneOfficeDebug || { steps: [] });
@@ -445,12 +549,16 @@
           files.forEach(function (file) {
             var item = document.createElement('div');
             item.className = 'item' + (activeFile === file.path ? ' active' : '');
+            var kind = document.createElement('span');
+            kind.className = 'kind';
+            kind.textContent = file.kind || (/\.xlsx$/i.test(file.name) ? 'xlsx' : 'docx');
             var name = document.createElement('span');
             name.className = 'name';
             name.textContent = file.name;
             var meta = document.createElement('span');
             meta.className = 'meta';
             meta.textContent = formatSize(file.size);
+            item.appendChild(kind);
             item.appendChild(name);
             item.appendChild(meta);
             item.addEventListener('click', function () { openFile(file); });
@@ -468,6 +576,7 @@
         async function openFile(file) {
           activeFile = file.path;
           activeFileName = file.name;
+          activeKind = file.kind || (/\.xlsx$/i.test(file.name) ? 'xlsx' : 'docx');
           Array.prototype.forEach.call(filesEl.children, function (child) {
             child.classList.toggle('active', child.querySelector('.name') &&
               child.querySelector('.name').textContent === file.name);
@@ -480,6 +589,12 @@
           renderHost.innerHTML = '';
           renderNote.textContent = '';
           setTab('render');
+
+          if (activeKind === 'xlsx') {
+            await openXlsx(file);
+            return;
+          }
+
           try {
             var info = await callTool('docx_read_text', { file: file.path });
             previewTags.innerHTML = '';
@@ -529,11 +644,11 @@
           table.appendChild(thead);
 
           var tbody = document.createElement('tbody');
-          var rows = payload.results || payload.parts || [];
+          var rows = payload.results || payload.parts || payload.sheets || [];
           rows.forEach(function (row) {
             var tr = document.createElement('tr');
             var name = document.createElement('td');
-            name.textContent = (row.file || row.part || '').split(/[\\/]/).pop();
+            name.textContent = (row.file || row.part || row.sheet || '').split(/[\\/]/).pop();
             var hits = document.createElement('td');
             hits.className = 'num';
             hits.textContent = row.ok === false ? '—' : String(row.hits);
@@ -561,12 +676,15 @@
           if (!directory) { showError('请先填目录'); return; }
           statusEl.textContent = '读取中…';
           try {
-            var payload = await callTool('docx_list_dir', { directory: directory, limit: 300 });
+            var payload = await callTool('office_list_dir', { directory: directory, limit: 300 });
             currentFiles = payload.files || [];
             activeFile = null;
+            activeKind = 'docx';
             renderFiles(currentFiles);
             previewCard.hidden = true;
-            statusEl.textContent = '找到 ' + currentFiles.length + ' 个 docx';
+            var docxCount = currentFiles.filter(function (f) { return (f.kind || 'docx') === 'docx'; }).length;
+            var xlsxCount = currentFiles.filter(function (f) { return f.kind === 'xlsx'; }).length;
+            statusEl.textContent = '找到 ' + currentFiles.length + ' 个（docx ' + docxCount + ' / xlsx ' + xlsxCount + '）';
           } catch (error) {
             showError(error.message);
             statusEl.textContent = '出错';
@@ -589,7 +707,10 @@
             };
             var payload;
             try {
-              if (activeFile) {
+              if (activeFile && activeKind === 'xlsx') {
+                args.file = activeFile;
+                payload = await callTool('xlsx_replace', args);
+              } else if (activeFile) {
                 args.file = activeFile;
                 payload = await callTool('docx_replace', args);
               } else {

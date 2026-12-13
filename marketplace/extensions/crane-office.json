@@ -1,9 +1,9 @@
 {
   "id": "crane-office",
   "name": "crane-office",
-  "version": "0.2.0",
-  "title": "Office 文档批量处理（docx 正文 / 页眉 / 页脚）",
-  "description": "批量修改成套 docx 的正文、页眉与页脚文本：跨 run 安全替换，保留字体样式、页眉图片、页码域与表格；面板内真渲染预览并高亮命中，默认先预览命中数，写入前自动 .bak 备份。",
+  "version": "0.3.0",
+  "title": "Office 文档批量处理（docx 正文/页眉/页脚 · xlsx 单元格）",
+  "description": "批量修改成套 Office 文件：docx 的正文/页眉/页脚（跨 run 安全、保留图片与页码域）与 xlsx 单元格文本（跳过公式、保留合并与样式）。面板内预览并高亮命中，默认先预览，写入前自动 .bak 备份。",
   "author": "Crane Official",
   "license": "Apache-2.0",
   "tags": [
@@ -51,11 +51,15 @@
       {
         "path": "README.md",
         "url": "https://raw.githubusercontent.com/moponer/Crane/main/extensions/crane-office/README.md"
+      },
+      {
+        "path": "src/xlsx.mjs",
+        "url": "https://raw.githubusercontent.com/moponer/Crane/main/extensions/crane-office/src/xlsx.mjs"
       }
     ],
     "install_deps": true,
     "install_deps_timeout": 180,
-    "note": "安装后到「更多 → 应用」打开「Office 文档批量处理」面板：填目录、点文件看渲染预览、填查找/替换，先「预览命中」再「执行替换」，写入前自动备份 .bak。"
+    "note": "安装后到「更多 → 应用」打开「Office 文档批量处理」面板：填目录、点文件看预览、填查找/替换，先「预览命中」再「执行替换」，写入前自动备份 .bak。"
   },
   "ui": {
     "resources": [

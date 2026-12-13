@@ -40,6 +40,8 @@ async function writeAtomic(filePath, buffer) {
   await fs.rename(tmp, filePath);
 }
 
+export { writeAtomic };
+
 export const PART_SCOPES = ['body', 'headers', 'footers', 'all'];
 
 /**
@@ -180,11 +182,12 @@ function escapeXml(value) {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
-/** 批量：对目录下（可递归）所有 docx 执行一次替换。 */
+/** 批量：对目录下（可递归）所有 docx / xlsx 执行一次替换。 */
 export async function replaceInDirectory(options) {
   const { directory, find, replace, dryRun } = options;
   const recursive = options.recursive ?? true;
   const scope = options.scope ?? 'all';
+  const kinds = options.kinds ?? ['docx', 'xlsx'];
   const files = [];
 
   async function walk(dir, depth) {
@@ -197,7 +200,10 @@ export async function replaceInDirectory(options) {
         }
         continue;
       }
-      if (/\.docx$/i.test(item.name) && !/^~\$/.test(item.name)) files.push(full);
+      if (/^~\$/.test(item.name)) continue; // Office 临时锁文件
+      const isDocx = /\.docx$/i.test(item.name);
+      const isXlsx = /\.xlsx$/i.test(item.name);
+      if ((isDocx && kinds.includes('docx')) || (isXlsx && kinds.includes('xlsx'))) files.push(full);
     }
   }
   await walk(directory, 0);
@@ -205,8 +211,28 @@ export async function replaceInDirectory(options) {
   const results = [];
   for (const file of files) {
     try {
+      if (/\.xlsx$/i.test(file)) {
+        const { replaceInXlsx } = await import('./xlsx.mjs');
+        const result = await replaceInXlsx({ filePath: file, find, replace, dryRun, onBackup: backupFile });
+        results.push({
+          file,
+          kind: 'xlsx',
+          ok: true,
+          hits: result.hits,
+          skippedFields: result.skippedFormulas,
+          backedUp: result.backedUp,
+        });
+        continue;
+      }
       const result = await replaceInDocxFile({ filePath: file, find, replace, scope, dryRun });
-      results.push({ file, ok: true, hits: result.hits, skippedFields: result.skippedFields, backedUp: result.backedUp });
+      results.push({
+        file,
+        kind: 'docx',
+        ok: true,
+        hits: result.hits,
+        skippedFields: result.skippedFields,
+        backedUp: result.backedUp,
+      });
     } catch (error) {
       results.push({ file, ok: false, error: error.message });
     }
