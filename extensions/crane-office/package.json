@@ -1,6 +1,6 @@
 {
   "name": "crane-office",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Crane Office extension - batch-edit docx text, headers and footers over MCP stdio, preserving styles, images and page-number fields",
   "type": "module",
   "main": "src/server.mjs",
@@ -10,11 +10,24 @@
   "scripts": {
     "start": "node src/server.mjs",
     "test": "node --test test/*.test.mjs",
-    "fixtures": "python test/make-fixtures.py"
+    "fixtures": "python test/make-fixtures.py",
+    "panel": "node scripts/build-panel.mjs",
+    "panel:check": "node scripts/build-panel.mjs --check"
   },
-  "keywords": ["crane", "mcp", "docx", "office", "word", "batch"],
+  "keywords": [
+    "crane",
+    "mcp",
+    "docx",
+    "office",
+    "word",
+    "batch"
+  ],
   "license": "Apache-2.0",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.12.0"
+  },
+  "devDependencies": {
+    "docx-preview": "0.4.1",
+    "esbuild": "^0.28.2"
   }
 }

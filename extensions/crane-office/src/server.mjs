@@ -231,6 +231,31 @@ server.registerTool(
   }
 );
 
+// 面板专用：返回 docx 原始字节（base64），供面板内 docx-preview 真渲染。
+server.registerTool(
+  'docx_read_binary',
+  {
+    title: '读取 docx 原始字节（面板用）',
+    description: '面板用：把 docx 以 base64 返回，用于前端渲染预览。',
+    inputSchema: {
+      file: z.string(),
+      maxBytes: z.number().int().min(1).optional().describe('超过该大小拒绝（默认 20MB）'),
+    },
+    annotations: PANEL_ONLY,
+  },
+  async ({ file, maxBytes }) => {
+    try {
+      const stat = await assertDocx(file);
+      const limit = maxBytes ?? 20 * 1024 * 1024;
+      if (stat.size > limit) throw new Error(`文件过大（${stat.size} 字节 > ${limit}），不返回二进制`);
+      const buffer = await fs.readFile(file);
+      return text({ file, size: stat.size, base64: buffer.toString('base64') });
+    } catch (error) {
+      return fail(error);
+    }
+  }
+);
+
 // ---------------------------------------------------------------------------
 // panel resource
 // ---------------------------------------------------------------------------
