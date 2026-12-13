@@ -31,6 +31,7 @@ import { getPredefinedModelsFromEnv, shouldShowPredefinedModels } from '../prede
 import type { ProviderDetails, ProviderType, ThinkingEffort } from '../../../../types/providers';
 import { trackModelChanged } from '../../../../utils/analytics';
 import { addToRecentModels } from '../../../../utils/recentModels';
+import { formatTokenCount } from '../../../../utils/usageFormatting';
 
 const i18n = defineMessages({
   otherGroup: {
@@ -337,6 +338,10 @@ export const SwitchModelModal = ({
     reasoning?: boolean;
     /** 账号模型：是否免费，以及每百万 token 的费率（微单位）。 */
     free?: boolean;
+    /** 账号模型：上游厂商展示名（如 DeepSeek / 智谱），用于区分同名模型。 */
+    vendor?: string;
+    /** 真实上下文窗口：优先取引擎解析值，账号模型取云端目录声明值。 */
+    contextLimit?: number;
     inputMicrosPerMillion?: number;
     outputMicrosPerMillion?: number;
   };
@@ -371,7 +376,10 @@ export const SwitchModelModal = ({
     allowPaid: boolean;
     freeQuota: { dailyTokens: number; usedTokens: number; remainingTokens: number } | null;
     wallet: { balanceMicros: number; availableMicros: number };
-    byId: Record<string, { free: boolean; input: number; output: number }>;
+    byId: Record<
+      string,
+      { free: boolean; vendor?: string; contextWindow?: number; input: number; output: number }
+    >;
   } | null>(null);
   const [activeProvidersList, setActiveProvidersList] = useState<ProviderDetails[]>([]);
   const fetchedProviders = useRef<Set<string>>(new Set());
@@ -572,10 +580,15 @@ export const SwitchModelModal = ({
       try {
         const catalog = await window.electron.account?.modelCatalog?.();
         if (cancelled || !catalog) return;
-        const byId: Record<string, { free: boolean; input: number; output: number }> = {};
+        const byId: Record<
+          string,
+          { free: boolean; vendor?: string; contextWindow?: number; input: number; output: number }
+        > = {};
         for (const item of catalog.items) {
           byId[item.id] = {
             free: item.free,
+            vendor: item.vendor,
+            contextWindow: item.contextWindow,
             input: item.inputMicrosPerMillion,
             output: item.outputMicrosPerMillion,
           };
@@ -640,12 +653,14 @@ export const SwitchModelModal = ({
             provider: string;
             providerType: ProviderType;
             reasoning?: boolean;
+            contextLimit?: number;
           }[] = modelList.map((m) => ({
             value: m.name,
             label: m.name,
             provider: p.name,
             providerType: p.provider_type,
             reasoning: m.reasoning,
+            contextLimit: m.context_limit,
           }));
 
           if (p.provider_type !== 'Custom') {
@@ -736,6 +751,25 @@ export const SwitchModelModal = ({
     const representative = meta.input > 0 ? meta.input : meta.output;
     const label = representative > 0 ? perMillion(representative) : null;
     return { free: false, label };
+  };
+
+  // 上游厂商标签：账号目录里带了 vendor 才显示，帮助区分不同上游的同名模型。
+  const vendorFor = (option: ModelOption): string | null => {
+    if (!accountCatalog) return null;
+    const p = activeProvidersList.find((entry) => entry.name === option.provider);
+    if (!p || p.metadata.display_name !== accountCatalog.providerName) return null;
+    const vendor = accountCatalog.byId[option.value]?.vendor;
+    return vendor && vendor.trim() !== '' ? vendor.trim() : null;
+  };
+
+  // 上下文窗口：引擎解析值优先，账号目录声明值兜底。选模型时显示真实窗口，
+  // 不再让用户对着一个统一 128K 的兜底值猜。
+  const contextLimitFor = (option: ModelOption): number | null => {
+    if (typeof option.contextLimit === 'number' && option.contextLimit > 0) {
+      return option.contextLimit;
+    }
+    const declared = accountCatalog?.byId[option.value]?.contextWindow;
+    return typeof declared === 'number' && declared > 0 ? declared : null;
   };
 
   useEffect(() => {
@@ -1127,6 +1161,15 @@ export const SwitchModelModal = ({
                                 <span className="flex min-w-0 items-center gap-2">
                                   <span className="truncate">{option.label}</span>
                                   {(() => {
+                                    const vendor = vendorFor(option);
+                                    if (!vendor) return null;
+                                    return (
+                                      <span className="shrink-0 truncate text-[11px] text-text-secondary/80">
+                                        {vendor}
+                                      </span>
+                                    );
+                                  })()}
+                                  {(() => {
                                     const badge = accountBadgeFor(option);
                                     if (!badge) return null;
                                     if (badge.free) {
@@ -1140,6 +1183,15 @@ export const SwitchModelModal = ({
                                     return (
                                       <span className="shrink-0 rounded-full bg-background-secondary px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-text-secondary">
                                         {badge.label}
+                                      </span>
+                                    );
+                                  })()}
+                                  {(() => {
+                                    const contextLimit = contextLimitFor(option);
+                                    if (contextLimit === null) return null;
+                                    return (
+                                      <span className="shrink-0 rounded-full bg-background-secondary px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-text-secondary">
+                                        {formatTokenCount(contextLimit)}
                                       </span>
                                     );
                                   })()}

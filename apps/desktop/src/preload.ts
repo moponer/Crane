@@ -165,6 +165,8 @@ type AccountModelCatalogView = {
   items: {
     id: string;
     free: boolean;
+    vendor?: string;
+    contextWindow?: number;
     inputMicrosPerMillion: number;
     outputMicrosPerMillion: number;
   }[];
@@ -311,6 +313,7 @@ type ElectronAPI = {
     revoke: () => Promise<RemoteHostStatusView>;
     restart: () => Promise<RemoteHostStatusView>;
     onStatus: (callback: (status: RemoteHostStatusView) => void) => () => void;
+    onWorkspaceRoots: (callback: (roots: string[]) => void) => () => void;
   };
   account: {
     status: () => Promise<AccountStatusView>;
@@ -551,6 +554,7 @@ const electronAPI: ElectronAPI = {
   },
   remoteHost: {
     status: () => ipcRenderer.invoke('remote-host:status'),
+    workspaceRoots: () => ipcRenderer.invoke('remote-host:workspace-roots'),
     account: () => ipcRenderer.invoke('remote-host:account'),
     configure: (patch) => ipcRenderer.invoke('remote-host:configure', patch),
     login: (input) => ipcRenderer.invoke('remote-host:login', input),
@@ -561,6 +565,11 @@ const electronAPI: ElectronAPI = {
         callback(status);
       ipcRenderer.on('remote-host:status', listener);
       return () => ipcRenderer.removeListener('remote-host:status', listener);
+    },
+    onWorkspaceRoots: (callback: (roots: string[]) => void) => {
+      const listener = (_event: Electron.IpcRendererEvent, roots: string[]) => callback(roots);
+      ipcRenderer.on('remote-host:workspace-roots', listener);
+      return () => ipcRenderer.removeListener('remote-host:workspace-roots', listener);
     },
   },
   account: {

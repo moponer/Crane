@@ -1,4 +1,5 @@
 import { app, safeStorage } from 'electron';
+import path from 'node:path';
 
 import { ACCOUNT_PROVIDER_NAME } from './accountProvider';
 import { parseWalletBalance, parseWalletCurrency, signInOrSignUp } from './remote-host/accountAuth';
@@ -83,6 +84,7 @@ export class RemoteHostRuntime {
   private store: EncryptedFileSecretStore | undefined;
   private accountApi: RemoteServerApi | undefined;
   private readonly accountListeners = new Set<(status: AccountStatus) => void>();
+  private readonly workspaceRootListeners = new Set<(roots: string[]) => void>();
 
   constructor(private readonly options: RemoteHostRuntimeOptions) {
     this.log = options.log ?? createConsoleLogger();
@@ -104,8 +106,8 @@ export class RemoteHostRuntime {
   }
 
   /**
-   * 账号模型目录里与「选择模型」界面相关的元数据（免费标记与费率），
-   * 只读、不含 token。渲染层用它给模型行加徽章。
+   * 账号模型目录里与「选择模型」界面相关的元数据（免费标记、费率与上下文窗口），
+   * 只读、不含 token。渲染层用它给模型行加徽章，并在选模型时显示真实上下文。
    */
   async accountModelCatalog(): Promise<{
     providerName: string;
@@ -116,6 +118,8 @@ export class RemoteHostRuntime {
     items: {
       id: string;
       free: boolean;
+      vendor?: string;
+      contextWindow?: number;
       inputMicrosPerMillion: number;
       outputMicrosPerMillion: number;
     }[];
@@ -163,14 +167,24 @@ export class RemoteHostRuntime {
       const rec = item as {
         id?: unknown;
         free?: unknown;
+        vendor?: unknown;
+        contextWindow?: unknown;
         pricing?: { inputMicrosPerMillion?: unknown; outputMicrosPerMillion?: unknown };
       };
       if (typeof rec.id !== 'string' || rec.id.trim() === '') return [];
       const pricing = typeof rec.pricing === 'object' && rec.pricing !== null ? rec.pricing : {};
+      const vendor =
+        typeof rec.vendor === 'string' && rec.vendor.trim() !== '' ? rec.vendor.trim() : undefined;
+      const contextWindow =
+        typeof rec.contextWindow === 'number' && Number.isFinite(rec.contextWindow) && rec.contextWindow > 0
+          ? Math.floor(rec.contextWindow)
+          : undefined;
       return [
         {
           id: rec.id,
           free: rec.free === true,
+          vendor,
+          contextWindow,
           inputMicrosPerMillion: num(pricing.inputMicrosPerMillion),
           outputMicrosPerMillion: num(pricing.outputMicrosPerMillion),
         },
@@ -426,6 +440,20 @@ export class RemoteHostRuntime {
     return () => this.listeners.delete(listener);
   }
 
+  /** Current allowlisted workspace roots, in persistence order. */
+  workspaceRoots(): string[] {
+    return this.resolveRoots();
+  }
+
+  /**
+   * Subscribes to workspace-root changes made from a Remote Client, so the
+   * desktop settings page can show a folder the phone just added.
+   */
+  subscribeWorkspaceRoots(listener: (roots: string[]) => void): () => void {
+    this.workspaceRootListeners.add(listener);
+    return () => this.workspaceRootListeners.delete(listener);
+  }
+
   /**
    * Starts, stops or leaves the host alone according to persisted settings and
    * environment overrides. Safe to call repeatedly (for example after the
@@ -559,6 +587,7 @@ export class RemoteHostRuntime {
         version: this.options.version,
         reconnectMaxDelayMs: 30_000,
         resolveAcpUrl: async () => this.options.getAcpUrl() ?? undefined,
+        onWorkspaceRootAdded: async (root) => this.persistWorkspaceRoot(root),
       });
       this.service = service;
       this.unsubscribe = service.subscribe((status) => {
@@ -599,10 +628,7 @@ export class RemoteHostRuntime {
     const enabled = process.env.CRANE_REMOTE_ENABLED === '1' ? true : settings.enabled;
     if (!enabled) return { kind: 'disabled' };
     if (baseUrl.length === 0) return { kind: 'invalid', code: 'REMOTE_BASE_URL_MISSING' };
-    const roots =
-      settings.workspaceRoots.length > 0
-        ? settings.workspaceRoots
-        : (this.options.defaultWorkspaceRoots?.() ?? []);
+    const roots = this.resolveRoots();
     if (roots.length === 0) {
       return { kind: 'invalid', code: 'REMOTE_WORKSPACE_ROOTS_MISSING' };
     }
@@ -642,9 +668,54 @@ export class RemoteHostRuntime {
       }
     }
   }
+
+  /**
+   * Persists a workspace root added from a Remote Client.
+   *
+   * The configured roots are the baseline; the new folder is appended. When the
+   * user never chose a root, the fallback default roots are materialised into
+   * settings so the phone's folder does not replace them.
+   */
+  private async persistWorkspaceRoot(root: string): Promise<void> {
+    const merged: string[] = [];
+    const seen = new Set<string>();
+    for (const candidate of [...this.resolveRoots(), root]) {
+      const trimmed = candidate.trim();
+      if (trimmed === '') continue;
+      const key = pathKey(trimmed);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      merged.push(trimmed);
+    }
+    this.options.updateSettings({ workspaceRoots: merged });
+    this.emitWorkspaceRoots(merged);
+  }
+
+  /** Settings roots, or the desktop's fallback when none are configured. */
+  private resolveRoots(): string[] {
+    const settings = this.options.getSettings().remoteHost;
+    if (settings.workspaceRoots.length > 0) return [...settings.workspaceRoots];
+    return this.options.defaultWorkspaceRoots?.() ?? [];
+  }
+
+  private emitWorkspaceRoots(roots: string[]): void {
+    for (const listener of this.workspaceRootListeners) {
+      try {
+        listener([...roots]);
+      } catch {
+        // Workspace listeners must never break the host.
+      }
+    }
+  }
 }
 
-function classifyStartError(error: unknown): string {  if (error instanceof Error) {
+function pathKey(value: string): string {
+  const resolved = path.resolve(value);
+  return process.platform === 'win32' ? resolved.toLowerCase() : resolved;
+}
+
+function classifyStartError(error: unknown): string {
+  if (error instanceof Error) {
     if (/secure storage/i.test(error.message)) return 'SECURE_STORAGE_UNAVAILABLE';
     if (/workspace root/i.test(error.message)) return 'WORKSPACE_ROOTS_INVALID';
     if (/REMOTE_BASE_URL|Base URL|URL/i.test(error.message)) return 'REMOTE_BASE_URL_INVALID';
