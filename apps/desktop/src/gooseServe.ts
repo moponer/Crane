@@ -296,16 +296,20 @@ const withStartupDiagnosticsPath = (
 };
 
 /**
- * 随应用分发的 bash（可选组件）。安装包里没有这个目录时就返回 undefined，
- * 探测会继续找系统里的 Git Bash / pwsh。
+ * 随应用分发的 shell 组件（可选）。
+ * - `resources/bash/...`：完整 bash（将来可选下载）
+ * - `resources/shell/sh.exe`：busybox，作为没有 Git Bash 的机器上的 POSIX 兜底
  */
-const bundledBashPath = (resourcesPath?: string): string | undefined => {
+const bundledShellPaths = (resourcesPath?: string): { bash?: string; sh?: string } => {
   const root =
     resourcesPath ??
     (process as NodeJS.Process & { resourcesPath?: string }).resourcesPath ??
     undefined;
-  if (!root) return undefined;
-  return path.join(root, 'bash', 'usr', 'bin', 'bash.exe');
+  if (!root) return {};
+  return {
+    bash: path.join(root, 'bash', 'usr', 'bin', 'bash.exe'),
+    sh: path.join(root, 'shell', 'sh.exe'),
+  };
 };
 
 const buildGooseServeEnv = (
@@ -419,7 +423,8 @@ export const startGooseServe = async ({
   let shellEnv: Record<string, string | undefined> = {};
   if (process.platform === 'win32' && !process.env.GOOSE_SHELL) {
     try {
-      const choice = detectShell(createShellDetectionDeps(bundledBashPath(resourcesPath)));
+      const bundled = bundledShellPaths(resourcesPath);
+      const choice = detectShell(createShellDetectionDeps(bundled.bash, bundled.sh));
       shellEnv = { GOOSE_SHELL: choice.shell };
       logger.info(`[crane] shell: ${describeShell(choice)}`);
     } catch (error) {

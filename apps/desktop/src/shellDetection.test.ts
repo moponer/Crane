@@ -11,6 +11,7 @@ function deps(overrides: Partial<ShellDetectionDeps> & { files?: string[]; where
     where: (name) => overrides.whereMap?.[name] ?? [],
     gitInstallPath: () => (overrides.git === undefined ? null : overrides.git),
     bundledBashPath: overrides.bundledBashPath,
+    bundledShPath: overrides.bundledShPath,
   };
 }
 
@@ -97,6 +98,28 @@ describe('detectShell', () => {
     const choice = detectShell(deps({ platform: 'darwin', env: { SHELL: '/bin/zsh' } }));
     expect(choice.shell).toBe('/bin/zsh');
     expect(choice.source).toBe('default-unix');
+  });
+
+  it('没有 bash 时用自带的 busybox sh', () => {
+    const choice = detectShell(
+      deps({
+        files: ['C:/app/resources/shell/sh.exe'],
+        bundledShPath: 'C:/app/resources/shell/sh.exe',
+      })
+    );
+    expect(choice.kind).toBe('sh');
+    expect(choice.source).toBe('bundled-busybox');
+  });
+
+  it('有 bash 时优先 bash，不用 busybox', () => {
+    const choice = detectShell(
+      deps({
+        files: ['C:/Program Files/Git/usr/bin/bash.exe', 'C:/app/resources/shell/sh.exe'],
+        bundledBashPath: 'C:/app/resources/bash/usr/bin/bash.exe',
+        bundledShPath: 'C:/app/resources/shell/sh.exe',
+      })
+    );
+    expect(choice.kind).toBe('bash');
   });
 
   it('describeShell 给出可读摘要', () => {

@@ -1,0 +1,13 @@
+busybox-w32 (sh.exe)
+====================
+
+本目录的 sh.exe 是 busybox-w32 的未修改二进制副本，用作 Crane 在
+「没有 Git Bash / MSYS2」的机器上的 POSIX shell 兜底。
+
+- 版本：BusyBox v1.39.0-FRP-6354-g5f09fb446
+- 上游：https://frippery.org/busybox/ （作者 Ron Yorston，基于 BusyBox）
+- 许可：GNU General Public License v2（全文见同目录 COPYING-GPL-2.0.txt）
+- 源码：https://frippery.org/busybox/ 与 https://busybox.net/ 提供对应源码
+
+分发说明：本二进制未做修改，随 Crane 一并分发；如需源码，请按上述地址获取，
+或向 Crane 维护者索取。

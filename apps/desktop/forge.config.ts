@@ -8,6 +8,7 @@ let cfg = {
   asar: true,
   extraResource: [
     'src/bin',
+    'src/shell',
     'src/images',
     'src/app-update.yml',
     'src/assets/fonts/INTER-LICENSE.txt',

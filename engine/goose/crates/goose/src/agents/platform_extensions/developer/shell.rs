@@ -555,8 +555,31 @@ async fn build_shell_command(
         let shell_stem = shell_basename(&shell);
         let mut command = tokio::process::Command::new(&shell);
         match shell_stem.as_str() {
-            "pwsh" | "powershell" => {
+            "pwsh" => {
                 command.args(["-NoProfile", "-NonInteractive", "-Command", command_line]);
+            }
+            "powershell" => {
+                // Windows PowerShell 5.1 的 `Get-Content` 默认按系统 ANSI（中文为 GBK）
+                // 解码，读 UTF-8 文件必然出现「鐣岄潰」这类乱码。5.1 不支持全局默认编码
+                // 开关，只能在同一次会话里预置 $PSDefaultParameterValues；顺带把控制台
+                // 输出编码固定为 UTF-8，避免外部工具输出与本进程解码不一致。
+                // （PowerShell 7 默认就是 UTF-8，不需要这段。）
+                let prelude = concat!(
+                    "$PSDefaultParameterValues['Get-Content:Encoding']='utf8';",
+                    "$PSDefaultParameterValues['Set-Content:Encoding']='utf8';",
+                    "$PSDefaultParameterValues['Add-Content:Encoding']='utf8';",
+                    "$PSDefaultParameterValues['Out-File:Encoding']='utf8';",
+                    "$PSDefaultParameterValues['Import-Csv:Encoding']='utf8';",
+                    "$PSDefaultParameterValues['Export-Csv:Encoding']='utf8';",
+                    "[Console]::OutputEncoding=[Text.Encoding]::UTF8;",
+                    "$OutputEncoding=[Text.Encoding]::UTF8;",
+                );
+                command.args([
+                    "-NoProfile",
+                    "-NonInteractive",
+                    "-Command",
+                    &format!("{prelude}{command_line}"),
+                ]);
             }
             "cmd" => {
                 // 中文 Windows 的 cmd 默认用 OEM 代码页（936/GBK）输出，而 pnpm、git

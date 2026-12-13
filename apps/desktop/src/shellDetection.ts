@@ -18,7 +18,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
-export type ShellKind = 'bash' | 'pwsh' | 'powershell' | 'cmd';
+export type ShellKind = 'bash' | 'sh' | 'pwsh' | 'powershell' | 'cmd';
 
 export interface ShellChoice {
   /** 传给引擎的可执行文件（绝对路径或裸名） */
@@ -38,6 +38,8 @@ export interface ShellDetectionDeps {
   gitInstallPath: () => string | null;
   /** 打包后随应用分发的 bash 目录（可不存在） */
   bundledBashPath?: string;
+  /** 打包后随应用分发的 busybox `sh.exe`（无 Git Bash 的机器兜底） */
+  bundledShPath?: string;
 }
 
 const BASH_CANDIDATES = [
@@ -114,7 +116,13 @@ export function detectShell(deps: ShellDetectionDeps): ShellChoice {
     }
   }
 
-  // 3) PowerShell 7（UTF-8 默认）
+  // 3) 自带 busybox sh：没有 Git Bash 的机器也有 POSIX 工具与 UTF-8 语义。
+  //    输出是 GBK 字节，引擎的解码器会按 GB18030 还原，不影响中文。
+  if (deps.bundledShPath && deps.exists(deps.bundledShPath)) {
+    return { shell: deps.bundledShPath, kind: 'sh', source: 'bundled-busybox' };
+  }
+
+  // 4) PowerShell 7（UTF-8 默认）
   for (const candidate of PWSH_CANDIDATES) {
     if (deps.exists(candidate)) return { shell: candidate, kind: 'pwsh', source: 'common-path' };
   }
@@ -122,7 +130,7 @@ export function detectShell(deps: ShellDetectionDeps): ShellChoice {
     if (deps.exists(found)) return { shell: found, kind: 'pwsh', source: 'where' };
   }
 
-  // 4) Windows PowerShell 5.1：能跑，但读 UTF-8 文件要显式 -Encoding UTF8
+  // 5) Windows PowerShell 5.1：能跑，但读 UTF-8 文件要显式 -Encoding UTF8
   for (const found of deps.where('powershell')) {
     if (deps.exists(found)) return { shell: found, kind: 'powershell', source: 'where' };
   }
@@ -131,7 +139,10 @@ export function detectShell(deps: ShellDetectionDeps): ShellChoice {
 }
 
 /** 生产环境依赖：真实文件系统 / where / 注册表。 */
-export function createShellDetectionDeps(bundledBashPath?: string): ShellDetectionDeps {
+export function createShellDetectionDeps(
+  bundledBashPath?: string,
+  bundledShPath?: string
+): ShellDetectionDeps {
   return {
     platform: process.platform,
     env: process.env as Record<string, string | undefined>,
@@ -166,6 +177,7 @@ export function createShellDetectionDeps(bundledBashPath?: string): ShellDetecti
       }
     },
     bundledBashPath,
+    bundledShPath,
   };
 }
 
@@ -174,10 +186,12 @@ export function describeShell(choice: ShellChoice): string {
   const label =
     choice.kind === 'bash'
       ? 'bash（POSIX，UTF-8）'
-      : choice.kind === 'pwsh'
-        ? 'PowerShell 7（UTF-8 默认）'
-        : choice.kind === 'powershell'
-          ? 'Windows PowerShell 5.1（读 UTF-8 文件需 -Encoding UTF8）'
-          : 'cmd（OEM 代码页，可能乱码）';
+      : choice.kind === 'sh'
+        ? 'busybox sh（自带 POSIX 兜底）'
+        : choice.kind === 'pwsh'
+          ? 'PowerShell 7（UTF-8 默认）'
+          : choice.kind === 'powershell'
+            ? 'Windows PowerShell 5.1（已注入 UTF-8 默认编码）'
+            : 'cmd（OEM 代码页，可能乱码）';
   return `${label} — ${choice.shell}（来源：${choice.source}）`;
 }
