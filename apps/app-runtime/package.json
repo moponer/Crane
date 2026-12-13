@@ -1,6 +1,6 @@
 {
   "name": "crane-app-runtime",
-  "version": "1.61.11",
+  "version": "1.61.12",
   "description": "Crane App Runtime — run a single Crane app as a standalone desktop executable",
   "main": "main.js",
   "author": "Crane",
