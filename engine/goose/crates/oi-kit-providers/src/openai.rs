@@ -696,30 +696,40 @@ fn parse_model_ids(json: &serde_json::Value) -> Result<Vec<String>, ProviderErro
     Ok(model_ids)
 }
 
-/// Extract `meta.n_ctx` for `model_name` from a `/v1/models` response body.
+/// Extract a context-window size for `model_name` from a `/v1/models` response.
+///
+/// `meta.n_ctx` is the llama.cpp/Ollama form. Gateways such as Magpie expose
+/// the same capacity as a top-level `context_window` (or the OpenAI-style
+/// aliases below). Reading all of them keeps the engine from falling back to
+/// the 128k default when a model's real window is advertised by the endpoint.
 fn parse_n_ctx_from_models(json: &serde_json::Value, model_name: &str) -> Option<usize> {
     let data = json.get("data")?.as_array()?;
 
-    let n_ctx = |entry: &serde_json::Value| -> Option<usize> {
-        entry
-            .get("meta")?
-            .get("n_ctx")?
-            .as_u64()
-            .map(|v| v as usize)
+    let context_size = |entry: &serde_json::Value| -> Option<usize> {
+        let from_meta = entry
+            .get("meta")
+            .and_then(|m| m.get("n_ctx"))
+            .and_then(|v| v.as_u64())
+            .map(|v| v as usize);
+        from_meta
+            .or_else(|| entry.get("context_window").and_then(|v| v.as_u64()).map(|v| v as usize))
+            .or_else(|| entry.get("contextLength").and_then(|v| v.as_u64()).map(|v| v as usize))
+            .or_else(|| entry.get("context_length").and_then(|v| v.as_u64()).map(|v| v as usize))
+            .or_else(|| entry.get("max_model_len").and_then(|v| v.as_u64()).map(|v| v as usize))
     };
 
     if let Some(entry) = data
         .iter()
         .find(|e| e.get("id").and_then(|v| v.as_str()) == Some(model_name))
     {
-        return n_ctx(entry);
+        return context_size(entry);
     }
 
     // For single-model servers without --alias, llama.cpp reports the loaded model
     // file path as id rather than the client's alias, so no entry matches above.
-    // Fall back to the sole entry's n_ctx.
+    // Fall back to the sole entry's capacity.
     match data.as_slice() {
-        [only] => n_ctx(only),
+        [only] => context_size(only),
         _ => None,
     }
 }
@@ -1600,6 +1610,19 @@ mod tests {
             ]
         });
         assert_eq!(parse_n_ctx_from_models(&body, "qwen3"), Some(32768));
+    }
+
+    #[test]
+    fn parse_n_ctx_reads_openai_compatible_context_fields() {
+        let bodies = [
+            json!({ "data": [ { "id": "m", "context_window": 1_000_000 } ] }),
+            json!({ "data": [ { "id": "m", "contextLength": 1_000_000 } ] }),
+            json!({ "data": [ { "id": "m", "context_length": 1_000_000 } ] }),
+            json!({ "data": [ { "id": "m", "max_model_len": 1_000_000 } ] }),
+        ];
+        for body in &bodies {
+            assert_eq!(parse_n_ctx_from_models(body, "m"), Some(1_000_000));
+        }
     }
 
     #[test]
