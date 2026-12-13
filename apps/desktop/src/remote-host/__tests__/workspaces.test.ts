@@ -4,7 +4,7 @@ import { promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { CRANE_WORKSPACE_PREFIX } from '../constants';
+import { CRANE_WORKSPACE_PREFIX, HOST_LIMITS } from '../constants';
 import { WorkspaceAuthority, WorkspaceError } from '../workspaces';
 
 async function makeTemp(prefix: string): Promise<string> {
@@ -101,5 +101,93 @@ describe('WorkspaceAuthority', () => {
     expect(() => authority.nativeSessionId('cursor:abc')).toThrow(WorkspaceError);
     expect(authority.publicSessionId('abc-123')).toBe('crane:abc-123');
     expect(authority.nativeSessionId('crane:abc-123')).toBe('abc-123');
+  });
+
+  describe('addRoot', () => {
+    it('adds an existing directory and persists it through the callback', async () => {
+      const persisted: string[] = [];
+      const adding = new WorkspaceAuthority([root], (value) => {
+        persisted.push(value);
+      });
+
+      const entry = await adding.addRoot(outside);
+
+      const real = await fs.realpath(outside);
+      expect(entry.path).toBe(real);
+      expect(entry.workspaceId).toBe(adding.publicWorkspaceId(real));
+      expect(entry.title).toBe(path.basename(real));
+      expect(persisted).toEqual([real]);
+      expect((await adding.list()).map((item) => item.path)).toContain(real);
+      // The new root is addressable, including by its opaque id.
+      await expect(adding.resolveWorkspaceId(entry.workspaceId)).resolves.toBe(real);
+      await expect(adding.resolvePath(real)).resolves.toBe(real);
+    });
+
+    it('is idempotent for a directory that is already a root', async () => {
+      const persisted: string[] = [];
+      const adding = new WorkspaceAuthority([root], (value) => {
+        persisted.push(value);
+      });
+
+      const first = await adding.addRoot(await fs.realpath(root));
+      const second = await adding.addRoot(root);
+
+      expect(second.workspaceId).toBe(first.workspaceId);
+      expect(await adding.list()).toHaveLength(1);
+      expect(persisted).toEqual([]);
+    });
+
+    it('rejects relative, missing and non-directory paths', async () => {
+      const persisted: string[] = [];
+      const adding = new WorkspaceAuthority([root], (value) => {
+        persisted.push(value);
+      });
+      const file = path.join(outside, 'file.txt');
+      await fs.writeFile(file, 'x');
+
+      await expect(adding.addRoot('relative/path')).rejects.toMatchObject({
+        code: 'ACP_WORKSPACE_UNAVAILABLE',
+      });
+      await expect(adding.addRoot(path.join(root, 'missing'))).rejects.toMatchObject({
+        code: 'ACP_WORKSPACE_UNAVAILABLE',
+      });
+      await expect(adding.addRoot(file)).rejects.toMatchObject({
+        code: 'ACP_WORKSPACE_UNAVAILABLE',
+      });
+      expect(persisted).toEqual([]);
+      expect(await adding.list()).toHaveLength(1);
+    });
+
+    it('rolls the root back when persisting fails', async () => {
+      const adding = new WorkspaceAuthority([root], () => {
+        throw new Error('save failed');
+      });
+
+      await expect(adding.addRoot(outside)).rejects.toMatchObject({
+        code: 'ACP_WORKSPACE_UNAVAILABLE',
+      });
+      // A workspace must never outlive a failed save.
+      expect(await adding.list()).toHaveLength(1);
+      await expect(adding.resolvePath(outside)).rejects.toMatchObject({
+        code: 'ACP_WORKSPACE_UNAVAILABLE',
+      });
+    });
+
+    it('enforces the remote workspace quota', async () => {
+      const extra: string[] = [];
+      for (let index = 0; index < HOST_LIMITS.maxWorkspaceRoots; index += 1) {
+        extra.push(await makeTemp(`crane-ws-extra-${index}-`));
+      }
+      try {
+        const adding = new WorkspaceAuthority(extra);
+        await expect(adding.addRoot(outside)).rejects.toMatchObject({
+          code: 'ACP_WORKSPACE_LIMIT',
+        });
+      } finally {
+        for (const directory of extra) {
+          await fs.rm(directory, { recursive: true, force: true });
+        }
+      }
+    });
   });
 });

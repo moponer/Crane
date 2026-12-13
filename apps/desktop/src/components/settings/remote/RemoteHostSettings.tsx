@@ -177,10 +177,23 @@ export default function RemoteHostSettings() {
         if (settings.workspaceRoots?.length) setWorkspaces(settings.workspaceRoots);
       })
       .catch(() => undefined);
-    return remoteHost.onStatus((next) => {
+    // The phone can add a workspace on its own; the Host pushes the merged
+    // list so this page does not show a stale allowlist.
+    void remoteHost
+      .workspaceRoots()
+      .then((roots) => {
+        if (roots.length > 0) setWorkspaces(roots);
+      })
+      .catch(() => undefined);
+    const stopStatus = remoteHost.onStatus((next) => {
       setStatus(next);
       if (next.state === 'online') void loadAccount();
     });
+    const stopRoots = remoteHost.onWorkspaceRoots((roots) => setWorkspaces(roots));
+    return () => {
+      stopStatus();
+      stopRoots();
+    };
   }, [refresh, loadAccount, remoteHost]);
 
   useEffect(() => {

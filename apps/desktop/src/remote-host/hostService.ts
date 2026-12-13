@@ -66,6 +66,11 @@ export interface RemoteHostServiceOptions {
   resolveAcpUrl: () => Promise<string | undefined>;
   /** Test seam: replaces the loopback ACP adapter. */
   createAcpAgent?: (resolveUrl: () => Promise<string | undefined>) => Promise<AcpAgent>;
+  /**
+   * Called with the canonical path when a Remote Client adds a workspace, so
+   * the Host can persist it. Throwing rolls the workspace back.
+   */
+  onWorkspaceRootAdded?: (root: string) => void | Promise<void>;
 }
 
 interface ActiveTunnel {
@@ -142,7 +147,7 @@ export class RemoteHostService {
       options.log,
       options.version
     );
-    const workspaces = new WorkspaceAuthority(config.workspaceRoots);
+    const workspaces = new WorkspaceAuthority(config.workspaceRoots, options.onWorkspaceRootAdded);
     return new RemoteHostService(options, config, api, credentials, workspaces);
   }
 

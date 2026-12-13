@@ -316,6 +316,7 @@ type ElectronAPI = {
    */
   remoteHost: {
     status: () => Promise<RemoteHostStatusView>;
+    workspaceRoots: () => Promise<string[]>;
     account: () => Promise<RemoteHostAccountView>;
     configure: (patch: RemoteHostConfigureView) => Promise<RemoteHostStatusView>;
     login: (input: RemoteHostLoginView) => Promise<RemoteHostStatusView>;

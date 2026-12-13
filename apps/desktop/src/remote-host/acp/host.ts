@@ -16,6 +16,8 @@ import {
 import type { RemoteHostLogger } from '../logger';
 import type { WorkspaceAuthority, WorkspaceEntry } from '../workspaces';
 import { WorkspaceError } from '../workspaces';
+import type { DirectoryListing } from '../directories';
+import { listHostDirectory } from '../directories';
 import type { AcpAgent, AcpPromptBlock, AcpSessionInfo } from './agent';
 import {
   RemoteRpcError,
@@ -208,6 +210,10 @@ export class CraneAcpHost {
         return this.initialize(params);
       case 'dsh/workspaceList':
         return this.workspaceList(params, connectionId);
+      case 'dsh/workspaceCreate':
+        return this.workspaceCreate(params, connectionId);
+      case 'dsh/directoryList':
+        return this.directoryList(params);
       case 'dsh/sessionList':
         return this.sessionList(params, connectionId);
       case 'session/list':
@@ -365,6 +371,53 @@ export class CraneAcpHost {
       path: entry.workspaceId,
       title: entry.title,
     }));
+  }
+
+  /**
+   * Lists directories below `params.path` for the phone's workspace picker.
+   *
+   * Read-only and non-recursive: only directories are returned, the page is
+   * bounded by `HOST_LIMITS.directoryEntries`, and the Host never creates or
+   * deletes anything. `path` may be empty, `~`, `~/x`, or an absolute path.
+   */
+  private async directoryList(params: Record<string, unknown>): Promise<DirectoryListing> {
+    try {
+      const listing = await listHostDirectory(params.path);
+      this.log.debug('remote directory catalog served', {
+        entries: listing.entries.length,
+        truncated: listing.truncated,
+      });
+      return listing;
+    } catch (error) {
+      if (error instanceof WorkspaceError) {
+        throw new RemoteRpcError(error.code, error.message);
+      }
+      throw new RemoteRpcError('ACP_DIRECTORY_UNAVAILABLE', 'The host directory is not available.');
+    }
+  }
+
+  /**
+   * Adds an existing host directory as an allowed remote workspace.
+   *
+   * The Client submits a real path; the response repeats the opaque
+   * `workspaceId` in `path` so a catalog client stores an id, not a path.
+   */
+  private async workspaceCreate(
+    params: Record<string, unknown>,
+    connectionId: string
+  ): Promise<{ workspaceId: string; path: string; title: string }> {
+    this.requireBackend(params.backend);
+    let entry: WorkspaceEntry;
+    try {
+      entry = await this.workspaces.addRoot(params.path);
+    } catch (error) {
+      throw mapWorkspaceError(error);
+    }
+    this.log.info('remote workspace added', {
+      connection: correlation(connectionId),
+      workspace: correlation(entry.workspaceId),
+    });
+    return { workspaceId: entry.workspaceId, path: entry.workspaceId, title: entry.title };
   }
 
   private async sessionList(

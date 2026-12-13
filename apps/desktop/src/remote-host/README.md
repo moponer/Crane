@@ -89,7 +89,18 @@ Environment overrides:
 Rules:
 
 - `workspaceRoots` is required and fail-closed; there is no implicit home-dir
-  fallback. Only real paths under these roots can be addressed remotely.
+  fallback. Only a path that *is* one of these roots can be addressed remotely;
+  descendants are rejected.
+- A Remote Client can still start a task in a new project: `dsh/workspaceCreate`
+  adds one existing host directory as a new root. The Host validates it
+  (absolute, canonical, a directory), appends it, and persists it into
+  `settings.remoteHost.workspaceRoots`, so it survives a restart. At most
+  `HOST_LIMITS.maxWorkspaceRoots` (32) roots are allowed; a save failure rolls
+  the new root back.
+- `workspaceRoots` is an addressability allowlist, not a filesystem sandbox:
+  the ACP agent itself already has file tools. The real boundary is the account
+  membership plus the Noise tunnel with a pinned identity key, so browsing a
+  host directory to pick a workspace cannot weaken the transport.
 - `baseUrl` must be HTTPS unless loopback + the insecure flag is set.
 - No account token is stored in `settings.json`; issued access/refresh tokens
   and the device X25519 private key are written to
@@ -104,8 +115,13 @@ await window.electron.remoteHost.status();
 await window.electron.remoteHost.configure({ enabled: true, baseUrl, deviceName, workspaceRoots });
 await window.electron.remoteHost.revoke();
 await window.electron.remoteHost.restart();
+await window.electron.remoteHost.workspaceRoots();
 const off = window.electron.remoteHost.onStatus((status) => {});
+const offRoots = window.electron.remoteHost.onWorkspaceRoots((roots) => {});
 ```
+
+`onWorkspaceRoots` fires when a phone adds a workspace, so the settings page
+shows the same allowlist without a restart.
 
 There is also a visible minimal entry: **Help → Remote Host Status** shows state,
 device, peers and the last error code (no tokens, keys or paths).
@@ -147,8 +163,24 @@ carries the same opaque id.
 
 Implemented: `initialize`, `session/new`, `session/load`, `session/list`,
 `session/prompt`, `session/cancel`, `session/set_mode`,
-`session/set_config_option`, `dsh/workspaceList`, `dsh/sessionList`, plus
-`agent.acp.respond` for single-use approvals.
+`session/set_config_option`, `dsh/workspaceList`, `dsh/workspaceCreate`,
+`dsh/directoryList`, `dsh/sessionList`, plus `agent.acp.respond` for
+single-use approvals.
+
+`dsh/directoryList` (`{ path }`, where `path` may be `""`, `"~"`, `"~/sub"` or
+an absolute path) is the phone's workspace picker. It answers
+`{ path, home, crumbs, entries, truncated, canCreateDirectory: false }`, lists
+**directories only**, never recurses, caps the page at
+`HOST_LIMITS.directoryEntries` (200), and never writes: this Host cannot create
+folders for a Remote Client. Errors use `ACP_DIRECTORY_UNAVAILABLE`.
+
+`dsh/workspaceCreate` (`{ backend, path, title? }`) requires an existing
+canonical directory and returns
+`{ workspaceId, path, title }` where `path` repeats the opaque `workspaceId`
+(never an absolute host path) so a DSH catalog client stores an id. The title is
+always `basename(path)`; the Host persists the root and does not store a custom
+title. Errors: `ACP_WORKSPACE_UNAVAILABLE` (invalid/missing/unpersistable) and
+`ACP_WORKSPACE_LIMIT` (quota).
 
 `initialize` returns `defaultWorkspaceId`. `session/new` may omit `cwd`; the
 Host then uses the first configured workspace root instead of failing with
@@ -320,6 +352,13 @@ No DSH runtime, Harness gateway, coordinator server or mobile code was copied.
    catalog `workspaceId` (or that legacy `path` value) back unchanged; the Host
    also tolerates a double-prefixed/encoded id, but only exact catalog roots are
    accepted.
+7b. **Picking a new workspace.** Browsing and creating a workspace are ACP
+   calls (`dsh/directoryList`, `dsh/workspaceCreate`), not the harness
+   `directoryPicker/list` proxy: that proxy belongs to the Harness gateway and
+   is not served by a `crane` Host. `dsh/workspaceCreate` returns the opaque
+   `workspaceId` in `path`; mobile must build the catalog entry from that value
+   rather than reconstructing `crane:cwd:<encodeURIComponent(path)>`, otherwise
+   the catalog shows the same folder twice (one opaque, one legacy id).
 8. **Multi-engine desktops.** P0 attaches to the first live `crane-engine` lease;
    per-window/per-engine host instances are not exposed.
 9. **Bootstrap auth.** The desktop can bootstrap with an account Bearer or

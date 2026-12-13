@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 
-import { CRANE_SESSION_PREFIX, CRANE_WORKSPACE_PREFIX } from './constants';
+import { CRANE_SESSION_PREFIX, CRANE_WORKSPACE_PREFIX, HOST_LIMITS } from './constants';
 
 export class WorkspaceError extends Error {
   constructor(
@@ -36,17 +36,63 @@ const OPAQUE_WORKSPACE_VALUE = /^[0-9a-f]{64}$/;
  * Neither legacy form is ever emitted by this build.
  */
 export class WorkspaceAuthority {
-  constructor(private readonly roots: readonly string[]) {
+  private readonly roots: string[];
+  private readonly onRootAdded: ((root: string) => void | Promise<void>) | undefined;
+
+  constructor(
+    roots: readonly string[],
+    onRootAdded?: (root: string) => void | Promise<void>
+  ) {
     if (roots.length === 0) {
       throw new WorkspaceError(
         'ACP_WORKSPACE_UNAVAILABLE',
         'No remote workspace roots are configured.'
       );
     }
+    this.roots = [...roots];
+    this.onRootAdded = onRootAdded;
   }
 
   get configuredRoots(): readonly string[] {
     return this.roots;
+  }
+
+  /**
+   * Adds an existing directory as a new allowed workspace (the phone's picker).
+   *
+   * Only a validated, canonical directory is appended, the total is bounded,
+   * and the caller's persistence hook must succeed — otherwise the root is
+   * rolled back so an in-memory workspace never outlives a failed save.
+   */
+  async addRoot(candidate: unknown): Promise<WorkspaceEntry> {
+    const real = await this.resolveExistingDirectory(candidate);
+    for (const root of this.roots) {
+      let realRoot: string;
+      try {
+        realRoot = await fs.realpath(root);
+      } catch {
+        continue;
+      }
+      if (pathKey(realRoot) === pathKey(real)) return this.entryFor(realRoot);
+    }
+    if (this.roots.length >= HOST_LIMITS.maxWorkspaceRoots) {
+      throw new WorkspaceError(
+        'ACP_WORKSPACE_LIMIT',
+        `At most ${HOST_LIMITS.maxWorkspaceRoots} remote workspaces are supported.`
+      );
+    }
+    this.roots.push(real);
+    try {
+      await this.onRootAdded?.(real);
+    } catch {
+      const index = this.roots.indexOf(real);
+      if (index >= 0) this.roots.splice(index, 1);
+      throw new WorkspaceError(
+        'ACP_WORKSPACE_UNAVAILABLE',
+        'The workspace could not be saved on the host.'
+      );
+    }
+    return this.entryFor(real);
   }
 
   publicWorkspaceId(absolutePath: string): string {
@@ -114,25 +160,7 @@ export class WorkspaceAuthority {
 
   /** Resolves a raw directory path (used by `session/new`'s `cwd`). */
   async resolvePath(candidate: unknown): Promise<string> {
-    if (typeof candidate !== 'string' || candidate.trim().length === 0 || candidate.includes('\0')) {
-      throw new WorkspaceError('ACP_WORKSPACE_UNAVAILABLE', 'The workspace path is invalid.');
-    }
-    if (!path.isAbsolute(candidate)) {
-      throw new WorkspaceError('ACP_WORKSPACE_UNAVAILABLE', 'The workspace path must be absolute.');
-    }
-
-    let real: string;
-    try {
-      real = await fs.realpath(candidate);
-      const stat = await fs.stat(real);
-      if (!stat.isDirectory()) {
-        throw new WorkspaceError('ACP_WORKSPACE_UNAVAILABLE', 'The workspace is not a directory.');
-      }
-    } catch (error) {
-      if (error instanceof WorkspaceError) throw error;
-      throw new WorkspaceError('ACP_WORKSPACE_UNAVAILABLE', 'The workspace is not available.');
-    }
-
+    const real = await this.resolveExistingDirectory(candidate);
     const root = await this.matchingRoot(real);
     if (root === undefined) {
       throw new WorkspaceError(
@@ -141,6 +169,36 @@ export class WorkspaceAuthority {
       );
     }
     return real;
+  }
+
+  /**
+   * Canonical absolute path of an existing directory, without the root check.
+   * `addRoot` uses it for a directory that is not a workspace yet.
+   */
+  private async resolveExistingDirectory(candidate: unknown): Promise<string> {
+    const target = typeof candidate === 'string' ? candidate.trim() : '';
+    if (
+      target.length === 0 ||
+      target.length > HOST_LIMITS.directoryPathLength ||
+      target.includes('\0')
+    ) {
+      throw new WorkspaceError('ACP_WORKSPACE_UNAVAILABLE', 'The workspace path is invalid.');
+    }
+    if (!path.isAbsolute(target)) {
+      throw new WorkspaceError('ACP_WORKSPACE_UNAVAILABLE', 'The workspace path must be absolute.');
+    }
+
+    try {
+      const real = await fs.realpath(target);
+      const stat = await fs.stat(real);
+      if (!stat.isDirectory()) {
+        throw new WorkspaceError('ACP_WORKSPACE_UNAVAILABLE', 'The workspace is not a directory.');
+      }
+      return real;
+    } catch (error) {
+      if (error instanceof WorkspaceError) throw error;
+      throw new WorkspaceError('ACP_WORKSPACE_UNAVAILABLE', 'The workspace is not available.');
+    }
   }
 
   async list(): Promise<WorkspaceEntry[]> {
@@ -158,11 +216,7 @@ export class WorkspaceAuthority {
       const key = pathKey(real);
       if (seen.has(key)) continue;
       seen.add(key);
-      entries.push({
-        workspaceId: this.publicWorkspaceId(real),
-        title: path.basename(real) || real,
-        path: real,
-      });
+      entries.push(this.entryFor(real));
     }
     entries.sort((left, right) => left.title.localeCompare(right.title));
     return entries;
@@ -172,6 +226,14 @@ export class WorkspaceAuthority {
   async workspaceIdForPath(absolutePath: string): Promise<string | undefined> {
     const root = await this.matchingRoot(await fs.realpath(absolutePath).catch(() => absolutePath));
     return root === undefined ? undefined : this.publicWorkspaceId(root);
+  }
+
+  private entryFor(real: string): WorkspaceEntry {
+    return {
+      workspaceId: this.publicWorkspaceId(real),
+      title: path.basename(real) || real,
+      path: real,
+    };
   }
 
   private async matchingRoot(realPath: string): Promise<string | undefined> {

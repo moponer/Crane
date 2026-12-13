@@ -100,15 +100,20 @@ interface Harness {
   host: CraneAcpHost;
   agent: FakeAgent;
   workspaceRoot: string;
+  /** Roots the Host asked the desktop to persist. */
+  addedRoots: string[];
   peer: (connectionId: string) => { peer: CraneAcpPeer; events: CapturedEvent[] };
 }
 
 async function harness(): Promise<Harness> {
   const workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'crane-acp-host-'));
   const agent = new FakeAgent();
+  const addedRoots: string[] = [];
   const host = new CraneAcpHost({
     agent,
-    workspaces: new WorkspaceAuthority([workspaceRoot]),
+    workspaces: new WorkspaceAuthority([workspaceRoot], (root) => {
+      addedRoots.push(root);
+    }),
     log: noopLogger,
     now: () => 1_700_000_000_000,
   });
@@ -117,6 +122,7 @@ async function harness(): Promise<Harness> {
     host,
     agent,
     workspaceRoot,
+    addedRoots,
     peer(connectionId: string) {
       const existing = peers.get(connectionId);
       if (existing) return existing;
@@ -195,7 +201,14 @@ describe('CraneAcpHost', () => {
     expect(init.backend).toBe('crane');
     expect(init.availableBackends).toEqual(['crane']);
     expect(init.capabilities.methods).toEqual(
-      expect.arrayContaining(['session/new', 'session/load', 'session/prompt', 'dsh/workspaceList'])
+      expect.arrayContaining([
+        'session/new',
+        'session/load',
+        'session/prompt',
+        'dsh/workspaceList',
+        'dsh/workspaceCreate',
+        'dsh/directoryList',
+      ])
     );
     expect(init.capabilities.methods).not.toContain('dsh/sessionHistory');
     expect(init.capabilities.promptTypes).toContain('image');
@@ -245,6 +258,91 @@ describe('CraneAcpHost', () => {
     expect(list[0].workspaceId).not.toContain(test.workspaceRoot);
     // Legacy field keeps the DSH shape but carries the opaque id.
     expect(list[0].path).toBe(list[0].workspaceId);
+  });
+
+  it('browses host directories read-only, listing directories only', async () => {
+    const child = path.join(test.workspaceRoot, 'alpha-project');
+    await fs.mkdir(child);
+    await fs.writeFile(path.join(test.workspaceRoot, 'notes.txt'), 'hello');
+
+    const { peer } = test.peer('conn-a');
+    const listing = (await peer.call({
+      method: 'dsh/directoryList',
+      params: { path: test.workspaceRoot },
+    })) as {
+      path: string;
+      home: string;
+      entries: Array<{ name: string; path: string }>;
+      truncated: boolean;
+      canCreateDirectory: boolean;
+    };
+
+    expect(listing.entries.map((entry) => entry.name)).toEqual(['alpha-project']);
+    expect(listing.entries[0].path).toBe(path.join(listing.path, 'alpha-project'));
+    // The phone must not offer "new folder": this Host never writes.
+    expect(listing.canCreateDirectory).toBe(false);
+    expect(listing.truncated).toBe(false);
+    expect(typeof listing.home).toBe('string');
+
+    await expect(
+      peer.call({ method: 'dsh/directoryList', params: { path: 'relative/dir' } })
+    ).rejects.toMatchObject({ code: 'ACP_DIRECTORY_UNAVAILABLE' });
+  });
+
+  it('adds a host directory as a workspace and makes it addressable', async () => {
+    const project = await fs.mkdtemp(path.join(os.tmpdir(), 'crane-acp-project-'));
+    try {
+      const { peer } = test.peer('conn-a');
+      const created = (await peer.call({
+        method: 'dsh/workspaceCreate',
+        params: { backend: 'crane', path: project, title: 'Alpha' },
+      })) as { workspaceId: string; path: string; title: string };
+
+      expect(created.workspaceId).toMatch(/^crane:cwd:[0-9a-f]{64}$/);
+      // The DSH field must carry the opaque id so the phone stores an id.
+      expect(created.path).toBe(created.workspaceId);
+      expect(created.title).toBe(path.basename(project));
+      expect(test.addedRoots).toEqual([await fs.realpath(project)]);
+
+      const list = (await peer.call({ method: 'dsh/workspaceList', params: {} })) as Array<{
+        workspaceId: string;
+      }>;
+      expect(list.map((entry) => entry.workspaceId)).toContain(created.workspaceId);
+
+      const session = (await peer.call({
+        method: 'session/new',
+        params: { cwd: created.workspaceId, mcpServers: [] },
+      })) as { sessionId: string };
+      expect(session.sessionId.startsWith('crane:')).toBe(true);
+      expect(test.agent.sessions.at(-1)?.cwd).toBe(await fs.realpath(project));
+
+      // Adding the same directory twice is idempotent, not a new root.
+      const again = (await peer.call({
+        method: 'dsh/workspaceCreate',
+        params: { backend: 'crane', path: project },
+      })) as { workspaceId: string };
+      expect(again.workspaceId).toBe(created.workspaceId);
+      expect(test.addedRoots).toHaveLength(1);
+    } finally {
+      await fs.rm(project, { recursive: true, force: true });
+    }
+  });
+
+  it('rejects workspaceCreate for a missing path or a foreign backend', async () => {
+    const { peer } = test.peer('conn-a');
+    await expect(
+      peer.call({
+        method: 'dsh/workspaceCreate',
+        params: { backend: 'crane', path: path.join(test.workspaceRoot, 'does-not-exist') },
+      })
+    ).rejects.toMatchObject({ code: 'ACP_WORKSPACE_UNAVAILABLE' });
+    await expect(
+      peer.call({
+        method: 'dsh/workspaceCreate',
+        params: { backend: 'harness', path: test.workspaceRoot },
+      })
+    ).rejects.toMatchObject({ code: 'ACP_BACKEND_DISABLED' });
+    expect(test.addedRoots).toEqual([]);
   });
 
   it('lists native sessions for a trusted workspace and pages them', async () => {

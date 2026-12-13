@@ -42,6 +42,8 @@ export const CRANE_ACP_METHODS = [
   'session/set_mode',
   'session/set_config_option',
   'dsh/workspaceList',
+  'dsh/workspaceCreate',
+  'dsh/directoryList',
   'dsh/sessionList',
 ] as const;
 
@@ -94,4 +96,10 @@ export const HOST_LIMITS = {
   approvalTtlMs: 5 * 60_000,
   /** Max concurrent ACP calls per peer. */
   maxPendingCallsPerPeer: 32,
+  /** Configured + phone-added remote workspaces (bounds the settings list). */
+  maxWorkspaceRoots: 32,
+  /** Directory entries returned by one `dsh/directoryList` page. */
+  directoryEntries: 200,
+  /** Longest accepted directory path / title for the workspace picker. */
+  directoryPathLength: 4096,
 } as const;

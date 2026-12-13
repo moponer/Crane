@@ -1191,7 +1191,16 @@ remoteHostRuntime.subscribe((status) => {
   }
 });
 
+// A workspace folder can be added from the phone; the settings page shows the
+// same list, so the Host pushes the updated roots to every window.
+remoteHostRuntime.subscribeWorkspaceRoots((roots) => {
+  for (const window of BrowserWindow.getAllWindows()) {
+    if (!window.isDestroyed()) window.webContents.send('remote-host:workspace-roots', roots);
+  }
+});
+
 ipcMain.handle('remote-host:status', () => remoteHostRuntime.getStatus());
+ipcMain.handle('remote-host:workspace-roots', () => remoteHostRuntime.workspaceRoots());
 ipcMain.handle('remote-host:account', () => remoteHostRuntime.accountOverview());
 ipcMain.handle('account:status', () => remoteHostRuntime.accountStatus());
 ipcMain.handle('account:model-catalog', () => remoteHostRuntime.accountModelCatalog());
