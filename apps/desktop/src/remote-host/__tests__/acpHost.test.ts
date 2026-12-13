@@ -557,6 +557,38 @@ describe('CraneAcpHost', () => {
     expect(texts).toContain('history line');
   });
 
+  it('packs session/load replay into batches and closes it with an explicit marker', async () => {
+    const { peer, events } = test.peer('conn-a');
+    const session = await openSession(test, 'conn-a');
+    test.agent.loadHook = async () => {
+      for (const [index, text] of ['one', 'two', 'three'].entries()) {
+        await test.host.handleSessionUpdate({
+          sessionId: session.nativeId,
+          update: { sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: `${index}:${text}` } },
+        } as never);
+      }
+    };
+    await peer.call({
+      method: 'session/load',
+      params: { sessionId: session.sessionId, batchUpdates: true },
+    });
+    const params = events
+      .filter((captured) => captured.event === 'agent.acp.frame')
+      .map((captured) => captured.data.frame?.params ?? {});
+    const batched = params.flatMap((entry) =>
+      Array.isArray((entry as { updates?: unknown[] }).updates)
+        ? ((entry as { updates: unknown[] }).updates)
+        : []
+    );
+    expect(batched).toHaveLength(3);
+    const marker = params.find(
+      (entry) => (entry as { update?: { sessionUpdate?: string } }).update?.sessionUpdate === 'history_replay_completed'
+    );
+    expect(marker).toBeDefined();
+    // The marker closes the replay, so it must be the last thing the client sees.
+    expect(params.at(-1)).toMatchObject({ update: { sessionUpdate: 'history_replay_completed' } });
+  });
+
   it('recovers a session that only exists in the engine catalog', async () => {
     test.agent.sessions.push({
       sessionId: 'native-existing',

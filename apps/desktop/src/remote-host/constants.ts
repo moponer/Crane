@@ -102,4 +102,12 @@ export const HOST_LIMITS = {
   directoryEntries: 200,
   /** Longest accepted directory path / title for the workspace picker. */
   directoryPathLength: 4096,
+  /**
+   * `session/load` replay batches: the Relay counts messages, not updates, so
+   * coalescing several `session/update` notifications into one frame keeps a
+   * long history from dripping out over the 90-frames-per-second budget.
+   */
+  replayBatchUpdates: 24,
+  /** Byte ceiling for one replay batch (well under `maxFrameBytes`). */
+  replayBatchBytes: 512 * 1024,
 } as const;

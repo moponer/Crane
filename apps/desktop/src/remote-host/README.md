@@ -216,6 +216,13 @@ plugin routes, file/terminal tools, archive APIs, transfer streams and
   the Client normally reads `dsh/sessionList`/`session/list` first (the Host
   re-validates the engine-reported cwd against the allowlist), or passes the
   scoped `workspacePath` on `session/load`.
+- **Replay batching.** A `session/load` caller may pass `batchUpdates: true`.
+  The Host then packs up to `HOST_LIMITS.replayBatchUpdates` `session/update`s
+  into one frame (`params.updates`, `params.update` stays empty) and closes the
+  replay with `{ sessionUpdate: 'history_replay_completed' }`. Without it, a
+  long history is paced at 90 frames/s and the client sees it drip in as if the
+  turn were still running. Older clients ignore the extra parameter and keep
+  receiving one update per frame.
 - **One owner per session.** A second connection gets `ACP_SESSION_OWNED`.
   Ownership is released when its connection drops.
 - **Approvals belong to the initiating connection.** No multi-device broadcast;

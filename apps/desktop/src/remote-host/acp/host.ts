@@ -540,14 +540,55 @@ export class CraneAcpHost {
     this.claim(state, connectionId);
     const sinkKey = `${connectionId}\0${nativeId}`;
     state.loading = true;
+    // A long history replays as hundreds of notifications. The Relay rate-limits
+    // messages (not updates), so a caller that opts in gets several updates per
+    // frame plus an explicit end marker: without it the client can only guess
+    // whether replay finished and ends up rendering history as a live stream.
+    const batching = params.batchUpdates === true;
+    const pendingUpdates: unknown[] = [];
+    let pendingBytes = 0;
+    let flushChain: Promise<void> = Promise.resolve();
+    const flushBatch = (): Promise<void> => {
+      if (!batching || pendingUpdates.length === 0) return flushChain;
+      const updates = pendingUpdates.splice(0, pendingUpdates.length);
+      pendingBytes = 0;
+      const frame = { method: 'session/update', params: { sessionId: nativeId, updates } };
+      flushChain = flushChain
+        .then(() => this.publishTo(state, connectionId, frame))
+        .catch(() => undefined);
+      return flushChain;
+    };
     this.loadSinks.set(sinkKey, async (notification) => {
-      await this.publishTo(state, connectionId, {
-        method: 'session/update',
-        params: notification,
-      });
+      if (!batching) {
+        await this.publishTo(state, connectionId, {
+          method: 'session/update',
+          params: notification,
+        });
+        return;
+      }
+      const update = (notification as { update?: unknown }).update;
+      if (update === undefined) return;
+      const size = Buffer.byteLength(JSON.stringify(update), 'utf8');
+      if (pendingUpdates.length > 0 && pendingBytes + size > HOST_LIMITS.replayBatchBytes) {
+        await flushBatch();
+      }
+      pendingUpdates.push(update);
+      pendingBytes += size;
+      if (pendingUpdates.length >= HOST_LIMITS.replayBatchUpdates) await flushBatch();
     });
     try {
       const result = await this.agent.loadSession(nativeId, state.cwd);
+      if (batching) {
+        await flushBatch();
+        await flushChain;
+        await this.publishTo(state, connectionId, {
+          method: 'session/update',
+          params: {
+            sessionId: nativeId,
+            update: { sessionUpdate: 'history_replay_completed' },
+          },
+        });
+      }
       this.log.info('remote ACP session loaded', {
         session: correlation(nativeId),
         count: Array.isArray(result.configOptions) ? result.configOptions.length : 0,
@@ -557,6 +598,7 @@ export class CraneAcpHost {
       });
       return { ...result, sessionId: this.workspaces.publicSessionId(nativeId) };
     } finally {
+      if (batching) await flushBatch();
       state.loading = false;
       this.loadSinks.delete(sinkKey);
       state.updatedAt = this.now();
