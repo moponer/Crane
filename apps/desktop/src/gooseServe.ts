@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import { createServer } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
+import { createShellDetectionDeps, describeShell, detectShell } from './shellDetection';
 import {
   appendTail as appendStartupTail,
   createGooseServeStartupDiagnostics,
@@ -294,6 +295,19 @@ const withStartupDiagnosticsPath = (
   return `${message} Startup diagnostics: ${startupDiagnosticsPath}`;
 };
 
+/**
+ * 随应用分发的 bash（可选组件）。安装包里没有这个目录时就返回 undefined，
+ * 探测会继续找系统里的 Git Bash / pwsh。
+ */
+const bundledBashPath = (resourcesPath?: string): string | undefined => {
+  const root =
+    resourcesPath ??
+    (process as NodeJS.Process & { resourcesPath?: string }).resourcesPath ??
+    undefined;
+  if (!root) return undefined;
+  return path.join(root, 'bash', 'usr', 'bin', 'bash.exe');
+};
+
 const buildGooseServeEnv = (
   serverSecret: string,
   binaryPath: string,
@@ -399,8 +413,27 @@ export const startGooseServe = async ({
     });
   }
 
+  // Windows 默认 shell 是 cmd（OEM 代码页），中文容易乱码；PowerShell 5.1 读 UTF-8
+  // 文件也按 ANSI 解码。探测可用的 bash / pwsh 7 交给引擎，引擎按可执行文件名决定
+  // 调用参数，并把对应方言写进工具描述。用户显式设置 GOOSE_SHELL 时不覆盖。
+  let shellEnv: Record<string, string | undefined> = {};
+  if (process.platform === 'win32' && !process.env.GOOSE_SHELL) {
+    try {
+      const choice = detectShell(createShellDetectionDeps(bundledBashPath(resourcesPath)));
+      shellEnv = { GOOSE_SHELL: choice.shell };
+      logger.info(`[crane] shell: ${describeShell(choice)}`);
+    } catch (error) {
+      logger.info(`[crane] shell detection failed, falling back to engine default: ${errorMessage(error)}`);
+    }
+  }
+
   const spawnOptions = {
-    env: buildGooseServeEnv(secretKey, goosePath, additionalEnv, loginShellPath),
+    env: buildGooseServeEnv(
+      secretKey,
+      goosePath,
+      { ...additionalEnv, ...shellEnv },
+      loginShellPath
+    ),
     cwd: workingDir,
     windowsHide: true,
     shell: false as const,

@@ -565,9 +565,13 @@ async fn build_shell_command(
                 // 把控制台代码页切到 UTF-8（65001），让子进程输出与我们的解码一致。
                 command.arg("/C").raw_arg(format!("chcp 65001>nul & {command_line}"));
             }
-            // POSIX-like shells (bash, zsh, etc.) on Windows (e.g. Cygwin/MSYS2)
+            // POSIX-like shells (bash, zsh, etc.) on Windows (e.g. Cygwin/MSYS2).
+            //
+            // 必须用登录 shell（`-lc`）：Git Bash 的 `bash -c` 只继承 Windows PATH，
+            // 里面没有 `/usr/bin`，`ls`/`sed`/`grep`/`awk` 全都找不到；`-l` 会加载
+            // /etc/profile 把 MSYS 的 bin 目录补进 PATH。
             _ => {
-                command.args(["-c", command_line]);
+                command.args(["-lc", command_line]);
             }
         }
         if let Some(path) = working_dir {
@@ -1266,6 +1270,10 @@ mod tests {
     #[cfg(windows)]
     #[tokio::test]
     async fn cmd_rejects_newline_in_command() {
+        // 这条断言只对 cmd 成立：GOOSE_SHELL 换成 bash/PowerShell 时不该走这条校验。
+        if !windows_shell().to_lowercase().starts_with("cmd") {
+            return;
+        }
         for command in ["echo a\necho b", "echo a\r\necho b", "echo a\recho b"] {
             let tool = ShellTool::new().unwrap();
             let result = tool
@@ -1295,6 +1303,31 @@ mod tests {
         slots.sort();
         let expected: Vec<usize> = (0..OUTPUT_SLOTS).collect();
         assert_eq!(slots, expected);
+    }
+
+    /// Windows 上的 POSIX shell 必须用登录 shell：`bash -c` 的 PATH 里没有
+    /// `/usr/bin`，MSYS 工具会全部找不到。
+    #[cfg(windows)]
+    #[tokio::test]
+    async fn posix_shell_on_windows_uses_login_shell() {
+        let command = build_shell_command("echo hi", None, None).await;
+        let program = command.as_std().get_program().to_string_lossy().to_lowercase();
+        let args: Vec<String> = command
+            .as_std()
+            .get_args()
+            .map(|arg| arg.to_string_lossy().to_string())
+            .collect();
+
+        if program.contains("bash") || program.contains("zsh") || program.ends_with("sh.exe") {
+            assert_eq!(
+                args.first().map(String::as_str),
+                Some("-lc"),
+                "POSIX shell 应使用登录 shell 以加载 /usr/bin"
+            );
+        } else {
+            // cmd / PowerShell 走各自的参数，不该出现 -lc
+            assert!(!args.iter().any(|arg| arg == "-lc"));
+        }
     }
 
     #[cfg(not(windows))]
