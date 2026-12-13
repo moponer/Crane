@@ -1,0 +1,66 @@
+{
+  "id": "crane-web-search",
+  "name": "crane-web-search",
+  "version": "0.1.0",
+  "title": "联网搜索（无需 API key）",
+  "description": "给 agent 补上联网能力：Bing / DuckDuckGo 免费搜索（无需 key），可选 Brave / Serper；另带网页正文抓取（转可读文本）。自带可视化面板，可切换引擎、测连通性、抓正文。",
+  "author": "Crane Official",
+  "license": "Apache-2.0",
+  "tags": ["search", "web", "bing", "duckduckgo", "fetch", "mcp-app"],
+  "repository": "https://github.com/moponer/Crane/tree/main/extensions/crane-web-search",
+  "readme": "https://raw.githubusercontent.com/moponer/Crane/main/extensions/crane-web-search/README.md",
+  "install": {
+    "type": "stdio",
+    "cmd": "node",
+    "args_template": ["${EXTENSION_DIR}/src/server.mjs"],
+    "timeout": 60,
+    "files": [
+      {
+        "path": "src/server.mjs",
+        "url": "https://raw.githubusercontent.com/moponer/Crane/main/extensions/crane-web-search/src/server.mjs"
+      },
+      {
+        "path": "src/engines.mjs",
+        "url": "https://raw.githubusercontent.com/moponer/Crane/main/extensions/crane-web-search/src/engines.mjs"
+      },
+      {
+        "path": "src/fetch.mjs",
+        "url": "https://raw.githubusercontent.com/moponer/Crane/main/extensions/crane-web-search/src/fetch.mjs"
+      },
+      {
+        "path": "ui/index.html",
+        "url": "https://raw.githubusercontent.com/moponer/Crane/main/extensions/crane-web-search/ui/index.html"
+      },
+      {
+        "path": "package.json",
+        "url": "https://raw.githubusercontent.com/moponer/Crane/main/extensions/crane-web-search/package.json"
+      },
+      {
+        "path": "README.md",
+        "url": "https://raw.githubusercontent.com/moponer/Crane/main/extensions/crane-web-search/README.md"
+      }
+    ],
+    "install_deps": true,
+    "install_deps_timeout": 180,
+    "note": "装完即可用（免费引擎不需要 key）。到「更多 → 应用」打开「联网搜索」面板可直接搜索；需要更稳的结果时配置 CRANE_BRAVE_API_KEY 或 CRANE_SERPER_API_KEY。"
+  },
+  "ui": {
+    "resources": [
+      {
+        "uri": "ui://crane-web-search/panel",
+        "title": "联网搜索",
+        "path": "ui/index.html",
+        "width": 860,
+        "height": 700
+      }
+    ]
+  },
+  "permissions": {
+    "recommendation": "confirm",
+    "note": "本扩展会访问外网（搜索与抓取），建议设为需确认模式"
+  },
+  "platforms": ["windows", "darwin", "linux"],
+  "requirements": {
+    "node": ">=18"
+  }
+}

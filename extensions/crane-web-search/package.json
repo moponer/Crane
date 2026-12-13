@@ -1,0 +1,20 @@
+{
+  "name": "crane-web-search",
+  "version": "0.1.0",
+  "description": "Crane web search extension - free web search (Bing RSS, DuckDuckGo) plus optional Brave/Serper keys, and page fetch over MCP stdio",
+  "type": "module",
+  "main": "src/server.mjs",
+  "bin": {
+    "crane-web-search": "src/server.mjs"
+  },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node --test test/*.test.mjs",
+    "smoke": "node test/smoke.mjs"
+  },
+  "keywords": ["crane", "mcp", "search", "web", "bing", "duckduckgo"],
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0"
+  }
+}

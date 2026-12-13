@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>联网搜索</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #ffffff; --bg-soft: #f6f7f9; --bg-hover: #eef0f4;
+        --fg: #1f2328; --fg-soft: #616a75; --line: #e3e6ea;
+        --accent: #2383e2; --danger: #c8434b; --success: #0f7b6c;
+      }
+      html.dark {
+        --bg: #1b1d21; --bg-soft: #23262b; --bg-hover: #2b2f35;
+        --fg: #e9ecef; --fg-soft: #9aa3ad; --line: #33383f;
+        --accent: #4a9eff; --danger: #f27a80; --success: #4ec9a8;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; }
+      body {
+        background: var(--bg); color: var(--fg);
+        font: 13px/1.5 -apple-system, "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+      }
+      .titlebar {
+        display: flex; align-items: center; gap: 8px; padding: 9px 14px;
+        border-bottom: 1px solid var(--line); background: var(--bg-soft);
+      }
+      .titlebar .glyph {
+        width: 20px; height: 20px; border-radius: 5px; display: grid; place-items: center;
+        background: var(--accent); color: #fff; font-size: 11px; font-weight: 700;
+      }
+      .titlebar h1 { margin: 0; font-size: 13px; font-weight: 600; }
+      .titlebar .hint { margin-left: auto; color: var(--fg-soft); font-size: 11px; }
+      main { padding: 14px; display: flex; flex-direction: column; gap: 12px; height: calc(100% - 40px); overflow: auto; }
+      .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+      label { font-size: 12px; color: var(--fg-soft); }
+      input[type="text"], input[type="search"], select, button {
+        font: inherit; border-radius: 6px; border: 1px solid var(--line);
+        background: var(--bg); color: var(--fg); padding: 6px 9px;
+      }
+      input[type="search"] { flex: 1; min-width: 200px; }
+      button { cursor: pointer; }
+      button:hover { background: var(--bg-hover); }
+      button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+      button:disabled { opacity: 0.5; cursor: not-allowed; }
+      .card { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+      .card > header {
+        padding: 8px 12px; background: var(--bg-soft); border-bottom: 1px solid var(--line);
+        font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 8px;
+      }
+      .card > header .count { margin-left: auto; color: var(--fg-soft); font-weight: 400; }
+      .result { padding: 9px 12px; border-bottom: 1px solid var(--line); }
+      .result:last-child { border-bottom: 0; }
+      .result .title { font-weight: 600; color: var(--accent); text-decoration: none; }
+      .result .title:hover { text-decoration: underline; }
+      .result .url { color: var(--fg-soft); font-size: 11px; margin-top: 2px; word-break: break-all; }
+      .result .snippet { color: var(--fg); font-size: 12px; margin-top: 4px; }
+      .result .actions { margin-top: 6px; display: flex; gap: 6px; }
+      .result .actions button { font-size: 11px; padding: 3px 8px; }
+      .empty { padding: 18px 12px; color: var(--fg-soft); text-align: center; font-size: 12px; }
+      .engines { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px; }
+      .engine {
+        display: flex; align-items: center; gap: 6px; border: 1px solid var(--line);
+        border-radius: 999px; padding: 4px 10px; font-size: 11px; color: var(--fg-soft);
+      }
+      .engine .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
+      .engine.ok .dot { background: var(--success); }
+      .engine.bad .dot { background: var(--danger); }
+      .preview { padding: 10px 12px; max-height: 320px; overflow: auto; white-space: pre-wrap; font-size: 12px; }
+      .banner { padding: 8px 12px; border-radius: 8px; font-size: 12px; }
+      .banner.error { background: color-mix(in srgb, var(--danger) 10%, transparent); color: var(--danger); }
+    </style>
+  </head>
+  <body>
+    <div class="titlebar" data-crane-titlebar>
+      <div class="glyph">W</div>
+      <h1>联网搜索</h1>
+      <span class="hint" id="status">连接中…</span>
+    </div>
+
+    <main>
+      <div class="banner error" id="error" hidden></div>
+
+      <div class="row">
+        <input type="search" id="query" placeholder="输入关键词，回车搜索" />
+        <select id="engine">
+          <option value="auto">自动（bing → duckduckgo）</option>
+          <option value="bing">Bing（免费）</option>
+          <option value="duckduckgo">DuckDuckGo（免费）</option>
+          <option value="brave">Brave（需 key）</option>
+          <option value="serper">Serper（需 key）</option>
+        </select>
+        <button class="primary" id="go">搜索</button>
+      </div>
+
+      <div class="card">
+        <header>搜索引擎<span class="count" id="engine-count"></span></header>
+        <div class="engines" id="engines"></div>
+      </div>
+
+      <div class="card">
+        <header>结果<span class="count" id="result-count">0 条</span></header>
+        <div id="results"><div class="empty">输入关键词开始搜索</div></div>
+      </div>
+
+      <div class="card" id="preview-card" hidden>
+        <header><span id="preview-title">正文</span><span class="count" id="preview-meta"></span></header>
+        <div class="preview" id="preview-body"></div>
+      </div>
+    </main>
+
+    <script>
+      (function () {
+        'use strict';
+        var PROTOCOL_VERSION = '2025-06-18';
+        var CALL_TIMEOUT_MS = 60000;
+
+        var statusEl = document.getElementById('status');
+        var errorEl = document.getElementById('error');
+        var resultsEl = document.getElementById('results');
+        var resultCountEl = document.getElementById('result-count');
+        var enginesEl = document.getElementById('engines');
+        var engineCountEl = document.getElementById('engine-count');
+        var previewCard = document.getElementById('preview-card');
+        var previewTitle = document.getElementById('preview-title');
+        var previewMeta = document.getElementById('preview-meta');
+        var previewBody = document.getElementById('preview-body');
+
+        var seq = 0;
+        var pending = new Map();
+        var initialized = false;
+
+        function post(message) { window.parent.postMessage(message, '*'); }
+
+        function request(method, params) {
+          var id = 'crane-web-search-' + ++seq;
+          return new Promise(function (resolve, reject) {
+            var timer = setTimeout(function () { pending.delete(id); reject(new Error(method + ' 超时')); }, CALL_TIMEOUT_MS);
+            pending.set(id, { resolve: resolve, reject: reject, timer: timer });
+            post({ jsonrpc: '2.0', id: id, method: method, params: params || {} });
+          });
+        }
+
+        function notify(method, params) { post({ jsonrpc: '2.0', method: method, params: params || {} }); }
+
+        window.addEventListener('message', function (event) {
+          var data = event.data;
+          if (!data || typeof data !== 'object' || data.jsonrpc !== '2.0') return;
+          if (data.id !== undefined && pending.has(data.id)) {
+            var entry = pending.get(data.id);
+            pending.delete(data.id);
+            clearTimeout(entry.timer);
+            if (data.error) entry.reject(new Error(data.error.message || '调用失败'));
+            else entry.resolve(data.result);
+            return;
+          }
+          if (data.method === 'ui/notifications/host-context-changed') applyHostContext(data.params || {});
+        });
+
+        function applyHostContext(context) {
+          if (!context) return;
+          if (context.theme === 'dark') document.documentElement.classList.add('dark');
+          if (context.theme === 'light') document.documentElement.classList.remove('dark');
+        }
+
+        function callTool(name, args) {
+          return request('tools/call', { name: name, arguments: args || {} }).then(function (result) {
+            var blocks = (result && result.content) || [];
+            var text = blocks.filter(function (b) { return b && b.type === 'text' && typeof b.text === 'string'; })
+              .map(function (b) { return b.text; }).join('\n');
+            if (result && result.isError) throw new Error(text || '工具执行失败');
+            if (!text) return null;
+            try { return JSON.parse(text); } catch (e) { return text; }
+          });
+        }
+
+        function showError(message) {
+          if (!message) { errorEl.hidden = true; errorEl.textContent = ''; return; }
+          errorEl.hidden = false;
+          errorEl.textContent = message;
+        }
+
+        async function connect() {
+          var result = await request('ui/initialize', {
+            appInfo: { name: 'crane-web-search-panel', version: '0.1.0' },
+            appCapabilities: { tools: { listChanged: false } },
+            protocolVersion: PROTOCOL_VERSION,
+          });
+          applyHostContext(result && result.hostContext);
+          notify('ui/notifications/initialized', {});
+          initialized = true;
+          statusEl.textContent = '就绪';
+          await loadEngines();
+        }
+
+        function renderEngines(engines) {
+          enginesEl.innerHTML = '';
+          engineCountEl.textContent = engines.length + ' 个';
+          engines.forEach(function (engine) {
+            var chip = document.createElement('span');
+            chip.className = 'engine';
+            chip.dataset.engine = engine.name;
+            var dot = document.createElement('span');
+            dot.className = 'dot';
+            var label = document.createElement('span');
+            label.textContent = engine.name + (engine.free ? '（免费）' : '（需 key）');
+            chip.appendChild(dot);
+            chip.appendChild(label);
+            if (!engine.available) chip.title = engine.note;
+            enginesEl.appendChild(chip);
+          });
+        }
+
+        async function loadEngines() {
+          try {
+            var payload = await callTool('web_search_engines', {});
+            renderEngines(payload.engines || []);
+          } catch (error) {
+            showError(error.message);
+          }
+        }
+
+        function addResult(item, index) {
+          var row = document.createElement('div');
+          row.className = 'result';
+
+          var link = document.createElement('a');
+          link.className = 'title';
+          link.href = item.url;
+          link.target = '_blank';
+          link.rel = 'noreferrer';
+          link.textContent = (index + 1) + '. ' + item.title;
+          link.addEventListener('click', function (event) {
+            // 交给宿主打开外部浏览器
+            event.preventDefault();
+            request('ui/open-link', { url: item.url }).catch(function () { window.open(item.url, '_blank'); });
+          });
+
+          var url = document.createElement('div');
+          url.className = 'url';
+          url.textContent = item.url;
+
+          var snippet = document.createElement('div');
+          snippet.className = 'snippet';
+          snippet.textContent = item.snippet || '';
+
+          var actions = document.createElement('div');
+          actions.className = 'actions';
+          var fetchBtn = document.createElement('button');
+          fetchBtn.textContent = '抓取正文';
+          fetchBtn.addEventListener('click', function () { void openPreview(item); });
+          actions.appendChild(fetchBtn);
+
+          row.appendChild(link);
+          row.appendChild(url);
+          row.appendChild(snippet);
+          row.appendChild(actions);
+          resultsEl.appendChild(row);
+        }
+
+        async function openPreview(item) {
+          previewCard.hidden = false;
+          previewTitle.textContent = item.title || item.url;
+          previewMeta.textContent = '抓取中…';
+          previewBody.textContent = '';
+          try {
+            var page = await callTool('web_fetch', { url: item.url });
+            previewMeta.textContent = (page.chars || 0) + ' 字符' + (page.truncated ? '（已截断）' : '');
+            previewBody.textContent = page.text || '（没有可读正文）';
+          } catch (error) {
+            previewMeta.textContent = '';
+            previewBody.textContent = '抓取失败：' + error.message;
+          }
+        }
+
+        async function runSearch() {
+          showError(null);
+          var query = document.getElementById('query').value.trim();
+          if (!query) { showError('请输入关键词'); return; }
+          var engine = document.getElementById('engine').value;
+          statusEl.textContent = '搜索中…';
+          resultsEl.innerHTML = '';
+          resultCountEl.textContent = '0 条';
+          previewCard.hidden = true;
+          try {
+            var payload = await callTool('web_search', { query: query, engine: engine, count: 10 });
+            var results = payload.results || [];
+            resultCountEl.textContent = results.length + ' 条 · ' + payload.engine;
+            if (results.length === 0) {
+              resultsEl.innerHTML = '<div class="empty">没有结果</div>';
+            } else {
+              results.forEach(addResult);
+            }
+            statusEl.textContent = '完成（' + payload.engine + '）';
+            var chip = enginesEl.querySelector('[data-engine="' + payload.engine + '"]');
+            if (chip) chip.classList.add('ok');
+          } catch (error) {
+            showError(error.message);
+            statusEl.textContent = '失败';
+          }
+        }
+
+        document.getElementById('go').addEventListener('click', function () { void runSearch(); });
+        document.getElementById('query').addEventListener('keydown', function (event) {
+          if (event.key === 'Enter') { event.preventDefault(); void runSearch(); }
+        });
+
+        connect().catch(function (error) {
+          statusEl.textContent = '连接失败';
+          showError(error.message);
+        });
+      })();
+    </script>
+  </body>
+</html>
