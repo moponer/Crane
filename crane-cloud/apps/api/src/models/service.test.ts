@@ -7,7 +7,7 @@ import { WalletService } from '../wallet/service.js'
 import { testConfig } from '../test/helpers.js'
 
 const catalog: ModelDefinition[] = [
-  { id: 'free-test', name: 'Free Test', providerModel: 'upstream-free', enabled: true, free: true, capabilities: ['text', 'tools'], inputPriceMicrosPerMillion: 0, outputPriceMicrosPerMillion: 0, sortOrder: 0 },
+  { id: 'free-test', name: 'Free Test', providerModel: 'upstream-free', vendor: 'DeepSeek', enabled: true, free: true, capabilities: ['text', 'tools'], inputPriceMicrosPerMillion: 0, outputPriceMicrosPerMillion: 0, sortOrder: 0 },
   { id: 'paid-test', name: 'Paid Test', providerModel: 'upstream-paid', enabled: true, free: false, capabilities: ['text'], inputPriceMicrosPerMillion: 1000, outputPriceMicrosPerMillion: 2000, sortOrder: 1 },
 ]
 
@@ -26,6 +26,18 @@ async function setup() {
 }
 
 describe('ModelService', () => {
+  it('exposes the upstream vendor in the public model list', async () => {
+    const { pool, service } = await setup()
+    const state = await service.state('account-a')
+    const free = state.items.find(item => item.id === 'free-test')
+    // 有 vendor 就透出，方便客户端区分同名模型的上游来源。
+    expect(free?.vendor).toBe('DeepSeek')
+    // 未配置 vendor 的模型不应显示 undefined 字符串，而是留空。
+    const paid = state.items.find(item => item.id === 'paid-test')
+    expect(paid?.vendor).toBeUndefined()
+    await pool.end()
+  })
+
   it('stores account defaults and accumulates free usage', async () => {
     const { pool, service } = await setup()
     expect((await service.state('account-a')).defaultModelId).toBe('free-test')

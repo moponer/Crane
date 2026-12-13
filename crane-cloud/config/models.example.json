@@ -3,6 +3,7 @@
     "id": "free-default",
     "name": "Crane Free",
     "providerModel": "REPLACE_WITH_MAGPIE_MODEL_ID",
+    "vendor": "REPLACE_WITH_UPSTREAM_VENDOR",
     "description": "Replace providerModel with a model enabled in Magpie before enabling this entry.",
     "enabled": false,
     "free": true,

@@ -31,6 +31,7 @@ export class ModelService {
     return {
       id: model.id,
       name: model.name,
+      vendor: model.vendor,
       description: model.description,
       free: model.free,
       contextWindow: model.contextWindow,

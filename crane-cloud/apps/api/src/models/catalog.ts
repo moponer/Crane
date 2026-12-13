@@ -5,6 +5,8 @@ export const modelDefinitionSchema = z.object({
   id: z.string().regex(/^[a-z][a-z0-9._-]{0,63}$/),
   name: z.string().min(1).max(128),
   providerModel: z.string().min(1).max(256),
+  /** 上游厂商展示名（如 DeepSeek / 智谱 / OpenCode Zen），给客户端区分同名模型用。 */
+  vendor: z.string().min(1).max(64).optional(),
   description: z.string().max(512).optional(),
   enabled: z.boolean().default(true),
   free: z.boolean().default(true),

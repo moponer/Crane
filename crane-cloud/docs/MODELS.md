@@ -40,7 +40,9 @@ crane-cloud 用 `MAGPIE_WEB_KEY` 给每个账号自动签发独立的 gateway ke
 日志或客户端响应。
 
 `models.json` 格式见 `config/models.example.json`。公共 `id` 暴露给客户端，
-`providerModel` 才是发送给 Magpie 的模型 ID。修改目录后重启 `crane-cloud`。
+`providerModel` 才是发送给 Magpie 的模型 ID。`vendor`（可选）是上游厂商展示名
+（如 `DeepSeek`、`智谱`、`OpenCode Zen`），会随 `/v1/config/models` 透出，供客户端在
+选模型时区分同名的不同上游模型。修改目录后重启 `crane-cloud`。
 
 ## 模型定价
 

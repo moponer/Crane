@@ -13,7 +13,7 @@ import type { ModelDefinition } from './catalog.js'
 import { testConfig } from '../test/helpers.js'
 
 const catalog: ModelDefinition[] = [
-  { id: 'free-test', name: 'Free Test', providerModel: 'upstream-free', enabled: true, free: true, capabilities: ['text'], inputPriceMicrosPerMillion: 0, outputPriceMicrosPerMillion: 0, sortOrder: 0 },
+  { id: 'free-test', name: 'Free Test', providerModel: 'upstream-free', vendor: 'DeepSeek', enabled: true, free: true, capabilities: ['text'], inputPriceMicrosPerMillion: 0, outputPriceMicrosPerMillion: 0, sortOrder: 0 },
   { id: 'paid-test', name: 'Paid Test', providerModel: 'upstream-paid', enabled: true, free: false, capabilities: ['text'], inputPriceMicrosPerMillion: 1000, outputPriceMicrosPerMillion: 2000, sortOrder: 1 },
 ]
 const fakeAuth = { api: { getSession: async () => ({ user: { id: 'account-a' } }) } } as any
@@ -75,6 +75,18 @@ async function waitFor(predicate: () => boolean | Promise<boolean>, timeoutMs = 
 }
 
 describe('model OpenAI-compatible proxy', () => {
+  it('returns each model vendor in the config catalog', async () => {
+    const harness = await setup((_request, response) => {
+      response.writeHead(200, { 'content-type': 'application/json' })
+      response.end('{}')
+    })
+    const response = await fetch(`${harness.base}/v1/config/models`, { headers: { authorization: 'Bearer test' } })
+    expect(response.status).toBe(200)
+    const body = await response.json() as { items: { id: string; vendor?: string }[] }
+    expect(body.items.find(item => item.id === 'free-test')?.vendor).toBe('DeepSeek')
+    await harness.close()
+  })
+
   it('maps the public model id, streams SSE and persists usage', async () => {
     let upstreamModel = ''
     const harness = await setup(async (request, response) => {
