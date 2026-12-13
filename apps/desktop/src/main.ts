@@ -93,6 +93,7 @@ import {
 } from './desktopFileAccess';
 import { getCraneConfigRoot, MemoryAccess, type MemoryScope } from './memoryAccess';
 import { HintsFileAccess } from './hintsFileAccess';
+import { runPdfAction, type PdfActionRequest } from './previewPdfActions';
 import { GlobalHintsFileAccess, type GlobalHintsFile } from './globalHintsFileAccess';
 import type { MemoryEpisode } from './utils/memoryEpisodes';
 import { getTrayIconFilename, getWindowIconFilename, resolveIconPath } from './utils/windowIcon';
@@ -2648,6 +2649,22 @@ ipcMain.handle('marketplace:submit', async (event, payload: unknown) => {
     files
   );
   return submitToCloud(base, token, submission);
+});
+
+ipcMain.handle('preview:pdf-action', async (event, request: PdfActionRequest) => {
+  const senderWindow = requireRegularRendererWindow(event);
+  if (!request || typeof request !== 'object' || typeof request.filePath !== 'string') {
+    throw new Error('preview:pdf-action requires a request object with filePath');
+  }
+  // 与预览读取同样的路径许可检查：不允许对任意路径做写操作。
+  if (
+    !isPathInsideAny(request.filePath, rendererReadRoots(senderWindow.id)) &&
+    !isGrantedRendererPath(senderWindow.id, request.filePath)
+  ) {
+    return { ok: false, message: '路径不在允许的目录内' };
+  }
+  const window = BrowserWindow.fromWebContents(event.sender);
+  return runPdfAction(request, window);
 });
 
 ipcMain.handle('preview:open', async (event, filePath: string) => {

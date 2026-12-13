@@ -295,6 +295,15 @@ type ElectronAPI = {
       baseDir: string | undefined,
       labels: { openFolder?: string; openFile?: string }
     ) => Promise<void>;
+    pdfAction: (request: {
+      action: 'watermark' | 'split' | 'merge';
+      filePath: string;
+      text?: string;
+      opacity?: number;
+      size?: number;
+      everyPage?: boolean;
+      ranges?: string[];
+    }) => Promise<{ ok: boolean; message: string; outputs?: string[] }>;
   };
   windowControls: {
     minimize: () => void;
@@ -545,6 +554,15 @@ const electronAPI: ElectronAPI = {
       ipcRenderer.invoke('preview:show-in-folder', filePath, baseDir),
     contextMenu: (filePath, baseDir, labels) =>
       ipcRenderer.invoke('preview:context-menu', filePath, baseDir, labels),
+    pdfAction: (request: {
+      action: 'watermark' | 'split' | 'merge';
+      filePath: string;
+      text?: string;
+      opacity?: number;
+      size?: number;
+      everyPage?: boolean;
+      ranges?: string[];
+    }) => ipcRenderer.invoke('preview:pdf-action', request),
   },
   windowControls: {
     minimize: () => ipcRenderer.send('window-controls:minimize'),

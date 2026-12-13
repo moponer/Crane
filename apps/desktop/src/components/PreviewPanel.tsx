@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  Droplets,
   FolderOpen,
   Maximize2,
   Minimize2,
   PanelRightClose,
   RefreshCw,
+  Scissors,
   X,
 } from 'lucide-react';
 import * as pdfjsLib from 'pdfjs-dist';
@@ -69,6 +71,46 @@ const i18n = defineMessages({
   closePreview: {
     id: 'previewPanel.closePreview',
     defaultMessage: 'Close preview',
+  },
+  pdfActions: {
+    id: 'previewPanel.pdfActions',
+    defaultMessage: 'PDF actions',
+  },
+  watermark: {
+    id: 'previewPanel.watermark',
+    defaultMessage: 'Watermark',
+  },
+  watermarkPlaceholder: {
+    id: 'previewPanel.watermarkPlaceholder',
+    defaultMessage: 'Watermark text, e.g. Internal use only',
+  },
+  watermarkApply: {
+    id: 'previewPanel.watermarkApply',
+    defaultMessage: 'Apply watermark',
+  },
+  split: {
+    id: 'previewPanel.split',
+    defaultMessage: 'Split',
+  },
+  splitEveryPage: {
+    id: 'previewPanel.splitEveryPage',
+    defaultMessage: 'One file per page',
+  },
+  splitRanges: {
+    id: 'previewPanel.splitRanges',
+    defaultMessage: 'Page ranges',
+  },
+  splitRangesPlaceholder: {
+    id: 'previewPanel.splitRangesPlaceholder',
+    defaultMessage: 'e.g. 1-3, 4-6',
+  },
+  merge: {
+    id: 'previewPanel.merge',
+    defaultMessage: 'Merge with…',
+  },
+  working: {
+    id: 'previewPanel.working',
+    defaultMessage: 'Working…',
   },
 });
 
@@ -340,6 +382,141 @@ function DocumentPreview({ dataUrl }: { dataUrl: string }) {
   );
 }
 
+/**
+ * PDF 操作条：加水印 / 拆分 / 合并。只做非重排操作，原文件永不覆盖
+ * （加水印输出 `<name>-watermark.pdf`，拆分/合并由对话框选目标）。
+ */
+function PdfActions({ filePath, onDone }: { filePath: string; onDone: () => void }) {
+  const intl = useIntl();
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState<string | null>(null);
+  const [status, setStatus] = useState<{ ok: boolean; message: string } | null>(null);
+  const [splitMode, setSplitMode] = useState<'every' | 'ranges'>('every');
+  const [ranges, setRanges] = useState('');
+
+  const run = async (action: 'watermark' | 'split' | 'merge') => {
+    setBusy(action);
+    setStatus(null);
+    try {
+      const request: Parameters<typeof window.electron.preview.pdfAction>[0] = { action, filePath };
+      if (action === 'watermark') {
+        if (!text.trim()) {
+          setStatus({ ok: false, message: intl.formatMessage(i18n.watermarkPlaceholder) });
+          setBusy(null);
+          return;
+        }
+        request.text = text.trim();
+        request.opacity = 0.18;
+        request.size = 48;
+      }
+      if (action === 'split') {
+        if (splitMode === 'every') request.everyPage = true;
+        else
+          request.ranges = ranges
+            .split(',')
+            .map((part) => part.trim())
+            .filter(Boolean);
+        if (splitMode === 'ranges' && (!request.ranges || request.ranges.length === 0)) {
+          setStatus({ ok: false, message: intl.formatMessage(i18n.splitRangesPlaceholder) });
+          setBusy(null);
+          return;
+        }
+      }
+      const result = await window.electron.preview.pdfAction(request);
+      setStatus({ ok: result.ok, message: result.message });
+      if (result.ok) onDone();
+    } catch (error) {
+      setStatus({ ok: false, message: error instanceof Error ? error.message : String(error) });
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  return (
+    <div className="shrink-0 border-b border-border-primary bg-background-secondary/40 px-3 py-2">
+      <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-medium text-text-secondary">
+        <Droplets className="size-3.5" />
+        {intl.formatMessage(i18n.pdfActions)}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-1.5">
+        <input
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          placeholder={intl.formatMessage(i18n.watermarkPlaceholder)}
+          className="h-7 min-w-0 flex-1 rounded-md border border-border-primary bg-background-primary px-2 text-xs text-text-primary placeholder:text-text-tertiary focus:outline-none focus:ring-1 focus:ring-border-info"
+        />
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={busy !== null}
+          onClick={() => void run('watermark')}
+        >
+          {busy === 'watermark'
+            ? intl.formatMessage(i18n.working)
+            : intl.formatMessage(i18n.watermarkApply)}
+        </Button>
+      </div>
+
+      <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={busy !== null}
+          onClick={() => void run('split')}
+          title={intl.formatMessage(i18n.split)}
+        >
+          <Scissors className="mr-1 size-3.5" />
+          {busy === 'split' ? intl.formatMessage(i18n.working) : intl.formatMessage(i18n.split)}
+        </Button>
+        <label className="flex items-center gap-1 text-[11px] text-text-secondary">
+          <input
+            type="radio"
+            checked={splitMode === 'every'}
+            onChange={() => setSplitMode('every')}
+          />
+          {intl.formatMessage(i18n.splitEveryPage)}
+        </label>
+        <label className="flex items-center gap-1 text-[11px] text-text-secondary">
+          <input
+            type="radio"
+            checked={splitMode === 'ranges'}
+            onChange={() => setSplitMode('ranges')}
+          />
+          {intl.formatMessage(i18n.splitRanges)}
+        </label>
+        {splitMode === 'ranges' && (
+          <input
+            value={ranges}
+            onChange={(event) => setRanges(event.target.value)}
+            placeholder={intl.formatMessage(i18n.splitRangesPlaceholder)}
+            className="h-6 w-28 rounded-md border border-border-primary bg-background-primary px-1.5 text-[11px] text-text-primary placeholder:text-text-tertiary focus:outline-none focus:ring-1 focus:ring-border-info"
+          />
+        )}
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={busy !== null}
+          onClick={() => void run('merge')}
+        >
+          {busy === 'merge' ? intl.formatMessage(i18n.working) : intl.formatMessage(i18n.merge)}
+        </Button>
+      </div>
+
+      {status && (
+        <p
+          className={cn(
+            'mt-1.5 text-[11px]',
+            status.ok ? 'text-text-success' : 'text-text-danger'
+          )}
+        >
+          {status.message}
+        </p>
+      )}
+    </div>
+  );
+}
+
 export default function PreviewPanel() {
   const intl = useIntl();
   const { isOpen, setOpen } = usePreviewPanel();
@@ -550,6 +727,16 @@ export default function PreviewPanel() {
           <FolderOpen className="size-3.5" />
         </button>
       </div>
+
+      {data?.kind === 'pdf' ? (
+        <PdfActions
+          filePath={data.path}
+          onDone={() => {
+            const request = lastRequest.current;
+            if (request) void loadPreview(request.path, request.base);
+          }}
+        />
+      ) : null}
 
       <div className="min-h-0 flex-1 overflow-auto p-4">{renderBody()}</div>
     </aside>
