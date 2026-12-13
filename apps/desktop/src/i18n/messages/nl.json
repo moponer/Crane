@@ -6158,6 +6158,12 @@
   "updateSection.autoDownload": {
     "defaultMessage": "Crane downloadt de update op de achtergrond en installeert hem zodra je afsluit of herstart."
   },
+  "updateSection.manualDownloadHint": {
+    "defaultMessage": "Automatische update niet beschikbaar? Download de open-sourceversie:"
+  },
+  "updateSection.manualDownloadLink": {
+    "defaultMessage": "Downloadpagina"
+  },
   "updateSection.autoDownloadDisabledByEnv": {
     "defaultMessage": "Automatisch downloaden staat uit via de omgevingsvariabele GOOSE_DISABLE_AUTO_DOWNLOAD."
   },

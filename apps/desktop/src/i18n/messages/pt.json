@@ -6158,6 +6158,12 @@
   "updateSection.autoDownload": {
     "defaultMessage": "O Crane transferirá a atualização em segundo plano e instalá-la-á da próxima vez que sair ou reiniciar."
   },
+  "updateSection.manualDownloadHint": {
+    "defaultMessage": "Atualização automática indisponível? Baixe a versão de código aberto:"
+  },
+  "updateSection.manualDownloadLink": {
+    "defaultMessage": "Página de download"
+  },
   "updateSection.autoDownloadDisabledByEnv": {
     "defaultMessage": "As transferências automáticas estão desativadas através da variável de ambiente GOOSE_DISABLE_AUTO_DOWNLOAD."
   },

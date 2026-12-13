@@ -6174,6 +6174,12 @@
   "updateSection.autoDownload": {
     "defaultMessage": "Crane 會在背景下載更新，並於您下次結束或重新啟動時安裝。"
   },
+  "updateSection.manualDownloadHint": {
+    "defaultMessage": "自動更新不可用時，可手動下載開源版本："
+  },
+  "updateSection.manualDownloadLink": {
+    "defaultMessage": "下載頁面"
+  },
   "updateSection.autoDownloadDisabledByEnv": {
     "defaultMessage": "自動下載已透過 CRANE_DISABLE_AUTO_DOWNLOAD 環境變數停用（仍相容 GOOSE_DISABLE_AUTO_DOWNLOAD）。"
   },

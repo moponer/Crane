@@ -84,7 +84,21 @@ const i18n = defineMessages({
     defaultMessage:
       'Crane will download the update in the background and install it the next time you quit or restart.',
   },
+  manualDownloadHint: {
+    id: 'updateSection.manualDownloadHint',
+    defaultMessage: 'Auto-update unavailable? Download the open-source build manually:',
+  },
+  manualDownloadLink: {
+    id: 'updateSection.manualDownloadLink',
+    defaultMessage: 'Download page',
+  },
 });
+
+/**
+ * Open-source release page. Purely a manual fallback when the self-hosted feed
+ * fails — automatic checks/installs never use GitHub.
+ */
+const OPEN_SOURCE_RELEASE_URL = 'https://github.com/moponer/Crane/releases/latest';
 
 type UpdateStatus =
   | 'idle'
@@ -404,6 +418,21 @@ export default function UpdateSection() {
             )}
           </div>
         )}
+      </div>
+
+      <div className="mt-4 pt-4 border-t border-borderSubtle">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+          <span className="text-text-secondary">
+            {intl.formatMessage(i18n.manualDownloadHint)}
+          </span>
+          <button
+            type="button"
+            className="text-text-info hover:underline"
+            onClick={() => void window.electron.openExternal(OPEN_SOURCE_RELEASE_URL)}
+          >
+            {intl.formatMessage(i18n.manualDownloadLink)}
+          </button>
+        </div>
       </div>
 
       <div className="mt-6 pt-4 border-t border-borderSubtle">

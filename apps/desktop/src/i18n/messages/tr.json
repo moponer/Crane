@@ -6158,6 +6158,12 @@
   "updateSection.autoDownload": {
     "defaultMessage": "Güncelleme arka planda otomatik olarak indirilecektir."
   },
+  "updateSection.manualDownloadHint": {
+    "defaultMessage": "Otomatik güncelleme kullanılamıyor mu? Açık kaynak sürümü elle indirin:"
+  },
+  "updateSection.manualDownloadLink": {
+    "defaultMessage": "İndirme sayfası"
+  },
   "updateSection.autoDownloadDisabledByEnv": {
     "defaultMessage": "Otomatik indirmeler GOOSE_DISABLE_AUTO_DOWNLOAD ortam değişkeni aracılığıyla devre dışı bırakılmıştır."
   },

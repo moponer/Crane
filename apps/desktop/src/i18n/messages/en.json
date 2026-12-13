@@ -6182,6 +6182,12 @@
   "updateSection.autoDownload": {
     "defaultMessage": "Crane will download the update in the background and install it the next time you quit or restart."
   },
+  "updateSection.manualDownloadHint": {
+    "defaultMessage": "Auto-update unavailable? Download the open-source build manually:"
+  },
+  "updateSection.manualDownloadLink": {
+    "defaultMessage": "Download page"
+  },
   "updateSection.autoDownloadDisabledByEnv": {
     "defaultMessage": "Automatic downloads are disabled via the CRANE_DISABLE_AUTO_DOWNLOAD environment variable (legacy GOOSE_DISABLE_AUTO_DOWNLOAD is also honored)."
   },

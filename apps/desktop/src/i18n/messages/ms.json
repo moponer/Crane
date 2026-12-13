@@ -6158,6 +6158,12 @@
   "updateSection.autoDownload": {
     "defaultMessage": "Crane akan memuat turun kemas kini di latar belakang dan memasangnya pada kali seterusnya anda keluar atau mula semula."
   },
+  "updateSection.manualDownloadHint": {
+    "defaultMessage": "Kemas kini automatik tidak tersedia? Muat turun versi sumber terbuka:"
+  },
+  "updateSection.manualDownloadLink": {
+    "defaultMessage": "Halaman muat turun"
+  },
   "updateSection.autoDownloadDisabledByEnv": {
     "defaultMessage": "Muat turun automatik dilumpuhkan melalui pemboleh ubah persekitaran GOOSE_DISABLE_AUTO_DOWNLOAD."
   },

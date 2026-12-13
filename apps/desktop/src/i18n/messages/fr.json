@@ -6158,6 +6158,12 @@
   "updateSection.autoDownload": {
     "defaultMessage": "Crane téléchargera la mise à jour en arrière-plan et l'installera lors de votre prochaine fermeture ou redémarrage."
   },
+  "updateSection.manualDownloadHint": {
+    "defaultMessage": "Mise à jour automatique indisponible ? Téléchargez la version open source :"
+  },
+  "updateSection.manualDownloadLink": {
+    "defaultMessage": "Page de téléchargement"
+  },
   "updateSection.autoDownloadDisabledByEnv": {
     "defaultMessage": "Les téléchargements automatiques sont désactivés via la variable d'environnement GOOSE_DISABLE_AUTO_DOWNLOAD."
   },

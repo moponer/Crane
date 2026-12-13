@@ -6158,6 +6158,12 @@
   "updateSection.autoDownload": {
     "defaultMessage": "Crane sẽ tải bản cập nhật ở chế độ nền và cài đặt vào lần tiếp theo khi bạn thoát hoặc khởi động lại."
   },
+  "updateSection.manualDownloadHint": {
+    "defaultMessage": "Không thể cập nhật tự động? Tải phiên bản mã nguồn mở:"
+  },
+  "updateSection.manualDownloadLink": {
+    "defaultMessage": "Trang tải xuống"
+  },
   "updateSection.autoDownloadDisabledByEnv": {
     "defaultMessage": "Tải xuống tự động đã bị tắt thông qua biến môi trường GOOSE_DISABLE_AUTO_DOWNLOAD."
   },

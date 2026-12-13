@@ -6158,6 +6158,12 @@
   "updateSection.autoDownload": {
     "defaultMessage": "La actualización se descargará automáticamente en segundo plano."
   },
+  "updateSection.manualDownloadHint": {
+    "defaultMessage": "¿Actualización automática no disponible? Descarga la versión de código abierto:"
+  },
+  "updateSection.manualDownloadLink": {
+    "defaultMessage": "Página de descarga"
+  },
   "updateSection.autoDownloadDisabledByEnv": {
     "defaultMessage": "Las descargas automáticas están desactivadas mediante la variable de entorno GOOSE_DISABLE_AUTO_DOWNLOAD."
   },

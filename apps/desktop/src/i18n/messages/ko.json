@@ -6158,6 +6158,12 @@
   "updateSection.autoDownload": {
     "defaultMessage": "Crane가 백그라운드에서 업데이트를 다운로드하며, 종료하거나 다시 시작할 때 설치합니다."
   },
+  "updateSection.manualDownloadHint": {
+    "defaultMessage": "자동 업데이트를 사용할 수 없으면 오픈 소스 버전을 수동으로 다운로드하세요:"
+  },
+  "updateSection.manualDownloadLink": {
+    "defaultMessage": "다운로드 페이지"
+  },
   "updateSection.autoDownloadDisabledByEnv": {
     "defaultMessage": "자동 다운로드는 GOOSE_DISABLE_AUTO_DOWNLOAD 환경 변수를 통해 비활성화되어 있습니다."
   },

@@ -62,4 +62,17 @@ describe('UpdateSection install', () => {
     expect(button).toBeDisabled();
     expect(window.electron.installUpdate).toHaveBeenCalledTimes(1);
   });
+
+  it('offers the open-source download page as a manual fallback', async () => {
+    window.electron.openExternal = vi.fn().mockResolvedValue({ success: true });
+    const user = userEvent.setup();
+    render(<UpdateSection />, { wrapper: IntlTestWrapper });
+
+    const link = await screen.findByRole('button', { name: 'Download page' });
+    await user.click(link);
+
+    expect(window.electron.openExternal).toHaveBeenCalledWith(
+      'https://github.com/moponer/Crane/releases/latest'
+    );
+  });
 });

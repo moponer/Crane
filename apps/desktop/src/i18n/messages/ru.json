@@ -6158,6 +6158,12 @@
   "updateSection.autoDownload": {
     "defaultMessage": "Обновление будет автоматически скачано в фоновом режиме."
   },
+  "updateSection.manualDownloadHint": {
+    "defaultMessage": "Автообновление недоступно? Скачайте версию с открытым исходным кодом:"
+  },
+  "updateSection.manualDownloadLink": {
+    "defaultMessage": "Страница загрузки"
+  },
   "updateSection.autoDownloadDisabledByEnv": {
     "defaultMessage": "Автоматическая загрузка отключена через переменную окружения GOOSE_DISABLE_AUTO_DOWNLOAD."
   },

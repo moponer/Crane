@@ -6158,6 +6158,12 @@
   "updateSection.autoDownload": {
     "defaultMessage": "アップデートはバックグラウンドで自動的にダウンロードされます。"
   },
+  "updateSection.manualDownloadHint": {
+    "defaultMessage": "自動更新が使えない場合は、オープンソース版を手動ダウンロード："
+  },
+  "updateSection.manualDownloadLink": {
+    "defaultMessage": "ダウンロードページ"
+  },
   "updateSection.autoDownloadDisabledByEnv": {
     "defaultMessage": "自動ダウンロードは GOOSE_DISABLE_AUTO_DOWNLOAD 環境変数によって無効になっています。"
   },

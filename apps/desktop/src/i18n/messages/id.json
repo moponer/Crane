@@ -6158,6 +6158,12 @@
   "updateSection.autoDownload": {
     "defaultMessage": "Crane akan mengunduh pembaruan di latar belakang dan menginstalnya saat Anda keluar atau memulai ulang berikutnya."
   },
+  "updateSection.manualDownloadHint": {
+    "defaultMessage": "Pembaruan otomatis tidak tersedia? Unduh versi sumber terbuka:"
+  },
+  "updateSection.manualDownloadLink": {
+    "defaultMessage": "Halaman unduh"
+  },
   "updateSection.autoDownloadDisabledByEnv": {
     "defaultMessage": "Pengunduhan otomatis dinonaktifkan melalui variabel lingkungan GOOSE_DISABLE_AUTO_DOWNLOAD."
   },

@@ -6158,6 +6158,12 @@
   "updateSection.autoDownload": {
     "defaultMessage": "Crane scaricherà l'aggiornamento in background e lo installerà al prossimo arresto o riavvio."
   },
+  "updateSection.manualDownloadHint": {
+    "defaultMessage": "Aggiornamento automatico non disponibile? Scarica la versione open source:"
+  },
+  "updateSection.manualDownloadLink": {
+    "defaultMessage": "Pagina di download"
+  },
   "updateSection.autoDownloadDisabledByEnv": {
     "defaultMessage": "I download automatici sono disabilitati tramite la variabile d'ambiente GOOSE_DISABLE_AUTO_DOWNLOAD."
   },
