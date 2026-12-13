@@ -26,6 +26,11 @@ const envSchema = z.object({
   ADMIN_USER: z.string().default(''),
   ADMIN_PASSWORD: z.string().default(''),
   /**
+   * 发布目录：桌面端内置更新从这里取 installer.yml 与安装包。
+   * 空表示不提供更新源；Web 管理页可上传安装包并生成清单。
+   */
+  UPDATE_ASSETS_DIR: z.string().default(''),
+  /**
    * 登录失败锁定。默认开启；联调期可用 `LOGIN_LOCKOUT=off` 关闭。
    * 关闭后仍保留每分钟 20 次的通用限流，防止被打爆。
    */
@@ -56,6 +61,7 @@ export type AppConfig = Readonly<{
   adminUser: string | undefined
   adminPassword: string | undefined
   loginLockout: boolean
+  updateAssetsDir: string | undefined
 }>
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
@@ -96,5 +102,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     adminUser: parsed.ADMIN_USER || undefined,
     adminPassword: parsed.ADMIN_PASSWORD || undefined,
     loginLockout: parsed.LOGIN_LOCKOUT === 'on',
+    updateAssetsDir: parsed.UPDATE_ASSETS_DIR || undefined,
   })
 }

@@ -25,6 +25,7 @@ export const testConfig: AppConfig = {
   adminUser: undefined,
   adminPassword: undefined,
   loginLockout: true,
+  updateAssetsDir: undefined,
 }
 
 export function testDevice(role: 'host' | 'client', deviceId: string, keyByte: number): AccountDeviceDescriptor {

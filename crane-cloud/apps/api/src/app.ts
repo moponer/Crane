@@ -20,6 +20,7 @@ import { BillingReconciler } from './wallet/reconcile.js'
 import { registerReconcileRoutes } from './wallet/reconcileRoutes.js'
 import { MarketplaceService } from './marketplace/service.js'
 import { registerMarketplaceRoutes } from './marketplace/routes.js'
+import { registerUpdateRoutes } from './updates/routes.js'
 
 export type CloudApp = {
   fastify: FastifyInstance
@@ -105,6 +106,7 @@ export async function createCloudApp(pool: Pool, config: AppConfig): Promise<Clo
   const gatewayKeys = config.magpieWebKey ? new AccountGatewayKeyService(pool, config) : undefined
   registerModelRoutes(fastify, auth, models, config, pool, gatewayKeys)
   registerMarketplaceRoutes(fastify, auth, market, pool)
+  registerUpdateRoutes(fastify, config)
   registerWalletRoutes(fastify, auth, wallet, models, pool)
   registerReconcileRoutes(fastify, config, new BillingReconciler(pool))
   registerAdminRoutes(fastify, pool, store, gateway, models, config, wallet, market)

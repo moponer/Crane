@@ -1,0 +1,74 @@
+# 桌面端内置更新
+
+桌面端自动更新走自有服务器 `https://hermix.cssso.com/updates/`，**不使用 GitHub
+Releases**：GitHub Release 只放安装包，没有 electron-updater 需要的 channel 清单，
+GitHub provider 无法解析出版本。上游 goose 的更新源绝不能启用（会把用户升级回 goose）。
+
+## 更新源
+
+公开、无需登录：
+
+| 接口 | 用途 |
+|---|---|
+| `GET /updates/installer.yml` | 安装包渠道清单（NSIS 安装版） |
+| `GET /updates/latest.yml` | ZIP 版清单（内容同上） |
+| `GET /updates/Crane-win32-x64-setup.exe` | 安装包本体 |
+
+清单内容由服务端根据目录里的安装包即时计算 sha512/size，形如：
+
+```yaml
+version: "1.61.10"
+files:
+  - url: "Crane-win32-x64-setup.exe"
+    sha512: "..."
+    size: 123456789
+path: "Crane-win32-x64-setup.exe"
+sha512: "..."
+releaseDate: "..."
+```
+
+## 发布新版本
+
+1. 打包（产出 `apps/desktop/out/make/nsis/win32/x64/Crane-win32-x64-setup.exe`）：
+
+   ```powershell
+   pnpm --dir apps/desktop run make:win32-installer
+   ```
+
+2. 把安装包复制到服务器的更新目录（默认 `/var/lib/crane-cloud/updates`）：
+
+   ```bash
+   scp Crane-win32-x64-setup.exe \
+     crane-cloud@<server>:/var/lib/crane-cloud/updates/Crane-win32-x64-setup.exe
+   ```
+
+3. 用管理员会话发布版本（会写入 `release.json` 并生成两个 yml）：
+
+   ```bash
+   curl -X POST https://hermix.cssso.com/v1/admin/updates/publish \
+     -H 'Content-Type: application/json' \
+     -b 'crane_admin=<admin-session-cookie>' \
+     -d '{"version":"1.61.10"}'
+   ```
+
+   返回 `version / installer / size / sha512`，核对 sha512 与安装包一致。
+
+4. 客户端在设置 → 关于 → 检查更新，或下次启动自动检查。
+
+## 服务端配置
+
+`.env`：
+
+```dotenv
+UPDATE_ASSETS_DIR=/var/lib/crane-cloud/updates
+```
+
+留空表示不提供更新源（所有 `/updates/*` 返回 404）。目录需对运行用户可写；
+`release.json`、两个 yml 由发布接口生成，安装包由部署流程放置。
+
+## 客户端覆盖
+
+开发/测试可用环境变量指向任意更新源：
+
+- `CRANE_UPDATE_URL`：完整 base（默认 `https://hermix.cssso.com`）
+- `CRANE_REMOTE_BASE_URL`：远程服务 base，作为更新 URL 的兜底
