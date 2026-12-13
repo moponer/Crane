@@ -724,21 +724,21 @@ export default function ChatInput({
         return;
       }
 
-      // Priority 2: Check canonical model info (source of truth)
+      // Priority 2: provider inventory, resolved by the engine. It already fuses
+      // declared limits (e.g. the account gateway's contextWindow) with canonical
+      // data, so it must win over a name-based canonical guess.
+      const currentProvider = await acpGetProviderDetails(provider);
+      const modelConfig = currentProvider?.metadata?.known_models?.find((m) => m.name === model);
+      if (modelConfig?.context_limit) {
+        setTokenLimit(modelConfig.context_limit);
+        return;
+      }
+
+      // Priority 3: canonical model info when the engine has no resolved limit.
       const canonicalInfo = await fetchCanonicalModelInfo(provider, model);
       if (canonicalInfo?.contextLimit) {
         setTokenLimit(canonicalInfo.contextLimit);
         return;
-      }
-
-      // Priority 3: Fall back to provider metadata known_models (may be outdated)
-      const currentProvider = await acpGetProviderDetails(provider);
-      if (currentProvider?.metadata?.known_models) {
-        const modelConfig = currentProvider.metadata.known_models.find((m) => m.name === model);
-        if (modelConfig?.context_limit) {
-          setTokenLimit(modelConfig.context_limit);
-          return;
-        }
       }
 
       // Priority 4: Use default if nothing else found
