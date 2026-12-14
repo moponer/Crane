@@ -290,29 +290,6 @@ export default function UpdateSection() {
     await window.electron.setSetting('disableAutoDownload', disabled);
   };
 
-  const getStatusMessage = () => {
-    switch (updateStatus) {
-      case 'checking':
-        return intl.formatMessage(i18n.checking);
-      case 'downloading':
-        return intl.formatMessage(i18n.downloadingProgress, { percent: Math.round(progress) });
-      case 'ready':
-      case 'installing':
-        return intl.formatMessage(i18n.downloadReady);
-      case 'success':
-        return updateInfo.isUpdateAvailable === false
-          ? intl.formatMessage(i18n.latestVersion)
-          : intl.formatMessage(i18n.updateAvailable);
-      case 'error':
-        return updateInfo.error || 'An error occurred';
-      default:
-        if (updateInfo.isUpdateAvailable) {
-          return intl.formatMessage(i18n.versionIsAvailable, { version: updateInfo.latestVersion });
-        }
-        return '';
-    }
-  };
-
   const getStatusIcon = () => {
     switch (updateStatus) {
       case 'checking':
@@ -332,93 +309,104 @@ export default function UpdateSection() {
 
   const autoDownloadEffectivelyDisabled = disableAutoDownload || autoDownloadForcedByEnv;
 
+  const statusMessage = (() => {
+    switch (updateStatus) {
+      case 'checking':
+        return intl.formatMessage(i18n.checking);
+      case 'downloading':
+        return intl.formatMessage(i18n.downloadingUpdate);
+      case 'ready':
+      case 'installing':
+        return intl.formatMessage(i18n.downloadReady);
+      case 'success':
+        return updateInfo.isUpdateAvailable === false
+          ? intl.formatMessage(i18n.latestVersion)
+          : intl.formatMessage(i18n.updateAvailable);
+      case 'error':
+        return updateInfo.error || 'An error occurred';
+      default:
+        return '';
+    }
+  })();
+
   return (
-    <div>
-      <div className="text-sm text-text-secondary mb-4 flex items-center gap-2">
-        <div className="flex flex-col">
-          <div className="text-text-primary text-2xl font-mono">
-            {updateInfo.currentVersion || intl.formatMessage(i18n.loading)}
-          </div>
-          <div className="text-xs text-text-secondary">
-            {intl.formatMessage(i18n.currentVersion)}
-          </div>
-        </div>
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <span className="font-mono text-2xl text-text-primary">
+          {updateInfo.currentVersion || intl.formatMessage(i18n.loading)}
+        </span>
+        <span className="text-xs text-text-secondary">
+          {intl.formatMessage(i18n.currentVersion)}
+        </span>
         {updateInfo.latestVersion && updateInfo.isUpdateAvailable && (
-          <span className="text-text-secondary">
-            {' '}
+          <span className="text-xs font-medium text-text-info">
             {intl.formatMessage(i18n.versionAvailable, { version: updateInfo.latestVersion })}
           </span>
         )}
         {updateInfo.currentVersion && updateInfo.isUpdateAvailable === false && (
-          <span className="text-text-primary"> {intl.formatMessage(i18n.upToDate)}</span>
+          <span className="text-xs text-text-success">
+            {intl.formatMessage(i18n.upToDate)}
+          </span>
         )}
       </div>
 
-      <div className="flex gap-2">
-        <div className="flex items-center gap-2">
-          <Button
-            onClick={checkForUpdates}
-            disabled={updateStatus !== 'idle' && updateStatus !== 'error'}
-            variant="secondary"
-            size="sm"
-          >
-            {intl.formatMessage(i18n.checkForUpdates)}
-          </Button>
-
-          {updateInfo.isUpdateAvailable &&
-            updateStatus === 'idle' &&
-            autoDownloadEffectivelyDisabled && (
-              <Button onClick={downloadUpdate} variant="secondary" size="sm">
-                {intl.formatMessage(i18n.downloadNow)}
-              </Button>
-            )}
-
-          {(updateStatus === 'ready' || updateStatus === 'installing') && (
-            <Button
-              onClick={installUpdate}
-              disabled={updateStatus === 'installing'}
-              variant="default"
-              size="sm"
-            >
-              {intl.formatMessage(i18n.installAndRestart)}
-            </Button>
-          )}
-        </div>
-
-        {getStatusMessage() && (
+      {statusMessage && (
+        <div className="rounded-md border border-borderSubtle bg-background-secondary px-3 py-2.5">
           <div className="flex items-center gap-2 text-xs text-text-secondary">
             {getStatusIcon()}
-            <span>{getStatusMessage()}</span>
-          </div>
-        )}
-
-        {updateStatus === 'downloading' && (
-          <div className="w-full mt-2">
-            <div className="flex justify-between text-xs text-text-secondary mb-1">
-              <span>{intl.formatMessage(i18n.downloadingUpdate)}</span>
-              <span>{progress}%</span>
-            </div>
-            <div className="w-full bg-background-tertiary rounded-full h-2 overflow-hidden">
-              <div
-                className="bg-background-info h-2 rounded-full transition-[width] duration-150 ease-out"
-                style={{ width: `${Math.max(progress, 0)}%`, minWidth: progress > 0 ? '8px' : '0' }}
-              />
-            </div>
-          </div>
-        )}
-
-        {updateInfo.isUpdateAvailable && updateStatus === 'idle' && (
-          <div className="text-xs text-text-secondary mt-4 space-y-1">
-            {autoDownloadEffectivelyDisabled ? (
-              <p className="text-xs text-text-warning">
-                {intl.formatMessage(i18n.autoDownloadDisabledNote)}
-              </p>
-            ) : (
-              <p>{intl.formatMessage(i18n.autoDownload)}</p>
+            <span className="min-w-0 flex-1 truncate">{statusMessage}</span>
+            {updateStatus === 'downloading' && (
+              <span className="tabular-nums text-text-primary">{Math.round(progress)}%</span>
             )}
           </div>
+          {updateStatus === 'downloading' && (
+            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-background-tertiary">
+              <div
+                className="h-full rounded-full bg-background-info transition-[width] duration-150 ease-out"
+                style={{ width: `${Math.max(progress, 0)}%` }}
+              />
+            </div>
+          )}
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          onClick={checkForUpdates}
+          disabled={updateStatus !== 'idle' && updateStatus !== 'error'}
+          variant="secondary"
+          size="sm"
+        >
+          {intl.formatMessage(i18n.checkForUpdates)}
+        </Button>
+
+        {updateInfo.isUpdateAvailable &&
+          updateStatus === 'idle' &&
+          autoDownloadEffectivelyDisabled && (
+            <Button onClick={downloadUpdate} variant="secondary" size="sm">
+              {intl.formatMessage(i18n.downloadNow)}
+            </Button>
+          )}
+
+        {(updateStatus === 'ready' || updateStatus === 'installing') && (
+          <Button
+            onClick={installUpdate}
+            disabled={updateStatus === 'installing'}
+            variant="default"
+            size="sm"
+          >
+            {intl.formatMessage(i18n.installAndRestart)}
+          </Button>
         )}
       </div>
+
+      {updateInfo.isUpdateAvailable && updateStatus === 'idle' && (
+        <p className="text-xs text-text-secondary">
+          {autoDownloadEffectivelyDisabled
+            ? intl.formatMessage(i18n.autoDownloadDisabledNote)
+            : intl.formatMessage(i18n.autoDownload)}
+        </p>
+      )}
 
       <div className="mt-4 pt-4 border-t border-borderSubtle">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">

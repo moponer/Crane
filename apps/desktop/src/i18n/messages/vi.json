@@ -3380,6 +3380,9 @@
   "navigationPanel.updating": {
     "defaultMessage": "Updating..."
   },
+  "navigationPanel.updateProgress": {
+    "defaultMessage": "Updating {percent}%"
+  },
   "navigationPanel.upToDate": {
     "defaultMessage": "You're up to date"
   },

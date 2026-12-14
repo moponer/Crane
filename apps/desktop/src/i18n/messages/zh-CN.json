@@ -3382,6 +3382,9 @@
   "navigationPanel.updating": {
     "defaultMessage": "正在更新…"
   },
+  "navigationPanel.updateProgress": {
+    "defaultMessage": "正在更新 {percent}%"
+  },
   "navigationPanel.upToDate": {
     "defaultMessage": "已是最新版本"
   },

@@ -144,6 +144,10 @@ const i18n = defineMessages({
     id: 'navigationPanel.updating',
     defaultMessage: 'Updating...',
   },
+  updateProgress: {
+    id: 'navigationPanel.updateProgress',
+    defaultMessage: 'Updating {percent}%',
+  },
   upToDate: {
     id: 'navigationPanel.upToDate',
     defaultMessage: "You're up to date",
@@ -749,6 +753,7 @@ export const Navigation: React.FC<{
     version?: string;
     ready: boolean;
     busy: boolean;
+    percent?: number;
   }>({ available: false, ready: false, busy: false });
 
   useEffect(() => {
@@ -768,18 +773,38 @@ export const Navigation: React.FC<{
     const unsubscribe = window.electron.onUpdaterEvent((event) => {
       if (event.event === 'update-available') {
         const version = (event.data as { version?: string } | undefined)?.version;
+        // Keep `busy` untouched: the check that produced this event may itself
+        // have been triggered by the badge, with a download about to follow.
         setUpdateState((prev) => ({
           ...prev,
           available: true,
           version: version ?? prev.version,
-          busy: false,
+        }));
+      } else if (event.event === 'download-progress') {
+        const percent = (event.data as { percent?: number } | undefined)?.percent;
+        setUpdateState((prev) => ({
+          ...prev,
+          busy: true,
+          percent: typeof percent === 'number' ? Math.round(percent) : prev.percent,
         }));
       } else if (event.event === 'update-not-available') {
-        setUpdateState((prev) => ({ ...prev, available: false, ready: false, busy: false }));
+        setUpdateState((prev) => ({
+          ...prev,
+          available: false,
+          ready: false,
+          busy: false,
+          percent: undefined,
+        }));
       } else if (event.event === 'update-downloaded') {
-        setUpdateState((prev) => ({ ...prev, available: true, ready: true, busy: false }));
+        setUpdateState((prev) => ({
+          ...prev,
+          available: true,
+          ready: true,
+          busy: false,
+          percent: undefined,
+        }));
       } else if (event.event === 'error') {
-        setUpdateState((prev) => ({ ...prev, busy: false }));
+        setUpdateState((prev) => ({ ...prev, busy: false, percent: undefined }));
       }
     });
     return () => {
@@ -1078,7 +1103,11 @@ export const Navigation: React.FC<{
               )}
               <span className="truncate">
                 {updateState.busy
-                  ? intl.formatMessage(i18n.updating)
+                  ? typeof updateState.percent === 'number'
+                    ? intl.formatMessage(i18n.updateProgress, {
+                        percent: updateState.percent,
+                      })
+                    : intl.formatMessage(i18n.updating)
                   : updateState.ready
                     ? intl.formatMessage(i18n.installUpdate)
                     : updateState.version
