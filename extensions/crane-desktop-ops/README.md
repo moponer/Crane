@@ -73,7 +73,7 @@ Crane 官方 Windows 桌面自动化扩展（MCP stdio 服务器），当前版�
     "enabled": true,
     "type": "stdio",
     "cmd": "node",
-    "args": ["F:\\spiker\\hermix-next\\extensions\\crane-desktop-ops\\src\\server.mjs"],
+    "args": ["<扩展目录>\\src\\server.mjs"],
     "timeout": 60
   }
 }

@@ -9,9 +9,13 @@
   "tags": [
     "office",
     "docx",
+    "xlsx",
+    "pptx",
+    "pdf",
+    "excel",
     "word",
+    "powerpoint",
     "batch",
-    "document",
     "mcp-app"
   ],
   "repository": "https://github.com/moponer/Crane/tree/main/extensions/crane-office",
@@ -67,6 +71,14 @@
       {
         "path": "src/pdf.mjs",
         "url": "https://raw.githubusercontent.com/moponer/Crane/main/extensions/crane-office/src/pdf.mjs"
+      },
+      {
+        "path": "scripts/build-panel.mjs",
+        "url": "https://raw.githubusercontent.com/moponer/Crane/main/extensions/crane-office/scripts/build-panel.mjs"
+      },
+      {
+        "path": "ui/panel.src.html",
+        "url": "https://raw.githubusercontent.com/moponer/Crane/main/extensions/crane-office/ui/panel.src.html"
       }
     ],
     "install_deps": true,

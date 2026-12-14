@@ -1,5 +1,12 @@
 # Crane 扩展市场
 
+> **本目录已不再是客户端事实源。** 市场已迁至 Crane 云端（`crane-cloud/apps/api` 的
+> `/api/v1/marketplace/*`）：账号登录后投稿、管理员在后台审核发布/下架，资产由云端托管
+> 并带 sha256 校验。桌面端通过设置 `marketplace.baseUrl`（或 `CRANE_MARKETPLACE_BASE_URL`）
+> 指向云端服务，自动同步索引；下架版本会通过 `revoked` 列表让桌面端禁用本机副本。
+> 本目录仅作为官方种子的导入源（`crane-cloud/apps/api` 的 `marketplace:import`），
+> 其结构与校验脚本仍用于生成云端导入所需条目。
+
 Crane 自有扩展市场的索引仓库段。本目录提供市场服务端的最小可行实现：**纯静态索引，发布 = 提交推送，所有人拉 GitHub raw 即见最新目录**。
 
 客户端消费端有两层：

@@ -88,7 +88,7 @@ Crane 官方通知推送扩展（MCP stdio 服务器），版本 **0.2.1**。让
     "enabled": true,
     "type": "stdio",
     "cmd": "node",
-    "args": ["F:\\spiker\\hermix-next\\extensions\\crane-notify\\src\\server.mjs"],
+    "args": ["<扩展目录>\\src\\server.mjs"],
     "timeout": 60
   }
 }
