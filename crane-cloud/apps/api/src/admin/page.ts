@@ -79,17 +79,54 @@ document.querySelectorAll('[data-password]').forEach(b=>b.onclick=async()=>{cons
 document.querySelectorAll('[data-ledger]').forEach(b=>b.onclick=async()=>{try{const data=await api('/v1/admin/users/'+encodeURIComponent(b.dataset.ledger)+'/ledger?limit=50');$('ledger-body').innerHTML=table(['时间','类型','金额','余额','来源'],data.items,l=>'<tr><td>'+esc(new Date(l.createdAt).toLocaleString())+'</td><td>'+esc(l.kind)+'</td><td>'+yuan(l.amountMicros)+'</td><td>'+yuan(l.balanceAfter)+'</td><td class="hint">'+esc(l.note||l.requestId||l.operator||'')+'</td></tr>');$('ledger-dialog').showModal()}catch(e){fail(e)}})}
 function renderModels(){$('models-table').innerHTML=table(['公共 ID','显示名称','Provider 模型','计费','能力','状态','操作'],state.models,m=>'<tr><td><code>'+esc(m.id)+'</code></td><td><strong>'+esc(m.name)+'</strong></td><td><code>'+esc(m.providerModel)+'</code></td><td>'+priceCell(m)+'</td><td>'+esc((m.capabilities||[]).join('、'))+'</td><td>'+badge(m.enabled,'已启用','已停用')+'</td><td><div class="inline-actions"><button class="btn small" data-edit="'+esc(m.id)+'">编辑</button><button class="btn small" data-toggle="'+esc(m.id)+'">'+(m.enabled?'停用':'启用')+'</button><button class="btn small danger" data-delete="'+esc(m.id)+'">删除</button></div></td></tr>');document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openModel(b.dataset.edit));document.querySelectorAll('[data-toggle]').forEach(b=>b.onclick=async()=>{try{await api('/v1/admin/models/'+encodeURIComponent(b.dataset.toggle)+'/enabled',{method:'POST',body:JSON.stringify({enabled:!state.models.find(m=>m.id===b.dataset.toggle).enabled})});await Promise.all([loadModels(),loadOverview()]);toast('模型状态已更新')}catch(e){fail(e)}});document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=async()=>{if(!confirm('删除后，正在使用该公共 ID 的客户端将无法继续调用。确认删除？'))return;try{await api('/v1/admin/models/'+encodeURIComponent(b.dataset.delete),{method:'DELETE'});await Promise.all([loadModels(),loadOverview()]);toast('模型已删除')}catch(e){fail(e)}});$('usage-model').innerHTML='<option value="">全部模型</option>'+state.models.map(m=>'<option value="'+esc(m.id)+'">'+esc(m.id)+'</option>').join('')}
 const marketStatus={pending:'待审核',published:'已发布',rejected:'已拒绝',taken_down:'已下架'};
+/**
+ * 市场列表按「包」分组：一个包一行，展开看各版本。
+ *
+ * 后台原本每行一个版本，发布 4 个版本就显示 4 行，看起来像 4 个不同产品。
+ * 实际公开索引只暴露每个包的最新 published 版本，旧版本保留用于回滚与按版本安装。
+ */
+function marketVersionActions(m, latestPublishedVersion){
+  const actions=[];
+  if(m.versionStatus==='pending')actions.push('<button class="btn small" data-mpub="'+esc(m.id)+'|'+esc(m.version)+'">发布</button>','<button class="btn small danger" data-mrej="'+esc(m.id)+'|'+esc(m.version)+'">拒绝</button>');
+  if(m.versionStatus==='published')actions.push('<button class="btn small danger" data-mtake="'+esc(m.id)+'">下架</button>');
+  if(m.versionStatus==='taken_down')actions.push('<button class="btn small" data-mrestore="'+esc(m.id)+'">恢复</button>');
+  void latestPublishedVersion;
+  return actions.join('');
+}
 function renderMarket(){
   const items=state.market;
-  $('market-table').innerHTML=table(['条目','版本','投稿账号','状态','投稿时间','操作'],items,m=>{
-    const actions=[];
-    if(m.versionStatus==='pending')actions.push('<button class="btn small" data-mpub="'+esc(m.id)+'|'+esc(m.version)+'">发布</button>','<button class="btn small danger" data-mrej="'+esc(m.id)+'|'+esc(m.version)+'">拒绝</button>');
-    if(m.versionStatus==='published')actions.push('<button class="btn small danger" data-mtake="'+esc(m.id)+'">下架</button>');
-    if(m.versionStatus==='taken_down')actions.push('<button class="btn small" data-mrestore="'+esc(m.id)+'">恢复</button>');
-    const status=esc(marketStatus[m.versionStatus]||m.packageStatus||'—');
-    const reason=m.rejectReason?'<div class="hint">'+esc(m.rejectReason)+'</div>':'';
-    return '<tr><td><strong>'+esc(m.title||m.name)+'</strong><div class="hint"><code>'+esc(m.id)+'</code></div></td><td><code>'+esc(m.version||'—')+'</code></td><td><code>'+esc(m.submittedBy)+'</code></td><td>'+status+reason+'</td><td>'+dt(m.submittedAt?Date.parse(m.submittedAt):null)+'</td><td><div class="inline-actions">'+actions.join('')+'</div></td></tr>';
-  });
+  const groups=new Map();
+  for(const m of items){
+    if(!groups.has(m.id))groups.set(m.id,{id:m.id,name:m.name,packageStatus:m.packageStatus,versions:[]});
+    groups.get(m.id).versions.push(m);
+  }
+  if(groups.size===0){$('market-table').innerHTML=empty('暂无投稿。');return}
+  const byVersion=(a,b)=>String(b.version||'').localeCompare(String(a.version||''),undefined,{numeric:true});
+  const rows=[];
+  for(const g of groups.values()){
+    g.versions.sort(byVersion);
+    const published=g.versions.filter(v=>v.versionStatus==='published');
+    const latestPublished=published[0];
+    const latest=latestPublished||g.versions[0];
+    const title=latest.title||g.name;
+    const versionNote=published.length>1?'<div class="hint">另有 '+(published.length-1)+' 个历史版本</div>':'';
+    const latestActions=marketVersionActions(latest);
+    const toggle=g.versions.length>1?'<button class="btn small" data-mtoggle="'+esc(g.id)+'">展开 '+g.versions.length+' 个版本</button>':'';
+    rows.push('<tr><td><strong>'+esc(title)+'</strong><div class="hint"><code>'+esc(g.id)+'</code></div>'+versionNote+'</td>'+
+      '<td><code>'+esc(latest.version||'—')+'</code></td>'+
+      '<td>'+esc(marketStatus[latest.versionStatus]||latest.packageStatus||'—')+(latest.rejectReason?'<div class="hint">'+esc(latest.rejectReason)+'</div>':'')+'</td>'+
+      '<td>'+g.versions.length+'</td>'+
+      '<td>'+dt(latest.submittedAt?Date.parse(latest.submittedAt):null)+'</td>'+
+      '<td><div class="inline-actions">'+toggle+latestActions+'</div></td></tr>');
+    rows.push('<tr class="hide" data-mversions="'+esc(g.id)+'"><td colspan="6"><table><thead><tr><th>版本</th><th>状态</th><th>投稿账号</th><th>投稿时间</th><th>说明</th><th>操作</th></tr></thead><tbody>'+
+      g.versions.map(v=>{
+        const superseded=v.versionStatus==='published'&&latestPublished&&v.version!==latestPublished.version;
+        const note=superseded?'<span class="hint">已被 v'+esc(latestPublished.version)+' 取代（仅用于回滚/按版本安装）</span>':(v.rejectReason?'<div class="hint">'+esc(v.rejectReason)+'</div>':'—');
+        return '<tr><td><code>'+esc(v.version||'—')+'</code></td><td>'+esc(marketStatus[v.versionStatus]||v.packageStatus||'—')+'</td><td><code>'+esc(v.submittedBy)+'</code></td><td>'+dt(v.submittedAt?Date.parse(v.submittedAt):null)+'</td><td>'+note+'</td><td><div class="inline-actions">'+marketVersionActions(v,latestPublished&&latestPublished.version)+'</div></td></tr>';
+      }).join('')+'</tbody></table></td></tr>');
+  }
+  $('market-table').innerHTML='<table><thead><tr><th>条目</th><th>最新版本</th><th>状态</th><th>版本数</th><th>最新投稿</th><th>操作</th></tr></thead><tbody>'+rows.join('')+'</tbody></table>';
+  document.querySelectorAll('[data-mtoggle]').forEach(b=>b.onclick=()=>{const row=document.querySelector('[data-mversions="'+b.dataset.mtoggle.replace(/"/g,'')+'"]');if(!row)return;row.classList.toggle('hide');b.textContent=(row.classList.contains('hide')?'展开':'收起')+' '+row.querySelectorAll('tbody tr').length+' 个版本'});
   document.querySelectorAll('[data-mpub]').forEach(b=>b.onclick=async()=>{const p=b.dataset.mpub.split('|');try{await api('/v1/admin/marketplace/versions/'+encodeURIComponent(p[0])+'/'+encodeURIComponent(p[1])+'/review',{method:'POST',body:JSON.stringify({decision:'publish'})});toast('已发布');await loadMarket()}catch(e){fail(e)}});
   document.querySelectorAll('[data-mrej]').forEach(b=>b.onclick=async()=>{const value=prompt('拒绝原因','内容或权限不满足要求');if(value===null)return;const p=b.dataset.mrej.split('|');try{await api('/v1/admin/marketplace/versions/'+encodeURIComponent(p[0])+'/'+encodeURIComponent(p[1])+'/review',{method:'POST',body:JSON.stringify({decision:'reject',reason:value||'未说明原因'})});toast('已拒绝');await loadMarket()}catch(e){fail(e)}});
   document.querySelectorAll('[data-mtake]').forEach(b=>b.onclick=async()=>{const reason=prompt('下架原因（会推送给桌面端）');if(!reason)return;if(!confirm('下架后索引与资产立即不可访问，桌面端会禁用本机副本。确认下架？'))return;try{await api('/v1/admin/marketplace/'+encodeURIComponent(b.dataset.mtake)+'/takedown',{method:'POST',body:JSON.stringify({reason,allVersions:true})});toast('已下架');await loadMarket()}catch(e){fail(e)}});
