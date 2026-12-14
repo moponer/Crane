@@ -4381,6 +4381,9 @@
   "remoteHost.description": {
     "defaultMessage": "登录一次即可。此桌面会自动连接，手机可以直接向这里发送任务，无需配置“远程”。"
   },
+  "remoteHost.device": {
+    "defaultMessage": "设备"
+  },
   "remoteHost.deviceId": {
     "defaultMessage": "设备 ID"
   },
@@ -4407,6 +4410,21 @@
   },
   "remoteHost.modelUnavailable": {
     "defaultMessage": "余额不足"
+  },
+  "remoteHost.modelsCount": {
+    "defaultMessage": "{count, plural, =0 {无} other {# 个}}"
+  },
+  "remoteHost.modelsFreeGroup": {
+    "defaultMessage": "免费模型"
+  },
+  "remoteHost.modelsHide": {
+    "defaultMessage": "收起"
+  },
+  "remoteHost.modelsPaidGroup": {
+    "defaultMessage": "付费模型"
+  },
+  "remoteHost.modelsShow": {
+    "defaultMessage": "展开"
   },
   "remoteHost.modelsTitle": {
     "defaultMessage": "账号可用模型"

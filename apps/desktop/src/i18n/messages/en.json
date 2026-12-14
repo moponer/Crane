@@ -4391,6 +4391,9 @@
   "remoteHost.description": {
     "defaultMessage": "Sign in once. This desktop connects automatically so your phone can send tasks here; no remote configuration is needed."
   },
+  "remoteHost.device": {
+    "defaultMessage": "Device"
+  },
   "remoteHost.deviceId": {
     "defaultMessage": "Device ID"
   },
@@ -4417,6 +4420,21 @@
   },
   "remoteHost.modelUnavailable": {
     "defaultMessage": "Insufficient balance"
+  },
+  "remoteHost.modelsCount": {
+    "defaultMessage": "{count,plural,one{# model} other{# models} =0{none}}"
+  },
+  "remoteHost.modelsFreeGroup": {
+    "defaultMessage": "Free models"
+  },
+  "remoteHost.modelsHide": {
+    "defaultMessage": "Hide"
+  },
+  "remoteHost.modelsPaidGroup": {
+    "defaultMessage": "Paid models"
+  },
+  "remoteHost.modelsShow": {
+    "defaultMessage": "Show"
   },
   "remoteHost.modelsTitle": {
     "defaultMessage": "Models from your account"

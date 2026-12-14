@@ -1,8 +1,21 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Globe2, Loader2, LogIn, Plus, RefreshCw, Trash2, X } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  ChevronRight,
+  Cpu,
+  Globe2,
+  Gauge,
+  Loader2,
+  LogIn,
+  Plus,
+  RefreshCw,
+  Trash2,
+  Wallet,
+  X,
+} from 'lucide-react';
 import { toast } from 'react-toastify';
 
 import { defineMessages, useIntl } from '../../../i18n';
+import { cn } from '../../../utils';
 import { Badge } from '../../ui/badge';
 import { Button } from '../../ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../ui/card';
@@ -105,6 +118,15 @@ const i18n = defineMessages({
   defaultModel: { id: 'remoteHost.defaultModel', defaultMessage: 'Default model' },
   paidEnabled: { id: 'remoteHost.paidEnabled', defaultMessage: 'Paid models allowed' },
   paidDisabled: { id: 'remoteHost.paidDisabled', defaultMessage: 'Free models only' },
+  device: { id: 'remoteHost.device', defaultMessage: 'Device' },
+  modelsFreeGroup: { id: 'remoteHost.modelsFreeGroup', defaultMessage: 'Free models' },
+  modelsPaidGroup: { id: 'remoteHost.modelsPaidGroup', defaultMessage: 'Paid models' },
+  modelsCount: {
+    id: 'remoteHost.modelsCount',
+    defaultMessage: '{count, plural, =0 {none} one {# model} other {# models}}',
+  },
+  modelsShow: { id: 'remoteHost.modelsShow', defaultMessage: 'Show' },
+  modelsHide: { id: 'remoteHost.modelsHide', defaultMessage: 'Hide' },
   usageTitle: { id: 'remoteHost.usageTitle', defaultMessage: 'Recent usage' },
   usageEmpty: { id: 'remoteHost.usageEmpty', defaultMessage: 'No usage yet.' },
   usageLine: {
@@ -134,6 +156,92 @@ function stateLabel(status: RemoteHostStatusView | null, intl: ReturnType<typeof
   }
 }
 
+type ModelItem = NonNullable<ModelsView['items']>[number];
+
+/** 一组模型行（免费/付费）。可折叠的组用按钮切换展开。 */
+function ModelGroup({
+  intl,
+  title,
+  items,
+  defaultModelId,
+  priceText,
+  expanded,
+  collapsible,
+  onToggle,
+}: {
+  intl: ReturnType<typeof useIntl>;
+  title: string;
+  items: ModelItem[];
+  defaultModelId?: string | null;
+  priceText: (micros: number | undefined) => string;
+  expanded: boolean;
+  collapsible: boolean;
+  onToggle?: () => void;
+}) {
+  if (items.length === 0) return null;
+  const visible = !collapsible || expanded;
+  return (
+    <div className="overflow-hidden rounded-lg border">
+      <button
+        type="button"
+        onClick={collapsible ? onToggle : undefined}
+        disabled={!collapsible}
+        className={cn(
+          'flex w-full items-center gap-2 bg-background-secondary/40 px-3 py-2 text-left',
+          collapsible && 'cursor-pointer hover:bg-background-secondary'
+        )}
+      >
+        {collapsible ? (
+          <ChevronRight
+            className={cn(
+              'h-3.5 w-3.5 text-text-tertiary transition-transform',
+              expanded && 'rotate-90'
+            )}
+          />
+        ) : null}
+        <span className="text-xs font-medium text-text-secondary">{title}</span>
+        <span className="text-xs text-text-tertiary">{items.length}</span>
+        {collapsible ? (
+          <span className="ml-auto text-xs text-text-tertiary">
+            {intl.formatMessage(expanded ? i18n.modelsHide : i18n.modelsShow)}
+          </span>
+        ) : null}
+      </button>
+      {visible && (
+        <ul className="divide-y divide-border-tertiary">
+          {items.map((item) => (
+            <li
+              key={item.id}
+              className="flex items-center gap-2 px-3 py-1.5 text-xs"
+            >
+              <span className="shrink-0 font-medium text-text-primary">
+                {item.name || item.id}
+              </span>
+              <code className="truncate rounded bg-background-tertiary px-1 text-[11px] text-text-secondary">
+                {item.id}
+              </code>
+              {item.id === defaultModelId && (
+                <Badge tone="info">{intl.formatMessage(i18n.modelDefault)}</Badge>
+              )}
+              {item.available === false && (
+                <Badge tone="warning">{intl.formatMessage(i18n.modelUnavailable)}</Badge>
+              )}
+              <span className="ml-auto shrink-0 text-right text-text-tertiary">
+                {item.free
+                  ? intl.formatMessage(i18n.modelFree)
+                  : intl.formatMessage(i18n.modelPrice, {
+                      input: priceText(item.pricing?.inputMicrosPerMillion),
+                      output: priceText(item.pricing?.outputMicrosPerMillion),
+                    })}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 export default function RemoteHostSettings() {
   const intl = useIntl();
   const remoteHost = window.electron?.remoteHost;
@@ -145,6 +253,7 @@ export default function RemoteHostSettings() {
   const [deviceName, setDeviceName] = useState('');
   const [workspaces, setWorkspaces] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
+  const [showPaid, setShowPaid] = useState(false);
 
   const loadAccount = useCallback(async () => {
     if (!remoteHost) return;
@@ -288,7 +397,10 @@ export default function RemoteHostSettings() {
   const tokenCount = (value: unknown) =>
     typeof value === 'number' && Number.isFinite(value) ? value : 0;
   const usageItems = Array.isArray(usage?.items) ? usage.items : [];
-  const modelItems = Array.isArray(models?.items) ? models.items : [];
+  const modelItems: ModelItem[] = useMemo(
+    () => (Array.isArray(models?.items) ? (models.items as ModelItem[]) : []),
+    [models]
+  );
   const priceText = (micros: number | undefined) =>
     typeof micros === 'number' && Number.isFinite(micros)
       ? (micros / 1_000_000).toFixed(2)
@@ -301,6 +413,21 @@ export default function RemoteHostSettings() {
         : undefined;
   const walletBalance =
     walletMicros === undefined ? null : (walletMicros / 1_000_000).toFixed(2);
+  const quotaPercent = (() => {
+    if (!quota) return 0;
+    const daily = tokenCount(quota.dailyTokens);
+    if (daily <= 0) return 0;
+    const remaining = Math.min(tokenCount(quota.remainingTokens), daily);
+    return Math.round((remaining / daily) * 100);
+  })();
+  const { freeModels, paidModels } = useMemo(() => {
+    const free: ModelsView['items'] = [];
+    const paid: ModelsView['items'] = [];
+    for (const item of modelItems) {
+      (item.free ? free : paid).push(item);
+    }
+    return { freeModels: free, paidModels: paid };
+  }, [modelItems]);
   const needsLogin = !signedIn || status?.state === 'revoked' || status?.state === 'auth-required';
   const registered = status?.device !== undefined;
 
@@ -314,7 +441,7 @@ export default function RemoteHostSettings() {
           </CardTitle>
           <CardDescription>{intl.formatMessage(i18n.description)}</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="@container space-y-4">
           {!remoteHost && (
             <div className="rounded-md border border-border-warning/40 bg-background-warning/10 px-3 py-2 text-sm text-text-warning">
               {intl.formatMessage(i18n.apiUnavailable)}
@@ -368,112 +495,157 @@ export default function RemoteHostSettings() {
               </Button>
             </div>
           ) : (
-            <div className="space-y-3 text-sm">
+            <div className="space-y-5">
               {account?.email && (
-                <div className="text-text-secondary">
+                <div className="text-sm text-text-secondary">
                   {intl.formatMessage(i18n.signedInAs, { account: account.email })}
                 </div>
               )}
-              {registered && (
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-text-secondary">{intl.formatMessage(i18n.deviceId)}:</span>
-                  <code className="rounded bg-background-tertiary px-1 text-xs">
-                    {status.device?.deviceId}
-                  </code>
-                  <span className="text-text-secondary">{status.device?.name}</span>
-                </div>
-              )}
-              {walletBalance !== null && (
-                <div>
-                  <span className="text-text-secondary">{intl.formatMessage(i18n.balance)}: </span>¥
-                  {walletBalance}
-                </div>
-              )}
-              {quota && (
-                <div className="space-y-1">
-                  <div className="text-text-secondary">{intl.formatMessage(i18n.quota)}</div>
-                  <div>
-                    {intl.formatMessage(i18n.quotaValue, {
-                      remaining: tokenCount(quota.remainingTokens).toLocaleString(),
-                      daily: tokenCount(quota.dailyTokens).toLocaleString(),
-                      used: tokenCount(quota.usedTokens).toLocaleString(),
-                    })}
-                  </div>
-                </div>
-              )}
-              <div className="flex flex-wrap gap-4">
-                {models?.defaultModelId && (
-                  <div>
-                    <span className="text-text-secondary">
-                      {intl.formatMessage(i18n.defaultModel)}:{' '}
-                    </span>
-                    {models.defaultModelId}
+
+              {/* Overview metrics: wallet, quota, default model, device. */}
+              <div className="grid gap-3 @lg:grid-cols-2 @3xl:grid-cols-4">
+                {walletBalance !== null && (
+                  <div className="rounded-lg border bg-background-secondary/40 px-4 py-3">
+                    <div className="flex items-center gap-1.5 text-xs text-text-secondary">
+                      <Wallet className="h-3.5 w-3.5" />
+                      {intl.formatMessage(i18n.balance)}
+                    </div>
+                    <div className="mt-1 text-lg font-semibold tabular-nums text-text-primary">
+                      ¥{walletBalance}
+                    </div>
                   </div>
                 )}
-                {models && (
-                  <div className="text-text-secondary">
-                    {intl.formatMessage(models.allowPaid ? i18n.paidEnabled : i18n.paidDisabled)}
+
+                {quota && (
+                  <div className="rounded-lg border bg-background-secondary/40 px-4 py-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5 text-xs text-text-secondary">
+                        <Gauge className="h-3.5 w-3.5" />
+                        {intl.formatMessage(i18n.quota)}
+                      </div>
+                      <span className="text-xs tabular-nums text-text-tertiary">
+                        {quotaPercent}%
+                      </span>
+                    </div>
+                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-background-tertiary">
+                      <div
+                        className="h-full rounded-full bg-background-info transition-[width]"
+                        style={{ width: `${quotaPercent}%` }}
+                      />
+                    </div>
+                    <div className="mt-2 text-xs text-text-secondary">
+                      {intl.formatMessage(i18n.quotaValue, {
+                        remaining: tokenCount(quota.remainingTokens).toLocaleString(),
+                        daily: tokenCount(quota.dailyTokens).toLocaleString(),
+                        used: tokenCount(quota.usedTokens).toLocaleString(),
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {models?.defaultModelId && (
+                  <div className="rounded-lg border bg-background-secondary/40 px-4 py-3">
+                    <div className="flex items-center gap-1.5 text-xs text-text-secondary">
+                      <Cpu className="h-3.5 w-3.5" />
+                      {intl.formatMessage(i18n.defaultModel)}
+                    </div>
+                    <div className="mt-1 truncate text-sm font-medium text-text-primary">
+                      {models.items?.find((m) => m.id === models.defaultModelId)?.name ||
+                        models.defaultModelId}
+                    </div>
+                    {models && (
+                      <Badge
+                        tone={models.allowPaid ? 'info' : 'neutral'}
+                        className="mt-1.5"
+                      >
+                        {intl.formatMessage(
+                          models.allowPaid ? i18n.paidEnabled : i18n.paidDisabled
+                        )}
+                      </Badge>
+                    )}
+                  </div>
+                )}
+
+                {registered && (
+                  <div className="rounded-lg border bg-background-secondary/40 px-4 py-3">
+                    <div className="text-xs text-text-secondary">
+                      {intl.formatMessage(i18n.device)}
+                    </div>
+                    <div className="mt-1 truncate text-sm font-medium text-text-primary">
+                      {status.device?.name}
+                    </div>
+                    <code className="mt-1 block truncate text-[11px] text-text-tertiary">
+                      {status.device?.deviceId}
+                    </code>
                   </div>
                 )}
               </div>
-              <div className="space-y-1" data-testid="account-model-list">
-                <div className="text-text-secondary">
+
+              {/* Model list split into free / paid groups. */}
+              <div className="space-y-3" data-testid="account-model-list">
+                <div className="text-sm font-medium text-text-primary">
                   {intl.formatMessage(i18n.modelsTitle)}
+                  <span className="ml-2 text-xs font-normal text-text-tertiary">
+                    {intl.formatMessage(i18n.modelsCount, { count: modelItems.length })}
+                  </span>
                 </div>
-                {modelItems.length > 0 ? (
-                  <ul className="space-y-1">
-                    {modelItems.map((item) => (
-                      <li
-                        key={item.id}
-                        className="flex flex-wrap items-center gap-2 rounded-md border px-2 py-1 text-xs"
-                      >
-                        <span className="font-medium text-text-primary">
-                          {item.name || item.id}
-                        </span>
-                        <code className="rounded bg-background-tertiary px-1 text-[11px] text-text-secondary">
-                          {item.id}
-                        </code>
-                        {item.id === models?.defaultModelId && (
-                          <Badge tone="info">{intl.formatMessage(i18n.modelDefault)}</Badge>
-                        )}
-                        {item.free ? (
-                          <Badge tone="success">{intl.formatMessage(i18n.modelFree)}</Badge>
-                        ) : (
-                          <span className="text-text-secondary">
-                            {intl.formatMessage(i18n.modelPrice, {
-                              input: priceText(item.pricing?.inputMicrosPerMillion),
-                              output: priceText(item.pricing?.outputMicrosPerMillion),
-                            })}
-                          </span>
-                        )}
-                        {item.available === false && (
-                          <Badge tone="warning">
-                            {intl.formatMessage(i18n.modelUnavailable)}
-                          </Badge>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
+
+                {modelItems.length === 0 ? (
                   <div className="text-xs text-text-secondary">
                     {intl.formatMessage(i18n.modelEmpty)}
                   </div>
+                ) : (
+                  <>
+                    <ModelGroup
+                      intl={intl}
+                      title={intl.formatMessage(i18n.modelsFreeGroup)}
+                      items={freeModels}
+                      defaultModelId={models?.defaultModelId}
+                      priceText={priceText}
+                      expanded
+                      collapsible={false}
+                    />
+                    {paidModels.length > 0 && (
+                      <ModelGroup
+                        intl={intl}
+                        title={intl.formatMessage(i18n.modelsPaidGroup)}
+                        items={paidModels}
+                        defaultModelId={models?.defaultModelId}
+                        priceText={priceText}
+                        expanded={showPaid || freeModels.length === 0}
+                        collapsible={freeModels.length > 0}
+                        onToggle={() => setShowPaid((v) => !v)}
+                      />
+                    )}
+                  </>
                 )}
               </div>
-              <div className="space-y-1">
-                <div className="text-text-secondary">{intl.formatMessage(i18n.usageTitle)}</div>
+
+              <div className="space-y-1.5">
+                <div className="text-sm font-medium text-text-primary">
+                  {intl.formatMessage(i18n.usageTitle)}
+                </div>
                 {usageItems.length > 0 ? (
-                  usageItems.map((item, index) => (
-                    <div key={`${item.created_at ?? index}`} className="text-xs">
-                      {intl.formatMessage(i18n.usageLine, {
-                        model: item.model_id ?? 'model',
-                        tokens: tokenCount(item.total_tokens).toLocaleString(),
-                      })}
-                      {typeof item.cost_micros === 'number' && item.cost_micros > 0
-                        ? ` · $${(item.cost_micros / 1_000_000).toFixed(4)}`
-                        : ''}
-                    </div>
-                  ))
+                  <div className="divide-y divide-border-tertiary rounded-lg border text-xs">
+                    {usageItems.map((item, index) => (
+                      <div
+                        key={`${item.created_at ?? index}`}
+                        className="flex items-center justify-between gap-2 px-3 py-1.5"
+                      >
+                        <span className="truncate text-text-secondary">
+                          {intl.formatMessage(i18n.usageLine, {
+                            model: item.model_id ?? 'model',
+                            tokens: tokenCount(item.total_tokens).toLocaleString(),
+                          })}
+                        </span>
+                        {typeof item.cost_micros === 'number' && item.cost_micros > 0 ? (
+                          <span className="shrink-0 tabular-nums text-text-tertiary">
+                            ${(item.cost_micros / 1_000_000).toFixed(4)}
+                          </span>
+                        ) : null}
+                      </div>
+                    ))}
+                  </div>
                 ) : (
                   <div className="text-xs text-text-secondary">
                     {intl.formatMessage(i18n.usageEmpty)}
