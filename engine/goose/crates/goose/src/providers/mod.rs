@@ -74,6 +74,7 @@ pub mod openai_compatible {
 pub mod openrouter {
     pub use oi_kit_providers::openrouter::*;
 }
+pub mod opencode_acp;
 pub mod openrouter_def;
 pub mod pi_acp;
 pub(crate) mod private_file;

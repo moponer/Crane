@@ -27,6 +27,7 @@ use super::{
     kimicode::KimiCodeProvider,
     litellm::LiteLLMProvider,
     nanogpt::NanoGptProvider,
+    opencode_acp::OpencodeAcpProvider,
     pi_acp::PiAcpProvider,
     provider_registry::ProviderRegistry,
     snowflake_def::SnowflakeProviderDef,
@@ -174,6 +175,7 @@ async fn init_registry() -> RwLock<ProviderRegistry> {
             false,
             Some(registrations::pi_acp_inventory()),
         );
+        registry.register::<OpencodeAcpProvider>(false);
         #[cfg(feature = "aws-providers")]
         registry.register::<SageMakerTgiProvider>(false);
         registry.register::<SnowflakeProviderDef>(false);

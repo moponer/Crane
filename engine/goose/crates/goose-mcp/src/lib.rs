@@ -26,7 +26,8 @@ pub mod computercontroller;
     feature = "autovisualiser",
     feature = "computer-controller",
     feature = "memory-server",
-    feature = "tutorial-server"
+    feature = "tutorial-server",
+    feature = "git-tools"
 ))]
 pub mod mcp_server_runner;
 #[cfg(feature = "memory-server")]
@@ -37,6 +38,8 @@ pub mod peekaboo;
 pub mod subprocess;
 #[cfg(feature = "tutorial-server")]
 pub mod tutorial;
+#[cfg(feature = "git-tools")]
+pub mod git_tools;
 
 #[cfg(feature = "autovisualiser")]
 pub use autovisualiser::AutoVisualiserRouter;
@@ -46,6 +49,8 @@ pub use computercontroller::ComputerControllerServer;
 pub use memory::MemoryServer;
 #[cfg(feature = "tutorial-server")]
 pub use tutorial::TutorialServer;
+#[cfg(feature = "git-tools")]
+pub use git_tools::GitToolsServer;
 
 pub type SpawnServerFn = fn(tokio::io::DuplexStream, tokio::io::DuplexStream);
 
@@ -53,7 +58,8 @@ pub type SpawnServerFn = fn(tokio::io::DuplexStream, tokio::io::DuplexStream);
     feature = "autovisualiser",
     feature = "computer-controller",
     feature = "memory-server",
-    feature = "tutorial-server"
+    feature = "tutorial-server",
+    feature = "git-tools"
 ))]
 fn spawn_and_serve<S>(
     name: &'static str,
@@ -76,7 +82,8 @@ fn spawn_and_serve<S>(
     feature = "autovisualiser",
     feature = "computer-controller",
     feature = "memory-server",
-    feature = "tutorial-server"
+    feature = "tutorial-server",
+    feature = "git-tools"
 ))]
 macro_rules! builtin {
     ($name:ident, $server_ty:ty) => {{
@@ -98,5 +105,7 @@ pub static BUILTIN_EXTENSIONS: Lazy<HashMap<&'static str, SpawnServerFn>> = Lazy
     extensions.extend([builtin!(memory, MemoryServer)]);
     #[cfg(feature = "tutorial-server")]
     extensions.extend([builtin!(tutorial, TutorialServer)]);
+    #[cfg(feature = "git-tools")]
+    extensions.extend([builtin!(git_tools, GitToolsServer)]);
     extensions
 });
