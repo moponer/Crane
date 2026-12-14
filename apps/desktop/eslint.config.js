@@ -107,6 +107,7 @@ module.exports = [
         MouseEvent: 'readonly', // Add MouseEvent
         Event: 'readonly', // Add Event
         Node: 'readonly', // Add Node
+        NodeJS: 'readonly',
         React: 'readonly',
         handleAction: 'readonly',
         requestAnimationFrame: 'readonly',

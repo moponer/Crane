@@ -29,6 +29,8 @@ const CJK_FONT_CANDIDATES = [
   '/System/Library/Fonts/Supplemental/Songti.ttc',
 ].filter((value): value is string => Boolean(value));
 
+// The range is intentional: we only accept characters WinAnsi can encode.
+// eslint-disable-next-line no-control-regex
 const isWinAnsiSafe = (text: string) => /^[\u0000-\u00FF]*$/.test(text);
 
 /**
