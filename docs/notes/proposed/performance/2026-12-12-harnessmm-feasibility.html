@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HarnessMM 可行性报告</title>
+<style>
+  :root{
+    --paper:#fbfaf7;
+    --ink:#1b1a17;
+    --ink-2:#4a4740;
+    --ink-3:#7a756b;
+    --rule:#e2ded4;
+    --rule-soft:#eeeae1;
+    --accent:#0f5f57;
+    --accent-soft:#e3efec;
+    --warn:#9a5b12;
+    --warn-soft:#f7eddd;
+    --bad:#8d2f2f;
+    --bad-soft:#f6e6e4;
+    --card:#ffffff;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+    --sans:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    --serif:"Noto Serif SC","Source Han Serif SC","Songti SC",Georgia,serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --paper:#141412;--ink:#efece4;--ink-2:#c3beb2;--ink-3:#8f897c;
+      --rule:#302d27;--rule-soft:#26231e;
+      --accent:#5fbfae;--accent-soft:#17302d;
+      --warn:#d9a25e;--warn-soft:#2e2417;
+      --bad:#e08b86;--bad-soft:#2f1d1c;
+      --card:#1a1916;
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:var(--sans);font-size:16.5px;line-height:1.75;
+    text-rendering:optimizeLegibility;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:72px 28px 120px}
+  header{border-bottom:1px solid var(--rule);padding-bottom:36px;margin-bottom:44px}
+  .kicker{
+    font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--ink-3);display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:22px;
+  }
+  .kicker .dot{width:3px;height:3px;border-radius:50%;background:var(--ink-3)}
+  h1{
+    font-family:var(--serif);font-weight:700;font-size:40px;line-height:1.25;
+    letter-spacing:-.01em;margin:0 0 18px;
+  }
+  .sub{font-size:17.5px;color:var(--ink-2);margin:0;max-width:66ch}
+  .meta{
+    margin-top:26px;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+    gap:14px 28px;font-size:13.5px;color:var(--ink-3);
+  }
+  .meta b{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--ink-3);font-weight:500;margin-bottom:3px}
+  .meta span{color:var(--ink-2)}
+
+  h2{
+    font-family:var(--serif);font-size:25px;letter-spacing:-.005em;
+    margin:64px 0 6px;padding-top:22px;border-top:1px solid var(--rule);
+  }
+  h2 .num{font-family:var(--mono);font-size:12px;color:var(--accent);margin-right:10px;vertical-align:2px}
+  h3{font-size:17px;margin:34px 0 8px;letter-spacing:.005em}
+  p{margin:14px 0}
+  a{color:var(--accent);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
+  a:hover{border-bottom-color:var(--accent)}
+  strong{font-weight:650}
+  em{font-style:normal;background:linear-gradient(transparent 62%,var(--accent-soft) 62%);padding:0 2px}
+
+  .lede{font-size:18px;color:var(--ink-2)}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:30px 0 8px}
+  .card{
+    background:var(--card);border:1px solid var(--rule-soft);border-radius:10px;
+    padding:20px 20px 18px;
+  }
+  .card .tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--ink-3);display:block;margin-bottom:8px}
+  .card .big{font-family:var(--serif);font-size:26px;line-height:1.3;margin-bottom:6px}
+  .card p{margin:0;font-size:14px;color:var(--ink-2);line-height:1.65}
+  .card.good{border-left:3px solid var(--accent)}
+  .card.bad{border-left:3px solid var(--bad)}
+  .card.mid{border-left:3px solid var(--warn)}
+
+  table{width:100%;border-collapse:collapse;margin:22px 0;font-size:14.5px;
+    font-variant-numeric:tabular-nums}
+  caption{caption-side:top;text-align:left;font-size:12.5px;color:var(--ink-3);
+    padding-bottom:8px;font-family:var(--mono);letter-spacing:.02em}
+  th,td{padding:9px 10px;border-bottom:1px solid var(--rule-soft);text-align:left;vertical-align:top}
+  th{font-weight:600;color:var(--ink-2);font-size:12.5px;letter-spacing:.03em;
+    border-bottom:1px solid var(--rule);white-space:nowrap}
+  td.n,th.n{text-align:right;font-family:var(--mono);font-size:13.5px}
+  tr.total td{font-weight:650;border-bottom:1px solid var(--rule)}
+  .pos{color:var(--accent)}
+  .neg{color:var(--bad)}
+
+  .callout{
+    border:1px solid var(--rule-soft);background:var(--card);border-radius:10px;
+    padding:20px 22px;margin:26px 0;
+  }
+  .callout .t{font-weight:650;margin-bottom:6px}
+  .callout p:last-child{margin-bottom:0}
+  .callout.warn{background:var(--warn-soft);border-color:transparent}
+  .callout.key{background:var(--accent-soft);border-color:transparent}
+
+  code{font-family:var(--mono);font-size:.86em;background:var(--rule-soft);
+    padding:1px 5px;border-radius:4px}
+  .quote{border-left:2px solid var(--rule);padding:2px 0 2px 18px;color:var(--ink-2);
+    margin:22px 0;font-size:15.5px}
+
+  .chart{margin:26px 0 10px;background:var(--card);border:1px solid var(--rule-soft);
+    border-radius:10px;padding:24px 24px 18px}
+  .bar{display:grid;grid-template-columns:150px 1fr 78px;gap:10px;align-items:center;
+    margin:9px 0;font-size:13.5px}
+  .bar .lbl{color:var(--ink-2)}
+  .bar .track{background:var(--rule-soft);border-radius:3px;height:20px;position:relative}
+  .bar .fill{height:100%;border-radius:3px;background:var(--ink-3);opacity:.55}
+  .bar.hl .fill{background:var(--accent);opacity:1}
+  .bar .val{text-align:right;font-family:var(--mono);font-size:12.5px;color:var(--ink-2)}
+  .chart .note{font-size:12.5px;color:var(--ink-3);margin-top:14px;border-top:1px solid var(--rule-soft);padding-top:12px}
+
+  ul,ol{padding-left:22px}
+  li{margin:7px 0}
+  li::marker{color:var(--ink-3)}
+
+  .pill{display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;
+    text-transform:uppercase;padding:2px 7px;border-radius:4px;border:1px solid var(--rule);
+    color:var(--ink-3);vertical-align:1px}
+  .pill.a{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
+  .pill.b{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,transparent)}
+  .pill.c{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,transparent)}
+
+  footer{margin-top:74px;border-top:1px solid var(--rule);padding-top:26px;
+    font-size:13px;color:var(--ink-3)}
+  footer p{margin:6px 0}
+
+  @media (max-width:640px){
+    .wrap{padding:44px 18px 80px}
+    h1{font-size:30px}
+    h2{font-size:21px;margin-top:48px}
+    .bar{grid-template-columns:104px 1fr 62px;font-size:12.5px}
+    table{font-size:13px}
+    th,td{padding:8px 6px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">
+    <span>可行性评估</span><span class="dot"></span>
+    <span>工程决策备忘</span><span class="dot"></span>
+    <span>2026-12-12</span>
+  </div>
+  <h1>80% 的 token 节省，<br>能不能落到 Crane</h1>
+  <p class="sub">对博客园《HarnessMM 拆解》与 <code>YuhuaJiang2002/HarnessMM</code> 仓库的复核，以及这套机制在本仓（Electron + goose 引擎）的迁移成本、真实收益与落地顺序。</p>
+  <div class="meta">
+    <div><b>评估对象</b><span>HarnessMM（EDG / GDR / CCS / RSI）</span></div>
+    <div><b>复核材料</b><span>README、十方法表、聚合 JSON、接入文档</span></div>
+    <div><b>本仓基线</b><span>2026-12-01 上下文注入审计（实测）</span></div>
+    <div><b>一句话结论</b><span>机制可信，80% 不可迁移；先做另一半</span></div>
+  </div>
+</header>
+
+<section id="verdict">
+  <h2><span class="num">01</span>结论</h2>
+  <p class="lede">三个判断，分开看：机制成立、数字口径很窄、对 Crane 的可用部分不是那 80%。</p>
+
+  <div class="cards">
+    <div class="card good">
+      <span class="tag">机制</span>
+      <div class="big">成立</div>
+      <p>聚合文件可重算、三臂自洽、验收布尔位公开（包括没过的门）。工程上可复现，不是营销数字。</p>
+    </div>
+    <div class="card bad">
+      <span class="tag">迁移</span>
+      <div class="big">不成立</div>
+      <p>80% 的分母是"完全未优化的宿主"。本仓已在 cot-only 之上（前缀缓存 95%+、压缩、hints 治理）。</p>
+    </div>
+    <div class="card mid">
+      <span class="tag">可用部分</span>
+      <div class="big">回执门控</div>
+      <p>守卫 + 证书 + 完整记账值得抄；重写 agent loop 与 RSI 自搜索不值得，现阶段。</p>
+    </div>
+  </div>
+
+  <div class="callout key">
+    <div class="t">建议的落地顺序</div>
+    <p><strong>P0</strong> 每任务记账 + 30–50 条回放评测（约 3 人日）→ <strong>P1</strong> 链式 shell 工具，把链跑在一次工具调用内部（5–8 人日，不动 agent loop）→ <strong>P2</strong> 视 P1 天花板再定是否进引擎做 GDR/CCS → <strong>P3</strong> RSI 不做。</p>
+  </div>
+</section>
+
+<section id="mechanism">
+  <h2><span class="num">02</span>它省的到底是哪一段</h2>
+  <p>典型的 agent 循环是：模型看一眼 → 决定一个动作 → 工具执行 → 结果塞回上下文 → <em>模型再看一眼（整段历史、工具定义、系统提示重发一遍）</em> → 再决定。HarnessMM 认定贵的是最后这步。</p>
+  <p>做法是把决策从执行里拆开：慢模型一次把未来几步写成精确动作、依赖与守卫条件（<strong>EDG</strong>）；工具结果回来后，用回执校验图里那步还成不成立，成立就放行（<strong>GDR</strong>）；放行的动作走原生工具接口执行，同时记一条证书，写明执行参数、原生回执、被绕过的推理回调（<strong>CCS</strong>）。</p>
+
+  <h3>三个决定成本结构的实现细节</h3>
+  <ul>
+    <li><strong>决策图写在同一个 assistant 回合的文本里</strong>（<code>&lt;CHISEL_PLAN&gt;</code> 块），和 root 工具调用一起产出 —— 作者成本只是输出 token，不是额外一轮请求。</li>
+    <li><strong>守卫只看回执字段</strong>（<code>exit_code</code> / <code>stdout_contains</code> / <code>stderr_empty</code> / <code>json_equals</code>），读不到就回退，不猜语义。</li>
+    <li><strong>单候选免选择器</strong>，确定性命中、零额外调用；多候选才花一次小选择。</li>
+  </ul>
+
+  <div class="quote">和"提示词压缩"的区别：压缩是把同一份上下文改短，复用是让这一轮上下文<strong>根本不用发</strong>。前者省比例，后者省轮次。</div>
+
+  <p><span class="pill c">注意</span> 标题里的 RSI 要降级理解：它优化的是 companion prompt、上下文设置、adapter 规则这些<strong>文本与配置</strong>，不是模型权重。它是"离线调脚手架"，可 review、可回滚，最坏是配置回滚 —— 作为工程约束是优点，作为卖点占了语义便宜。</p>
+</section>
+
+<section id="numbers">
+  <h2><span class="num">03</span>数字复核</h2>
+  <p>唯一能在本地重算的是 MBPP-sanitized 的 257 个任务。三个臂的整数全部自洽，成功率反算题数也对得上。</p>
+
+  <table>
+    <caption>MBPP-sanitized × 257（aggregate.json，本地可重算）</caption>
+    <thead><tr><th>臂</th><th class="n">输入</th><th class="n">输出</th><th class="n">合计</th><th class="n">成功率</th><th class="n">调用数</th></tr></thead>
+    <tbody>
+      <tr><td>native</td><td class="n">12,953,280</td><td class="n">920,816</td><td class="n">13,874,096</td><td class="n">90.27%</td><td class="n">1,633</td></tr>
+      <tr><td>cot-only</td><td class="n">2,879,732</td><td class="n">985,996</td><td class="n">3,865,728</td><td class="n">93.39%</td><td class="n">1,690</td></tr>
+      <tr class="total"><td>chisel（HarnessMM）</td><td class="n">1,757,389</td><td class="n">969,349</td><td class="n">2,726,738</td><td class="n">91.83%</td><td class="n">1,088</td></tr>
+    </tbody>
+  </table>
+
+  <table>
+    <caption>派生量（每任务 / 每调用）</caption>
+    <thead><tr><th>指标</th><th class="n">native</th><th class="n">chisel</th><th class="n">变化</th></tr></thead>
+    <tbody>
+      <tr><td>每任务输入</td><td class="n">50,402</td><td class="n">6,838</td><td class="n pos">−86.4%</td></tr>
+      <tr><td>每任务输出</td><td class="n">3,583</td><td class="n">3,772</td><td class="n">+5.3%</td></tr>
+      <tr><td>每任务调用数</td><td class="n">6.35</td><td class="n">4.23</td><td class="n pos">−33.4%</td></tr>
+      <tr><td>每调用 token</td><td class="n">8,496</td><td class="n">2,506</td><td class="n">−70.5%</td></tr>
+      <tr><td>每调用输出</td><td class="n">564</td><td class="n">891</td><td class="n neg">+58%</td></tr>
+    </tbody>
+  </table>
+
+  <p>文章说"输出侧不省"，可以再往前推一步：<strong>每次调用的输出涨了 58%（写计划），调用少了 33%，相乘总量只涨 5%</strong>。作者成本几乎正好抵消掉省下的输出。这解释了为什么在"输出贵、输入便宜"的定价下，决策复用的钱会明显打折。</p>
+
+  <table>
+    <caption>三个口径必须分开引用</caption>
+    <thead><tr><th>对比基准</th><th class="n">token 节省</th><th class="n">成功率差</th></tr></thead>
+    <tbody>
+      <tr><td>vs native（完全未优化）</td><td class="n pos">80.35%</td><td class="n">+1.56 pp</td></tr>
+      <tr><td>vs cot-only（只做上下文处理）</td><td class="n">29.46%</td><td class="n neg">−1.56 pp</td></tr>
+    </tbody>
+  </table>
+
+  <p>仓库把两层验收都写进了 JSON：<code>native_40pct_gate_passed: true</code>、<code>quality_gate_passed: true</code>，但 <code>cot_40pct_gate_passed: false</code>、<code>quality_vs_exact_cot_passed: false</code>、<code>benefit_claim_eligible: false</code>。<strong>把没过的门一起公开</strong>，这一点比数字本身更值得信任。</p>
+</section>
+
+<section id="drift">
+  <h2><span class="num">04</span>十方法表已经换代</h2>
+  <p>文章引的是 10-29 快照，当前仓库是 11-20 稿：同一批 96 题，数值全变了。</p>
+
+  <table>
+    <caption>MiniWoB++ 96 题（成功率 % / Tokens per task, k）</caption>
+    <thead><tr><th>方法</th><th class="n">文章 10-29</th><th class="n">当前 11-20</th></tr></thead>
+    <tbody>
+      <tr><td>HarnessMM-V</td><td class="n">62.50 / 5.07</td><td class="n">64.58 / 3.98</td></tr>
+      <tr class="total"><td>Prompt Compaction</td><td class="n">59.38 / 7.39</td><td class="n">65.63 / 4.41</td></tr>
+      <tr><td>SoL-Pi</td><td class="n">60.42 / 41.99</td><td class="n">63.54 / 26.72</td></tr>
+      <tr><td>Codex Harness</td><td class="n">59.38 / 44.77</td><td class="n">63.54 / 39.53</td></tr>
+      <tr><td>SkillOpt</td><td class="n">64.58 / 7.97</td><td class="n">64.58 / 7.97</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout warn">
+    <div class="t">最重要的一格不是 HarnessMM-V</div>
+    <p>是 <strong>Prompt Compaction：65.63%、4.41k</strong>。在最新快照上，"只压缩提示词"比整套 EDG/GDR/CCS 多解 1 个题，代价是多 0.43k token/任务（约 10%）。96 题里 1 个题 = 1.04 pp，统计上都不显著 —— 但足以说明：<strong>贵的那套机器买到的是"再便宜 10%"，不是"更准"</strong>。</p>
+  </div>
+
+  <p>仓库自己解释了数值为什么动：快照重跑，对手适配器也各自改过（SoL-Pi 换适配器 58→61，Codex 清掉不可达的 skill 清单 57→61）。结论很直接：<strong>跨快照比较无意义，引用必须锁 commit。</strong></p>
+</section>
+
+<section id="crane">
+  <h2><span class="num">05</span>落到 Crane 还剩多少</h2>
+  <p>本仓 2026-12-01 的审计给的是实测值，不是估算：</p>
+
+  <table>
+    <caption>本仓基线（usage_ledger + 请求载荷实测）</caption>
+    <tbody>
+      <tr><td>单请求上下文（抽样）</td><td class="n">175,635 tok</td></tr>
+      <tr><td>├ 系统提示</td><td class="n">14,481</td></tr>
+      <tr><td>├ 工具定义（25 个）</td><td class="n">3,168</td></tr>
+      <tr><td>└ 对话消息</td><td class="n">157,979</td></tr>
+      <tr><td>usage_ledger 全量</td><td class="n">1,946 请求 / 231.5M 输入</td></tr>
+      <tr><td>缓存命中率（全量）</td><td class="n">15.0%</td></tr>
+      <tr><td>glm 路由命中率</td><td class="n">95.7%–98.5%</td></tr>
+    </tbody>
+  </table>
+
+  <p>两条推论：</p>
+  <ul>
+    <li>HarnessMM 的 native 基线 ≈ 不做前缀工程的朴素宿主（每轮全量重发）。<strong>Crane 现在真正的对照臂是 cot-only，不是 native。</strong></li>
+    <li>对话历史占单请求的 <strong>90%</strong>。决策复用想省的正是这一段 —— 但这一段在 Crane 里 90% 是 cache read。</li>
+  </ul>
+
+  <h3>成本模型：缓存是数量级杠杆，复用是百分比杠杆</h3>
+  <p>假设一个任务 20 次调用、平均每次输入 85k（合计 1.7M）、每次输出 3.6k；以"百万输入 token 价 = 1"为单位，输出按 4x，cache read 按 0.1x。</p>
+
+  <div class="chart">
+    <div class="bar"><span class="lbl">A 无缓存 · 不复用</span><span class="track"><span class="fill" style="width:100%"></span></span><span class="val">1.99</span></div>
+    <div class="bar"><span class="lbl">B 无缓存 · 复用 30%</span><span class="track"><span class="fill" style="width:74.4%"></span></span><span class="val">1.48</span></div>
+    <div class="bar hl"><span class="lbl">C 缓存 90% · 不复用</span><span class="track"><span class="fill" style="width:31.6%"></span></span><span class="val">0.63</span></div>
+    <div class="bar"><span class="lbl">D 缓存 90% · 复用 30%</span><span class="track"><span class="fill" style="width:26.6%"></span></span><span class="val">0.53</span></div>
+    <div class="bar"><span class="lbl">E 缓存 90% · 复用 15%</span><span class="track"><span class="fill" style="width:29.1%"></span></span><span class="val">0.58</span></div>
+    <div class="note">缓存打开一次拿走 68%；此后决策复用的账单价值只剩 8–16%（D / E 相对 C）。输出侧被作者成本抵消，所以复用不省输出的钱。</div>
+  </div>
+
+  <p>三个读数：</p>
+  <ol>
+    <li><strong>打开前缀缓存，一次拿走 68%</strong>，比 HarnessMM 全部机制加起来还多。本仓审计的结论也是这句，且这件事已经在做。</li>
+    <li>缓存打开后，决策复用的<strong>账单价值只剩 8–16%</strong>；省下的是 0.1x 的输入，输出被作者成本抵消。</li>
+    <li>真正转移出来的价值是<strong>延迟与上下文预算</strong>：跳过的每一轮是 2–8 秒。20 轮任务省 3–6 轮 ≈ 10–30 秒，桌面端用户能感觉到。</li>
+  </ol>
+
+  <div class="callout">
+    <div class="t">这个结论跟着路由走，不跟着产品走</div>
+    <p>遇到"输入贵、输出便宜"的模型，或上游不缓存（本仓 deepseek 路由曾经如此），复用的价值会回到 20%+ 那一档。所以先看命中率，再谈机制。</p>
+  </div>
+</section>
+
+<section id="engine">
+  <h2><span class="num">06</span>技术可行性：接缝是现成的</h2>
+
+  <table>
+    <caption>本仓引擎已有的能力（goose v1.61.1 + Crane 补丁）</caption>
+    <thead><tr><th>需求</th><th>现状</th></tr></thead>
+    <tbody>
+      <tr><td>推理前插入自定义步骤</td><td><code>extra_operations</code>，官方扩展点，auto_effort 已在用</td></tr>
+      <tr><td>"不由模型产出"的工具调用</td><td>一等情形：<code>metadata.inference.is_none()</code> 判定，有单测覆盖</td></tr>
+      <tr><td>工具回执的结构化字段</td><td><code>ShellOutput{stdout, stderr, exit_code, …}</code> 正好是守卫需要的字段</td></tr>
+      <tr><td>记账</td><td><code>usage_ledger</code> + Xray 分类，已按请求落库</td></tr>
+    </tbody>
+  </table>
+
+  <p>也就是说，"在 Crane 里做 GDR/CCS"不需要发明机制，只需要写一个 Operation + 守卫求值 + 证书。<strong>代码不是瓶颈。</strong></p>
+
+  <h3>五个真实约束</h3>
+  <ol>
+    <li><strong>合成 assistant 回合 vs 思考模式（最硬）</strong>：替换一轮推理，就得往历史里塞一个模型没写过的工具调用。DeepSeek 思考模式端点会直接 400（<code>The content[].thinking … must be passed back</code>），仓库的桌面插件用一段合成 reasoning 块绕过。本仓默认路由正是思考模型，这条必须先在目标端点实测。Anthropic 原生端点的同类约束<em>本仓未验证</em>。</li>
+    <li><strong>权限与审批</strong>：替换出来的调用仍要走审批，否则等于绕开授权；但"用户没看见模型决定、突然弹卡"是坏交互，缓解办法是把整条链在 root 那次审批里一次展示。</li>
+    <li><strong>守卫覆盖面</strong>：只有 shell 类工具有可判定的回执字段。读/写/编辑/grep 的回执是文本或 diff，硬做只能退化成"没报错就算过"。<strong>适用面基本等于 shell 链。</strong></li>
+    <li><strong>引擎补丁维护</strong>：本仓已有 17 个 goose 补丁，季度随上游 rebase；往 loop 里加 Operation 属长期行为改动，成本比工具层高一个量级。</li>
+    <li><strong>没有评测集（真正的阻塞项）</strong>：论文能说"成功率不掉"，是因为有 96/98/257 的 held-out 集。Crane 没有。没有评测，"省了但变笨了"无法证伪。</li>
+  </ol>
+</section>
+
+<section id="options">
+  <h2><span class="num">07</span>四个方案</h2>
+
+  <table>
+    <caption>改动面 / 工作量 / 风险 / 收益</caption>
+    <thead><tr><th>方案</th><th>改动面</th><th class="n">工作量</th><th>主要风险</th><th class="n">账单收益</th></tr></thead>
+    <tbody>
+      <tr><td><span class="pill b">A</span> 引擎内 GDR/CCS</td><td>agent loop + prompt + 证书 + UI</td><td class="n">15–25 人日</td><td>思考模式 400、审批交互、补丁漂移</td><td class="n">−8~16%</td></tr>
+      <tr><td><span class="pill a">B</span> 链式 shell 工具</td><td>只加一个平台扩展工具</td><td class="n">5–8 人日</td><td>模型不会写链；盲执行错命令</td><td class="n">−5~13%</td></tr>
+      <tr><td><span class="pill c">C</span> 只做记账 + 现有开关</td><td>无（tool pair summarization 默认关）</td><td class="n">2–3 人日</td><td>摘要会断缓存后缀</td><td class="n">−10~20% 输入</td></tr>
+      <tr><td><span class="pill">D</span> 不做</td><td>—</td><td class="n">0</td><td>错过延迟优化窗口</td><td class="n">—</td></tr>
+    </tbody>
+  </table>
+
+  <h3>为什么 B 优于 A（现阶段）</h3>
+  <p>pi 的扩展把整条链放在<strong>一次</strong> <code>terminal</code> 调用内部执行，把多条回执合并成一次工具结果返回。于是：</p>
+  <ul>
+    <li>不需要合成 assistant 回合 → <strong>绕开全部思考模式兼容问题</strong>；</li>
+    <li>不需要改 agent loop → 只是一个新工具，天然受权限系统约束，审批卡一次显示整条链；</li>
+    <li>失败面清楚：链在第一步就回退，损失只是一次工具调用。</li>
+  </ul>
+  <p>代价：链内步骤看不到中间观测（只有守卫），只适合"编译→测试→lint"这种弱依赖序列；参数不能引用前一步输出。</p>
+</section>
+
+<section id="plan">
+  <h2><span class="num">08</span>分期与门槛</h2>
+
+  <h3>P0 · 先有度量（约 3 人日）</h3>
+  <ul>
+    <li><code>usage_ledger</code> 增加 <strong>task 边界</strong>与<strong>调用数</strong>：每任务 input / output / cache_read / 调用数 / 墙钟。</li>
+    <li>建 <strong>30–50 条回放任务</strong>（取自真实会话：修编译错误、跑测试并修、改一行 UI 文案），判定用"编译/测试通过 + 人工抽查"。</li>
+    <li>顺带把 C 的开关跑一遍（tool pair summarization on/off），拿第一组对照。</li>
+  </ul>
+  <p class="sub" style="font-size:15px">门槛：没有这组基线，P1 之后的一切结论都不可信。</p>
+
+  <h3>P1 · 链式 shell 工具（5–8 人日）</h3>
+  <ul>
+    <li><code>steps[]</code>，每步 <code>{command, timeout_secs, guard}</code>；守卫只允许 <code>exit_code</code> / <code>stdout_contains</code> / <code>stderr_empty</code>；步数上限 4。</li>
+    <li>任一步守卫不成立或非零退出即停，剩余步骤标 <code>skipped</code> 回传。</li>
+    <li>提示词只写进工具描述，不动系统提示词（避免断缓存）。</li>
+  </ul>
+  <p class="sub" style="font-size:15px">验收：成功率 ≥ 基线 −3 pp；每任务调用数 −10%；P50 延迟 −10%。</p>
+  <p class="sub" style="font-size:15px">kill criteria（任一命中即停）：守卫通过率 &lt; 40%（模型不会写链）；回放里出现 1 次"守卫通过但命令是错的"；成功率掉 &gt; 5 pp。</p>
+
+  <h3>P2 · 引擎内 GDR/CCS（15–25 人日，可选）</h3>
+  <p>只有 P1 摸到天花板（调用数降幅卡在 10–15%）且评测集能稳定复现时才做。届时先解决"合成回合"与"审批交互"两条。</p>
+
+  <h3>P3 · RSI 不做</h3>
+  <p>没有 held-out 任务集、没有训练反馈回路，配置空间对 Crane 的可迁移性未验证。论文的 RSI 是在固定 benchmark 家族上冻结出来的，搬过来既无监督信号也无验收标准。</p>
+</section>
+
+<section id="risks">
+  <h2><span class="num">09</span>风险登记</h2>
+  <table>
+    <thead><tr><th>#</th><th>风险</th><th>影响</th><th class="n">概率</th><th>缓解</th></tr></thead>
+    <tbody>
+      <tr><td class="n">R1</td><td>合成回合被思考模式端点拒绝</td><td>方案 A 不可用</td><td class="n">高</td><td>走 B；或按端点开关</td></tr>
+      <tr><td class="n">R2</td><td>守卫误判导致盲执行错命令</td><td>用户代码被破坏</td><td class="n">中</td><td>步数上限、命令白名单、全链审批</td></tr>
+      <tr><td class="n">R3</td><td>省了 token 但质量下降且无人发现</td><td>产品口碑</td><td class="n">高</td><td>P0 先建评测；kill criteria 写死</td></tr>
+      <tr><td class="n">R4</td><td>引擎补丁随上游 rebase</td><td>维护负担</td><td class="n">中</td><td>优先 B（工具层）；A 走 patches 留档</td></tr>
+      <tr><td class="n">R5</td><td>引用过期数字（表在动）</td><td>决策失真</td><td class="n">高</td><td>任何数字锁 commit + 日期</td></tr>
+      <tr><td class="n">R6</td><td>把"80%"写进产品文案</td><td>用户预期错位</td><td class="n">中</td><td>只说"更少等待"，不说百分比</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="refs">
+  <h2><span class="num">10</span>出处</h2>
+  <ul>
+    <li>聚合文件（可重算）：<a href="https://github.com/YuhuaJiang2002/HarnessMM/blob/main/reproduction/mbpp_sanitized/aggregate.json">reproduction/mbpp_sanitized/aggregate.json</a></li>
+    <li>十方法表与数值变更说明：<a href="https://github.com/YuhuaJiang2002/HarnessMM/blob/main/docs/VISUAL_COMPARISON.md">docs/VISUAL_COMPARISON.md</a></li>
+    <li>复现范围：<a href="https://github.com/YuhuaJiang2002/HarnessMM/blob/main/REPRODUCE.md">REPRODUCE.md</a></li>
+    <li>接入协议：<a href="https://github.com/YuhuaJiang2002/HarnessMM/blob/main/docs/INTEGRATION.md">docs/INTEGRATION.md</a></li>
+    <li>论文：<a href="https://arxiv.org/abs/2610.32813">arXiv:2610.32813</a>（v3，2026-11-28）</li>
+    <li>原文：<a href="https://www.cnblogs.com/itech/p/23650727">博客园 iTech《HarnessMM 拆解》</a>（2026-11-13）</li>
+    <li>本仓基线：<code>docs/notes/audit/2026-12-01-context-injection-audit.md</code></li>
+  </ul>
+</section>
+
+<footer>
+  <p>本次未 clone 仓库、未运行其示例、未复现 benchmark；第 03 节数字来自聚合 JSON 的整数重算，第 05 节来自本仓实测审计。凡标"推测"的结论未经本仓验证。</p>
+  <p>2026-12-12 · 报告正文 <code>docs/notes/proposed/performance/2026-12-12-harnessmm-feasibility.md</code></p>
+</footer>
+
+</div>
+</body>
+</html>
