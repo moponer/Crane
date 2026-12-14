@@ -1,5 +1,5 @@
 import React from 'react';
-import { Moon, Sliders, Sun } from 'lucide-react';
+import { GlassWater, Moon, Sliders, Sun } from 'lucide-react';
 import { Button } from '../ui/button';
 import { useTheme } from '../../contexts/ThemeContext';
 import { defineMessages, useIntl } from '../../i18n';
@@ -16,6 +16,10 @@ const i18n = defineMessages({
   dark: {
     id: 'themeSelector.dark',
     defaultMessage: 'Dark',
+  },
+  frosted: {
+    id: 'themeSelector.frosted',
+    defaultMessage: 'Frosted',
   },
   system: {
     id: 'themeSelector.system',
@@ -39,7 +43,7 @@ const ThemeSelector: React.FC<ThemeSelectorProps> = ({ className, hideTitle, hor
         <div className="text-xs text-text-primary px-3">{intl.formatMessage(i18n.theme)}</div>
       )}
       <div
-        className={`${horizontal ? 'flex' : 'grid grid-cols-3'} gap-1 ${!horizontal ? 'px-3' : ''}`}
+        className={`${horizontal ? 'flex flex-wrap' : 'grid grid-cols-2'} gap-1 ${!horizontal ? 'px-3' : ''}`}
       >
         <Button
           data-testid="light-mode-button"
@@ -69,6 +73,21 @@ const ThemeSelector: React.FC<ThemeSelectorProps> = ({ className, hideTitle, hor
         >
           <Moon className="h-3 w-3" />
           <span>{intl.formatMessage(i18n.dark)}</span>
+        </Button>
+
+        <Button
+          data-testid="frosted-mode-button"
+          onClick={() => setUserThemePreference('frosted')}
+          className={`flex items-center justify-center gap-1 p-2 rounded-md border transition-colors text-xs ${
+            userThemePreference === 'frosted'
+              ? 'bg-background-inverse text-text-inverse border-text-inverse hover:!bg-background-inverse hover:!text-text-inverse'
+              : 'border-border-primary hover:!bg-background-secondary text-text-secondary hover:text-text-primary'
+          }`}
+          variant="ghost"
+          size="sm"
+        >
+          <GlassWater className="h-3 w-3" />
+          <span>{intl.formatMessage(i18n.frosted)}</span>
         </Button>
 
         <Button

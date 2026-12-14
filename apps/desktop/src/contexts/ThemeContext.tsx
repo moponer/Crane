@@ -3,7 +3,7 @@ import { applyThemeTokens, buildMcpHostStyles, themes } from '../theme/theme-tok
 import type { ThemeId, ThemeVariant } from '../theme/theme-tokens';
 import type { McpUiHostStyles } from '@modelcontextprotocol/ext-apps/app-bridge';
 
-type ThemePreference = 'light' | 'dark' | 'system';
+type ThemePreference = 'light' | 'dark' | 'frosted' | 'system';
 type ResolvedTheme = ThemeVariant;
 
 interface ThemeContextValue {
@@ -59,7 +59,9 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
           ? 'system'
           : savedTheme === 'light'
             ? 'light'
-            : 'dark';
+            : savedTheme === 'frosted'
+              ? 'frosted'
+              : 'dark';
 
         setUserThemePreferenceState(preference);
         setResolvedThemeId(resolveThemeId(preference));

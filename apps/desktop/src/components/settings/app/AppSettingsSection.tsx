@@ -16,6 +16,7 @@ import UpdateSection from './UpdateSection';
 import { UPDATES_ENABLED } from '../../../updates';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../ui/card';
 import ThemeSelector from '../../GooseSidebar/ThemeSelector';
+import { FrostedBackgroundSetting } from './FrostedBackgroundSetting';
 import CraneLogo from '../../../images/icon.svg';
 import TelemetrySettings from './TelemetrySettings';
 import { trackSettingToggled } from '../../../utils/analytics';
@@ -451,6 +452,7 @@ export default function AppSettingsSection({ scrollToSection }: AppSettingsSecti
               <div className="mt-3">
                 <ThemeSelector className="w-auto" hideTitle horizontal />
               </div>
+              <FrostedBackgroundSetting />
             </div>
 
             <div className="py-3 last:pb-0">

@@ -1,11 +1,13 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import {
+  ArrowUpCircle,
   AudioLines,
   ChevronDown,
   ChevronRight,
   Folder,
   FolderOpen,
+  Loader2,
   PanelLeftClose,
   PanelLeftOpen,
   MoreHorizontal,
@@ -125,6 +127,30 @@ const i18n = defineMessages({
   expandSidebar: {
     id: 'navigationPanel.expandSidebar',
     defaultMessage: 'Expand sidebar',
+  },
+  updateAvailable: {
+    id: 'navigationPanel.updateAvailable',
+    defaultMessage: 'Update {version}',
+  },
+  updateBadge: {
+    id: 'navigationPanel.updateBadge',
+    defaultMessage: 'Update',
+  },
+  installUpdate: {
+    id: 'navigationPanel.installUpdate',
+    defaultMessage: 'Install update',
+  },
+  updating: {
+    id: 'navigationPanel.updating',
+    defaultMessage: 'Updating...',
+  },
+  upToDate: {
+    id: 'navigationPanel.upToDate',
+    defaultMessage: "You're up to date",
+  },
+  updateFailed: {
+    id: 'navigationPanel.updateFailed',
+    defaultMessage: 'Update failed: {error}',
   },
   newChat: {
     id: 'navigationPanel.newChat',
@@ -637,7 +663,7 @@ const ProjectGroupRow: React.FC<ProjectGroupRowProps> = ({ group, collapsed, onT
         }
       }}
       title={group.path}
-      className="group relative mt-2 flex w-full items-center gap-1.5 rounded-md px-2 py-1 text-left text-xs font-medium text-text-secondary transition-colors hover:bg-background-tertiary/50 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring-info/60"
+      className="group relative mt-2 flex w-full cursor-pointer select-none items-center gap-1.5 rounded-md px-2 py-1 text-left text-xs font-medium text-text-secondary transition-colors hover:bg-background-tertiary/50 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring-info/60"
     >
       {/* 同一个图标槽：静止显示文件夹，悬停/聚焦切换成展开或收起 */}
       <span className="relative grid size-3.5 flex-shrink-0 place-items-center text-text-tertiary">
@@ -718,6 +744,72 @@ export const Navigation: React.FC<{
   } = useNavigationSessions();
 
   const [sessionStatuses, setSessionStatuses] = useState<Map<string, SessionStatus>>(new Map());
+  const [updateState, setUpdateState] = useState<{
+    available: boolean;
+    version?: string;
+    ready: boolean;
+    busy: boolean;
+  }>({ available: false, ready: false, busy: false });
+
+  useEffect(() => {
+    let cancelled = false;
+    window.electron
+      .getUpdateState()
+      .then((state) => {
+        if (cancelled || !state) return;
+        setUpdateState((prev) => ({
+          ...prev,
+          available: state.updateAvailable,
+          version: state.latestVersion ?? prev.version,
+        }));
+      })
+      .catch(() => undefined);
+
+    const unsubscribe = window.electron.onUpdaterEvent((event) => {
+      if (event.event === 'update-available') {
+        const version = (event.data as { version?: string } | undefined)?.version;
+        setUpdateState((prev) => ({
+          ...prev,
+          available: true,
+          version: version ?? prev.version,
+          busy: false,
+        }));
+      } else if (event.event === 'update-not-available') {
+        setUpdateState((prev) => ({ ...prev, available: false, ready: false, busy: false }));
+      } else if (event.event === 'update-downloaded') {
+        setUpdateState((prev) => ({ ...prev, available: true, ready: true, busy: false }));
+      } else if (event.event === 'error') {
+        setUpdateState((prev) => ({ ...prev, busy: false }));
+      }
+    });
+    return () => {
+      cancelled = true;
+      unsubscribe?.();
+    };
+  }, []);
+
+  const handleUpdateClick = useCallback(async () => {
+    if (updateState.busy) return;
+    if (updateState.ready) {
+      const result = await window.electron.installUpdate();
+      if (result.error) {
+        toast.error(intl.formatMessage(i18n.updateFailed, { error: result.error }));
+      }
+      return;
+    }
+    setUpdateState((prev) => ({ ...prev, busy: true }));
+    try {
+      const check = await window.electron.checkForUpdates();
+      if (check.error) throw new Error(check.error);
+      const download = await window.electron.downloadUpdate();
+      if (download.error) {
+        throw new Error(download.error);
+      }
+    } catch (error) {
+      setUpdateState((prev) => ({ ...prev, busy: false }));
+      toast.error(intl.formatMessage(i18n.updateFailed, { error: errorMessage(error) }));
+    }
+  }, [intl, updateState.busy, updateState.ready]);
 
   useEffect(() => {
     const handleStatusUpdate = (event: Event) => {
@@ -960,9 +1052,44 @@ export const Navigation: React.FC<{
       className="bg-background-secondary outline-none flex flex-col h-full"
     >
       <div className="flex h-[44px] flex-shrink-0 items-center justify-between px-4">
-        <span className="text-[11px] font-medium text-text-tertiary">
-          {appVersion ? `v${appVersion}` : ''}
-        </span>
+        <div className="flex min-w-0 items-center gap-1.5">
+          <span className="text-[11px] font-medium text-text-tertiary">
+            {appVersion ? `v${appVersion}` : ''}
+          </span>
+          {updateState.available && (
+            <button
+              type="button"
+              onClick={() => void handleUpdateClick()}
+              disabled={updateState.busy}
+              title={
+                updateState.ready
+                  ? intl.formatMessage(i18n.installUpdate)
+                  : updateState.version
+                    ? intl.formatMessage(i18n.updateAvailable, { version: updateState.version })
+                    : intl.formatMessage(i18n.updateBadge)
+              }
+              aria-label={intl.formatMessage(i18n.updateBadge)}
+              className="inline-flex max-w-[150px] items-center gap-1 rounded-full bg-background-info px-1.5 py-0.5 text-[10px] font-medium text-text-inverse transition-colors hover:bg-background-info/90 disabled:opacity-70"
+            >
+              {updateState.busy ? (
+                <Loader2 className="size-3 animate-spin" />
+              ) : (
+                <ArrowUpCircle className="size-3" />
+              )}
+              <span className="truncate">
+                {updateState.busy
+                  ? intl.formatMessage(i18n.updating)
+                  : updateState.ready
+                    ? intl.formatMessage(i18n.installUpdate)
+                    : updateState.version
+                      ? intl.formatMessage(i18n.updateAvailable, {
+                          version: updateState.version,
+                        })
+                      : intl.formatMessage(i18n.updateBadge)}
+              </span>
+            </button>
+          )}
+        </div>
         <button
           type="button"
           onClick={() => setIsNavExpanded(false)}

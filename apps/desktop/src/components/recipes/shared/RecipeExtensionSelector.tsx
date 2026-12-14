@@ -3,8 +3,9 @@ import type { RecipeExtension } from '../../../recipe';
 import { useConfig, type FixedExtensionEntry } from '../../ConfigContext';
 import { Input } from '../../ui/input';
 import { Switch } from '../../ui/switch';
-import { formatExtensionName } from '../../settings/extensions/subcomponents/ExtensionList';
+import { formatExtensionName, getSubtitle } from '../../settings/extensions/subcomponents/ExtensionList';
 import { defineMessages, useIntl } from '../../../i18n';
+import { getLocalizedExtensionName } from '../../../i18n/extensionNames';
 
 const i18n = defineMessages({
   label: {
@@ -192,11 +193,18 @@ export const RecipeExtensionSelector = ({
     }
   };
 
+  const labelOf = (ext: DisplayRecipeExtension) =>
+    getLocalizedExtensionName(intl, ext) ?? formatExtensionName(ext.name);
+
+  const descriptionOf = (ext: DisplayRecipeExtension) =>
+    getSubtitle(ext, intl).description ?? ext.description ?? '';
+
   const filteredExtensions = displayExtensions.filter((ext) => {
     const query = searchQuery.toLowerCase();
     return (
+      labelOf(ext).toLowerCase().includes(query) ||
       ext.name.toLowerCase().includes(query) ||
-      (ext.description && ext.description.toLowerCase().includes(query))
+      descriptionOf(ext).toLowerCase().includes(query)
     );
   });
 
@@ -206,7 +214,7 @@ export const RecipeExtensionSelector = ({
 
     if (aSelected !== bSelected) return aSelected ? -1 : 1;
 
-    return a.name.localeCompare(b.name);
+    return labelOf(a).localeCompare(labelOf(b), intl.locale);
   });
 
   const activeCount = selectedExtensions.length;
@@ -260,10 +268,10 @@ export const RecipeExtensionSelector = ({
               >
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-medium text-textStandard">
-                    {formatExtensionName(ext.name)}
+                    {labelOf(ext)}
                   </div>
-                  {ext.description && (
-                    <div className="text-xs text-textSubtle truncate mt-1">{ext.description}</div>
+                  {descriptionOf(ext) && (
+                    <div className="text-xs text-textSubtle truncate mt-1">{descriptionOf(ext)}</div>
                   )}
                 </div>
                 <div onClick={(e) => e.stopPropagation()} className="ml-4">

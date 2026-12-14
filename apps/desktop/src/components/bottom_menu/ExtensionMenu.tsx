@@ -1,10 +1,12 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Puzzle } from 'lucide-react';
 import type { FixedExtensionEntry } from '../ConfigContext';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '../ui/dropdown-menu';
 import { Input } from '../ui/input';
 import { Switch } from '../ui/switch';
-import { formatExtensionName } from '../settings/extensions/subcomponents/ExtensionList';
+import { formatExtensionName, getSubtitle } from '../settings/extensions/subcomponents/ExtensionList';
+import { useIntl } from '../../i18n';
+import { getLocalizedExtensionName } from '../../i18n/extensionNames';
 
 interface ExtensionMenuProps {
   extensions: FixedExtensionEntry[];
@@ -37,23 +39,44 @@ export function ExtensionMenu({
 }: ExtensionMenuProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [isOpen, setIsOpen] = useState(false);
+  const intl = useIntl();
+
+  const labelOf = useCallback(
+    (extension: FixedExtensionEntry) => {
+      const displayName = 'display_name' in extension ? extension.display_name : undefined;
+      return (
+        getLocalizedExtensionName(intl, extension) ??
+        formatExtensionName(displayName || extension.name)
+      );
+    },
+    [intl]
+  );
+
+  const descriptionOf = useCallback(
+    (extension: FixedExtensionEntry) =>
+      getSubtitle(extension, intl).description ?? extension.description ?? extension.name,
+    [intl]
+  );
 
   const filteredExtensions = useMemo(() => {
     return extensions.filter((extension) => {
       const query = searchQuery.toLowerCase();
+      const displayName = 'display_name' in extension ? extension.display_name : undefined;
       return (
+        labelOf(extension).toLowerCase().includes(query) ||
         extension.name.toLowerCase().includes(query) ||
-        (extension.description && extension.description.toLowerCase().includes(query))
+        (displayName ?? '').toLowerCase().includes(query) ||
+        descriptionOf(extension).toLowerCase().includes(query)
       );
     });
-  }, [extensions, searchQuery]);
+  }, [extensions, searchQuery, labelOf, descriptionOf]);
 
   const sortedExtensions = useMemo(() => {
     return [...filteredExtensions].sort((a, b) => {
       if (a.enabled !== b.enabled) return a.enabled ? -1 : 1;
-      return a.name.localeCompare(b.name);
+      return labelOf(a).localeCompare(labelOf(b), intl.locale);
     });
-  }, [filteredExtensions]);
+  }, [filteredExtensions, labelOf, intl.locale]);
 
   const activeCount = useMemo(() => {
     return extensions.filter((extension) => extension.enabled).length;
@@ -117,10 +140,10 @@ export function ExtensionMenu({
                     isToggling ? 'cursor-wait opacity-70' : 'cursor-pointer'
                   }`}
                   onClick={() => !isToggling && onToggle(extension)}
-                  title={extension.description || extension.name}
+                  title={descriptionOf(extension)}
                 >
                   <div className="text-sm font-medium text-text-primary">
-                    {formatExtensionName(extension.name)}
+                    {labelOf(extension)}
                   </div>
                   <div onClick={(e) => e.stopPropagation()}>
                     <Switch

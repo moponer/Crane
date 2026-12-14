@@ -9,6 +9,7 @@ import {
 } from '../acp/extensions';
 import { pruneDeprecatedBundledExtensions, syncBundledExtensions } from './settings/extensions';
 import { nameToKey } from './settings/extensions/utils';
+import { isRetiredExtensionName } from '../utils/retiredExtensions';
 import type { ExtensionConfig } from '../types/extensions';
 import type { ProviderDetails } from '../types/providers';
 
@@ -91,9 +92,10 @@ export const ConfigProvider: React.FC<ConfigProviderProps> = ({ children }) => {
 
   const refreshExtensions = useCallback(async () => {
     const { extensions, warnings } = await getConfiguredExtensions();
-    setExtensionsList(extensions);
+    const visible = extensions.filter((ext) => !isRetiredExtensionName(ext.name));
+    setExtensionsList(visible);
     setExtensionWarnings(warnings || []);
-    return extensions;
+    return visible;
   }, []);
 
   const addExtension = useCallback(
@@ -190,10 +192,19 @@ export const ConfigProvider: React.FC<ConfigProviderProps> = ({ children }) => {
           await removeConfigExtension(configKey);
         };
         extensions = await pruneDeprecatedBundledExtensions(extensions, removeExtensionForSync);
+        // Retired features can survive as non-bundled config entries too.
+        for (const extension of extensions) {
+          if (isRetiredExtensionName(extension.name)) {
+            await removeExtensionForSync(nameToKey(extension.name));
+          }
+        }
+        extensions = extensions.filter((extension) => !isRetiredExtensionName(extension.name));
         await syncBundledExtensions(extensions, addExtensionForSync);
         // Reload extensions after sync
         const refreshedResponse = await getConfiguredExtensions();
-        extensions = refreshedResponse.extensions;
+        extensions = refreshedResponse.extensions.filter(
+          (extension) => !isRetiredExtensionName(extension.name)
+        );
 
         setExtensionsList(extensions);
         setExtensionWarnings(extensionsResponse.warnings || []);

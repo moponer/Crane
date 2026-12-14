@@ -2,6 +2,12 @@ import Electron, { contextBridge, ipcRenderer, webUtils } from 'electron';
 import { Recipe } from './recipe';
 import type { GooseApp } from './types/apps';
 import type { Settings, SettingKey } from './utils/settings';
+import type {
+  FrostedBackgroundReadResult,
+  FrostedBackgroundState,
+  FrostedBuiltinBackground,
+  PickFrostedBackgroundResult,
+} from './types/frostedBackground';
 import { defaultSettings } from './utils/settings';
 import type {
   ScreenshotCompleteRequest,
@@ -33,7 +39,9 @@ function parseLocalStorageValue<K extends SettingKey>(
   try {
     switch (key) {
       case 'theme':
-        return (rawValue === 'dark' || rawValue === 'light' ? rawValue : null) as Settings[K];
+        return (rawValue === 'dark' || rawValue === 'light' || rawValue === 'frosted'
+          ? rawValue
+          : null) as Settings[K];
       case 'useSystemTheme':
         return (rawValue === 'true') as unknown as Settings[K];
       case 'responseStyle':
@@ -229,6 +237,13 @@ type ElectronAPI = {
   getDockIconState: () => Promise<boolean>;
   getSetting: <K extends SettingKey>(key: K) => Promise<Settings[K]>;
   setSetting: <K extends SettingKey>(key: K, value: Settings[K]) => Promise<void>;
+  frostedBackground: {
+    get: () => Promise<FrostedBackgroundState>;
+    read: () => Promise<FrostedBackgroundReadResult | null>;
+    pick: () => Promise<PickFrostedBackgroundResult>;
+    clear: () => Promise<FrostedBackgroundState>;
+    setBuiltin: (builtin: FrostedBuiltinBackground) => Promise<FrostedBackgroundState>;
+  };
   getSecretKey: () => Promise<string | null>;
   getAcpUrl: () => Promise<string | null>;
   restartBackend: () => Promise<{ ok: boolean; error?: string }>;
@@ -328,7 +343,11 @@ type ElectronAPI = {
   account: {
     status: () => Promise<AccountStatusView>;
     modelCatalog: () => Promise<AccountModelCatalogView | null>;
-    login: (input: { email: string; password: string }) => Promise<AccountStatusView>;
+    login: (input: {
+      email: string;
+      password: string;
+      mode?: 'login' | 'register';
+    }) => Promise<AccountStatusView>;
     logout: () => Promise<AccountStatusView>;
     onStatus: (callback: (status: AccountStatusView) => void) => () => void;
   };
@@ -384,7 +403,7 @@ type ElectronAPI = {
   downloadUpdate: () => Promise<{ success: boolean; error: string | null }>;
   installUpdate: () => Promise<{ success: boolean; error: string | null }>;
   restartApp: () => void;
-  onUpdaterEvent: (callback: (event: UpdaterEvent) => void) => void;
+  onUpdaterEvent: (callback: (event: UpdaterEvent) => void) => () => void;
   getUpdateState: () => Promise<{ updateAvailable: boolean; latestVersion?: string } | null>;
   getAutoDownloadDisabled: () => Promise<boolean>;
   // Recipe warning functions
@@ -419,6 +438,7 @@ const allowedEventChannels = new Set([
   'focus-input',
   'set-initial-message',
   'theme-changed',
+  'frosted-background-changed',
   'add-extension',
   'find-command',
   'find-next',
@@ -524,6 +544,14 @@ const electronAPI: ElectronAPI = {
       localStorage.removeItem(localStorageKey);
     }
     return ipcRenderer.invoke('set-setting', key, value);
+  },
+  frostedBackground: {
+    get: () => ipcRenderer.invoke('frosted-background:get'),
+    read: () => ipcRenderer.invoke('frosted-background:read'),
+    pick: () => ipcRenderer.invoke('frosted-background:pick'),
+    clear: () => ipcRenderer.invoke('frosted-background:clear'),
+    setBuiltin: (builtin: FrostedBuiltinBackground) =>
+      ipcRenderer.invoke('frosted-background:set-builtin', builtin),
   },
   getSecretKey: () => ipcRenderer.invoke('get-secret-key'),
   getAcpUrl: () => ipcRenderer.invoke('get-acp-url'),
@@ -685,8 +713,10 @@ const electronAPI: ElectronAPI = {
   restartApp: (): void => {
     ipcRenderer.send('restart-app');
   },
-  onUpdaterEvent: (callback: (event: UpdaterEvent) => void): void => {
-    ipcRenderer.on('updater-event', (_event, data) => callback(data));
+  onUpdaterEvent: (callback: (event: UpdaterEvent) => void): (() => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, data: UpdaterEvent) => callback(data);
+    ipcRenderer.on('updater-event', listener);
+    return () => ipcRenderer.removeListener('updater-event', listener);
   },
   getUpdateState: (): Promise<{ updateAvailable: boolean; latestVersion?: string } | null> => {
     return ipcRenderer.invoke('get-update-state');
@@ -720,10 +750,10 @@ function getAppLocale(): unknown {
   }
 }
 
-function getBootTheme(): 'light' | 'dark' | null {
+function getBootTheme(): 'light' | 'dark' | 'frosted' | null {
   try {
     const theme = ipcRenderer.sendSync('get-boot-theme');
-    return theme === 'light' || theme === 'dark' ? theme : null;
+    return theme === 'light' || theme === 'dark' || theme === 'frosted' ? theme : null;
   } catch {
     return null;
   }

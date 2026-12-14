@@ -8,6 +8,23 @@ export interface AccountSignInResult {
 
 export type AccountAuthApi = Pick<RemoteServerApi, 'signIn' | 'signUp'>;
 
+/** Explicit registration: create the account, then sign in. */
+export async function registerAccount(
+  api: AccountAuthApi,
+  email: string,
+  password: string,
+  trustedOrigin: string
+): Promise<AccountSignInResult> {
+  const normalized = email.trim();
+  await api.signUp(
+    normalized,
+    password,
+    normalized.split('@')[0] || 'Crane',
+    trustedOrigin
+  );
+  return api.signIn(normalized, password, trustedOrigin);
+}
+
 /**
  * Login is also registration: try sign-in, and only when the account does not
  * exist (401/404 from Better Auth) create it and sign in again.

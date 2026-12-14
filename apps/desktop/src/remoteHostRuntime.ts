@@ -2,7 +2,7 @@ import { app, safeStorage } from 'electron';
 import path from 'node:path';
 
 import { ACCOUNT_PROVIDER_NAME } from './accountProvider';
-import { parseWalletBalance, parseWalletCurrency, signInOrSignUp } from './remote-host/accountAuth';
+import { parseWalletBalance, parseWalletCurrency, registerAccount } from './remote-host/accountAuth';
 import type { RemoteHostConfig } from './remote-host/config';
 import { normalizeBaseUrl } from './remote-host/config';
 import { RemoteHostService, type RemoteHostStatus } from './remote-host/hostService';
@@ -39,6 +39,8 @@ export interface AccountStatus {
 export interface AccountLoginInput {
   email: string;
   password: string;
+  /** 'register' creates the account first; the default signs in only. */
+  mode?: 'login' | 'register';
 }
 
 export interface RemoteHostRuntimeOptions {
@@ -295,8 +297,8 @@ export class RemoteHostRuntime {
   }
 
   /**
-   * Account-first login used by the sidebar. Tries sign-in, then sign-up, and
-   * enables the Remote Host automatically (no separate remote configuration).
+   * Account login used by the sidebar. 'register' creates the account first;
+   * otherwise this only signs in. A successful login enables Remote Host.
    */
   async loginAccount(input: AccountLoginInput): Promise<AccountStatus> {
     const email = input.email.trim();
@@ -343,7 +345,10 @@ export class RemoteHostRuntime {
       }
     }
 
-    const signIn = await signInOrSignUp(api, email, password, origin);
+    const signIn =
+      input.mode === 'register'
+        ? await registerAccount(api, email, password, origin)
+        : await api.signIn(email, password, origin);
     this.bootstrap = { email, password, token: signIn.token, name: signIn.name };
     this.options.updateSettings({ enabled: true, baseUrl });
     // Persist the account session even if the Host cannot start yet, so the

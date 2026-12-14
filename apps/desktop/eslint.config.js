@@ -84,6 +84,7 @@ module.exports = [
         HTMLDivElement: 'readonly',
         HTMLCanvasElement: 'readonly',
         HTMLImageElement: 'readonly',
+        HTMLVideoElement: 'readonly',
         HTMLIFrameElement: 'readonly',
         MessageEvent: 'readonly',
         StorageEvent: 'readonly',
@@ -101,6 +102,7 @@ module.exports = [
         AbortSignal: 'readonly',
         RequestCredentials: 'readonly',
         HeadersInit: 'readonly',
+        Headers: 'readonly',
         KeyboardEvent: 'readonly',
         MouseEvent: 'readonly', // Add MouseEvent
         Event: 'readonly', // Add Event

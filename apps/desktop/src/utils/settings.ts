@@ -1,3 +1,5 @@
+import type { FrostedBackgroundSetting } from '../types/frostedBackground';
+
 export type RecentModel = {
   provider: string;
   model: string;
@@ -65,8 +67,9 @@ export interface Settings {
   keyboardShortcuts: KeyboardShortcuts;
 
   // UI preferences (migrated from localStorage)
-  theme: 'dark' | 'light';
+  theme: 'dark' | 'light' | 'frosted';
   useSystemTheme: boolean;
+  frostedBackground: FrostedBackgroundSetting;
   language: LanguageSetting;
   responseStyle: string;
   seenAnnouncementIds: string[];
@@ -116,6 +119,7 @@ export const defaultSettings: Settings = {
   // UI preferences
   theme: 'light',
   useSystemTheme: true,
+  frostedBackground: { mode: 'default', builtin: 'rain' },
   language: 'zh-CN',
   responseStyle: 'concise',
   seenAnnouncementIds: [],

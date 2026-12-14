@@ -283,6 +283,161 @@
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
+   5b. FROSTED THEME — video-backed frosted glass
+   The medium-dark theme between light and dark. Token colors live in
+   theme-tokens.ts; only app-only variables and the backdrop itself live here.
+   The video is mounted by components/FrostedBackdrop.tsx while this theme is
+   active, so other themes never load it.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+[data-theme='frosted'] {
+  /* Legacy aliases */
+  --text-inverse: var(--color-black);
+  --text-danger: var(--color-red-100);
+
+  /* App-only surfaces */
+  --app-scrim: rgba(8, 11, 16, 0.5);
+  --app-overlay: rgba(8, 10, 14, 0.68);
+  --app-background-hover: rgba(255, 255, 255, 0.09);
+  --app-text-on-overlay: #ffffff;
+
+  --color-inline-code: #eef3fa;
+
+  /* Search highlighting */
+  --highlight-color: rgba(255, 213, 0, 0.42);
+  --highlight-current: rgba(252, 213, 3, 0.56);
+
+  /* Sidebar aliases */
+  --sidebar: transparent;
+  --sidebar-foreground: var(--color-text-primary);
+  --sidebar-primary: var(--color-background-inverse);
+  --sidebar-primary-foreground: var(--color-text-inverse);
+  --sidebar-accent: rgba(255, 255, 255, 0.09);
+  --sidebar-accent-foreground: var(--color-text-primary);
+  --sidebar-border: rgba(255, 255, 255, 0.12);
+  --sidebar-ring: rgba(255, 255, 255, 0.2);
+
+  /* Custom shadow */
+  --shadow-default:
+    0px 12px 32px 0px rgba(0, 0, 0, 0.24), 0px 8px 16px 0px rgba(0, 0, 0, 0.18),
+    0px 2px 4px 0px rgba(0, 0, 0, 0.12), 0px 0px 1px 0px rgba(0, 0, 0, 0.32);
+}
+
+/* The shell layers translucent panes on top of the video; keep the body out
+   of the stack so its solid-ish tint does not grey the footage out. */
+[data-theme='frosted'] body {
+  background-color: transparent;
+}
+
+/* Loading skeletons use background-secondary, which is nearly transparent in
+   this theme; give them a visible frosted tint instead of an invisible box. */
+[data-theme='frosted'] [data-slot='skeleton'] {
+  background-color: rgba(255, 255, 255, 0.09);
+}
+
+/* Keep the shell above the wallpaper layer. Portalled popovers/dialogs are
+   attached to <body> with their own high z-index, so they stay on top too. */
+.frosted-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #262c35;
+  contain: paint;
+}
+
+.frosted-backdrop__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transform: scale(1.03);
+}
+
+/* Launcher / standalone app windows: no video, but keep the frosted base. */
+.frosted-backdrop--solid {
+  background:
+    radial-gradient(130% 100% at 14% 0%, rgba(124, 166, 224, 0.12), transparent 58%),
+    linear-gradient(158deg, #333b48 0%, #1c222b 100%);
+}
+
+/* One shared tint pass; the soft focus is baked into the asset so the
+   compositor does not run a full-screen backdrop blur every video frame. */
+.frosted-backdrop__frost {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(130% 100% at 14% 0%, rgba(124, 166, 224, 0.08), transparent 58%),
+    linear-gradient(158deg, rgba(50, 58, 71, 0.06) 0%, rgba(20, 25, 33, 0.22) 100%);
+}
+
+/* User videos are not pre-graded like the bundled rain clip; dim and scrim
+   them a little harder so the glass panes and text keep enough contrast. */
+.frosted-backdrop--custom .frosted-backdrop__video {
+  filter: brightness(0.6) saturate(0.9);
+}
+
+.frosted-backdrop--custom .frosted-backdrop__frost {
+  background:
+    radial-gradient(130% 100% at 14% 0%, rgba(124, 166, 224, 0.08), transparent 58%),
+    linear-gradient(158deg, rgba(14, 18, 25, 0.5) 0%, rgba(6, 8, 12, 0.68) 100%);
+}
+
+.frosted-backdrop__vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    120% 120% at 50% 38%,
+    transparent 46%,
+    rgba(6, 8, 12, 0.42) 100%
+  );
+}
+
+/* Floating surfaces sit over live text. In the frosted theme the content panes
+   are deliberately very transparent, but dialogs/menus must stay readable:
+   raise the surface tokens locally so popups read as near-opaque glass. */
+[data-theme='frosted'] :is(
+    [role='dialog'],
+    [role='alertdialog'],
+    [role='menu'],
+    [role='listbox'],
+    [role='tooltip'],
+    [data-slot='dialog-content'],
+    [data-slot='alert-dialog-content'],
+    [data-slot='dropdown-menu-content'],
+    [data-slot='context-menu-content'],
+    [data-slot='popover-content'],
+    [data-slot='select-content'],
+    [data-slot='sheet-content'],
+    [data-slot='hover-card-content'],
+    [data-slot='tooltip-content']
+  ) {
+  --color-background-primary: rgba(18, 23, 31, 0.94);
+  --color-background-secondary: rgba(30, 37, 47, 0.9);
+  --color-background-tertiary: rgba(255, 255, 255, 0.12);
+  -webkit-backdrop-filter: blur(20px) saturate(130%);
+  backdrop-filter: blur(20px) saturate(130%);
+}
+
+/* Custom modals in the app render their own scrim + card divs (recipes,
+   schedules, models) instead of Radix Dialog, so raise the tokens on the
+   scrim ancestor; the card's bg-background-* then resolves as a solid pane. */
+[data-theme='frosted'] [class*='bg-background-scrim'] {
+  --color-background-primary: rgba(18, 23, 31, 0.94);
+  --color-background-secondary: rgba(30, 37, 47, 0.9);
+  --color-background-tertiary: rgba(255, 255, 255, 0.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frosted-backdrop__video {
+    display: none;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
    6. BASE LAYER + FONTS + ANIMATIONS + COMPONENTS
    Everything below is standard Tailwind @layer base / component styles.
    ═══════════════════════════════════════════════════════════════════════════ */

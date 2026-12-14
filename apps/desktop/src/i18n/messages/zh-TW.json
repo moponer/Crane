@@ -17,6 +17,9 @@
   "accountMenu.dark": {
     "defaultMessage": "深色"
   },
+  "accountMenu.frosted": {
+    "defaultMessage": "磨砂"
+  },
   "accountMenu.email": {
     "defaultMessage": "電子郵件"
   },
@@ -46,6 +49,42 @@
   },
   "accountMenu.password": {
     "defaultMessage": "密碼"
+  },
+  "accountMenu.backToLogin": {
+    "defaultMessage": "已有帳號？返回登錄"
+  },
+  "accountMenu.confirmPassword": {
+    "defaultMessage": "確認密碼"
+  },
+  "accountMenu.emailInvalid": {
+    "defaultMessage": "請輸入有效的郵箱地址。"
+  },
+  "accountMenu.passwordMismatch": {
+    "defaultMessage": "兩次輸入的密碼不一致。"
+  },
+  "accountMenu.passwordTooShort": {
+    "defaultMessage": "密碼至少 8 位。"
+  },
+  "accountMenu.registerDescription": {
+    "defaultMessage": "用郵箱和密碼註冊。"
+  },
+  "accountMenu.registerFailed": {
+    "defaultMessage": "註冊失敗，郵箱可能已被註冊。"
+  },
+  "accountMenu.registerLink": {
+    "defaultMessage": "還沒有帳號？註冊"
+  },
+  "accountMenu.registerSubmit": {
+    "defaultMessage": "註冊"
+  },
+  "accountMenu.registerTitle": {
+    "defaultMessage": "註冊帳號"
+  },
+  "accountMenu.registering": {
+    "defaultMessage": "正在註冊…"
+  },
+  "accountMenu.signIn": {
+    "defaultMessage": "登錄"
   },
   "accountMenu.settings": {
     "defaultMessage": "設定"
@@ -1322,7 +1361,7 @@
     "defaultMessage": "為 Crane 啟用任務清單，隨時掌握它正在做什麼"
   },
   "extensionList.builtinDescription.tom": {
-    "defaultMessage": "透過 GOOSE_MOIM_MESSAGE_TEXT 和 GOOSE_MOIM_MESSAGE_FILE 環境變數在每一輪注入自訂上下文"
+    "defaultMessage": "在每一輪對話中注入自訂上下文（透過環境變數設定）"
   },
   "extensionList.builtinDescription.tutorial": {
     "defaultMessage": "存取互動式教學和指南"
@@ -1359,6 +1398,54 @@
   },
   "extensionModal.unsavedChangesTitle": {
     "defaultMessage": "尚未儲存的變更"
+  },
+  "extensionName.analyze": {
+    "defaultMessage": "代码分析"
+  },
+  "extensionName.apps": {
+    "defaultMessage": "应用"
+  },
+  "extensionName.autoVisualiser": {
+    "defaultMessage": "自动可视化"
+  },
+  "extensionName.chatRecall": {
+    "defaultMessage": "聊天回溯"
+  },
+  "extensionName.codeMode": {
+    "defaultMessage": "代码模式"
+  },
+  "extensionName.computerController": {
+    "defaultMessage": "电脑控制"
+  },
+  "extensionName.developer": {
+    "defaultMessage": "开发者"
+  },
+  "extensionName.extensionManager": {
+    "defaultMessage": "扩展管理"
+  },
+  "extensionName.memory": {
+    "defaultMessage": "记忆"
+  },
+  "extensionName.notifications": {
+    "defaultMessage": "消息通知"
+  },
+  "extensionName.scheduler": {
+    "defaultMessage": "定时任务"
+  },
+  "extensionName.summarize": {
+    "defaultMessage": "内容摘要"
+  },
+  "extensionName.summon": {
+    "defaultMessage": "召唤子代理"
+  },
+  "extensionName.todo": {
+    "defaultMessage": "待办事项"
+  },
+  "extensionName.topOfMind": {
+    "defaultMessage": "常驻上下文"
+  },
+  "extensionName.tutorial": {
+    "defaultMessage": "教程"
   },
   "extensionTimeoutField.timeoutLabel": {
     "defaultMessage": "逾時"
@@ -3283,6 +3370,24 @@
   "navigationPanel.moreActions": {
     "defaultMessage": "更多操作"
   },
+  "navigationPanel.updateAvailable": {
+    "defaultMessage": "更新 {version}"
+  },
+  "navigationPanel.updateBadge": {
+    "defaultMessage": "更新"
+  },
+  "navigationPanel.installUpdate": {
+    "defaultMessage": "安裝更新"
+  },
+  "navigationPanel.updating": {
+    "defaultMessage": "正在更新…"
+  },
+  "navigationPanel.upToDate": {
+    "defaultMessage": "已是最新版本"
+  },
+  "navigationPanel.updateFailed": {
+    "defaultMessage": "更新失敗：{error}"
+  },
   "navigationPanel.newChat": {
     "defaultMessage": "新增聊天"
   },
@@ -4381,6 +4486,9 @@
   "remoteHost.description": {
     "defaultMessage": "登入一次即可。此桌面會自動連線，手機可以直接向這裡傳送任務，無需設定「遠端」。"
   },
+  "remoteHost.device": {
+    "defaultMessage": "Device"
+  },
   "remoteHost.deviceId": {
     "defaultMessage": "裝置 ID"
   },
@@ -4407,6 +4515,21 @@
   },
   "remoteHost.modelUnavailable": {
     "defaultMessage": "餘額不足"
+  },
+  "remoteHost.modelsCount": {
+    "defaultMessage": "{count,plural,one{# model} other{# models} =0{none}}"
+  },
+  "remoteHost.modelsFreeGroup": {
+    "defaultMessage": "Free models"
+  },
+  "remoteHost.modelsHide": {
+    "defaultMessage": "Hide"
+  },
+  "remoteHost.modelsPaidGroup": {
+    "defaultMessage": "Paid models"
+  },
+  "remoteHost.modelsShow": {
+    "defaultMessage": "Show"
   },
   "remoteHost.modelsTitle": {
     "defaultMessage": "帳號可用模型"
@@ -5421,6 +5544,51 @@
   "settings.dockIcon.title": {
     "defaultMessage": "Dock 圖示"
   },
+  "settings.frostedBackground.applying": {
+    "defaultMessage": "正在套用影片…"
+  },
+  "settings.frostedBackground.builtinGalaxy": {
+    "defaultMessage": "太空艙"
+  },
+  "settings.frostedBackground.builtinLabel": {
+    "defaultMessage": "內建背景"
+  },
+  "settings.frostedBackground.builtinRain": {
+    "defaultMessage": "雨季"
+  },
+  "settings.frostedBackground.choose": {
+    "defaultMessage": "選擇影片"
+  },
+  "settings.frostedBackground.currentBuiltin": {
+    "defaultMessage": "內建：{name}"
+  },
+  "settings.frostedBackground.currentCustom": {
+    "defaultMessage": "自訂：{name}（{size}）"
+  },
+  "settings.frostedBackground.currentDefault": {
+    "defaultMessage": "目前使用內建雨景影片"
+  },
+  "settings.frostedBackground.description": {
+    "defaultMessage": "僅用於磨砂主題；選擇後會複製到 Crane 資料目錄。"
+  },
+  "settings.frostedBackground.failed": {
+    "defaultMessage": "更新背景影片失敗。"
+  },
+  "settings.frostedBackground.hint": {
+    "defaultMessage": "支援 MP4 / WebM，最大 200 MB，建議 1080p 以下。"
+  },
+  "settings.frostedBackground.reset": {
+    "defaultMessage": "恢復預設"
+  },
+  "settings.frostedBackground.title": {
+    "defaultMessage": "磨砂背景影片"
+  },
+  "settings.frostedBackground.tooLarge": {
+    "defaultMessage": "影片太大，最大支援 {max}。"
+  },
+  "settings.frostedBackground.unsupported": {
+    "defaultMessage": "不支援的影片格式，請使用 MP4 或 WebM。"
+  },
   "settings.help.description": {
     "defaultMessage": "回報問題或申請新功能，協助我們改善 Crane"
   },
@@ -5663,6 +5831,9 @@
   },
   "skillsView.groupProject": {
     "defaultMessage": "專案"
+  },
+  "skillsView.loadingSkills": {
+    "defaultMessage": "正在載入技能…"
   },
   "skillsView.noMatchingSkills": {
     "defaultMessage": "找不到符合的技能"
@@ -6032,6 +6203,9 @@
   },
   "themeSelector.dark": {
     "defaultMessage": "深色"
+  },
+  "themeSelector.frosted": {
+    "defaultMessage": "磨砂"
   },
   "themeSelector.light": {
     "defaultMessage": "淺色"

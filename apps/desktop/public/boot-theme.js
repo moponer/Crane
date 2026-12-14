@@ -7,13 +7,15 @@
       // Prefer the Electron settings store (synchronous IPC exposed by preload)
       // so the first paint matches ThemeContext instead of stale localStorage.
       const bootTheme = window.appConfig?.get?.('BOOT_THEME');
-      if (bootTheme === 'light' || bootTheme === 'dark') return bootTheme;
+      if (bootTheme === 'light' || bootTheme === 'dark' || bootTheme === 'frosted') {
+        return bootTheme;
+      }
 
       const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
       const useSystemTheme = localStorage.getItem('use_system_theme') === 'true';
       const savedTheme = localStorage.getItem('theme');
       if (useSystemTheme) return systemPrefersDark ? 'dark' : 'light';
-      if (savedTheme === 'dark' || savedTheme === 'light') {
+      if (savedTheme === 'dark' || savedTheme === 'light' || savedTheme === 'frosted') {
         return savedTheme;
       }
       // Legacy "aura" (purple theme removed) falls back to dark.

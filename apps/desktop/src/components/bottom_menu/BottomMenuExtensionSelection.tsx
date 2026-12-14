@@ -8,8 +8,10 @@ import {
 } from '../../acp/session-extensions';
 import { addToAgent, removeFromAgent } from '../settings/extensions/agent-api';
 import { defineMessages, useIntl } from '../../i18n';
+import { getLocalizedExtensionName } from '../../i18n/extensionNames';
 import { AppEvents } from '../../constants/events';
 import { ExtensionMenu } from './ExtensionMenu';
+import { isRetiredExtensionName } from '../../utils/retiredExtensions';
 import {
   isNextChatExtensionSelected,
   toggleNextChatExtension,
@@ -240,7 +242,7 @@ function DraftExtensionsMenu({
         title: intl.formatMessage(i18n.extensionUpdated),
         msg: intl.formatMessage(
           !currentState ? i18n.extensionWillBeEnabled : i18n.extensionWillBeDisabled,
-          { name: formatExtensionName(extensionConfig.name) }
+          { name: getLocalizedExtensionName(intl, extensionConfig) ?? formatExtensionName(extensionConfig.name) }
         ),
       });
     },
@@ -248,13 +250,15 @@ function DraftExtensionsMenu({
   );
 
   const extensions = useMemo(() => {
-    return allExtensions.map(
-      (extension) =>
-        ({
-          ...extension,
-          enabled: isNextChatExtensionSelected(extension, visibleDraft),
-        }) as FixedExtensionEntry
-    );
+    return allExtensions
+      .filter((extension) => !isRetiredExtensionName(extension.name))
+      .map(
+        (extension) =>
+          ({
+            ...extension,
+            enabled: isNextChatExtensionSelected(extension, visibleDraft),
+          }) as FixedExtensionEntry
+      );
   }, [allExtensions, visibleDraft]);
 
   return (
@@ -390,10 +394,10 @@ function SessionExtensionsMenu({ sessionId }: { sessionId: string }) {
     [beginToggle, loadSessionExtensions, resetTransition, scheduleSort, sessionId]
   );
 
-  const extensions = useMemo(
-    () => mergeSessionExtensions(allExtensions, sessionExtensions),
-    [allExtensions, sessionExtensions]
-  );
+  const extensions = useMemo(() => {
+    const merged = mergeSessionExtensions(allExtensions, sessionExtensions);
+    return merged?.filter((extension) => !isRetiredExtensionName(extension.name)) ?? null;
+  }, [allExtensions, sessionExtensions]);
 
   return (
     <ExtensionMenu

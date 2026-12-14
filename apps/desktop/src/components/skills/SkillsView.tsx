@@ -31,6 +31,7 @@ const i18n = defineMessages({
     defaultMessage: 'View installed skills that extend Crane capabilities. {shortcut} to search.',
   },
   searchSkillsPlaceholder: { id: 'skillsView.searchSkillsPlaceholder', defaultMessage: 'Search skills...' },
+  loadingSkills: { id: 'skillsView.loadingSkills', defaultMessage: 'Loading skills...' },
   groupBuiltin: { id: 'skillsView.groupBuiltin', defaultMessage: 'Built-in' },
   groupGlobal: { id: 'skillsView.groupGlobal', defaultMessage: 'Global' },
   groupProject: { id: 'skillsView.groupProject', defaultMessage: 'Project' },
@@ -166,7 +167,10 @@ export default function SkillsView() {
   }, [filteredSkills, intl]);
 
   const renderContent = () => {
-    if (loading) return <LoadingState rows={4} label={intl.formatMessage(i18n.skillsTitle)} />;
+    if (loading)
+      return (
+        <LoadingState variant="spinner" label={intl.formatMessage(i18n.loadingSkills)} />
+      );
 
     if (error) {
       return (

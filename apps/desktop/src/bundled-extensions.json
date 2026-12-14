@@ -40,19 +40,20 @@
     "timeout": 300
   },
   {
-    "id": "tutorial",
-    "name": "tutorial",
-    "display_name": "Tutorial",
-    "description": "Access interactive tutorials and guides",
-    "enabled": false,
-    "type": "builtin",
-    "env_keys": []
-  },
-  {
     "id": "chatrecall",
     "name": "chatrecall",
     "display_name": "Chat Recall",
     "description": "Search past conversations to recall earlier work.",
+    "enabled": false,
+    "type": "builtin",
+    "env_keys": [],
+    "timeout": 300
+  },
+  {
+    "id": "tutorial",
+    "name": "tutorial",
+    "display_name": "Tutorial",
+    "description": "Interactive guided tours of Crane features.",
     "enabled": false,
     "type": "builtin",
     "env_keys": [],

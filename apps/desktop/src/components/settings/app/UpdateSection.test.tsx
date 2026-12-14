@@ -23,6 +23,7 @@ describe('UpdateSection install', () => {
     window.electron.getAutoDownloadDisabled = vi.fn().mockResolvedValue(false);
     window.electron.onUpdaterEvent = vi.fn((callback: UpdaterCallback) => {
       sendUpdaterEvent = callback;
+      return () => {};
     });
   });
 

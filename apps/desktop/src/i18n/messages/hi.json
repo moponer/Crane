@@ -17,6 +17,9 @@
   "accountMenu.dark": {
     "defaultMessage": "Dark"
   },
+  "accountMenu.frosted": {
+    "defaultMessage": "फ्रॉस्टेड"
+  },
   "accountMenu.email": {
     "defaultMessage": "Email"
   },
@@ -46,6 +49,42 @@
   },
   "accountMenu.password": {
     "defaultMessage": "Password"
+  },
+  "accountMenu.backToLogin": {
+    "defaultMessage": "Already have an account? Sign in"
+  },
+  "accountMenu.confirmPassword": {
+    "defaultMessage": "Confirm password"
+  },
+  "accountMenu.emailInvalid": {
+    "defaultMessage": "Enter a valid email address."
+  },
+  "accountMenu.passwordMismatch": {
+    "defaultMessage": "The two passwords do not match."
+  },
+  "accountMenu.passwordTooShort": {
+    "defaultMessage": "Password must be at least 8 characters."
+  },
+  "accountMenu.registerDescription": {
+    "defaultMessage": "Register with your email and password."
+  },
+  "accountMenu.registerFailed": {
+    "defaultMessage": "Registration failed. The email may already be registered."
+  },
+  "accountMenu.registerLink": {
+    "defaultMessage": "No account? Sign up"
+  },
+  "accountMenu.registerSubmit": {
+    "defaultMessage": "Create account"
+  },
+  "accountMenu.registerTitle": {
+    "defaultMessage": "Create an account"
+  },
+  "accountMenu.registering": {
+    "defaultMessage": "Creating account..."
+  },
+  "accountMenu.signIn": {
+    "defaultMessage": "Sign in"
   },
   "accountMenu.settings": {
     "defaultMessage": "Settings"
@@ -1357,6 +1396,54 @@
   },
   "extensionModal.unsavedChangesTitle": {
     "defaultMessage": "सहेजे न गए परिवर्तन"
+  },
+  "extensionName.analyze": {
+    "defaultMessage": "Analyze"
+  },
+  "extensionName.apps": {
+    "defaultMessage": "Apps"
+  },
+  "extensionName.autoVisualiser": {
+    "defaultMessage": "Auto Visualiser"
+  },
+  "extensionName.chatRecall": {
+    "defaultMessage": "Chat Recall"
+  },
+  "extensionName.codeMode": {
+    "defaultMessage": "Code Mode"
+  },
+  "extensionName.computerController": {
+    "defaultMessage": "Computer Controller"
+  },
+  "extensionName.developer": {
+    "defaultMessage": "Developer"
+  },
+  "extensionName.extensionManager": {
+    "defaultMessage": "Extension Manager"
+  },
+  "extensionName.memory": {
+    "defaultMessage": "Memory"
+  },
+  "extensionName.notifications": {
+    "defaultMessage": "Notifications"
+  },
+  "extensionName.scheduler": {
+    "defaultMessage": "Scheduler"
+  },
+  "extensionName.summarize": {
+    "defaultMessage": "Summarize"
+  },
+  "extensionName.summon": {
+    "defaultMessage": "Summon"
+  },
+  "extensionName.todo": {
+    "defaultMessage": "Todo"
+  },
+  "extensionName.topOfMind": {
+    "defaultMessage": "Top Of Mind"
+  },
+  "extensionName.tutorial": {
+    "defaultMessage": "Tutorial"
   },
   "extensionTimeoutField.timeoutLabel": {
     "defaultMessage": "समयबाह्य"
@@ -3281,6 +3368,24 @@
   "navigationPanel.moreActions": {
     "defaultMessage": "More actions"
   },
+  "navigationPanel.updateAvailable": {
+    "defaultMessage": "Update {version}"
+  },
+  "navigationPanel.updateBadge": {
+    "defaultMessage": "Update"
+  },
+  "navigationPanel.installUpdate": {
+    "defaultMessage": "Install update"
+  },
+  "navigationPanel.updating": {
+    "defaultMessage": "Updating..."
+  },
+  "navigationPanel.upToDate": {
+    "defaultMessage": "You're up to date"
+  },
+  "navigationPanel.updateFailed": {
+    "defaultMessage": "Update failed: {error}"
+  },
   "navigationPanel.newChat": {
     "defaultMessage": "New chat"
   },
@@ -4379,6 +4484,9 @@
   "remoteHost.description": {
     "defaultMessage": "Sign in once. This desktop connects automatically so your phone can send tasks here; no remote configuration is needed."
   },
+  "remoteHost.device": {
+    "defaultMessage": "Device"
+  },
   "remoteHost.deviceId": {
     "defaultMessage": "Device ID"
   },
@@ -4405,6 +4513,21 @@
   },
   "remoteHost.modelUnavailable": {
     "defaultMessage": "Insufficient balance"
+  },
+  "remoteHost.modelsCount": {
+    "defaultMessage": "{count,plural,one{# model} other{# models} =0{none}}"
+  },
+  "remoteHost.modelsFreeGroup": {
+    "defaultMessage": "Free models"
+  },
+  "remoteHost.modelsHide": {
+    "defaultMessage": "Hide"
+  },
+  "remoteHost.modelsPaidGroup": {
+    "defaultMessage": "Paid models"
+  },
+  "remoteHost.modelsShow": {
+    "defaultMessage": "Show"
   },
   "remoteHost.modelsTitle": {
     "defaultMessage": "Models from your account"
@@ -5405,6 +5528,51 @@
   "settings.dockIcon.title": {
     "defaultMessage": "डॉक आइकन"
   },
+  "settings.frostedBackground.applying": {
+    "defaultMessage": "Applying video..."
+  },
+  "settings.frostedBackground.builtinGalaxy": {
+    "defaultMessage": "Space cabin"
+  },
+  "settings.frostedBackground.builtinLabel": {
+    "defaultMessage": "Built-in backgrounds"
+  },
+  "settings.frostedBackground.builtinRain": {
+    "defaultMessage": "Rain"
+  },
+  "settings.frostedBackground.choose": {
+    "defaultMessage": "Choose video"
+  },
+  "settings.frostedBackground.currentBuiltin": {
+    "defaultMessage": "Built-in: {name}"
+  },
+  "settings.frostedBackground.currentCustom": {
+    "defaultMessage": "Custom: {name} ({size})"
+  },
+  "settings.frostedBackground.currentDefault": {
+    "defaultMessage": "Using the built-in rain video"
+  },
+  "settings.frostedBackground.description": {
+    "defaultMessage": "Used by the frosted theme. Choosing a video copies it into Crane's data folder."
+  },
+  "settings.frostedBackground.failed": {
+    "defaultMessage": "Failed to update the background video."
+  },
+  "settings.frostedBackground.hint": {
+    "defaultMessage": "MP4 or WebM, up to 200 MB. 1080p or lower is recommended."
+  },
+  "settings.frostedBackground.reset": {
+    "defaultMessage": "Restore default"
+  },
+  "settings.frostedBackground.title": {
+    "defaultMessage": "Frosted background video"
+  },
+  "settings.frostedBackground.tooLarge": {
+    "defaultMessage": "Video is too large. The limit is {max}."
+  },
+  "settings.frostedBackground.unsupported": {
+    "defaultMessage": "Unsupported video format. Use MP4 or WebM."
+  },
   "settings.help.description": {
     "defaultMessage": "समस्याओं की रिपोर्ट करके या नई सुविधाओं का अनुरोध करके Crane को बेहतर बनाने में हमारी सहायता करें"
   },
@@ -5647,6 +5815,9 @@
   },
   "skillsView.groupProject": {
     "defaultMessage": "Project"
+  },
+  "skillsView.loadingSkills": {
+    "defaultMessage": "Loading skills..."
   },
   "skillsView.noMatchingSkills": {
     "defaultMessage": "कोई मिलान कौशल नहीं मिला"
@@ -6016,6 +6187,9 @@
   },
   "themeSelector.dark": {
     "defaultMessage": "अंधेरा"
+  },
+  "themeSelector.frosted": {
+    "defaultMessage": "फ्रॉस्टेड"
   },
   "themeSelector.light": {
     "defaultMessage": "रोशनी"

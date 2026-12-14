@@ -5,19 +5,34 @@ Crane 是一个**本地优先的 Windows 桌面 AI 助手**：Electron 界面 + 
 会话、记忆、权限规则、模型配置都保存在本机；模型请求只发往你选择的提供商。
 界面默认简体中文。
 
-> 当前为早期版本（Windows x64），安装包**未签名**，SmartScreen 可能提示。
-> 应用版本 1.61.9；引擎仍基于上游 goose v1.61.1。
+> 当前为 Windows x64 早期版本，安装包**未签名**，SmartScreen 可能提示。
+> 应用版本 1.61.14；引擎仍基于上游 goose v1.61.1。
 
 ## 功能
 
 - **对话与工具**：文件读写、命令执行、代码检索（内置 `grep`）、MCP 扩展、Recipe、子代理
 - **权限审批**：自主执行 / 每次询问 / 智能审批三种模式；支持工具级「永不允许」，会话内可随时切换
 - **内置截图**：全局热键框选或单击整窗、矩形/箭头/画笔/文字/马赛克、撤销、复制到剪贴板或保存
-- **更新**：托盘「检查更新」读取 GitHub Releases 并打开下载页（不自动安装未签名包）
+- **在线更新**：桌面端通过自有更新源 `https://hermix.cssso.com/updates/` 检查和安装更新；
+  有新版时左上角版本号旁会出现徽标，点击即可检查、下载并安装。GitHub Releases
+  只作为手动下载与版本记录，不参与客户端自动更新。
+- **主题**：浅色 / 深色 / 磨砂。磨砂主题内置「雨季」「太空舱」两套背景，也支持上传
+  本地视频作为自定义背景；自定义视频会复制到 Crane 数据目录，并支持恢复内置背景。
+- **账号**：邮箱 + 密码注册/登录；注册需要再次输入密码确认。登录后可使用云端模型
+  与 Remote Host。
 - **记忆**：项目提示（`.cranehints`）、技能（`.agents/skills`、`.crane/skills`）、长期记忆与历史会话
-- **日常使用**：多窗口、消息队列、定时计划、技能、主题（light / dark）、17 种界面语言
+- **日常使用**：多窗口、消息队列、定时计划、技能、扩展、应用、17 种界面语言
 - **Live Voice**：实时语音对话（需所选提供商支持）
 - **本地模型（可选）**：通过 Ollama 或 OpenAI 兼容的本地服务接入；不内置推理引擎，云端模型仍是主路径
+
+## 扩展
+
+内置扩展包括开发者工具、电脑控制、代码分析、待办、扩展管理、聊天回溯、定时任务、
+内容摘要、应用、召唤子代理、常驻上下文、记忆、教程等；另提供消息通知、联网搜索、
+Office 文档处理和 Windows 桌面自动化等 Crane 官方扩展。旧的 `hx-modules` /
+`hx-model` 实验扩展已经移除，启动时会从配置和历史会话里清理。
+
+扩展工具通过 goose 的 MCP 机制接入（设置 → Extensions）。
 
 ## 本地模型（可选，不内置）
 
@@ -46,8 +61,8 @@ API URL 填对应的 `/v1` 地址（如 LM Studio 的 `http://localhost:1234/v1`
 
 ## 快速开始（使用安装包）
 
-1. 从 [Releases](https://github.com/moponer/Crane/releases) 下载
-   `Crane-win32-x64-setup.exe`
+1. 从 [GitHub Releases](https://github.com/moponer/Crane/releases) 或
+   `https://hermix.cssso.com/updates/` 获取 `Crane-win32-x64-setup.exe`
 2. 退出正在运行的 Crane，双击安装（按用户安装，可改目录）
 3. 启动后按提示配置模型提供商；API Key 加密保存在本机
 
@@ -61,6 +76,14 @@ API URL 填对应的 `/v1` 地址（如 LM Studio 的 `http://localhost:1234/v1`
 
 覆盖安装会尝试先卸载旧版本；旧版卸载器失败时会继续覆盖安装（文件会被重写）。
 
+## 更新与发版
+
+- 客户端自动更新走 `https://hermix.cssso.com/updates/`，读取 `installer.yml`
+  并下载对应安装包；GitHub Releases 不提供 electron-updater 所需的渠道清单。
+- 发版流程：构建 `Crane-win32-x64-setup.exe`，把安装包放到更新目录，然后调用
+  服务端发布接口写入版本、大小和 sha512；客户端下次检查即可看到新版本。
+- 开发/测试可以用 `CRANE_UPDATE_URL` 指向任意更新源，方便验证更新链路。
+
 ## 架构
 
 ```
@@ -69,8 +92,6 @@ Electron 壳（apps/desktop，React 19 + TS + Vite + Tailwind）
    ▼
 crane-engine.exe（goose-cli v1.61.1 源码编译，版本与 sha256 钉在 goose.lock.json）
 ```
-
-扩展工具通过 goose 的 MCP 机制接入（设置 → Extensions）。
 
 - 引擎源码随仓库跟踪：`engine/goose`（上游 v1.61.1 + Crane 补丁）。
 - 引擎二进制不入库：`node scripts/build-engine.js` 会从 `engine/goose` 编译，
@@ -90,6 +111,9 @@ crates/hx-shell         GPUI 外壳（实验线，非主路径）
 engine/goose            goose v1.61.1 源码（含 Crane 补丁，正式跟踪）
 patches/goose           对 goose 底座的补丁记录
 patches/electron-builder NSIS 覆盖安装补丁记录
+extensions              Crane 官方扩展（notify / web-search / office / desktop-ops）
+crane-cloud             云端账号、模型网关、更新源与管理后台
+marketplace             扩展市场
 branding/crane          Logo、托盘、图标生成脚本
 docs/notes              架构、审计与决策记录
 scripts                 build-engine.js / fetch-goose.ps1 / bridge_acceptance.py
@@ -140,7 +164,7 @@ pnpm --dir apps/desktop run engine:build
 pnpm --dir apps/desktop run engine:check
 ```
 
-## 打包与发版
+## 打包
 
 ```powershell
 # 应用目录（含 resources/bin 引擎与 uv/npx shims）

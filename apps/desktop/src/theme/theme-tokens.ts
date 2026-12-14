@@ -1,9 +1,9 @@
 /**
  * Theme tokens — the single source of truth for all MCP semantic token values.
  *
- * Every key in McpUiStyleVariableKey must be present in both lightTokens and
- * darkTokens. The TypeScript compiler enforces this: if the SDK adds a new key,
- * the build breaks until both maps are updated.
+ * Every key in McpUiStyleVariableKey must be present in lightTokens, darkTokens
+ * and frostedTokens. The TypeScript compiler enforces this: if the SDK adds a new
+ * key, the build breaks until every map is updated.
  *
  * Values are applied to :root via style.setProperty() before first paint
  * (see renderer.tsx). main.css only registers the variable names for Tailwind
@@ -209,10 +209,72 @@ const darkColorTokens: ColorTokens = {
 };
 
 // ---------------------------------------------------------------------------
+// Frosted theme — colors & shadows
+// ---------------------------------------------------------------------------
+// Crane frosted palette — a medium-dark "milky glass" layer between light and
+// dark. Surfaces are translucent slate so the blurred background video
+// (components/FrostedBackdrop.tsx) shows through; text stays near-white and
+// the accent is a cool sky blue that reads on top of the teal rain footage.
+const frostedColorTokens: ColorTokens = {
+  // Backgrounds — deliberately light alpha: the shell stacks several panes,
+  // so each layer must stay very transparent for the video to read through.
+  '--color-background-primary': 'rgba(26, 32, 40, 0.26)',
+  '--color-background-secondary': 'rgba(14, 19, 24, 0.05)',
+  '--color-background-tertiary': 'rgba(255, 255, 255, 0.10)',
+  '--color-background-inverse': '#eef2f7',
+  '--color-background-ghost': 'transparent',
+  '--color-background-info': '#6cb6ff',
+  '--color-background-danger': '#ff8f8b',
+  '--color-background-success': '#5ccf9a',
+  '--color-background-warning': '#e7c26b',
+  '--color-background-disabled': 'rgba(255, 255, 255, 0.10)',
+
+  // Text
+  '--color-text-primary': '#f1f5fa',
+  '--color-text-secondary': '#c2cad6',
+  '--color-text-tertiary': '#9aa4b2',
+  '--color-text-inverse': '#1c2027',
+  '--color-text-ghost': '#9aa4b2',
+  '--color-text-info': '#8cc4ff',
+  '--color-text-danger': '#ff9f9c',
+  '--color-text-success': '#7fdfb4',
+  '--color-text-warning': '#efd084',
+  '--color-text-disabled': '#6d7786',
+
+  // Borders — translucent white hairlines read as glass edges.
+  '--color-border-primary': 'rgba(255, 255, 255, 0.12)',
+  '--color-border-secondary': 'rgba(255, 255, 255, 0.16)',
+  '--color-border-tertiary': 'rgba(255, 255, 255, 0.22)',
+  '--color-border-inverse': '#eef2f7',
+  '--color-border-ghost': 'transparent',
+  '--color-border-info': '#6cb6ff',
+  '--color-border-danger': '#ff8f8b',
+  '--color-border-success': '#5ccf9a',
+  '--color-border-warning': '#e7c26b',
+  '--color-border-disabled': 'rgba(255, 255, 255, 0.10)',
+
+  // Rings
+  '--color-ring-primary': 'rgba(255, 255, 255, 0.18)',
+  '--color-ring-secondary': 'rgba(255, 255, 255, 0.12)',
+  '--color-ring-inverse': '#1c2027',
+  '--color-ring-info': '#6cb6ff',
+  '--color-ring-danger': '#ff8f8b',
+  '--color-ring-success': '#5ccf9a',
+  '--color-ring-warning': '#e7c26b',
+
+  // Shadows — soft depth over the moving backdrop.
+  '--shadow-hairline': '0 0 0 1px rgba(0, 0, 0, 0.28)',
+  '--shadow-sm': '0 1px 2px 0 rgba(0, 0, 0, 0.28)',
+  '--shadow-md': '0 4px 6px -1px rgba(0, 0, 0, 0.32), 0 2px 4px -2px rgba(0, 0, 0, 0.28)',
+  '--shadow-lg': '0 10px 15px -3px rgba(0, 0, 0, 0.36), 0 4px 6px -4px rgba(0, 0, 0, 0.3)',
+};
+
+// ---------------------------------------------------------------------------
 // Merged token maps — used by applyThemeTokens() and buildMcpHostStyles()
 // ---------------------------------------------------------------------------
 export const lightTokens: ThemeTokens = { ...baseTokens, ...lightColorTokens };
 export const darkTokens: ThemeTokens = { ...baseTokens, ...darkColorTokens };
+export const frostedTokens: ThemeTokens = { ...baseTokens, ...frostedColorTokens };
 
 // ---------------------------------------------------------------------------
 // Theme registry — the set of selectable named themes.
@@ -220,7 +282,7 @@ export const darkTokens: ThemeTokens = { ...baseTokens, ...darkColorTokens };
 // the token system; `tokens` is the map applied to :root. Adding a future theme
 // is a single entry here plus its token map above.
 // ---------------------------------------------------------------------------
-export type ThemeId = 'light' | 'dark';
+export type ThemeId = 'light' | 'dark' | 'frosted';
 export type ThemeVariant = 'light' | 'dark';
 
 interface ThemeDefinition {
@@ -231,6 +293,7 @@ interface ThemeDefinition {
 export const themes: Record<ThemeId, ThemeDefinition> = {
   light: { variant: 'light', tokens: lightTokens },
   dark: { variant: 'dark', tokens: darkTokens },
+  frosted: { variant: 'dark', tokens: frostedTokens },
 };
 
 // ---------------------------------------------------------------------------
@@ -270,7 +333,7 @@ export function buildMcpHostStyles(themeId: ThemeId = 'light'): McpUiHostStyles 
 export function getResolvedTheme(): ThemeId {
   try {
     const bootTheme = window.appConfig?.get?.('BOOT_THEME');
-    if (bootTheme === 'light' || bootTheme === 'dark') return bootTheme;
+    if (bootTheme === 'light' || bootTheme === 'dark' || bootTheme === 'frosted') return bootTheme;
   } catch {
     // fall through to local heuristics
   }
@@ -279,7 +342,7 @@ export function getResolvedTheme(): ThemeId {
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   }
   const stored = localStorage.getItem('theme');
-  return stored === 'dark' ? 'dark' : 'light';
+  return stored === 'dark' || stored === 'frosted' ? stored : 'light';
 }
 
 /**

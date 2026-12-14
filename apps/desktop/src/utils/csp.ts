@@ -113,7 +113,7 @@ export function buildCSP(
     "object-src 'none';" +
     "frame-src 'self' https: http:;" +
     "font-src 'self' data: https:;" +
-    "media-src 'self' mediastream:;" +
+    "media-src 'self' mediastream: blob:;" +
     "form-action 'none';" +
     "base-uri 'self';" +
     "frame-ancestors 'none';" +

@@ -1,6 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Check, ChevronRight, Globe2, LogIn, LogOut, Moon, Settings, Sun } from 'lucide-react';
+import {
+  Check,
+  ChevronRight,
+  GlassWater,
+  Globe2,
+  LogIn,
+  LogOut,
+  Moon,
+  Settings,
+  Sun,
+} from 'lucide-react';
 import { toast } from 'react-toastify';
 
 import { defineMessages, useIntl } from '../../i18n';
@@ -53,8 +63,33 @@ const i18n = defineMessages({
     id: 'accountMenu.loginFailed',
     defaultMessage: 'Sign-in failed. Check the email and password.',
   },
+  signIn: { id: 'accountMenu.signIn', defaultMessage: 'Sign in' },
+  registerLink: { id: 'accountMenu.registerLink', defaultMessage: 'No account? Sign up' },
+  backToLogin: { id: 'accountMenu.backToLogin', defaultMessage: 'Already have an account? Sign in' },
+  registerTitle: { id: 'accountMenu.registerTitle', defaultMessage: 'Create an account' },
+  registerDescription: {
+    id: 'accountMenu.registerDescription',
+    defaultMessage: 'Register with your email and password.',
+  },
+  confirmPassword: { id: 'accountMenu.confirmPassword', defaultMessage: 'Confirm password' },
+  emailInvalid: { id: 'accountMenu.emailInvalid', defaultMessage: 'Enter a valid email address.' },
+  passwordTooShort: {
+    id: 'accountMenu.passwordTooShort',
+    defaultMessage: 'Password must be at least 8 characters.',
+  },
+  passwordMismatch: {
+    id: 'accountMenu.passwordMismatch',
+    defaultMessage: 'The two passwords do not match.',
+  },
+  registerSubmit: { id: 'accountMenu.registerSubmit', defaultMessage: 'Create account' },
+  registering: { id: 'accountMenu.registering', defaultMessage: 'Creating account...' },
+  registerFailed: {
+    id: 'accountMenu.registerFailed',
+    defaultMessage: 'Registration failed. The email may already be registered.',
+  },
   light: { id: 'accountMenu.light', defaultMessage: 'Light' },
   dark: { id: 'accountMenu.dark', defaultMessage: 'Dark' },
+  frosted: { id: 'accountMenu.frosted', defaultMessage: 'Frosted' },
   system: { id: 'accountMenu.system', defaultMessage: 'System' },
   moreLanguages: { id: 'accountMenu.moreLanguages', defaultMessage: 'More languages…' },
   cancel: { id: 'accountMenu.cancel', defaultMessage: 'Cancel' },
@@ -96,8 +131,10 @@ export default function AccountMenu({ collapsed = false }: { collapsed?: boolean
   const { userThemePreference, setUserThemePreference } = useTheme();
   const [account, setAccount] = useState<AccountStatusView | null>(null);
   const [loginOpen, setLoginOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [language, setLanguage] = useState<LanguageSetting>('zh-CN');
@@ -148,15 +185,37 @@ export default function AccountMenu({ collapsed = false }: { collapsed?: boolean
       setError(intl.formatMessage(i18n.loginFailed));
       return;
     }
+    const trimmedEmail = email.trim();
+    if (authMode === 'register') {
+      if (!trimmedEmail.includes('@')) {
+        setError(intl.formatMessage(i18n.emailInvalid));
+        return;
+      }
+      if (password.length < 8) {
+        setError(intl.formatMessage(i18n.passwordTooShort));
+        return;
+      }
+      if (password !== confirmPassword) {
+        setError(intl.formatMessage(i18n.passwordMismatch));
+        return;
+      }
+    }
     setBusy(true);
     setError(null);
     try {
-      const next = await accountApi.login({ email: email.trim(), password });
+      const next = await accountApi.login({
+        email: trimmedEmail,
+        password,
+        mode: authMode,
+      });
       setAccount(next);
       setLoginOpen(false);
       setPassword('');
+      setConfirmPassword('');
     } catch {
-      setError(intl.formatMessage(i18n.loginFailed));
+      setError(
+        intl.formatMessage(authMode === 'register' ? i18n.registerFailed : i18n.loginFailed)
+      );
     } finally {
       setBusy(false);
     }
@@ -259,6 +318,8 @@ export default function AccountMenu({ collapsed = false }: { collapsed?: boolean
             <DropdownMenuSubTrigger>
               {userThemePreference === 'dark' ? (
                 <Moon className="h-4 w-4" />
+              ) : userThemePreference === 'frosted' ? (
+                <GlassWater className="h-4 w-4" />
               ) : (
                 <Sun className="h-4 w-4" />
               )}
@@ -281,6 +342,14 @@ export default function AccountMenu({ collapsed = false }: { collapsed?: boolean
                   <span className="h-4 w-4" />
                 )}
                 {intl.formatMessage(i18n.dark)}
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => setUserThemePreference('frosted')}>
+                {userThemePreference === 'frosted' ? (
+                  <Check className="h-4 w-4" />
+                ) : (
+                  <span className="h-4 w-4" />
+                )}
+                {intl.formatMessage(i18n.frosted)}
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => setUserThemePreference('system')}>
                 {userThemePreference === 'system' ? (
@@ -321,13 +390,21 @@ export default function AccountMenu({ collapsed = false }: { collapsed?: boolean
           if (!open) {
             setError(null);
             setPassword('');
+            setConfirmPassword('');
+            setAuthMode('login');
           }
         }}
       >
         <DialogContent className="sm:max-w-[420px]">
           <DialogHeader>
-            <DialogTitle>{intl.formatMessage(i18n.loginTitle)}</DialogTitle>
-            <DialogDescription>{intl.formatMessage(i18n.loginDescription)}</DialogDescription>
+            <DialogTitle>
+              {intl.formatMessage(authMode === 'register' ? i18n.registerTitle : i18n.loginTitle)}
+            </DialogTitle>
+            <DialogDescription>
+              {intl.formatMessage(
+                authMode === 'register' ? i18n.registerDescription : i18n.loginDescription
+              )}
+            </DialogDescription>
           </DialogHeader>
           <form
             className="grid gap-3"
@@ -341,7 +418,7 @@ export default function AccountMenu({ collapsed = false }: { collapsed?: boolean
               <Input
                 type="email"
                 data-testid="account-login-email"
-                autoComplete="username"
+                autoComplete={authMode === 'register' ? 'email' : 'username'}
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
               />
@@ -351,16 +428,44 @@ export default function AccountMenu({ collapsed = false }: { collapsed?: boolean
               <Input
                 type="password"
                 data-testid="account-login-password"
-                autoComplete="current-password"
+                autoComplete={authMode === 'register' ? 'new-password' : 'current-password'}
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
               />
             </label>
+            {authMode === 'register' && (
+              <label className="grid gap-1 text-sm">
+                <span className="text-text-secondary">
+                  {intl.formatMessage(i18n.confirmPassword)}
+                </span>
+                <Input
+                  type="password"
+                  data-testid="account-register-confirm-password"
+                  autoComplete="new-password"
+                  value={confirmPassword}
+                  onChange={(event) => setConfirmPassword(event.target.value)}
+                />
+              </label>
+            )}
             {error && (
               <div data-testid="account-login-error" className="text-sm text-text-danger">
                 {error}
               </div>
             )}
+            <button
+              type="button"
+              data-testid="account-auth-toggle"
+              className="justify-self-start text-sm text-text-info hover:underline"
+              onClick={() => {
+                setAuthMode(authMode === 'login' ? 'register' : 'login');
+                setError(null);
+                setConfirmPassword('');
+              }}
+            >
+              {intl.formatMessage(
+                authMode === 'register' ? i18n.backToLogin : i18n.registerLink
+              )}
+            </button>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setLoginOpen(false)}>
                 {intl.formatMessage(i18n.cancel)}
@@ -368,9 +473,22 @@ export default function AccountMenu({ collapsed = false }: { collapsed?: boolean
               <Button
                 type="submit"
                 data-testid="account-login-submit"
-                disabled={busy || !email || !password}
+                disabled={
+                  busy ||
+                  !email ||
+                  !password ||
+                  (authMode === 'register' && !confirmPassword)
+                }
               >
-                {intl.formatMessage(busy ? i18n.submitting : i18n.submit)}
+                {intl.formatMessage(
+                  authMode === 'register'
+                    ? busy
+                      ? i18n.registering
+                      : i18n.registerSubmit
+                    : busy
+                      ? i18n.submitting
+                      : i18n.signIn
+                )}
               </Button>
             </DialogFooter>
           </form>

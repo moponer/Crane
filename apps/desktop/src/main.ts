@@ -66,6 +66,13 @@ import { addRecentDir, loadRecentDirs } from './utils/recentDirs';
 import { formatAppName, errorMessage, formatErrorForLogging } from './utils/conversionUtils';
 import { isRetiredGooseChatApp } from './utils/retiredApps';
 import type { Settings, SettingKey } from './utils/settings';
+import type {
+  FrostedBackgroundReadResult,
+  FrostedBackgroundSetting,
+  FrostedBackgroundState,
+  FrostedBuiltinBackground,
+  PickFrostedBackgroundResult,
+} from './types/frostedBackground';
 import { getMainDialogStrings } from './mainDialogStrings';
 import { defaultSettings, getKeyboardShortcuts } from './utils/settings';
 import * as crypto from 'crypto';
@@ -104,6 +111,9 @@ import {
   warmUpScreenshotCapture,
   prewarmScreenshotOverlays,
 } from './screenshot/main';
+
+const FROSTED_BACKGROUND_MAX_BYTES = 200 * 1024 * 1024;
+const FROSTED_BACKGROUND_EXTENSIONS = new Set(['.mp4', '.webm', '.m4v']);
 
 // 图标目录候选（按优先级）：打包后 extraResource 落在 resources/images；
 // 开发态是 src/images。`__dirname/../images` 仅作兜底。
@@ -304,6 +314,10 @@ function getSettings(): Settings {
         ...defaultSettings.marketplace,
         ...(stored.marketplace ?? {}),
       },
+      frostedBackground: {
+        ...defaultSettings.frostedBackground,
+        ...(stored.frostedBackground ?? {}),
+      },
     };
   }
   return defaultSettings;
@@ -315,6 +329,58 @@ function updateSettings(modifier: (settings: Settings) => void): void {
   atomicWriteFileSync(SETTINGS_FILE, JSON.stringify(settings, null, 2));
 }
 
+function frostedBackgroundDir(): string {
+  return path.join(app.getPath('userData'), 'backgrounds');
+}
+
+function getFrostedBackgroundState(): FrostedBackgroundState {
+  const setting = getSettings().frostedBackground;
+  const builtin = setting.builtin ?? 'rain';
+  if (setting.mode === 'custom' && setting.fileName) {
+    const filePath = path.join(frostedBackgroundDir(), setting.fileName);
+    try {
+      if (fsSync.statSync(filePath).isFile()) {
+        return { ...setting, builtin };
+      }
+    } catch {
+      // File was moved/deleted outside Crane; fall back to the bundled video.
+    }
+  }
+  return { mode: 'default', builtin };
+}
+
+function broadcastFrostedBackground(state: FrostedBackgroundState): void {
+  for (const win of BrowserWindow.getAllWindows()) {
+    if (!win.isDestroyed()) {
+      win.webContents.send('frosted-background-changed', state);
+    }
+  }
+}
+
+function mimeTypeForBackground(fileName: string): string {
+  const extension = path.extname(fileName).toLowerCase();
+  if (extension === '.webm') return 'video/webm';
+  if (extension === '.m4v') return 'video/x-m4v';
+  return 'video/mp4';
+}
+
+async function cleanupFrostedBackgroundFiles(): Promise<void> {
+  const current = getSettings().frostedBackground;
+  const keep = current.mode === 'custom' ? current.fileName : undefined;
+  try {
+    const entries = await fs.readdir(frostedBackgroundDir());
+    await Promise.all(
+      entries
+        .filter((fileName) => fileName !== keep)
+        .map((fileName) =>
+          fs.rm(path.join(frostedBackgroundDir(), fileName), { force: true }).catch(() => {})
+        )
+    );
+  } catch {
+    // no backgrounds directory yet
+  }
+}
+
 // 启动闪屏在页面脚本执行前就需要知道主题；用同步 IPC 读 settings.json，
 // 避免 localStorage 与 Electron 设置不一致造成浅色/暗色闪一下。
 ipcMain.on('get-boot-theme', (event) => {
@@ -323,8 +389,8 @@ ipcMain.on('get-boot-theme', (event) => {
     ? nativeTheme.shouldUseDarkColors
       ? 'dark'
       : 'light'
-    : settings.theme === 'light'
-      ? 'light'
+    : settings.theme === 'light' || settings.theme === 'frosted'
+      ? settings.theme
       : 'dark';
   event.returnValue = theme;
 });
@@ -490,6 +556,10 @@ app.on('certificate-error', (event, _webContents, url, _error, certificate, call
 
 app.whenReady().then(() => {
   appConfig.GOOSE_LOCALE = getConfiguredGooseLocale();
+});
+
+app.whenReady().then(() => {
+  void cleanupFrostedBackgroundFiles();
 });
 
 // Main-process net.fetch and renderer WebSockets: pin to the exact cert once known.
@@ -1289,10 +1359,19 @@ remoteHostRuntime.subscribeAccount((status) => {
   }
 });
 
-function isAccountLogin(value: unknown): value is { email: string; password: string } {
+function isAccountLogin(value: unknown): value is {
+  email: string;
+  password: string;
+  mode?: 'login' | 'register';
+} {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
   const input = value as Record<string, unknown>;
-  return typeof input.email === 'string' && typeof input.password === 'string';
+  const mode = input.mode;
+  return (
+    typeof input.email === 'string' &&
+    typeof input.password === 'string' &&
+    (mode === undefined || mode === 'login' || mode === 'register')
+  );
 }
 ipcMain.handle('remote-host:configure', (_event, patch: unknown) =>
   remoteHostRuntime.configure(isRemoteHostPatch(patch) ? patch : {})
@@ -2970,6 +3049,117 @@ ipcMain.handle('list-git-worktree-dirs', async (_event, dir: string) => {
   return await listGitWorktreeDirs(dir);
 });
 
+ipcMain.handle('frosted-background:get', () => getFrostedBackgroundState());
+
+ipcMain.handle(
+  'frosted-background:read',
+  async (): Promise<FrostedBackgroundReadResult | null> => {
+    const state = getFrostedBackgroundState();
+    if (state.mode !== 'custom' || !state.fileName) return null;
+    try {
+      const filePath = path.join(frostedBackgroundDir(), state.fileName);
+      const data = await fs.readFile(filePath);
+      return {
+        data,
+        mimeType: mimeTypeForBackground(state.fileName),
+        fileName: state.fileName,
+      };
+    } catch (error) {
+      console.error('Failed to read frosted background video:', error);
+      return null;
+    }
+  }
+);
+
+ipcMain.handle(
+  'frosted-background:pick',
+  async (event): Promise<PickFrostedBackgroundResult> => {
+    const browserWindow = BrowserWindow.fromWebContents(event.sender);
+    const options: OpenDialogOptions = {
+      title: 'Choose a background video',
+      properties: ['openFile'],
+      filters: [{ name: 'Video', extensions: ['mp4', 'webm', 'm4v'] }],
+    };
+    const result = browserWindow
+      ? await dialog.showOpenDialog(browserWindow, options)
+      : await dialog.showOpenDialog(options);
+    if (result.canceled || result.filePaths.length === 0) {
+      return { ok: false, reason: 'canceled' };
+    }
+
+    const sourcePath = result.filePaths[0];
+    const extension = path.extname(sourcePath).toLowerCase();
+    if (!FROSTED_BACKGROUND_EXTENSIONS.has(extension)) {
+      return { ok: false, reason: 'unsupported' };
+    }
+
+    try {
+      const stat = await fs.stat(sourcePath);
+      if (!stat.isFile()) {
+        return { ok: false, reason: 'unsupported' };
+      }
+      if (stat.size > FROSTED_BACKGROUND_MAX_BYTES) {
+        return {
+          ok: false,
+          reason: 'too-large',
+          maxBytes: FROSTED_BACKGROUND_MAX_BYTES,
+        };
+      }
+
+      const directory = frostedBackgroundDir();
+      await fs.mkdir(directory, { recursive: true });
+      const fileName = `frosted-${Date.now()}-${Math.random()
+        .toString(36)
+        .slice(2, 8)}${extension}`;
+      await fs.copyFile(sourcePath, path.join(directory, fileName));
+
+      const next: FrostedBackgroundSetting = {
+        mode: 'custom',
+        fileName,
+        originalName: path.basename(sourcePath),
+        size: stat.size,
+        updatedAt: Date.now(),
+      };
+      updateSettings((settings) => {
+        settings.frostedBackground = next;
+      });
+
+      const state = getFrostedBackgroundState();
+      broadcastFrostedBackground(state);
+      void cleanupFrostedBackgroundFiles();
+      return { ok: true, state };
+    } catch (error) {
+      console.error('Failed to set frosted background video:', error);
+      return { ok: false, reason: 'copy-failed' };
+    }
+  }
+);
+
+ipcMain.handle('frosted-background:clear', async () => {
+  updateSettings((settings) => {
+    settings.frostedBackground = { mode: 'default', builtin: 'rain' };
+  });
+  const state = getFrostedBackgroundState();
+  broadcastFrostedBackground(state);
+  void cleanupFrostedBackgroundFiles();
+  return state;
+});
+
+ipcMain.handle(
+  'frosted-background:set-builtin',
+  async (_event, builtin: unknown): Promise<FrostedBackgroundState> => {
+    const next: FrostedBuiltinBackground =
+      builtin === 'galaxy' ? 'galaxy' : 'rain';
+    updateSettings((settings) => {
+      settings.frostedBackground = { mode: 'default', builtin: next };
+    });
+    const state = getFrostedBackgroundState();
+    broadcastFrostedBackground(state);
+    void cleanupFrostedBackgroundFiles();
+    return state;
+  }
+);
+
 ipcMain.handle('get-setting', (event, key: SettingKey) => {
   // externalGoosed 携带后端共享密钥，只允许已注册的常规聊天窗口读取
   // （launcher / standalone-app 等未注册窗口仍可读主题等普通设置）。
@@ -2991,6 +3181,7 @@ const validSettingKeys: Set<string> = new Set([
   'globalShortcut',
   'keyboardShortcuts',
   'theme',
+  'frostedBackground',
   'useSystemTheme',
   'language',
   'responseStyle',

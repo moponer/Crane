@@ -153,7 +153,7 @@ export default function ExtensionItem({
           >
             <Icon className="size-4" strokeWidth={2} />
           </span>
-          <span className="truncate">{getFriendlyTitle(extension)}</span>
+          <span className="truncate">{getFriendlyTitle(extension, intl)}</span>
         </CardTitle>
 
         <CardAction>
@@ -162,7 +162,7 @@ export default function ExtensionItem({
               <button
                 className="text-text-secondary hover:text-text-primary"
                 aria-label={intl.formatMessage(i18n.configureExtension, {
-                  name: getFriendlyTitle(extension),
+                  name: getFriendlyTitle(extension, intl),
                 })}
                 onClick={() => onConfigure(extension)}
               >
@@ -175,7 +175,7 @@ export default function ExtensionItem({
               disabled={isToggling}
               variant="mono"
               aria-label={intl.formatMessage(i18n.toggleExtension, {
-                name: getFriendlyTitle(extension),
+                name: getFriendlyTitle(extension, intl),
               })}
             />
           </div>

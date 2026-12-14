@@ -17,6 +17,9 @@
   "accountMenu.dark": {
     "defaultMessage": "深色"
   },
+  "accountMenu.frosted": {
+    "defaultMessage": "磨砂"
+  },
   "accountMenu.email": {
     "defaultMessage": "邮箱"
   },
@@ -46,6 +49,42 @@
   },
   "accountMenu.password": {
     "defaultMessage": "密码"
+  },
+  "accountMenu.backToLogin": {
+    "defaultMessage": "已有账号？返回登录"
+  },
+  "accountMenu.confirmPassword": {
+    "defaultMessage": "确认密码"
+  },
+  "accountMenu.emailInvalid": {
+    "defaultMessage": "请输入有效的邮箱地址。"
+  },
+  "accountMenu.passwordMismatch": {
+    "defaultMessage": "两次输入的密码不一致。"
+  },
+  "accountMenu.passwordTooShort": {
+    "defaultMessage": "密码至少 8 位。"
+  },
+  "accountMenu.registerDescription": {
+    "defaultMessage": "用邮箱和密码注册。"
+  },
+  "accountMenu.registerFailed": {
+    "defaultMessage": "注册失败，邮箱可能已被注册。"
+  },
+  "accountMenu.registerLink": {
+    "defaultMessage": "还没有账号？注册"
+  },
+  "accountMenu.registerSubmit": {
+    "defaultMessage": "注册"
+  },
+  "accountMenu.registerTitle": {
+    "defaultMessage": "注册账号"
+  },
+  "accountMenu.registering": {
+    "defaultMessage": "正在注册…"
+  },
+  "accountMenu.signIn": {
+    "defaultMessage": "登录"
   },
   "accountMenu.settings": {
     "defaultMessage": "设置"
@@ -1322,7 +1361,7 @@
     "defaultMessage": "为 Crane 启用任务清单，随时掌握它正在做什么"
   },
   "extensionList.builtinDescription.tom": {
-    "defaultMessage": "通过 GOOSE_MOIM_MESSAGE_TEXT 和 GOOSE_MOIM_MESSAGE_FILE 环境变量在每一轮注入自定义上下文"
+    "defaultMessage": "在每一轮对话中注入自定义上下文（通过环境变量配置）"
   },
   "extensionList.builtinDescription.tutorial": {
     "defaultMessage": "访问交互式教程和指南"
@@ -1359,6 +1398,54 @@
   },
   "extensionModal.unsavedChangesTitle": {
     "defaultMessage": "未保存的更改"
+  },
+  "extensionName.analyze": {
+    "defaultMessage": "代码分析"
+  },
+  "extensionName.apps": {
+    "defaultMessage": "应用"
+  },
+  "extensionName.autoVisualiser": {
+    "defaultMessage": "自动可视化"
+  },
+  "extensionName.chatRecall": {
+    "defaultMessage": "聊天回溯"
+  },
+  "extensionName.codeMode": {
+    "defaultMessage": "代码模式"
+  },
+  "extensionName.computerController": {
+    "defaultMessage": "电脑控制"
+  },
+  "extensionName.developer": {
+    "defaultMessage": "开发者"
+  },
+  "extensionName.extensionManager": {
+    "defaultMessage": "扩展管理"
+  },
+  "extensionName.memory": {
+    "defaultMessage": "记忆"
+  },
+  "extensionName.notifications": {
+    "defaultMessage": "消息通知"
+  },
+  "extensionName.scheduler": {
+    "defaultMessage": "定时任务"
+  },
+  "extensionName.summarize": {
+    "defaultMessage": "内容摘要"
+  },
+  "extensionName.summon": {
+    "defaultMessage": "召唤子代理"
+  },
+  "extensionName.todo": {
+    "defaultMessage": "待办事项"
+  },
+  "extensionName.topOfMind": {
+    "defaultMessage": "常驻上下文"
+  },
+  "extensionName.tutorial": {
+    "defaultMessage": "教程"
   },
   "extensionTimeoutField.timeoutLabel": {
     "defaultMessage": "超时"
@@ -3282,6 +3369,24 @@
   },
   "navigationPanel.moreActions": {
     "defaultMessage": "更多操作"
+  },
+  "navigationPanel.updateAvailable": {
+    "defaultMessage": "更新 {version}"
+  },
+  "navigationPanel.updateBadge": {
+    "defaultMessage": "更新"
+  },
+  "navigationPanel.installUpdate": {
+    "defaultMessage": "安装更新"
+  },
+  "navigationPanel.updating": {
+    "defaultMessage": "正在更新…"
+  },
+  "navigationPanel.upToDate": {
+    "defaultMessage": "已是最新版本"
+  },
+  "navigationPanel.updateFailed": {
+    "defaultMessage": "更新失败：{error}"
   },
   "navigationPanel.newChat": {
     "defaultMessage": "新建聊天"
@@ -5439,6 +5544,51 @@
   "settings.dockIcon.title": {
     "defaultMessage": "Dock 图标"
   },
+  "settings.frostedBackground.applying": {
+    "defaultMessage": "正在应用视频…"
+  },
+  "settings.frostedBackground.builtinGalaxy": {
+    "defaultMessage": "太空舱"
+  },
+  "settings.frostedBackground.builtinLabel": {
+    "defaultMessage": "内置背景"
+  },
+  "settings.frostedBackground.builtinRain": {
+    "defaultMessage": "雨季"
+  },
+  "settings.frostedBackground.choose": {
+    "defaultMessage": "选择视频"
+  },
+  "settings.frostedBackground.currentBuiltin": {
+    "defaultMessage": "内置：{name}"
+  },
+  "settings.frostedBackground.currentCustom": {
+    "defaultMessage": "自定义：{name}（{size}）"
+  },
+  "settings.frostedBackground.currentDefault": {
+    "defaultMessage": "当前使用内置雨景视频"
+  },
+  "settings.frostedBackground.description": {
+    "defaultMessage": "仅用于磨砂主题；选择后会复制到 Crane 数据目录。"
+  },
+  "settings.frostedBackground.failed": {
+    "defaultMessage": "更新背景视频失败。"
+  },
+  "settings.frostedBackground.hint": {
+    "defaultMessage": "支持 MP4 / WebM，最大 200 MB，建议 1080p 以下。"
+  },
+  "settings.frostedBackground.reset": {
+    "defaultMessage": "恢复默认"
+  },
+  "settings.frostedBackground.title": {
+    "defaultMessage": "磨砂背景视频"
+  },
+  "settings.frostedBackground.tooLarge": {
+    "defaultMessage": "视频太大，最大支持 {max}。"
+  },
+  "settings.frostedBackground.unsupported": {
+    "defaultMessage": "不支持的视频格式，请使用 MP4 或 WebM。"
+  },
   "settings.help.description": {
     "defaultMessage": "通过报告问题或请求新功能帮助我们改进 Crane"
   },
@@ -5681,6 +5831,9 @@
   },
   "skillsView.groupProject": {
     "defaultMessage": "项目"
+  },
+  "skillsView.loadingSkills": {
+    "defaultMessage": "正在加载技能…"
   },
   "skillsView.noMatchingSkills": {
     "defaultMessage": "未找到匹配的技能"
@@ -6050,6 +6203,9 @@
   },
   "themeSelector.dark": {
     "defaultMessage": "深色"
+  },
+  "themeSelector.frosted": {
+    "defaultMessage": "磨砂"
   },
   "themeSelector.light": {
     "defaultMessage": "浅色"

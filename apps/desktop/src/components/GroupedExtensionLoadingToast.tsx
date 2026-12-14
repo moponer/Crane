@@ -8,6 +8,7 @@ import { formatExtensionErrorMessage } from '../utils/extensionErrorUtils';
 import { getInitialWorkingDir } from '../utils/workingDir';
 import { formatExtensionName } from './settings/extensions/subcomponents/ExtensionList';
 import { defineMessages, useIntl } from '../i18n';
+import { getLocalizedExtensionName } from '../i18n/extensionNames';
 
 const i18n = defineMessages({
   loadingExtensions: {
@@ -147,7 +148,8 @@ export function GroupedExtensionLoadingToast({
             <div className="mt-3 pt-3 border-t border-white/20">
               <div className="space-y-3 max-h-64 overflow-y-auto pr-2 pl-1">
                 {extensions.map((ext) => {
-                  const friendlyName = formatExtensionName(ext.name);
+                  const friendlyName =
+                    getLocalizedExtensionName(intl, ext) ?? formatExtensionName(ext.name);
 
                   return (
                     <div key={ext.name} className="flex flex-col gap-2">

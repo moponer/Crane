@@ -6,6 +6,8 @@ import { combineCmdAndArgs } from '../utils';
 import { CardGrid } from '../../../ui/list-row';
 import { EmptyState } from '../../../ui/state';
 import { defineMessages, useIntl } from '../../../../i18n';
+import type { IntlShape } from 'react-intl';
+import { getLocalizedExtensionName } from '../../../../i18n/extensionNames';
 
 const i18n = defineMessages({
   defaultExtensions: {
@@ -42,7 +44,7 @@ const builtinDescriptionMessages = defineMessages({
     id: 'extensionList.builtinDescription.chatrecall',
     defaultMessage: 'Search past conversations to recall earlier work.',
   },
-  code_execution: {
+  codeexecution: {
     id: 'extensionList.builtinDescription.code_execution',
     defaultMessage: 'Crane makes extension calls through code execution, saving tokens',
   },
@@ -115,7 +117,7 @@ export default function ExtensionList({
     if (!searchTerm) return true;
 
     const searchLower = searchTerm.toLowerCase();
-    const title = getFriendlyTitle(extension).toLowerCase();
+    const title = getFriendlyTitle(extension, intl).toLowerCase();
     const name = extension.name.toLowerCase();
     const subtitle = getSubtitle(extension, intl);
     const description = subtitle.description?.toLowerCase() || '';
@@ -131,10 +133,10 @@ export default function ExtensionList({
 
   // Sort each group alphabetically by their friendly title
   const sortedEnabledExtensions = [...enabledExtensions].sort((a, b) =>
-    getFriendlyTitle(a).localeCompare(getFriendlyTitle(b))
+    getFriendlyTitle(a, intl).localeCompare(getFriendlyTitle(b, intl), intl.locale)
   );
   const sortedDisabledExtensions = [...disabledExtensions].sort((a, b) =>
-    getFriendlyTitle(a).localeCompare(getFriendlyTitle(b))
+    getFriendlyTitle(a, intl).localeCompare(getFriendlyTitle(b, intl), intl.locale)
   );
 
   return (
@@ -194,7 +196,12 @@ export function formatExtensionName(name: string): string {
     .join(' ');
 }
 
-export function getFriendlyTitle(extension: FixedExtensionEntry): string {
+export function getFriendlyTitle(
+  extension: FixedExtensionEntry,
+  intl?: IntlShape
+): string {
+  const localized = intl ? getLocalizedExtensionName(intl, extension) : null;
+  if (localized) return localized;
   const name =
     ((extension.type === 'builtin' || extension.type === 'platform') && extension.display_name) ||
     extension.name;
@@ -202,7 +209,7 @@ export function getFriendlyTitle(extension: FixedExtensionEntry): string {
 }
 
 function normalizeExtensionName(name: string): string {
-  return name.toLowerCase().replace(/\s+/g, '');
+  return name.toLowerCase().replace(/[\s_-]+/g, '');
 }
 
 /** Localized description for known bundled extensions; falls back to the stored text. */
