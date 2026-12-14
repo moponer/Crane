@@ -86,6 +86,12 @@
   "accountMenu.signIn": {
     "defaultMessage": "登錄"
   },
+  "accountMenu.frostedRain": {
+    "defaultMessage": "磨砂-雨季"
+  },
+  "accountMenu.frostedGalaxy": {
+    "defaultMessage": "磨砂-太空艙"
+  },
   "accountMenu.settings": {
     "defaultMessage": "設定"
   },
@@ -6497,5 +6503,35 @@
   },
   "switchModelModal.accountPaidDisabled": {
     "defaultMessage": "付費模型未開通"
+  },
+  "previewPanel.merge": {
+    "defaultMessage": "合併到…"
+  },
+  "previewPanel.pdfActions": {
+    "defaultMessage": "PDF 操作"
+  },
+  "previewPanel.split": {
+    "defaultMessage": "拆分"
+  },
+  "previewPanel.splitEveryPage": {
+    "defaultMessage": "每頁一個檔案"
+  },
+  "previewPanel.splitRanges": {
+    "defaultMessage": "頁碼範圍"
+  },
+  "previewPanel.splitRangesPlaceholder": {
+    "defaultMessage": "例如 1-3, 4-6"
+  },
+  "previewPanel.watermark": {
+    "defaultMessage": "浮水印"
+  },
+  "previewPanel.watermarkApply": {
+    "defaultMessage": "加入浮水印"
+  },
+  "previewPanel.watermarkPlaceholder": {
+    "defaultMessage": "浮水印文字，例如「僅供內部使用」"
+  },
+  "previewPanel.working": {
+    "defaultMessage": "處理中…"
   }
 }

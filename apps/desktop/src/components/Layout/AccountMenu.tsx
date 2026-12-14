@@ -37,6 +37,7 @@ import {
 } from '../ui/dropdown-menu';
 import { Input } from '../ui/input';
 import { cn } from '../../utils';
+import type { FrostedBuiltinBackground } from '../../types/frostedBackground';
 
 type AccountStatusView = Awaited<ReturnType<typeof window.electron.account.status>>;
 
@@ -90,6 +91,8 @@ const i18n = defineMessages({
   light: { id: 'accountMenu.light', defaultMessage: 'Light' },
   dark: { id: 'accountMenu.dark', defaultMessage: 'Dark' },
   frosted: { id: 'accountMenu.frosted', defaultMessage: 'Frosted' },
+  frostedRain: { id: 'accountMenu.frostedRain', defaultMessage: 'Frosted - Rain' },
+  frostedGalaxy: { id: 'accountMenu.frostedGalaxy', defaultMessage: 'Frosted - Space cabin' },
   system: { id: 'accountMenu.system', defaultMessage: 'System' },
   moreLanguages: { id: 'accountMenu.moreLanguages', defaultMessage: 'More languages…' },
   cancel: { id: 'accountMenu.cancel', defaultMessage: 'Cancel' },
@@ -138,6 +141,7 @@ export default function AccountMenu({ collapsed = false }: { collapsed?: boolean
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [language, setLanguage] = useState<LanguageSetting>('zh-CN');
+  const [frostedBuiltin, setFrostedBuiltin] = useState<FrostedBuiltinBackground>('rain');
 
   const accountApi = window.electron?.account;
   const refreshInFlight = useRef(false);
@@ -172,6 +176,40 @@ export default function AccountMenu({ collapsed = false }: { collapsed?: boolean
       window.removeEventListener('focus', onFocus);
     };
   }, [refresh, accountApi]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void window.electron?.frostedBackground
+      ?.get()
+      .then((state) => {
+        if (!cancelled && state?.builtin) setFrostedBuiltin(state.builtin);
+      })
+      .catch(() => undefined);
+
+    const handler = (_event: unknown, ...args: unknown[]) => {
+      const next = args[0] as { builtin?: FrostedBuiltinBackground } | undefined;
+      if (next?.builtin) setFrostedBuiltin(next.builtin);
+    };
+    window.electron?.on('frosted-background-changed', handler);
+    return () => {
+      cancelled = true;
+      window.electron?.off('frosted-background-changed', handler);
+    };
+  }, []);
+
+  const selectFrosted = useCallback(
+    async (builtin: FrostedBuiltinBackground) => {
+      setUserThemePreference('frosted');
+      setFrostedBuiltin(builtin);
+      try {
+        const next = await window.electron?.frostedBackground?.setBuiltin(builtin);
+        if (next?.builtin) setFrostedBuiltin(next.builtin);
+      } catch {
+        // The theme switch still applies; the video keeps its previous source.
+      }
+    },
+    [setUserThemePreference]
+  );
 
   const nickname = useMemo(() => {
     if (!account?.isLoggedIn) return '';
@@ -343,13 +381,21 @@ export default function AccountMenu({ collapsed = false }: { collapsed?: boolean
                 )}
                 {intl.formatMessage(i18n.dark)}
               </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => setUserThemePreference('frosted')}>
-                {userThemePreference === 'frosted' ? (
+              <DropdownMenuItem onSelect={() => void selectFrosted('rain')}>
+                {userThemePreference === 'frosted' && frostedBuiltin === 'rain' ? (
                   <Check className="h-4 w-4" />
                 ) : (
                   <span className="h-4 w-4" />
                 )}
-                {intl.formatMessage(i18n.frosted)}
+                {intl.formatMessage(i18n.frostedRain)}
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => void selectFrosted('galaxy')}>
+                {userThemePreference === 'frosted' && frostedBuiltin === 'galaxy' ? (
+                  <Check className="h-4 w-4" />
+                ) : (
+                  <span className="h-4 w-4" />
+                )}
+                {intl.formatMessage(i18n.frostedGalaxy)}
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => setUserThemePreference('system')}>
                 {userThemePreference === 'system' ? (

@@ -2,6 +2,9 @@
   "accountMenu.accountBalance": {
     "defaultMessage": "Account & balance"
   },
+  "accountMenu.backToLogin": {
+    "defaultMessage": "Already have an account? Sign in"
+  },
   "accountMenu.balance": {
     "defaultMessage": "Balance {balance}"
   },
@@ -14,14 +17,26 @@
   "accountMenu.configure": {
     "defaultMessage": "Configure"
   },
+  "accountMenu.confirmPassword": {
+    "defaultMessage": "Confirm password"
+  },
   "accountMenu.dark": {
     "defaultMessage": "Dark"
+  },
+  "accountMenu.email": {
+    "defaultMessage": "Email"
+  },
+  "accountMenu.emailInvalid": {
+    "defaultMessage": "Enter a valid email address."
   },
   "accountMenu.frosted": {
     "defaultMessage": "Frosted"
   },
-  "accountMenu.email": {
-    "defaultMessage": "Email"
+  "accountMenu.frostedGalaxy": {
+    "defaultMessage": "Frosted - Space cabin"
+  },
+  "accountMenu.frostedRain": {
+    "defaultMessage": "Frosted - Rain"
   },
   "accountMenu.language": {
     "defaultMessage": "Language"
@@ -50,15 +65,6 @@
   "accountMenu.password": {
     "defaultMessage": "Password"
   },
-  "accountMenu.backToLogin": {
-    "defaultMessage": "Already have an account? Sign in"
-  },
-  "accountMenu.confirmPassword": {
-    "defaultMessage": "Confirm password"
-  },
-  "accountMenu.emailInvalid": {
-    "defaultMessage": "Enter a valid email address."
-  },
   "accountMenu.passwordMismatch": {
     "defaultMessage": "The two passwords do not match."
   },
@@ -83,11 +89,11 @@
   "accountMenu.registering": {
     "defaultMessage": "Creating account..."
   },
-  "accountMenu.signIn": {
-    "defaultMessage": "Sign in"
-  },
   "accountMenu.settings": {
     "defaultMessage": "Settings"
+  },
+  "accountMenu.signIn": {
+    "defaultMessage": "Sign in"
   },
   "accountMenu.submit": {
     "defaultMessage": "Sign in / Sign up"
@@ -3356,6 +3362,9 @@
   "navigationPanel.expandSidebar": {
     "defaultMessage": "Expand sidebar"
   },
+  "navigationPanel.installUpdate": {
+    "defaultMessage": "Install update"
+  },
   "navigationPanel.loadMore": {
     "defaultMessage": "Load more"
   },
@@ -3379,27 +3388,6 @@
   },
   "navigationPanel.moreActions": {
     "defaultMessage": "More actions"
-  },
-  "navigationPanel.updateAvailable": {
-    "defaultMessage": "Update {version}"
-  },
-  "navigationPanel.updateBadge": {
-    "defaultMessage": "Update"
-  },
-  "navigationPanel.installUpdate": {
-    "defaultMessage": "Install update"
-  },
-  "navigationPanel.updating": {
-    "defaultMessage": "Updating..."
-  },
-  "navigationPanel.updateProgress": {
-    "defaultMessage": "Updating {percent}%"
-  },
-  "navigationPanel.upToDate": {
-    "defaultMessage": "You're up to date"
-  },
-  "navigationPanel.updateFailed": {
-    "defaultMessage": "Update failed: {error}"
   },
   "navigationPanel.newChat": {
     "defaultMessage": "New chat"
@@ -3436,6 +3424,24 @@
   },
   "navigationPanel.untitledSession": {
     "defaultMessage": "Untitled session"
+  },
+  "navigationPanel.upToDate": {
+    "defaultMessage": "You're up to date"
+  },
+  "navigationPanel.updateAvailable": {
+    "defaultMessage": "Update {version}"
+  },
+  "navigationPanel.updateBadge": {
+    "defaultMessage": "Update"
+  },
+  "navigationPanel.updateFailed": {
+    "defaultMessage": "Update failed: {error}"
+  },
+  "navigationPanel.updateProgress": {
+    "defaultMessage": "Updating {percent}%"
+  },
+  "navigationPanel.updating": {
+    "defaultMessage": "Updating..."
   },
   "onboardingGuard.checkProviderErrorDescription": {
     "defaultMessage": "The server may be starting up or temporarily unavailable."
@@ -3650,11 +3656,17 @@
   "previewPanel.loading": {
     "defaultMessage": "Loading…"
   },
+  "previewPanel.merge": {
+    "defaultMessage": "Merge with…"
+  },
   "previewPanel.openFolder": {
     "defaultMessage": "Open containing folder"
   },
   "previewPanel.openInSystem": {
     "defaultMessage": "Open in system"
+  },
+  "previewPanel.pdfActions": {
+    "defaultMessage": "PDF actions"
   },
   "previewPanel.preview": {
     "defaultMessage": "Preview"
@@ -3662,11 +3674,35 @@
   "previewPanel.refresh": {
     "defaultMessage": "Refresh"
   },
+  "previewPanel.split": {
+    "defaultMessage": "Split"
+  },
+  "previewPanel.splitEveryPage": {
+    "defaultMessage": "One file per page"
+  },
+  "previewPanel.splitRanges": {
+    "defaultMessage": "Page ranges"
+  },
+  "previewPanel.splitRangesPlaceholder": {
+    "defaultMessage": "e.g. 1-3, 4-6"
+  },
   "previewPanel.spreadsheetError": {
     "defaultMessage": "Unable to read this spreadsheet."
   },
   "previewPanel.unsupported": {
     "defaultMessage": "This file cannot be previewed here. Use the button above to open it in the system."
+  },
+  "previewPanel.watermark": {
+    "defaultMessage": "Watermark"
+  },
+  "previewPanel.watermarkApply": {
+    "defaultMessage": "Apply watermark"
+  },
+  "previewPanel.watermarkPlaceholder": {
+    "defaultMessage": "Watermark text, e.g. Internal use only"
+  },
+  "previewPanel.working": {
+    "defaultMessage": "Working…"
   },
   "privacyInfoModal.collectErrors": {
     "defaultMessage": "Error types (e.g., \"rate_limit\", \"auth\" - no details)"
@@ -6359,12 +6395,6 @@
   "updateSection.autoDownload": {
     "defaultMessage": "Crane will download the update in the background and install it the next time you quit or restart."
   },
-  "updateSection.manualDownloadHint": {
-    "defaultMessage": "Auto-update unavailable? Download the open-source build manually:"
-  },
-  "updateSection.manualDownloadLink": {
-    "defaultMessage": "Download page"
-  },
   "updateSection.autoDownloadDisabledByEnv": {
     "defaultMessage": "Automatic downloads are disabled via the CRANE_DISABLE_AUTO_DOWNLOAD environment variable (legacy GOOSE_DISABLE_AUTO_DOWNLOAD is also honored)."
   },
@@ -6406,6 +6436,12 @@
   },
   "updateSection.loading": {
     "defaultMessage": "Loading..."
+  },
+  "updateSection.manualDownloadHint": {
+    "defaultMessage": "Auto-update unavailable? Download the open-source build manually:"
+  },
+  "updateSection.manualDownloadLink": {
+    "defaultMessage": "Download page"
   },
   "updateSection.upToDate": {
     "defaultMessage": "(up to date)"
