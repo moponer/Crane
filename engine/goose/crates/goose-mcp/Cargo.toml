@@ -21,7 +21,8 @@ document-tools = ["computer-controller"]
 memory-server = []
 tutorial-server = ["dep:include_dir"]
 git-tools = []
-bundled-mcp = ["autovisualiser", "computer-controller", "document-tools", "memory-server", "tutorial-server", "git-tools"]
+fetch-tools = []
+bundled-mcp = ["autovisualiser", "computer-controller", "document-tools", "memory-server", "tutorial-server", "git-tools", "fetch-tools"]
 
 [dependencies]
 rmcp = { workspace = true, features = ["server", "client", "transport-io", "macros"] }

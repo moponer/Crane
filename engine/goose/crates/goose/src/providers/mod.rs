@@ -1,5 +1,6 @@
 mod acp_tooling;
 pub mod amp_acp;
+pub mod atomcode;
 pub mod anthropic {
     pub use oi_kit_providers::anthropic::*;
 }

@@ -58,5 +58,25 @@
     "type": "builtin",
     "env_keys": [],
     "timeout": 300
+  },
+  {
+    "id": "git_tools",
+    "name": "git_tools",
+    "display_name": "Git Tools",
+    "description": "Read-only Git inspection: status, log, diff, show, blame, grep.",
+    "enabled": false,
+    "type": "builtin",
+    "env_keys": [],
+    "timeout": 300
+  },
+  {
+    "id": "fetch_tools",
+    "name": "fetch_tools",
+    "display_name": "Fetch Tools",
+    "description": "Fetch web pages to readable text with SSRF guardrails.",
+    "enabled": false,
+    "type": "builtin",
+    "env_keys": [],
+    "timeout": 300
   }
 ]

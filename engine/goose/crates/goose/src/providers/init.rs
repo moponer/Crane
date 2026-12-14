@@ -8,6 +8,7 @@ use super::local_inference::LocalInferenceProvider;
 use super::sagemaker_tgi::SageMakerTgiProvider;
 use super::{
     amp_acp::AmpAcpProvider,
+    atomcode::AtomCodeProvider,
     avian::AvianProvider,
     azure::AzureProvider,
     base::{Provider, ProviderMetadata},
@@ -71,6 +72,7 @@ async fn init_registry() -> RwLock<ProviderRegistry> {
             Some(registrations::anthropic_inventory()),
         );
         registry.register::<AvianProvider>(false);
+        registry.register::<AtomCodeProvider>(true);
         registry.register::<AzureProvider>(false);
         registry.register_with_inventory::<AzureFoundryProviderDef>(
             true,

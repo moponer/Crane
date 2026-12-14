@@ -15,6 +15,10 @@ use goose::source_roots::SourceRoot;
 use goose_mcp::mcp_server_runner::{serve, McpCommand};
 #[cfg(feature = "bundled-mcp")]
 use goose_mcp::{AutoVisualiserRouter, ComputerControllerServer, MemoryServer, TutorialServer};
+#[cfg(feature = "bundled-mcp")]
+use goose_mcp::GitToolsServer;
+#[cfg(feature = "bundled-mcp")]
+use goose_mcp::FetchToolsServer;
 
 #[cfg(feature = "telemetry")]
 use crate::commands::configure::configure_telemetry_consent_dialog;
@@ -1549,6 +1553,10 @@ async fn handle_mcp_command(server: McpCommand) -> Result<()> {
         McpCommand::ComputerController => serve(ComputerControllerServer::new()).await?,
         McpCommand::Memory => serve(MemoryServer::new()).await?,
         McpCommand::Tutorial => serve(TutorialServer::new()).await?,
+        #[cfg(feature = "bundled-mcp")]
+        McpCommand::GitTools => serve(GitToolsServer::new()).await?,
+        #[cfg(feature = "bundled-mcp")]
+        McpCommand::FetchTools => serve(FetchToolsServer::new()).await?,
     }
     Ok(())
 }

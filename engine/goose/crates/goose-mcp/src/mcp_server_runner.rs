@@ -9,6 +9,8 @@ pub enum McpCommand {
     ComputerController,
     Memory,
     Tutorial,
+    GitTools,
+    FetchTools,
 }
 
 impl FromStr for McpCommand {
@@ -20,6 +22,8 @@ impl FromStr for McpCommand {
             "computercontroller" => Ok(McpCommand::ComputerController),
             "memory" => Ok(McpCommand::Memory),
             "tutorial" => Ok(McpCommand::Tutorial),
+            "gittools" | "git-tools" | "git_tools" => Ok(McpCommand::GitTools),
+            "fetchtools" | "fetch-tools" | "fetch_tools" => Ok(McpCommand::FetchTools),
             _ => Err(format!("Invalid command: {}", s)),
         }
     }
@@ -32,6 +36,8 @@ impl McpCommand {
             McpCommand::ComputerController => "computercontroller",
             McpCommand::Memory => "memory",
             McpCommand::Tutorial => "tutorial",
+            McpCommand::GitTools => "git_tools",
+            McpCommand::FetchTools => "fetch_tools",
         }
     }
 }
