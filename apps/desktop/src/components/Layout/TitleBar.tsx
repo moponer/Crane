@@ -2,7 +2,7 @@
 // macOS 不渲染这里（原生标题栏 + hidden titlebar，由 App.tsx 做平台分支）。
 
 import { Minus, Square, X } from 'lucide-react';
-import { CraneAnimated } from '../icons/CraneAnimated';
+import { Goose } from '../icons/Goose';
 import { cn } from '../../utils';
 import { defineMessages, useIntl } from '../../i18n';
 
@@ -42,7 +42,7 @@ export const TitleBar: React.FC = () => {
     <div className="titlebar-drag flex h-[44px] flex-shrink-0 select-none items-center bg-background-secondary">
       {/* 品牌区（不参与拖拽） */}
       <div className="flex h-full flex-1 items-center gap-2 pl-3">
-        <CraneAnimated size={20} className="opacity-80 dark:brightness-0 dark:invert" />
+        <Goose className="size-5 text-text-primary opacity-80" />
         <span className="text-sm font-semibold text-text-primary">Crane</span>
       </div>
       {/* 窗口控制 */}
