@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  Check,
+  Copy,
   Droplets,
   FolderOpen,
   Maximize2,
@@ -9,6 +11,8 @@ import {
   Scissors,
   X,
 } from 'lucide-react';
+import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
+import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import * as pdfjsLib from 'pdfjs-dist';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import type { WorkBook } from 'xlsx';
@@ -112,6 +116,15 @@ const i18n = defineMessages({
     id: 'previewPanel.working',
     defaultMessage: 'Working…',
   },
+  spreadsheetTruncated: {
+    id: 'previewPanel.spreadsheetTruncated',
+    defaultMessage:
+      'Preview truncated: showing the first {rows} rows and {columns} columns.',
+  },
+  pdfRenderFailed: {
+    id: 'previewPanel.pdfRenderFailed',
+    defaultMessage: 'Unable to render this PDF.',
+  },
 });
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
@@ -156,7 +169,13 @@ const MAX_SHEET_ROWS = 200;
 const MAX_SHEET_COLUMNS = 30;
 
 type SheetCell = { text: string; colSpan: number; rowSpan: number; covered: boolean };
-type SheetTable = { name: string; rows: SheetCell[][]; columnCount: number };
+type SheetTable = {
+  name: string;
+  rows: SheetCell[][];
+  columnCount: number;
+  totalRows: number;
+  totalColumns: number;
+};
 
 function SpreadsheetPreview({ dataUrl }: { dataUrl: string }) {
   const intl = useIntl();
@@ -184,13 +203,11 @@ function SpreadsheetPreview({ dataUrl }: { dataUrl: string }) {
             raw: false,
           });
           const rowCount = Math.min(raw.length, MAX_SHEET_ROWS);
-          const columnCount = Math.min(
-            raw.reduce(
-              (max, row) => Math.max(max, Array.isArray(row) ? row.length : 0),
-              0
-            ),
-            MAX_SHEET_COLUMNS
+          const fullColumnCount = raw.reduce(
+            (max, row) => Math.max(max, Array.isArray(row) ? row.length : 0),
+            0
           );
+          const columnCount = Math.min(fullColumnCount, MAX_SHEET_COLUMNS);
           const cells: SheetCell[][] = Array.from({ length: rowCount }, () =>
             Array.from({ length: columnCount }, () => ({
               text: '',
@@ -223,7 +240,7 @@ function SpreadsheetPreview({ dataUrl }: { dataUrl: string }) {
               }
             }
           }
-          return { name, rows: cells, columnCount };
+          return { name, rows: cells, columnCount, totalRows: raw.length, totalColumns: fullColumnCount };
         });
         if (!cancelled) {
           setTables(parsed.filter((table) => table.columnCount > 0));
@@ -298,6 +315,14 @@ function SpreadsheetPreview({ dataUrl }: { dataUrl: string }) {
           </tbody>
         </table>
       </div>
+      {(table.totalRows > MAX_SHEET_ROWS || table.totalColumns > MAX_SHEET_COLUMNS) && (
+        <p className="text-[11px] text-text-tertiary">
+          {intl.formatMessage(i18n.spreadsheetTruncated, {
+            rows: Math.min(table.totalRows, MAX_SHEET_ROWS),
+            columns: Math.min(table.totalColumns, MAX_SHEET_COLUMNS),
+          })}
+        </p>
+      )}
     </div>
   );
 }
@@ -517,35 +542,154 @@ function PdfActions({ filePath, onDone }: { filePath: string; onDone: () => void
   );
 }
 
+const MAX_PREVIEW_TABS = 8;
+const MAX_HIGHLIGHT_CHARS = 200_000;
+
+/**
+ * 独立的代码文件预览：不走 Markdown 管线，避免文件内容里的 ```
+ * 击穿代码块；JSON 自动 pretty-print；超过阈值的超大文件跳过高亮。
+ */
+function CodeFilePreview({ text, language }: { text: string; language: string }) {
+  const intl = useIntl();
+  const [copied, setCopied] = useState(false);
+
+  let content = text;
+  if (language === 'json') {
+    try {
+      content = JSON.stringify(JSON.parse(content), null, 2);
+    } catch {
+      // 不合法 JSON 保持原文
+    }
+  }
+  const highlight = content.length <= MAX_HIGHLIGHT_CHARS;
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(content);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch (error) {
+      console.error('Failed to copy file content:', error);
+    }
+  };
+
+  return (
+    <div className="relative w-full" dir="ltr">
+      <button
+        type="button"
+        onClick={() => void copy()}
+        className="absolute right-2 top-2 z-10 rounded-lg bg-gray-700/50 p-1.5 text-gray-300 opacity-0 transition-opacity duration-200 hover:bg-gray-600/50 hover:text-gray-100 group-hover:opacity-100"
+        title={intl.formatMessage({
+          id: 'previewPanel.copyFile',
+          defaultMessage: 'Copy file content',
+        })}
+      >
+        {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
+      </button>
+      <div className="w-full overflow-x-auto rounded-md">
+        {highlight ? (
+          <SyntaxHighlighter
+            language={language}
+            style={oneDark}
+            PreTag="div"
+            showLineNumbers
+            wrapLongLines={false}
+            customStyle={{
+              background: 'var(--code-block-background, #282c34)',
+              margin: 0,
+              width: '100%',
+              maxWidth: '100%',
+            }}
+            codeTagProps={{
+              style: {
+                fontFamily: 'var(--font-mono)',
+                fontSize: '13px',
+              },
+            }}
+          >
+            {content}
+          </SyntaxHighlighter>
+        ) : (
+          <pre
+            className="whitespace-pre bg-background-secondary px-3 py-2 text-xs leading-5 text-text-primary"
+            style={{ fontFamily: 'var(--font-mono)' }}
+          >
+            {content}
+          </pre>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export default function PreviewPanel() {
   const intl = useIntl();
   const { isOpen, setOpen } = usePreviewPanel();
   const [loading, setLoading] = useState(false);
-  const [data, setData] = useState<PreviewData | null>(null);
+  const [tabs, setTabs] = useState<PreviewData[]>([]);
+  const [activePath, setActivePath] = useState<string | null>(null);
+  const [pdfError, setPdfError] = useState(false);
   const [isWide, setIsWide] = useState(false);
+  const userWide = useRef<boolean | null>(null);
   const lastRequest = useRef<{ path: string; base?: string } | null>(null);
   const pdfHostRef = useRef<HTMLDivElement>(null);
+  const data = tabs.find((tab) => tab.path === activePath) ?? null;
 
   const loadPreview = useCallback(
     async (path: string, base?: string) => {
       lastRequest.current = { path, base };
       setOpen(true);
       setLoading(true);
-      setData(null);
       try {
         const result = await window.electron.preview.read(path, base);
-        setData(result);
-        if (result.kind === 'document' || result.kind === 'spreadsheet') {
-          setIsWide(true);
-        }
+        setTabs((prev) => {
+          const index = prev.findIndex((tab) => tab.path === result.path);
+          let next: PreviewData[];
+          if (index >= 0) {
+            next = [...prev];
+            next[index] = result;
+          } else {
+            next = [...prev, result];
+            if (next.length > MAX_PREVIEW_TABS) next.splice(0, next.length - MAX_PREVIEW_TABS);
+          }
+          setActivePath(result.path);
+          return next;
+        });
+        setIsWide(
+          userWide.current ??
+            (result.kind === 'document' || result.kind === 'spreadsheet')
+        );
       } catch (error) {
-        setData({ kind: 'error', path, message: String(error) });
+        const failed: PreviewData = {
+          kind: 'error',
+          path,
+          message: error instanceof Error ? error.message : String(error),
+        };
+        setTabs((prev) => {
+          const next = [...prev, failed];
+          if (next.length > MAX_PREVIEW_TABS) next.splice(0, next.length - MAX_PREVIEW_TABS);
+          setActivePath(failed.path);
+          return next;
+        });
       } finally {
         setLoading(false);
       }
     },
     [setOpen]
   );
+
+  const closeTab = (path: string) => {
+    setTabs((prev) => {
+      const index = prev.findIndex((tab) => tab.path === path);
+      if (index < 0) return prev;
+      const next = prev.filter((_, i) => i !== index);
+      setActivePath((current) => {
+        if (current !== path) return current;
+        const fallback = next[Math.max(0, index - 1)];
+        return fallback ? fallback.path : null;
+      });
+      return next;
+    });
+  };
 
   useEffect(() => {
     const handler = (event: Event) => {
@@ -562,6 +706,7 @@ export default function PreviewPanel() {
     const host = pdfHostRef.current;
     host.innerHTML = '';
     let cancelled = false;
+    setPdfError(false);
 
     (async () => {
       const pdf = await pdfjsLib.getDocument({ url: data.dataUrl }).promise;
@@ -577,7 +722,12 @@ export default function PreviewPanel() {
         host.appendChild(canvas);
         await page.render({ canvasContext: context, viewport, canvas }).promise;
       }
-    })().catch(() => {});
+    })().catch((error) => {
+      if (!cancelled) {
+        console.error('Failed to render PDF:', error);
+        setPdfError(true);
+      }
+    });
 
     return () => {
       cancelled = true;
@@ -631,7 +781,11 @@ export default function PreviewPanel() {
       return <img src={data.dataUrl} alt="" className="max-w-full rounded-md" />;
     }
     if (data.kind === 'pdf' && data.dataUrl) {
-      return <div ref={pdfHostRef} />;
+      return pdfError ? (
+        <p className="text-xs text-text-danger">{intl.formatMessage(i18n.pdfRenderFailed)}</p>
+      ) : (
+        <div ref={pdfHostRef} />
+      );
     }
     if (data.kind === 'spreadsheet' && data.dataUrl) {
       return <SpreadsheetPreview dataUrl={data.dataUrl} />;
@@ -643,8 +797,7 @@ export default function PreviewPanel() {
       return <MarkdownContent content={data.text} />;
     }
     if (data.kind === 'code' && data.text !== undefined) {
-      const language = (data.language || 'text').replace(/[^a-z0-9]/gi, '') || 'text';
-      return <MarkdownContent content={'```' + language + '\n' + data.text + '\n```'} />;
+      return <CodeFilePreview text={data.text} language={data.language || 'text'} />;
     }
     return null;
   };
@@ -668,22 +821,16 @@ export default function PreviewPanel() {
           <span className="min-w-0 flex-1 truncate text-xs text-text-primary">
             {data ? baseName(data.path) : intl.formatMessage(i18n.preview)}
           </span>
-          <button
-            type="button"
-            aria-label={intl.formatMessage(i18n.closePreview)}
-            title={intl.formatMessage(i18n.closePreview)}
-            className="grid size-5 shrink-0 place-items-center rounded text-text-tertiary hover:bg-background-tertiary hover:text-text-primary"
-            onClick={() => setOpen(false)}
-          >
-            <X className="size-3.5" />
-          </button>
         </div>
         <button
           type="button"
           aria-label={intl.formatMessage(isWide ? i18n.collapse : i18n.expand)}
           title={intl.formatMessage(isWide ? i18n.collapse : i18n.expand)}
           className="grid size-7 shrink-0 place-items-center rounded-md text-text-secondary hover:bg-background-secondary hover:text-text-primary"
-          onClick={() => setIsWide((wide) => !wide)}
+          onClick={() => {
+            userWide.current = !isWide;
+            setIsWide(!isWide);
+          }}
         >
           {isWide ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
         </button>
@@ -697,6 +844,40 @@ export default function PreviewPanel() {
           <PanelRightClose className="size-4" />
         </button>
       </header>
+
+      {tabs.length > 1 && (
+        <div className="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-border-primary px-2 py-1">
+          {tabs.map((tab) => (
+            <div
+              key={tab.path}
+              className={cn(
+                'group flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-xs',
+                tab.path === activePath
+                  ? 'bg-background-secondary text-text-primary'
+                  : 'text-text-secondary hover:bg-background-secondary/60'
+              )}
+            >
+              <button
+                type="button"
+                className="max-w-[160px] truncate"
+                title={tab.path}
+                onClick={() => setActivePath(tab.path)}
+              >
+                {baseName(tab.path)}
+              </button>
+              <button
+                type="button"
+                aria-label={intl.formatMessage(i18n.closePreview)}
+                title={intl.formatMessage(i18n.closePreview)}
+                className="grid size-4 shrink-0 place-items-center rounded hover:bg-background-tertiary hover:text-text-primary"
+                onClick={() => closeTab(tab.path)}
+              >
+                <X className="size-3" />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
 
       <div className="flex shrink-0 items-center gap-2 border-b border-border-primary px-3 py-1 text-[11px] text-text-secondary">
         <span className="min-w-0 flex-1 truncate font-mono" title={data?.path}>

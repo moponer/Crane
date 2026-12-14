@@ -3001,10 +3001,19 @@ ipcMain.handle('preview:read', async (event, filePath: string, baseDir?: string)
       return { kind: 'binary', path: target };
     }
     if (PREVIEW_TEXT_EXT.has(ext) || stat.size < 512 * 1024) {
+      // 渲染层整块高亮，超大文本会卡住界面；超过阈值交给系统打开。
+      if (stat.size > 2 * 1024 * 1024) {
+        return {
+          kind: 'too-large',
+          path: target,
+          message: 'File too large to preview. Open it in the system instead.',
+        };
+      }
       const bytes = await fs.readFile(target);
       // Unknown small files can still be binary; never render null bytes as text.
       if (bytes.includes(0)) return { kind: 'binary', path: target };
-      const text = bytes.toString('utf8');
+      const hasBom = bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf;
+      const text = bytes.subarray(hasBom ? 3 : 0).toString('utf8');
       return {
         kind: ext === '.md' || ext === '.markdown' ? 'markdown' : 'code',
         path: target,

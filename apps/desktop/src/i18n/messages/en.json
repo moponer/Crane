@@ -3644,6 +3644,9 @@
   "previewPanel.collapse": {
     "defaultMessage": "Collapse preview"
   },
+  "previewPanel.copyFile": {
+    "defaultMessage": "Copy file content"
+  },
   "previewPanel.documentError": {
     "defaultMessage": "Unable to render this document."
   },
@@ -3668,6 +3671,9 @@
   "previewPanel.pdfActions": {
     "defaultMessage": "PDF actions"
   },
+  "previewPanel.pdfRenderFailed": {
+    "defaultMessage": "Unable to render this PDF."
+  },
   "previewPanel.preview": {
     "defaultMessage": "Preview"
   },
@@ -3688,6 +3694,9 @@
   },
   "previewPanel.spreadsheetError": {
     "defaultMessage": "Unable to read this spreadsheet."
+  },
+  "previewPanel.spreadsheetTruncated": {
+    "defaultMessage": "Preview truncated: showing the first {rows} rows and {columns} columns."
   },
   "previewPanel.unsupported": {
     "defaultMessage": "This file cannot be previewed here. Use the button above to open it in the system."
