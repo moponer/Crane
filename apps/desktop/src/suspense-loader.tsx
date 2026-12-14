@@ -7,7 +7,7 @@ export default function SuspenseLoader() {
       role="status"
       aria-label="Loading"
     >
-      <CraneAnimated size={176} className="hero-mark dark:invert" />
+      <CraneAnimated size={176} className="hero-mark dark:brightness-0 dark:invert" />
       <div className="hero-wordmark text-[22px] uppercase">Crane</div>
     </div>
   );

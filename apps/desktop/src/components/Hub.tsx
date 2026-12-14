@@ -234,7 +234,7 @@ export default function Hub({
             而大写字母的视觉中心在行盒中心上方 ~5px，两相叠加鸟比字母低 ~4px，
             上移一档做光学对齐。 */}
         <div className="hero-enter mb-7 flex flex-wrap items-center justify-center gap-x-3 gap-y-3">
-          <CraneAnimated size={64} className="hero-mark dark:invert -translate-y-1" />
+          <CraneAnimated size={64} className="hero-mark dark:brightness-0 dark:invert -translate-y-1" />
           <span className="hero-wordmark text-5xl leading-none">
             CRANE
           </span>
