@@ -529,7 +529,7 @@ export default function BaseChat({
             className={cn(
               'flex-1 min-h-0 relative',
               contentClassName,
-              resolvedThemeId === 'frosted' && 'frosted-chat-surface mx-1'
+              resolvedThemeId === 'frosted' && 'frosted-chat-surface mx-1 mb-4'
             )}
             autoScroll
             onDrop={handleDrop}
