@@ -493,7 +493,12 @@ export default function BaseChat({
               />
 
               {terminalScreenActive ? (
-                <div className="relative flex min-h-0 flex-1 flex-col px-2 py-3">
+                <div
+                  className={cn(
+                    'relative flex min-h-0 flex-1 flex-col px-6 pb-2',
+                    isMobile || isNavCollapsed ? 'pt-16' : 'pt-12'
+                  )}
+                >
                   <TerminalScreen
                     messages={messages}
                     running={chatState !== ChatState.Idle}
