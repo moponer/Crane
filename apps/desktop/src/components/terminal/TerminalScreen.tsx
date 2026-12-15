@@ -33,9 +33,11 @@ const TASK_GLYPH: Record<string, string> = {
 export default function TerminalScreen({
   messages,
   running,
+  closing = false,
 }: {
   messages: Message[];
   running: boolean;
+  closing?: boolean;
 }) {
   const intl = useIntl();
   const model = useMemo(() => buildTerminalModel(messages, running), [messages, running]);
@@ -71,7 +73,7 @@ export default function TerminalScreen({
   const progress = totalTasks ? Math.round((doneTasks / totalTasks) * 100) : 0;
 
   return (
-    <div className="terminal-screen">
+    <div className={`terminal-screen${closing ? ' ts-closing' : ''}`}>
       <div className="ts-bloom" aria-hidden="true" />
       <aside className="ts-screen" aria-label={intl.formatMessage(i18n.ariaLabel)}>
         <span className="ts-sheen" aria-hidden="true" />

@@ -193,6 +193,24 @@ export default function BaseChat({
     messages.length > 0 &&
     !hasPendingInteraction(messages);
 
+  // 关闭时先播放 CRT 断电动画再卸载，重新打开则直接复位。
+  const [terminalScreenRendered, setTerminalScreenRendered] = useState(terminalScreenActive);
+  const [terminalScreenClosing, setTerminalScreenClosing] = useState(false);
+  useEffect(() => {
+    if (terminalScreenActive) {
+      setTerminalScreenRendered(true);
+      setTerminalScreenClosing(false);
+      return;
+    }
+    if (!terminalScreenRendered) return;
+    setTerminalScreenClosing(true);
+    const timer = window.setTimeout(() => {
+      setTerminalScreenRendered(false);
+      setTerminalScreenClosing(false);
+    }, 470);
+    return () => window.clearTimeout(timer);
+  }, [terminalScreenActive, terminalScreenRendered]);
+
   useEffect(() => {
     if (!isActiveSession || !shouldStartLiveVoice || liveVoiceAvailability === null) {
       return;
@@ -492,7 +510,7 @@ export default function BaseChat({
                 messages={messages}
               />
 
-              {terminalScreenActive ? (
+              {terminalScreenRendered ? (
                 <div
                   className={cn(
                     'relative flex min-h-0 flex-1 flex-col px-6 pb-2',
@@ -502,6 +520,7 @@ export default function BaseChat({
                   <TerminalScreen
                     messages={messages}
                     running={chatState !== ChatState.Idle}
+                    closing={terminalScreenClosing}
                   />
                 </div>
               ) : (
@@ -593,7 +612,7 @@ export default function BaseChat({
           />
         ) : (
           <>
-            {!terminalScreenActive && (
+            {!terminalScreenRendered && (
               <TodoPanel
                 messages={messages}
                 running={
