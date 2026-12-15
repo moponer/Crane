@@ -1337,9 +1337,10 @@ pre:has(> code.bg-inline-code) {
   box-shadow: none !important;
 }
 
-/* 磨砂主题下主区顶部与左侧玻璃面板保持同样的 8px 内缩，两块面板顶边对齐。 */
-[data-theme='frosted'] .frosted-main-surface {
-  padding-top: 8px;
+/* 磨砂主题下侧栏玻璃面板从标题栏下方开始，与主区（MainPanelLayout 的 32px
+   顶部留白）顶边对齐。 */
+[data-theme='frosted'] .frosted-nav-wrap {
+  padding-top: 32px;
 }
 
 /* 磨砂主题下给左侧导航一层略实的玻璃底，让会话列表在壁纸上可读。 */
