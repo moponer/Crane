@@ -442,6 +442,7 @@ const allowedEventChannels = new Set([
   'set-initial-message',
   'theme-changed',
   'frosted-background-changed',
+  'terminal-screen-changed',
   'add-extension',
   'find-command',
   'find-next',
