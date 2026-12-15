@@ -1339,9 +1339,9 @@ pre:has(> code.bg-inline-code) {
 
 /* 磨砂主题下给中间消息区一层更实的玻璃底，保证长文可读；其他主题不受影响。 */
 [data-theme='frosted'] .frosted-chat-surface {
-  background-color: rgba(8, 12, 17, 0.44);
-  -webkit-backdrop-filter: blur(14px) saturate(115%);
-  backdrop-filter: blur(14px) saturate(115%);
+  background-color: rgba(8, 12, 17, 0.3);
+  -webkit-backdrop-filter: blur(18px) saturate(115%);
+  backdrop-filter: blur(18px) saturate(115%);
   border-radius: 22px;
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.05),
