@@ -95,7 +95,7 @@ export function ExtensionMenu({
     >
       <DropdownMenuTrigger asChild>
         <button
-          className={`flex items-center [&_svg]:size-4 text-text-secondary hover:text-text-primary hover:scale-100 hover:bg-transparent text-xs font-medium cursor-pointer ${hidden ? 'invisible' : ''}`}
+          className={`flex items-center [&_svg]:size-4 text-text-secondary hover:text-text-primary hover:scale-100 hover:bg-transparent text-[13px] cursor-pointer ${hidden ? 'invisible' : ''}`}
           title={title}
         >
           <Puzzle className="mr-1 h-4 w-4" />

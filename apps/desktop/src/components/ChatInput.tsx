@@ -782,7 +782,7 @@ export default function ChatInput({
 
   const maxHeight = 10 * 24;
 
-  const minTextareaHeight = 38;
+  const minTextareaHeight = 44;
 
   const debouncedAutosize = useMemo(
     () =>
@@ -1608,7 +1608,7 @@ export default function ChatInput({
               maxHeight: `${maxHeight}px`,
               overflowY: 'auto',
             }}
-            className="w-full resize-none border-none bg-transparent px-4 pt-3 pb-2 font-sans text-[15px] leading-6 text-text-primary outline-none placeholder:text-text-tertiary focus:ring-0"
+            className="w-full resize-none border-none bg-transparent px-5 pt-4 pb-2 font-sans text-[15px] leading-6 text-text-primary outline-none placeholder:text-text-tertiary focus:ring-0"
           />
 
           {/* Recording/transcribing status indicator (floats above the bottom bar) */}
@@ -1742,7 +1742,30 @@ export default function ChatInput({
           extensions, diagnostics, attach, mic, send. When the bar is narrow
           (e.g. on a small window), the secondary controls drop out so the
           model selector + send button always stay visible. */}
-      <div ref={bottomBarRef} className="relative flex flex-row items-center gap-1 px-2 pt-1 pb-1.5 font-sans">
+      <div ref={bottomBarRef} className="relative flex flex-row items-center gap-1.5 px-3 pt-0.5 pb-2.5 font-sans">
+        {/* Left: attach — the one filled control anchoring the row, mirroring
+            the quiet "+" affordance of a composer. */}
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              type="button"
+              onClick={handleFileSelect}
+              disabled={isFilePickerOpen}
+              variant="secondary"
+              size="sm"
+              shape="round"
+              className={cn(
+                'shrink-0 text-text-primary',
+                isFilePickerOpen ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
+              )}
+              aria-label={intl.formatMessage(i18n.attachFile)}
+            >
+              <Attach className="size-4" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>{intl.formatMessage(i18n.attachFile)}</TooltipContent>
+        </Tooltip>
+
         {/* Left: model selector */}
         <Tooltip>
           <div>
@@ -1836,26 +1859,6 @@ export default function ChatInput({
               <TooltipContent>{intl.formatMessage(i18n.screenshot)}</TooltipContent>
             </Tooltip>
 
-            {/* Right: attach */}
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  type="button"
-                  onClick={handleFileSelect}
-                  disabled={isFilePickerOpen}
-                  variant="ghost"
-                  size="sm"
-                  shape="round"
-                  className={cn(
-                    'text-text-secondary hover:text-text-primary transition-colors',
-                    isFilePickerOpen ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
-                  )}
-                >
-                  <Attach className="w-4 h-4" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>{intl.formatMessage(i18n.attachFile)}</TooltipContent>
-            </Tooltip>
           </>
         )}
 
@@ -1930,7 +1933,7 @@ export default function ChatInput({
           <Button
             type="button"
             onClick={handleStop}
-            size="sm"
+            size="default"
             shape="round"
             variant="ghost"
             aria-label={intl.formatMessage(i18n.stop)}
@@ -1944,7 +1947,7 @@ export default function ChatInput({
               <span>
                 <Button
                   type="button"
-                  size="sm"
+                  size="default"
                   shape="round"
                   variant="ghost"
                   disabled={isSubmitButtonDisabled}

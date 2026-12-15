@@ -238,14 +238,14 @@ export default function ModelsBottomBar({
             {isModelLoading ? (
               <span
                 data-testid="model-loading-state"
-                className="inline-flex items-center gap-1 truncate text-xs"
+                className="inline-flex items-center gap-1 truncate text-[13px]"
               >
                 <LoaderCircle className="h-3 w-3 animate-spin flex-shrink-0" />
                 <span className="truncate">{triggerLabel}</span>
               </span>
             ) : (
               <span
-                className="grid min-w-0 grid-cols-[minmax(0,max-content)_auto_minmax(0,max-content)] text-xs font-medium"
+                className="grid min-w-0 grid-cols-[minmax(0,max-content)_auto_minmax(0,max-content)] text-[13px]"
                 title={triggerTitle}
               >
                 {triggerProvider && (

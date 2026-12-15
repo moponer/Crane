@@ -16,7 +16,7 @@ export const ChatInputCard: React.FC<{
 }> = ({ className, children }) => (
   <div
     className={cn(
-      'composer-sheet overflow-hidden rounded-[22px]',
+      'composer-sheet overflow-hidden rounded-3xl',
       className
     )}
   >

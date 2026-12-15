@@ -15,7 +15,7 @@ const i18n = defineMessages({
 });
 
 const getTextColor = (percentage: number): string => {
-  if (percentage <= 75) return 'text-text-secondary';
+  if (percentage <= 75) return 'text-text-tertiary';
   if (percentage <= 90) return 'text-text-warning';
   return 'text-text-danger';
 };
@@ -32,7 +32,7 @@ export function ContextWindowIndicator({
   const used = formatTokenCount(totalTokens);
   const limit = formatTokenCount(tokenLimit);
   const content = (
-    <span className={`text-xs font-medium tabular-nums ${getTextColor(percentage)}`}>
+    <span className={`text-[13px] tabular-nums ${getTextColor(percentage)}`}>
       {used} / {limit}
     </span>
   );
