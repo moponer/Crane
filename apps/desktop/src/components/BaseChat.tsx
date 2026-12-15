@@ -577,11 +577,6 @@ export default function BaseChat({
           </ScrollArea>
               )}
 
-          {chatState !== ChatState.Idle && (
-            <div className="absolute bottom-1 left-4 z-20 pointer-events-none">
-              <LoadingGoose chatState={chatState} message={progressMessage} />
-            </div>
-          )}
         </div>
 
         {acpRecovering && (
@@ -673,6 +668,11 @@ export default function BaseChat({
               }}
               appendQuote={pendingQuote}
               onAppendQuoteConsumed={() => setPendingQuote(null)}
+              composerStatus={
+                chatState !== ChatState.Idle ? (
+                  <LoadingGoose chatState={chatState} message={progressMessage} />
+                ) : null
+              }
             />
           </ChatInputCard>
           </>

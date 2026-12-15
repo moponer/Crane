@@ -234,6 +234,8 @@ interface ChatInputProps {
   liveVoice?: ChatInputLiveVoice;
   appendQuote?: string | null;
   onAppendQuoteConsumed?: () => void;
+  /** Inline status injected by the chat view (e.g. "Crane is working..."). */
+  composerStatus?: React.ReactNode;
 }
 
 export default function ChatInput({
@@ -271,6 +273,7 @@ export default function ChatInput({
   liveVoice,
   appendQuote,
   onAppendQuoteConsumed,
+  composerStatus,
 }: ChatInputProps) {
   const [_value, setValue] = useState(initialValue);
   const [displayValue, setDisplayValue] = useState(initialValue); // For immediate visual feedback
@@ -1577,8 +1580,17 @@ export default function ChatInput({
 
       {/* Top-right secondary actions, floating just above the composer card so
           the input row gets its breathing room back. */}
-      {!isBottomBarNarrow && (
-        <div className="absolute -top-9 right-1 z-20 flex items-center gap-0.5">
+      {(composerStatus || !isBottomBarNarrow) && (
+        <div className="absolute -top-9 left-1 right-1 z-20 flex items-center justify-between gap-2">
+          {composerStatus ? (
+            <div className="pointer-events-none min-w-0 flex-1 truncate [&_[data-testid='loading-indicator']]:py-0">
+              {composerStatus}
+            </div>
+          ) : (
+            <span className="min-w-0 flex-1" />
+          )}
+          {!isBottomBarNarrow && (
+            <div className="flex shrink-0 items-center gap-0.5">
           <BottomMenuExtensionSelection
             sessionId={sessionId}
             nextChatExtensionDraft={nextChatExtensionDraft}
@@ -1648,6 +1660,8 @@ export default function ChatInput({
             </TooltipTrigger>
             <TooltipContent>{intl.formatMessage(i18n.screenshot)}</TooltipContent>
           </Tooltip>
+            </div>
+          )}
         </div>
       )}
       {/* Message Queue Display — 浮在输入卡上方的独立层，而不是嵌在卡片
