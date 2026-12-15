@@ -81,13 +81,41 @@ export async function createCloudApp(pool: Pool, config: AppConfig): Promise<Clo
   })
   fastify.addContentTypeParser(['application/x-www-form-urlencoded', 'multipart/form-data'], { parseAs: 'buffer' }, (_request, body, done) => done(null, body))
   fastify.setErrorHandler((error, request, reply) => {
-    const normalized = error instanceof ApiError || error instanceof z.ZodError
-      ? error
-      : error
-    const result = normalized instanceof z.ZodError
-      ? { status: 400, body: { error: { code: 'INVALID_MESSAGE', message: 'INVALID_MESSAGE', requestId: request.id, retryable: false } } }
-      : errorBody(normalized)
-    if (result.status === 429) reply.header('Retry-After', '60')
+    if (error instanceof z.ZodError) {
+      return reply.code(400).send({
+        error: {
+          code: 'INVALID_MESSAGE',
+          message: 'INVALID_MESSAGE',
+          requestId: request.id,
+          retryable: false,
+        },
+      })
+    }
+    if (error instanceof ApiError) {
+      const result = errorBody(error)
+      if (result.status === 429) reply.header('Retry-After', '60')
+      return reply.code(result.status).send(result.body)
+    }
+    // Fastify and its plugins report client mistakes through `statusCode`
+    // (payload too large, malformed JSON, unsupported media type...). Burying
+    // those under 500 INTERNAL_ERROR makes a fixable request look like an
+    // outage, which is exactly what an oversized multimodal chat body did.
+    const statusCode = (error as { statusCode?: unknown }).statusCode
+    if (typeof statusCode === 'number' && statusCode >= 400 && statusCode < 500) {
+      const code = statusCode === 413 ? 'PAYLOAD_TOO_LARGE' : 'INVALID_REQUEST'
+      return reply.code(statusCode).send({
+        error: {
+          code,
+          message: code,
+          requestId: request.id,
+          retryable: false,
+        },
+      })
+    }
+    // Unexpected failures must leave a trace; otherwise the client only sees
+    // INTERNAL_ERROR and the server log has nothing to correlate with it.
+    request.log.error({ err: error, requestId: request.id }, 'unhandled request error')
+    const result = errorBody(error)
     return reply.code(result.status).send(result.body)
   })
 

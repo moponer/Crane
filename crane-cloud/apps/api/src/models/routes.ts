@@ -89,7 +89,10 @@ export function registerModelRoutes(
     return { items: await models.history(accountId, query.limit) }
   })
 
-  app.post('/v1/chat/completions', async (request, reply) => {
+  // Multimodal chat bodies embed images as base64 data URLs; a handful of
+  // screenshots easily passes Fastify's 1 MiB default, so give this route a
+  // larger ceiling instead of rejecting long conversations with a 500.
+  app.post('/v1/chat/completions', { bodyLimit: 16 * 1024 * 1024 }, async (request, reply) => {
     const accountId = await accountIdFromHeaders(auth, request.headers, pool)
     limitAccount(accountId)
     const body = chatSchema.parse(request.body)
