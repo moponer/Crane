@@ -526,7 +526,11 @@ export default function BaseChat({
               ) : (
               <ScrollArea
             ref={scrollRef}
-            className={`flex-1 min-h-0 relative ${contentClassName}`}
+            className={cn(
+              'flex-1 min-h-0 relative',
+              contentClassName,
+              resolvedThemeId === 'frosted' && 'frosted-chat-surface mx-1'
+            )}
             autoScroll
             onDrop={handleDrop}
             onDragOver={handleDragOver}
