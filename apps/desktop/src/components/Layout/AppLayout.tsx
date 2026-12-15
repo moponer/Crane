@@ -146,7 +146,7 @@ const AppLayoutContent: React.FC<AppLayoutContentProps> = ({ activeSessions, liv
           style={{ height: '100%' }}
           className="relative flex-shrink-0 overflow-hidden h-full p-2"
         >
-          <div className="w-full h-full overflow-hidden">
+          <div className="frosted-nav-surface w-full h-full overflow-hidden">
             {isNavExpanded ? (
               <Navigation activeLiveVoiceSessionId={liveVoice.activeSessionId} />
             ) : (
