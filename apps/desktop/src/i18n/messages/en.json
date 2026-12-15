@@ -377,6 +377,9 @@
   "chatInput.stop": {
     "defaultMessage": "Stop"
   },
+  "chatInput.terminalScreen": {
+    "defaultMessage": "Terminal screen"
+  },
   "chatInput.transcribing": {
     "defaultMessage": "Transcribing..."
   },
@@ -6268,6 +6271,36 @@
   },
   "telemetrySettings.updateError": {
     "defaultMessage": "Failed to update telemetry settings."
+  },
+  "terminalScreen.ariaLabel": {
+    "defaultMessage": "Terminal screen conversation"
+  },
+  "terminalScreen.assistant": {
+    "defaultMessage": "CRANE"
+  },
+  "terminalScreen.calls": {
+    "defaultMessage": "{count} CALLS"
+  },
+  "terminalScreen.chat": {
+    "defaultMessage": "CHAT"
+  },
+  "terminalScreen.creatingTasks": {
+    "defaultMessage": "Creating task list…"
+  },
+  "terminalScreen.lines": {
+    "defaultMessage": "{count} LINES"
+  },
+  "terminalScreen.noTasks": {
+    "defaultMessage": "No tasks yet"
+  },
+  "terminalScreen.tasks": {
+    "defaultMessage": "TASKS"
+  },
+  "terminalScreen.tools": {
+    "defaultMessage": "TOOLS"
+  },
+  "terminalScreen.user": {
+    "defaultMessage": "USER"
   },
   "themeSelector.dark": {
     "defaultMessage": "Dark"

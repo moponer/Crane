@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect, useMemo, useCallback } from 'react';
-import { ArrowUp, Bug, Camera } from 'lucide-react';
+import { ArrowUp, Bug, Camera, SquareTerminal } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/Tooltip';
 import { Button } from './ui/button';
 import type { View } from '../utils/navigationUtils';
@@ -22,6 +22,8 @@ import MentionPopover, { DisplayItemWithMatch } from './MentionPopover';
 import { ContextWindowIndicator } from './bottom_menu/ContextWindowIndicator';
 import { ContextXrayDialog } from './context_xray/ContextXrayDialog';
 import { useConfig } from './ConfigContext';
+import { useOptionalTheme } from '../contexts/ThemeContext';
+import { useTerminalScreenEnabled } from '../hooks/useTerminalScreen';
 import { DroppedFile, useFileDrop } from '../hooks/useFileDrop';
 import { Recipe } from '../recipe';
 import { MessageQueue, QueuedMessage } from './MessageQueue';
@@ -161,6 +163,10 @@ const i18n = defineMessages({
   attachFile: {
     id: 'chatInput.attachFile',
     defaultMessage: 'Attach file',
+  },
+  terminalScreen: {
+    id: 'chatInput.terminalScreen',
+    defaultMessage: 'Terminal screen',
   },
   screenshot: {
     id: 'keyboardShortcuts.screenshotLabel',
@@ -387,6 +393,9 @@ export default function ChatInput({
     null
   ) as React.RefObject<HTMLDivElement>;
   const intl = useIntl();
+  const resolvedThemeId = useOptionalTheme()?.resolvedThemeId ?? 'light';
+  const [terminalScreenEnabled, setTerminalScreenEnabled] = useTerminalScreenEnabled();
+  const terminalScreenAvailable = resolvedThemeId === 'frosted';
   const {
     getCurrentModelAndProvider,
     currentModel: configModel,
@@ -1818,6 +1827,32 @@ export default function ChatInput({
               nextChatExtensionDraft={nextChatExtensionDraft}
               onNextChatExtensionDraftChange={onNextChatExtensionDraftChange}
             />
+
+            {/* Right: terminal screen (frosted theme only) */}
+            {terminalScreenAvailable && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    type="button"
+                    onClick={() => setTerminalScreenEnabled(!terminalScreenEnabled)}
+                    variant="ghost"
+                    size="sm"
+                    shape="round"
+                    aria-label={intl.formatMessage(i18n.terminalScreen)}
+                    aria-pressed={terminalScreenEnabled}
+                    className={cn(
+                      'transition-colors',
+                      terminalScreenEnabled
+                        ? 'bg-background-secondary text-text-primary'
+                        : 'text-text-secondary hover:text-text-primary'
+                    )}
+                  >
+                    <SquareTerminal className="w-4 h-4" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>{intl.formatMessage(i18n.terminalScreen)}</TooltipContent>
+              </Tooltip>
+            )}
 
             {/* Right: diagnostics */}
             {sessionId && (

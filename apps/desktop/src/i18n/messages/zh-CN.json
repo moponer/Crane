@@ -6554,5 +6554,38 @@
   },
   "previewPanel.working": {
     "defaultMessage": "处理中…"
+  },
+  "chatInput.terminalScreen": {
+    "defaultMessage": "终端屏"
+  },
+  "terminalScreen.ariaLabel": {
+    "defaultMessage": "终端屏对话流"
+  },
+  "terminalScreen.assistant": {
+    "defaultMessage": "CRANE"
+  },
+  "terminalScreen.calls": {
+    "defaultMessage": "{count} 次调用"
+  },
+  "terminalScreen.chat": {
+    "defaultMessage": "对话"
+  },
+  "terminalScreen.creatingTasks": {
+    "defaultMessage": "创建任务列表…"
+  },
+  "terminalScreen.lines": {
+    "defaultMessage": "{count} 条"
+  },
+  "terminalScreen.noTasks": {
+    "defaultMessage": "暂无任务"
+  },
+  "terminalScreen.tasks": {
+    "defaultMessage": "任务"
+  },
+  "terminalScreen.tools": {
+    "defaultMessage": "工具"
+  },
+  "terminalScreen.user": {
+    "defaultMessage": "我"
   }
 }

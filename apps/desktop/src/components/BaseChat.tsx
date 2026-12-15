@@ -9,6 +9,10 @@ import { MainPanelLayout } from './Layout/MainPanelLayout';
 import ChatInput from './ChatInput';
 import { ChatInputCard } from './ChatInputCard';
 import TodoPanel from './TodoPanel';
+import TerminalScreen from './terminal/TerminalScreen';
+import { hasPendingInteraction } from '../utils/terminalScreenModel';
+import { useTerminalScreenEnabled } from '../hooks/useTerminalScreen';
+import { useOptionalTheme } from '../contexts/ThemeContext';
 import { SubagentSessionNotice } from './SubagentSessionNotice';
 import { Button } from './ui/button';
 import { ScrollArea, ScrollAreaHandle } from './ui/scroll-area';
@@ -177,6 +181,17 @@ export default function BaseChat({
   const sessionLoaded = session !== undefined;
   const isSubagentSession = session?.session_type === 'sub_agent';
   const liveVoiceChatBusy = chatState !== ChatState.Idle;
+
+  // 终端屏只在磨砂主题下替代消息输出区；有内联确认/提问时回退到普通消息列表，
+  // 避免交互按钮被藏在终端后面。
+  const resolvedThemeId = useOptionalTheme()?.resolvedThemeId ?? 'light';
+  const [terminalScreenEnabled] = useTerminalScreenEnabled();
+  const terminalScreenActive =
+    resolvedThemeId === 'frosted' &&
+    terminalScreenEnabled &&
+    !isSubagentSession &&
+    messages.length > 0 &&
+    !hasPendingInteraction(messages);
 
   useEffect(() => {
     if (!isActiveSession || !shouldStartLiveVoice || liveVoiceAvailability === null) {
@@ -477,6 +492,14 @@ export default function BaseChat({
                 messages={messages}
               />
 
+              {terminalScreenActive ? (
+                <div className="relative flex min-h-0 flex-1 flex-col px-2 py-3">
+                  <TerminalScreen
+                    messages={messages}
+                    running={chatState !== ChatState.Idle}
+                  />
+                </div>
+              ) : (
               <ScrollArea
             ref={scrollRef}
             className={`flex-1 min-h-0 relative ${contentClassName}`}
@@ -524,6 +547,7 @@ export default function BaseChat({
               </>
             ) : null}
           </ScrollArea>
+              )}
 
           {chatState !== ChatState.Idle && (
             <div className="absolute bottom-1 left-4 z-20 pointer-events-none">
@@ -564,15 +588,17 @@ export default function BaseChat({
           />
         ) : (
           <>
-            <TodoPanel
-              messages={messages}
-              running={
-                chatState === ChatState.Thinking ||
-                chatState === ChatState.Streaming ||
-                chatState === ChatState.Compacting ||
-                chatState === ChatState.RestartingAgent
-              }
-            />
+            {!terminalScreenActive && (
+              <TodoPanel
+                messages={messages}
+                running={
+                  chatState === ChatState.Thinking ||
+                  chatState === ChatState.Streaming ||
+                  chatState === ChatState.Compacting ||
+                  chatState === ChatState.RestartingAgent
+                }
+              />
+            )}
             <ChatInputCard
               className={cn(
                 // 底边距收紧：卡内还有工具栏自身留白，外层只留 8px，

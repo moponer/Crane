@@ -69,6 +69,8 @@ export interface Settings {
   // UI preferences (migrated from localStorage)
   theme: 'dark' | 'light' | 'frosted';
   useSystemTheme: boolean;
+  /** 磨砂主题下是否用终端屏替代中间栏的消息输出。 */
+  terminalScreenEnabled: boolean;
   frostedBackground: FrostedBackgroundSetting;
   language: LanguageSetting;
   responseStyle: string;
@@ -119,6 +121,7 @@ export const defaultSettings: Settings = {
   // UI preferences
   theme: 'light',
   useSystemTheme: true,
+  terminalScreenEnabled: false,
   frostedBackground: { mode: 'default', builtin: 'rain' },
   language: 'zh-CN',
   responseStyle: 'concise',

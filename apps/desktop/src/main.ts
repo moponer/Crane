@@ -3193,6 +3193,7 @@ const validSettingKeys: Set<string> = new Set([
   'globalShortcut',
   'keyboardShortcuts',
   'theme',
+  'terminalScreenEnabled',
   'frostedBackground',
   'useSystemTheme',
   'language',
@@ -3240,6 +3241,12 @@ ipcMain.handle('set-setting', (_event, key: SettingKey, value: unknown) => {
 
   if (key === 'disableAutoDownload') {
     setAutoDownloadDisabled(value as boolean);
+  }
+
+  if (key === 'terminalScreenEnabled') {
+    for (const win of BrowserWindow.getAllWindows()) {
+      win.webContents.send('terminal-screen-changed', value);
+    }
   }
 });
 

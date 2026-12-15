@@ -6554,5 +6554,38 @@
   },
   "previewPanel.working": {
     "defaultMessage": "處理中…"
+  },
+  "chatInput.terminalScreen": {
+    "defaultMessage": "終端機畫面"
+  },
+  "terminalScreen.ariaLabel": {
+    "defaultMessage": "終端機畫面對話流"
+  },
+  "terminalScreen.assistant": {
+    "defaultMessage": "CRANE"
+  },
+  "terminalScreen.calls": {
+    "defaultMessage": "{count} 次呼叫"
+  },
+  "terminalScreen.chat": {
+    "defaultMessage": "對話"
+  },
+  "terminalScreen.creatingTasks": {
+    "defaultMessage": "建立任務清單…"
+  },
+  "terminalScreen.lines": {
+    "defaultMessage": "{count} 條"
+  },
+  "terminalScreen.noTasks": {
+    "defaultMessage": "尚無任務"
+  },
+  "terminalScreen.tasks": {
+    "defaultMessage": "任務"
+  },
+  "terminalScreen.tools": {
+    "defaultMessage": "工具"
+  },
+  "terminalScreen.user": {
+    "defaultMessage": "我"
   }
 }
