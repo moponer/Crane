@@ -29,14 +29,6 @@ import {
 } from '../utils/nextChatExtensions';
 import { formatAcpError } from '../acp/errors';
 import { toastError } from '../toasts';
-import {
-  ArrowUpRight,
-  Code,
-  FileText,
-  Globe,
-  Monitor,
-} from 'lucide-react';
-import { cn } from '../utils';
 import { formatClockDisplay } from '../utils/timeUtils';
 import { acpGetLiveVoiceAvailability } from '../acp/liveVoice';
 import type { LiveVoiceAvailabilityResponse_unstable } from '@aaif/goose-acp-client';
@@ -48,40 +40,6 @@ const i18n = defineMessages({
   goodAfternoon: { id: 'hub.goodAfternoon', defaultMessage: 'Good afternoon' },
   goodEvening: { id: 'hub.goodEvening', defaultMessage: 'Good evening' },
   subtitle: { id: 'hub.subtitle', defaultMessage: 'What would you like to do?' },
-  quickStart: { id: 'hub.quickStart', defaultMessage: 'Quick start' },
-  starterProjectTitle: {
-    id: 'hub.starterProjectTitle',
-    defaultMessage: 'Understand this project',
-  },
-  starterProjectPrompt: {
-    id: 'hub.starterProjectPrompt',
-    defaultMessage:
-      "Walk me through this project's structure and where I should start reading.",
-  },
-  starterOfficeTitle: {
-    id: 'hub.starterOfficeTitle',
-    defaultMessage: 'Work on Office files',
-  },
-  starterOfficePrompt: {
-    id: 'hub.starterOfficePrompt',
-    defaultMessage: 'Help me work on an Office document (Word, Excel, PPT, or PDF).',
-  },
-  starterWebTitle: {
-    id: 'hub.starterWebTitle',
-    defaultMessage: 'Search the web',
-  },
-  starterWebPrompt: {
-    id: 'hub.starterWebPrompt',
-    defaultMessage: 'Search the web and summarize the latest information for me.',
-  },
-  starterDesktopTitle: {
-    id: 'hub.starterDesktopTitle',
-    defaultMessage: 'Tidy up desktop files',
-  },
-  starterDesktopPrompt: {
-    id: 'hub.starterDesktopPrompt',
-    defaultMessage: 'Look at the files on my desktop and organize them by type.',
-  },
 });
 
 function useClock() {
@@ -187,29 +145,6 @@ export default function Hub({
     setWorkingDir(dir);
   }, []);
 
-  const [prefill, setPrefill] = useState('');
-
-  // Starter prompts land in the composer for editing instead of being sent
-  // directly: the click is a head start, not a commitment.
-  const applyStarter = useCallback(
-    (prompt: string) => {
-      if (draftRef.current !== undefined) draftRef.current = '';
-      setPrefill('');
-      requestAnimationFrame(() => {
-        setPrefill(prompt);
-        requestAnimationFrame(() => inputRef.current?.focus());
-      });
-    },
-    [draftRef]
-  );
-
-  const starters = [
-    { icon: Code, title: i18n.starterProjectTitle, prompt: i18n.starterProjectPrompt },
-    { icon: FileText, title: i18n.starterOfficeTitle, prompt: i18n.starterOfficePrompt },
-    { icon: Globe, title: i18n.starterWebTitle, prompt: i18n.starterWebPrompt },
-    { icon: Monitor, title: i18n.starterDesktopTitle, prompt: i18n.starterDesktopPrompt },
-  ];
-
   const createHubSession = async () => {
     if (isCreatingSession) return null;
     setIsCreatingSession(true);
@@ -290,26 +225,23 @@ export default function Hub({
   };
 
   return (
-    <div className="relative flex h-full min-h-0 justify-center overflow-y-auto px-6 py-8">
-      <div className="my-auto w-full max-w-2xl">
-        {/* hero 组合：鸟形图标与字标按 ~1.3:1 的视觉高度配比，gap 收紧到 12px
-            让 lockup 成为一体；问候作为主标题、副标题退到次级，建立清晰的
-            排版层级，而不是把两句挤在同一行里。
+    <div className="relative flex h-full min-h-0 items-center justify-center px-6">
+      <div className="w-full max-w-3xl">
+        {/* hero 组合：鸟形图标与字标按 ~1.3:1 的视觉高度配比（64 vs 48px 字号），
+            gap 收紧到 12px 让 lockup 成为一体；问候语贴近下方输入框（它是输入的引导语），
+            而不是悬在字标与卡片之间。
             -translate-y-1：鸟身在精灵帧内偏下（光学中心低于帧中心 ~1.5px），
             而大写字母的视觉中心在行盒中心上方 ~5px，两相叠加鸟比字母低 ~4px，
             上移一档做光学对齐。 */}
-        <div className="hero-enter mb-8 flex flex-col items-center text-center">
-          <div className="mb-7 flex items-center justify-center gap-3">
-            <CraneAnimated size={56} className="hero-mark dark:brightness-0 dark:invert -translate-y-1" />
-            <span className="hero-wordmark text-4xl leading-none">CRANE</span>
-          </div>
-          <h1 className="text-3xl font-semibold leading-tight tracking-tight text-text-primary">
-            {greeting}
-          </h1>
-          <p className="mt-2 text-sm text-text-secondary">
-            {intl.formatMessage(i18n.subtitle)}
-          </p>
+        <div className="hero-enter mb-7 flex flex-wrap items-center justify-center gap-x-3 gap-y-3">
+          <CraneAnimated size={64} className="hero-mark dark:brightness-0 dark:invert -translate-y-1" />
+          <span className="hero-wordmark text-5xl leading-none">
+            CRANE
+          </span>
         </div>
+        <p className="mb-6 text-center text-base text-text-secondary">
+          {greeting} · {intl.formatMessage(i18n.subtitle)}
+        </p>
 
         <ChatInputCard className="mx-auto max-w-2xl">
           <ChatInput
@@ -319,7 +251,7 @@ export default function Hub({
             chatState={isCreatingSession ? ChatState.LoadingConversation : ChatState.Idle}
             hasActiveRun={false}
             onStop={() => {}}
-            initialValue={prefill}
+            initialValue=""
             setView={setView}
             totalTokens={0}
             droppedFiles={[]}
@@ -342,41 +274,6 @@ export default function Hub({
             }}
           />
         </ChatInputCard>
-
-        <div className="mt-7">
-          <div className="mb-2 px-1 text-xs font-medium text-text-tertiary">
-            {intl.formatMessage(i18n.quickStart)}
-          </div>
-          <div className="grid grid-cols-1 overflow-hidden rounded-lg border border-border-secondary bg-background-primary sm:grid-cols-2">
-            {starters.map((starter, index) => (
-              <button
-                key={starter.title.id}
-                type="button"
-                disabled={isCreatingSession}
-                onClick={() => applyStarter(intl.formatMessage(starter.prompt))}
-                className={cn(
-                  'group flex items-center gap-3 px-4 py-3 text-left text-sm text-text-secondary transition-colors hover:bg-background-hover hover:text-text-primary focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-info disabled:pointer-events-none disabled:opacity-60',
-                  index === 0 && 'border-b border-border-secondary sm:border-r',
-                  index === 1 && 'border-b border-border-secondary',
-                  index === 2 && 'border-b border-border-secondary sm:border-b-0 sm:border-r'
-                )}
-              >
-                <starter.icon
-                  className="size-4 shrink-0 text-text-tertiary transition-colors group-hover:text-text-primary"
-                  strokeWidth={1.75}
-                  aria-hidden="true"
-                />
-                <span className="min-w-0 flex-1 truncate">
-                  {intl.formatMessage(starter.title)}
-                </span>
-                <ArrowUpRight
-                  className="size-3.5 shrink-0 -translate-x-0.5 translate-y-0.5 opacity-0 transition-all group-hover:translate-x-0 group-hover:translate-y-0 group-hover:opacity-60"
-                  aria-hidden="true"
-                />
-              </button>
-            ))}
-          </div>
-        </div>
       </div>
 
       {isCreatingSession && (

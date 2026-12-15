@@ -6557,32 +6557,5 @@
   },
   "previewPanel.working": {
     "defaultMessage": "處理中…"
-  },
-  "hub.quickStart": {
-    "defaultMessage": "快速開始"
-  },
-  "hub.starterDesktopPrompt": {
-    "defaultMessage": "幫我看看桌面上的檔案，並依類型整理。"
-  },
-  "hub.starterDesktopTitle": {
-    "defaultMessage": "整理桌面檔案"
-  },
-  "hub.starterOfficePrompt": {
-    "defaultMessage": "幫我處理一份 Office 文件（Word / Excel / PPT / PDF）。"
-  },
-  "hub.starterOfficeTitle": {
-    "defaultMessage": "處理 Office 文件"
-  },
-  "hub.starterProjectPrompt": {
-    "defaultMessage": "幫我梳理目前工作目錄的專案結構，並告訴我從哪裡開始讀。"
-  },
-  "hub.starterProjectTitle": {
-    "defaultMessage": "讀懂目前專案"
-  },
-  "hub.starterWebPrompt": {
-    "defaultMessage": "幫我聯網搜尋並整理最新的相關資料。"
-  },
-  "hub.starterWebTitle": {
-    "defaultMessage": "聯網查資料"
   }
 }

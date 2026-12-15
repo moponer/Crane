@@ -1793,33 +1793,6 @@
   "hub.goodMorning": {
     "defaultMessage": "Good morning"
   },
-  "hub.quickStart": {
-    "defaultMessage": "Quick start"
-  },
-  "hub.starterDesktopPrompt": {
-    "defaultMessage": "Look at the files on my desktop and organize them by type."
-  },
-  "hub.starterDesktopTitle": {
-    "defaultMessage": "Tidy up desktop files"
-  },
-  "hub.starterOfficePrompt": {
-    "defaultMessage": "Help me work on an Office document (Word, Excel, PPT, or PDF)."
-  },
-  "hub.starterOfficeTitle": {
-    "defaultMessage": "Work on Office files"
-  },
-  "hub.starterProjectPrompt": {
-    "defaultMessage": "Walk me through this project's structure and where I should start reading."
-  },
-  "hub.starterProjectTitle": {
-    "defaultMessage": "Understand this project"
-  },
-  "hub.starterWebPrompt": {
-    "defaultMessage": "Search the web and summarize the latest information for me."
-  },
-  "hub.starterWebTitle": {
-    "defaultMessage": "Search the web"
-  },
   "hub.subtitle": {
     "defaultMessage": "What would you like to do?"
   },
