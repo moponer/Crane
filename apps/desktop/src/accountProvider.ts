@@ -1,4 +1,6 @@
 import WebSocket from 'ws';
+import fs from 'node:fs/promises';
+import path from 'node:path';
 
 import type { Logger } from './gooseServe';
 
@@ -31,6 +33,10 @@ export interface AccountProviderInput {
   models: string[];
   /** Per-model context windows declared by the account catalog, keyed by model id. */
   modelContextLimits?: Record<string, number>;
+  /** Per-model vision support from the account catalog (`capabilities` has `image`). */
+  modelVision?: Record<string, boolean>;
+  /** Directory holding engine custom-provider JSON files, used to persist vision flags. */
+  customProvidersDir?: string;
   defaultModelId?: string | null;
   logger: Logger;
 }
@@ -134,6 +140,43 @@ class AcpRpcClient {
 
 const syncQueue = new Map<string, Promise<string | null>>();
 
+/**
+ * Persists per-model `supports_vision` into an engine custom-provider file.
+ *
+ * The ACP custom-provider DTO only carries model names, so vision support has
+ * to be written next to the provider config. A boolean applies to every model;
+ * a map overrides the models it names and keeps the rest unchanged.
+ */
+export async function writeCustomProviderVision(
+  dir: string,
+  providerId: string,
+  vision: Record<string, boolean> | boolean
+): Promise<boolean> {
+  const file = path.join(dir, `${providerId}.json`);
+  try {
+    const config = JSON.parse(await fs.readFile(file, 'utf8')) as {
+      models?: Array<Record<string, unknown>>;
+    };
+    if (!Array.isArray(config.models)) return false;
+    config.models = config.models.map((model) => {
+      const name = typeof model.name === 'string' ? model.name : '';
+      const current = typeof model.supports_vision === 'boolean' ? model.supports_vision : false;
+      const next =
+        typeof vision === 'boolean'
+          ? vision
+          : Object.prototype.hasOwnProperty.call(vision, name)
+            ? Boolean(vision[name])
+            : current;
+      return { ...model, supports_vision: next };
+    });
+    await fs.writeFile(file, `${JSON.stringify(config, null, 2)}\n`, 'utf8');
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+
 /** Reads the engine's current default provider/model. */
 export async function readAcpDefaults(
   acpUrl: string
@@ -223,6 +266,29 @@ async function syncNow(acpUrl: string, input: AccountProviderInput): Promise<str
         throw new Error('The engine did not return a provider id for the account models.');
       }
       providerId = created.providerId;
+    }
+
+    if (input.customProvidersDir && input.modelVision) {
+      const patched = await writeCustomProviderVision(
+        input.customProvidersDir,
+        providerId,
+        input.modelVision
+      );
+      if (patched) {
+        // Reload so the engine registers the per-model vision flags. A failure
+        // here only postpones the flags to the next reload; the provider itself
+        // is already usable.
+        try {
+          await client.request('_goose/unstable/providers/custom/update', {
+            providerId,
+            ...provider,
+          });
+        } catch (error) {
+          input.logger.error('[account-provider] vision flags reload failed', {
+            error: error instanceof Error ? error.message : String(error),
+          });
+        }
+      }
     }
 
     await waitForProviderReady(client, providerId);

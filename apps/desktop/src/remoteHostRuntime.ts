@@ -207,6 +207,7 @@ export class RemoteHostRuntime {
     defaultModelId: string | null;
     models: string[];
     modelContextLimits: Record<string, number>;
+    modelVision: Record<string, boolean>;
   } | null> {
     const session = (await this.getStore().load()).accountSession;
     if (session === undefined) return null;
@@ -226,6 +227,9 @@ export class RemoteHostRuntime {
     // 账号网关背后是多家上游模型，引擎无法从模型名推断真实窗口；把云端声明的
     // contextWindow 一并交给引擎，否则整条 provider 都会落到 128K 兜底值。
     const modelContextLimits: Record<string, number> = {};
+    // 云端能力声明里只有带 `image` 的模型才能真正看图；其余模型必须显式关掉
+    // 视觉，否则引擎会把图片转成 base64 塞进一个纯文本模型的请求里。
+    const modelVision: Record<string, boolean> = {};
     for (const item of items) {
       if (typeof item !== 'object' || item === null) continue;
       const id = (item as { id?: unknown }).id;
@@ -235,6 +239,9 @@ export class RemoteHostRuntime {
       if (typeof contextWindow === 'number' && Number.isFinite(contextWindow) && contextWindow > 0) {
         modelContextLimits[id] = Math.floor(contextWindow);
       }
+      const capabilities = (item as { capabilities?: unknown }).capabilities;
+      modelVision[id] =
+        Array.isArray(capabilities) && capabilities.some((cap) => cap === 'image');
     }
     if (models.length === 0) return null;
     return {
@@ -243,6 +250,7 @@ export class RemoteHostRuntime {
       defaultModelId: typeof record.defaultModelId === 'string' ? record.defaultModelId : null,
       models,
       modelContextLimits,
+      modelVision,
     };
   }
 

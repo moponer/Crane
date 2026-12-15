@@ -193,7 +193,10 @@ type ElectronAPI = {
   showSaveDialog: (options: SaveDialogOptions) => Promise<SaveDialogResponse>;
   reloadApp: () => void;
   checkForOllama: () => Promise<boolean>;
-  setCustomProviderVision: (providerId: string, enabled: boolean) => Promise<boolean>;
+  setCustomProviderVision: (
+    providerId: string,
+    vision: boolean | Record<string, boolean>
+  ) => Promise<boolean>;
   selectFileOrDirectory: (defaultPath?: string) => Promise<string | null>;
   selectImportSessionFile: () => Promise<{
     filePath: string;
@@ -473,8 +476,10 @@ const electronAPI: ElectronAPI = {
   showSaveDialog: (options: SaveDialogOptions) => ipcRenderer.invoke('show-save-dialog', options),
   reloadApp: () => ipcRenderer.send('reload-app'),
   checkForOllama: () => ipcRenderer.invoke('check-ollama'),
-  setCustomProviderVision: (providerId: string, enabled: boolean) =>
-    ipcRenderer.invoke('set-custom-provider-vision', providerId, enabled),
+  setCustomProviderVision: (
+    providerId: string,
+    vision: boolean | Record<string, boolean>
+  ) => ipcRenderer.invoke('set-custom-provider-vision', providerId, vision),
 
   selectFileOrDirectory: (defaultPath?: string) =>
     ipcRenderer.invoke('select-file-or-directory', defaultPath),

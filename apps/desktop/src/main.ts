@@ -50,6 +50,7 @@ import {
   readAcpDefaults,
   removeAccountProvider,
   syncAccountProvider,
+  writeCustomProviderVision,
 } from './accountProvider';
 import { createLogger as createRemoteHostLogger } from './remote-host/logger';
 import { normalizeAcpHttpBaseUrl } from './acp/url';
@@ -1309,6 +1310,8 @@ async function syncAccountModelsToEngines(
         token: config.token,
         models: config.models,
         modelContextLimits: config.modelContextLimits,
+        modelVision: config.modelVision,
+        customProvidersDir: customProvidersDir(),
         defaultModelId: config.defaultModelId,
         logger: log,
       })
@@ -3818,28 +3821,25 @@ ipcMain.handle('check-ollama', async () => {
 // ACP 的自定义提供商 DTO 没有 supports_vision 字段，引擎会把图片当成
 // “模型不支持视觉”丢弃。这里直接改写引擎的 custom_providers/<id>.json，
 // 让下次加载（更新提供商或重启应用）时带上视觉标记。
+function customProvidersDir(): string {
+  const root =
+    process.platform === 'win32'
+      ? path.join(app.getPath('appData'), 'Crane', 'crane')
+      : path.join(app.getPath('appData'), 'crane');
+  return path.join(root, 'config', 'custom_providers');
+}
+
 ipcMain.handle(
   'set-custom-provider-vision',
-  async (_event, providerId: string, enabled: boolean) => {
+  async (_event, providerId: string, vision: unknown) => {
     if (!/^[A-Za-z0-9._-]+$/.test(providerId)) return false;
-    const root =
-      process.platform === 'win32'
-        ? path.join(app.getPath('appData'), 'Crane', 'crane')
-        : path.join(app.getPath('appData'), 'crane');
-    const file = path.join(root, 'config', 'custom_providers', `${providerId}.json`);
-    try {
-      const config = JSON.parse(await fs.readFile(file, 'utf8'));
-      if (!Array.isArray(config.models)) return false;
-      config.models = config.models.map((model: Record<string, unknown>) => ({
-        ...model,
-        supports_vision: enabled,
-      }));
-      await fs.writeFile(file, `${JSON.stringify(config, null, 2)}\n`, 'utf8');
-      return true;
-    } catch (error) {
-      console.error('[Main] Failed to update custom provider vision flag', error);
-      return false;
-    }
+    const value: Record<string, boolean> | boolean =
+      typeof vision === 'boolean'
+        ? vision
+        : vision && typeof vision === 'object'
+          ? (vision as Record<string, boolean>)
+          : true;
+    return writeCustomProviderVision(customProvidersDir(), providerId, value);
   }
 );
 

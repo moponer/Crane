@@ -224,9 +224,12 @@ export async function acpGetCustomProvider(
   return client.goose.providersCustomRead_unstable({ providerId });
 }
 
-async function applyCustomProviderVision(providerId: string): Promise<void> {
+async function applyCustomProviderVision(
+  providerId: string,
+  visionByModel?: Record<string, boolean>
+): Promise<void> {
   try {
-    await window.electron?.setCustomProviderVision?.(providerId, true);
+    await window.electron?.setCustomProviderVision?.(providerId, visionByModel ?? true);
   } catch {
     // 视觉标记是增强项，写不了也不影响提供商本身可用。
   }
