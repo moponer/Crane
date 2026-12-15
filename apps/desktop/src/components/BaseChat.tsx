@@ -627,7 +627,7 @@ export default function BaseChat({
               className={cn(
                 // 底边距收紧：卡内还有工具栏自身留白，外层只留 8px，
                 // 工具栏到窗口底边约 15px，视觉上钉住。
-                'relative z-30 mx-6 mb-2 shrink-0',
+                'relative z-30 mx-6 mt-8 mb-2 shrink-0',
                 !disableAnimation && 'animate-[fadein_400ms_ease-in_forwards]'
               )}
             >

@@ -243,7 +243,7 @@ export default function Hub({
           {greeting} · {intl.formatMessage(i18n.subtitle)}
         </p>
 
-        <ChatInputCard className="mx-auto max-w-2xl">
+        <ChatInputCard className="mx-auto mt-8 max-w-2xl">
           <ChatInput
             sessionId={null}
             draftRef={draftRef}

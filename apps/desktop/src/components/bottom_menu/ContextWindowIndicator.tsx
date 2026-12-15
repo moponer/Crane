@@ -32,7 +32,7 @@ export function ContextWindowIndicator({
   const used = formatTokenCount(totalTokens);
   const limit = formatTokenCount(tokenLimit);
   const content = (
-    <span className={`text-[13px] tabular-nums ${getTextColor(percentage)}`}>
+    <span className={`shrink-0 whitespace-nowrap text-[13px] tabular-nums ${getTextColor(percentage)}`}>
       {used} / {limit}
     </span>
   );
@@ -45,7 +45,7 @@ export function ContextWindowIndicator({
     <button
       type="button"
       aria-label={intl.formatMessage(i18n.open, { used, limit })}
-      className="flex h-full cursor-pointer items-center rounded px-1 hover:bg-background-secondary"
+      className="flex h-full shrink-0 cursor-pointer items-center rounded px-1 hover:bg-background-secondary"
       onClick={onOpen}
     >
       {content}

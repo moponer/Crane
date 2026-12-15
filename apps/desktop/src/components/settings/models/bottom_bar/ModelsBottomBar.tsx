@@ -231,9 +231,9 @@ export default function ModelsBottomBar({
       <DropdownMenu open={isModelMenuOpen} onOpenChange={setIsModelMenuOpen}>
         <DropdownMenuTrigger
           disabled={disabled}
-          className="flex items-center hover:cursor-pointer max-w-[180px] md:max-w-[200px] lg:max-w-[380px] min-w-0 text-text-secondary hover:text-text-primary transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex items-center hover:cursor-pointer max-w-[150px] md:max-w-[180px] lg:max-w-[230px] min-w-0 text-text-secondary hover:text-text-primary transition-colors disabled:cursor-not-allowed disabled:opacity-50"
         >
-          <div className="flex items-center truncate max-w-[130px] md:max-w-[200px] lg:max-w-[360px] min-w-0">
+          <div className="flex items-center truncate max-w-[110px] md:max-w-[160px] lg:max-w-[220px] min-w-0">
             <Bot className="mr-1 h-4 w-4 flex-shrink-0" />
             {isModelLoading ? (
               <span

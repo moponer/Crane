@@ -1575,10 +1575,10 @@ export default function ChatInput({
         accept="*/*"
       />
 
-      {/* Top-right secondary actions: quiet icons over the composer's empty
-          corner, leaving the bottom row for model, folder, usage and send. */}
+      {/* Top-right secondary actions, floating just above the composer card so
+          the input row gets its breathing room back. */}
       {!isBottomBarNarrow && (
-        <div className="absolute right-2 top-2 z-20 flex items-center gap-0.5">
+        <div className="absolute -top-9 right-1 z-20 flex items-center gap-0.5">
           <BottomMenuExtensionSelection
             sessionId={sessionId}
             nextChatExtensionDraft={nextChatExtensionDraft}
@@ -1693,7 +1693,7 @@ export default function ChatInput({
               maxHeight: `${maxHeight}px`,
               overflowY: 'auto',
             }}
-            className="w-full resize-none border-none bg-transparent pb-2 pl-5 pr-28 pt-4 font-sans text-[15px] leading-6 text-text-primary outline-none placeholder:text-text-tertiary focus:ring-0"
+            className="w-full resize-none border-none bg-transparent px-5 pt-4 pb-2 font-sans text-[15px] leading-6 text-text-primary outline-none placeholder:text-text-tertiary focus:ring-0"
           />
 
           {/* Recording/transcribing status indicator (floats above the bottom bar) */}
@@ -1827,7 +1827,7 @@ export default function ChatInput({
           extensions, diagnostics, attach, mic, send. When the bar is narrow
           (e.g. on a small window), the secondary controls drop out so the
           model selector + send button always stay visible. */}
-      <div ref={bottomBarRef} className="relative flex flex-row items-center gap-1.5 px-3 pt-0.5 pb-2.5 font-sans">
+      <div ref={bottomBarRef} className="relative flex flex-row items-center gap-2 px-3 pt-0.5 pb-2.5 font-sans">
         {/* Left: attach — the one filled control anchoring the row, mirroring
             the quiet "+" affordance of a composer. */}
         <Tooltip>
