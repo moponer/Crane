@@ -1574,6 +1574,82 @@ export default function ChatInput({
         style={{ display: 'none' }}
         accept="*/*"
       />
+
+      {/* Top-right secondary actions: quiet icons over the composer's empty
+          corner, leaving the bottom row for model, folder, usage and send. */}
+      {!isBottomBarNarrow && (
+        <div className="absolute right-2 top-2 z-20 flex items-center gap-0.5">
+          <BottomMenuExtensionSelection
+            sessionId={sessionId}
+            nextChatExtensionDraft={nextChatExtensionDraft}
+            onNextChatExtensionDraftChange={onNextChatExtensionDraftChange}
+          />
+
+          {terminalScreenAvailable && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type="button"
+                  onClick={() => setTerminalScreenEnabled(!terminalScreenEnabled)}
+                  variant="ghost"
+                  size="xs"
+                  shape="round"
+                  aria-label={intl.formatMessage(i18n.terminalScreen)}
+                  aria-pressed={terminalScreenEnabled}
+                  className={cn(
+                    'transition-colors',
+                    terminalScreenEnabled
+                      ? 'bg-background-secondary text-text-primary'
+                      : 'text-text-tertiary hover:text-text-primary'
+                  )}
+                >
+                  <SquareTerminal className="w-3.5 h-3.5" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>{intl.formatMessage(i18n.terminalScreen)}</TooltipContent>
+            </Tooltip>
+          )}
+
+          {sessionId && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type="button"
+                  onClick={() => {
+                    trackDiagnosticsOpened();
+                    setDiagnosticsOpen(true);
+                  }}
+                  variant="ghost"
+                  size="xs"
+                  shape="round"
+                  aria-label={intl.formatMessage(i18n.diagnosticsBundle)}
+                  className="cursor-pointer text-text-tertiary transition-colors hover:text-text-primary"
+                >
+                  <Bug className="w-3.5 h-3.5" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>{intl.formatMessage(i18n.diagnosticsBundle)}</TooltipContent>
+            </Tooltip>
+          )}
+
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                onClick={() => window.electron.screenshot.start()}
+                variant="ghost"
+                size="xs"
+                shape="round"
+                className="cursor-pointer text-text-tertiary transition-colors hover:text-text-primary"
+                aria-label={intl.formatMessage(i18n.screenshot)}
+              >
+                <Camera className="w-3.5 h-3.5" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>{intl.formatMessage(i18n.screenshot)}</TooltipContent>
+          </Tooltip>
+        </div>
+      )}
       {/* Message Queue Display — 浮在输入卡上方的独立层，而不是嵌在卡片
           里的内嵌块（浅色主题下嵌在内部像“藏在后面”的卡片）。
           max-h 限制整体高度：队列再长也只占视口的一小部分，不会把消息区顶没。 */}
@@ -1617,7 +1693,7 @@ export default function ChatInput({
               maxHeight: `${maxHeight}px`,
               overflowY: 'auto',
             }}
-            className="w-full resize-none border-none bg-transparent px-5 pt-4 pb-2 font-sans text-[15px] leading-6 text-text-primary outline-none placeholder:text-text-tertiary focus:ring-0"
+            className="w-full resize-none border-none bg-transparent pb-2 pl-5 pr-28 pt-4 font-sans text-[15px] leading-6 text-text-primary outline-none placeholder:text-text-tertiary focus:ring-0"
           />
 
           {/* Recording/transcribing status indicator (floats above the bottom bar) */}
@@ -1820,79 +1896,6 @@ export default function ChatInput({
               tokenLimit={tokenLimit}
               onOpen={sessionId ? () => setContextXrayOpen(true) : undefined}
             />
-
-            {/* Right: extension selector */}
-            <BottomMenuExtensionSelection
-              sessionId={sessionId}
-              nextChatExtensionDraft={nextChatExtensionDraft}
-              onNextChatExtensionDraftChange={onNextChatExtensionDraftChange}
-            />
-
-            {/* Right: terminal screen (frosted theme only) */}
-            {terminalScreenAvailable && (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    type="button"
-                    onClick={() => setTerminalScreenEnabled(!terminalScreenEnabled)}
-                    variant="ghost"
-                    size="sm"
-                    shape="round"
-                    aria-label={intl.formatMessage(i18n.terminalScreen)}
-                    aria-pressed={terminalScreenEnabled}
-                    className={cn(
-                      'transition-colors',
-                      terminalScreenEnabled
-                        ? 'bg-background-secondary text-text-primary'
-                        : 'text-text-secondary hover:text-text-primary'
-                    )}
-                  >
-                    <SquareTerminal className="w-4 h-4" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>{intl.formatMessage(i18n.terminalScreen)}</TooltipContent>
-              </Tooltip>
-            )}
-
-            {/* Right: diagnostics */}
-            {sessionId && (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    type="button"
-                    onClick={() => {
-                      trackDiagnosticsOpened();
-                      setDiagnosticsOpen(true);
-                    }}
-                    variant="ghost"
-                    size="sm"
-                    shape="round"
-                    className="text-text-secondary hover:text-text-primary cursor-pointer transition-colors"
-                  >
-                    <Bug className="w-4 h-4" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>{intl.formatMessage(i18n.diagnosticsBundle)}</TooltipContent>
-              </Tooltip>
-            )}
-
-            {/* Right: screenshot */}
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  type="button"
-                  onClick={() => window.electron.screenshot.start()}
-                  variant="ghost"
-                  size="sm"
-                  shape="round"
-                  className="text-text-secondary hover:text-text-primary cursor-pointer transition-colors"
-                  aria-label={intl.formatMessage(i18n.screenshot)}
-                >
-                  <Camera className="w-4 h-4" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>{intl.formatMessage(i18n.screenshot)}</TooltipContent>
-            </Tooltip>
 
           </>
         )}
