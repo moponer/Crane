@@ -1,7 +1,13 @@
 #!/usr/bin/env pwsh
 <#
 .SYNOPSIS
-  Crane multi-CLI agent executor (MCO-style): parallel fan-out over local CLI agents.
+  [TEST/VALIDATION TOOL — NOT A USER-FACING FEATURE]
+  Multi-CLI parallel probe. Used only to validate that local CLI agents can be
+  driven headlessly in parallel; NOT the way Crane users run multi-agent workflows.
+  The supported user path is in-engine: summon delegate + @mention recipes under
+  .crane/recipes/ (see reviewer-atomcode.yaml etc.), inside the Crane UI.
+
+  MCO-style parallel fan-out over local CLI agents.
 
 .DESCRIPTION
   Mirrors MCO's mature model, adapted to the local agents we have:
