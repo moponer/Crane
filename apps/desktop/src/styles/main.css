@@ -1258,6 +1258,29 @@ pre:has(> code.bg-inline-code) {
 }
 
 /* 新对话 hero：入场 */
+/* 输入卡：无描边的纸面。靠底色与柔和投影从画布上浮起，聚焦时只加深投影，
+   不再画 focus 边框。 */
+.composer-sheet {
+  background-color: var(--color-background-primary);
+  box-shadow:
+    0 1px 2px rgba(15, 15, 15, 0.04),
+    0 10px 28px -14px rgba(15, 15, 15, 0.14);
+  transition: box-shadow 200ms ease;
+}
+.composer-sheet:focus-within {
+  box-shadow:
+    0 1px 2px rgba(15, 15, 15, 0.05),
+    0 16px 36px -14px rgba(15, 15, 15, 0.18);
+}
+[data-theme='dark'] .composer-sheet {
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 12px 30px -14px rgba(0, 0, 0, 0.5);
+}
+[data-theme='frosted'] .composer-sheet {
+  box-shadow: var(--shadow-default);
+}
+
 .hero-enter {
   animation: hero-enter 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
 }

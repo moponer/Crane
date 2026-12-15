@@ -268,7 +268,6 @@ export default function ChatInput({
 }: ChatInputProps) {
   const [_value, setValue] = useState(initialValue);
   const [displayValue, setDisplayValue] = useState(initialValue); // For immediate visual feedback
-  const [isFocused, setIsFocused] = useState(false);
   const [pastedImages, setPastedImages] = useState<PastedImage[]>([]);
   const [isFilePickerOpen, setIsFilePickerOpen] = useState(false);
 
@@ -1552,13 +1551,9 @@ export default function ChatInput({
 
   return (
     <div
-      className={`flex flex-col relative h-auto px-4 pt-4 pb-0 transition-colors ${
+      className={`relative z-10 flex h-auto flex-col px-2 pt-2 pb-1 transition-colors ${
         disableAnimation ? '' : 'page-transition'
-      } ${
-        isFocused
-          ? 'border-border-secondary hover:border-border-secondary'
-          : 'border-border-primary hover:border-border-primary'
-      } bg-background-primary z-10`}
+      }`}
       data-drop-zone="true"
       onDrop={handleLocalDrop}
       onDragOver={handleLocalDragOver}
@@ -1605,8 +1600,6 @@ export default function ChatInput({
             onCompositionEnd={handleCompositionEnd}
             onKeyDown={handleKeyDown}
             onPaste={handlePaste}
-            onFocus={() => setIsFocused(true)}
-            onBlur={() => setIsFocused(false)}
             ref={textAreaRef}
             rows={1}
             readOnly={isRecording || liveVoiceBlocksSubmission}
@@ -1615,7 +1608,7 @@ export default function ChatInput({
               maxHeight: `${maxHeight}px`,
               overflowY: 'auto',
             }}
-            className="w-full outline-none border-none focus:ring-0 bg-transparent px-3 pt-2.5 pb-1 text-sm resize-none text-text-primary placeholder:text-text-tertiary"
+            className="w-full resize-none border-none bg-transparent px-4 pt-3 pb-2 font-sans text-[15px] leading-6 text-text-primary outline-none placeholder:text-text-tertiary focus:ring-0"
           />
 
           {/* Recording/transcribing status indicator (floats above the bottom bar) */}
@@ -1749,7 +1742,7 @@ export default function ChatInput({
           extensions, diagnostics, attach, mic, send. When the bar is narrow
           (e.g. on a small window), the secondary controls drop out so the
           model selector + send button always stay visible. */}
-      <div ref={bottomBarRef} className="flex flex-row items-center gap-2 px-3 pt-1.5 pb-1 relative">
+      <div ref={bottomBarRef} className="relative flex flex-row items-center gap-1 px-2 pt-1 pb-1.5 font-sans">
         {/* Left: model selector */}
         <Tooltip>
           <div>
@@ -1816,7 +1809,7 @@ export default function ChatInput({
                     variant="ghost"
                     size="sm"
                     shape="round"
-                    className="text-text-primary/70 hover:text-text-primary cursor-pointer transition-colors"
+                    className="text-text-secondary hover:text-text-primary cursor-pointer transition-colors"
                   >
                     <Bug className="w-4 h-4" />
                   </Button>
@@ -1834,7 +1827,7 @@ export default function ChatInput({
                   variant="ghost"
                   size="sm"
                   shape="round"
-                  className="text-text-primary/70 hover:text-text-primary cursor-pointer transition-colors"
+                  className="text-text-secondary hover:text-text-primary cursor-pointer transition-colors"
                   aria-label={intl.formatMessage(i18n.screenshot)}
                 >
                   <Camera className="w-4 h-4" />
@@ -1854,7 +1847,7 @@ export default function ChatInput({
                   size="sm"
                   shape="round"
                   className={cn(
-                    'text-text-primary/70 hover:text-text-primary transition-colors',
+                    'text-text-secondary hover:text-text-primary transition-colors',
                     isFilePickerOpen ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
                   )}
                 >
@@ -1911,7 +1904,7 @@ export default function ChatInput({
                   'transition-colors',
                   isRecording
                     ? 'text-text-danger hover:text-text-danger'
-                    : 'text-text-primary/70 hover:text-text-primary',
+                    : 'text-text-secondary hover:text-text-primary',
                   isTranscribing && 'animate-pulse',
                   !isEnabled && 'opacity-50 cursor-not-allowed'
                 )}
@@ -1958,10 +1951,10 @@ export default function ChatInput({
                   aria-label={intl.formatMessage(i18n.send)}
                   onClick={onFormSubmit}
                   className={cn(
-                    'bg-background-info text-text-on-overlay shadow-xs',
+                    'text-text-on-overlay',
                     isSubmitButtonDisabled
-                      ? 'opacity-60 cursor-not-allowed'
-                      : 'hover:bg-background-info/90 hover:cursor-pointer'
+                      ? 'cursor-not-allowed bg-background-info/50'
+                      : 'bg-background-info shadow-xs hover:bg-background-info/90 hover:cursor-pointer'
                   )}
                 >
                   <ArrowUp className="w-4 h-4" strokeWidth={2.25} />
