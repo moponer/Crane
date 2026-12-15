@@ -144,7 +144,7 @@ const AppLayoutContent: React.FC<AppLayoutContentProps> = ({ activeSessions, liv
             isDragging ? { duration: 0 } : { type: 'spring', stiffness: 400, damping: 40 }
           }
           style={{ height: '100%' }}
-          className="relative flex-shrink-0 overflow-hidden h-full p-2"
+          className="frosted-nav-wrap relative flex-shrink-0 overflow-hidden h-full p-2"
         >
           <div className="frosted-nav-surface w-full h-full overflow-hidden">
             {isNavExpanded ? (
