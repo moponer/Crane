@@ -1337,25 +1337,10 @@ pre:has(> code.bg-inline-code) {
   box-shadow: none !important;
 }
 
-/* 磨砂主题下主区与侧栏都从标题栏下方收进 16px，让玻璃面板浮起来，
-   而不是贴在窗口顶部。 */
-[data-theme='frosted'] .frosted-main-surface {
-  padding-top: 16px;
-}
-[data-theme='frosted'] .frosted-nav-wrap {
-  padding: 16px;
-}
-
 /* 磨砂主题下给左侧导航一层略实的玻璃底，让会话列表在壁纸上可读。 */
 [data-theme='frosted'] .frosted-nav-surface {
   background-color: rgba(8, 12, 17, 0.46);
   border-radius: 18px;
-}
-
-/* 磨砂主题下给中间消息区一层更实的玻璃底，保证长文可读；其他主题不受影响。 */
-[data-theme='frosted'] .frosted-chat-surface {
-  background-color: rgba(8, 12, 17, 0.42);
-  border-radius: 22px;
 }
 
 /* ==========================================================================

@@ -144,7 +144,7 @@ const AppLayoutContent: React.FC<AppLayoutContentProps> = ({ activeSessions, liv
             isDragging ? { duration: 0 } : { type: 'spring', stiffness: 400, damping: 40 }
           }
           style={{ height: '100%' }}
-          className="frosted-nav-wrap relative flex-shrink-0 overflow-hidden h-full p-2"
+          className="relative flex-shrink-0 overflow-hidden h-full p-2"
         >
           <div className="frosted-nav-surface w-full h-full overflow-hidden">
             {isNavExpanded ? (
@@ -162,7 +162,7 @@ const AppLayoutContent: React.FC<AppLayoutContentProps> = ({ activeSessions, liv
         </motion.div>
 
         {/* Main content — no border / no card; just flows on the canvas. */}
-        <div className="frosted-main-surface flex-1 overflow-hidden min-h-0 bg-background-primary">
+        <div className="flex-1 overflow-hidden min-h-0 bg-background-primary">
           <Outlet />
           {/* Always render ChatSessionsContainer to keep SSE connections alive.
               When navigating away from /pair, hide it with CSS */}
