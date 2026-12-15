@@ -1337,6 +1337,17 @@ pre:has(> code.bg-inline-code) {
   box-shadow: none !important;
 }
 
+/* 磨砂主题下展开的命令/工具卡片要能读清：更实的底 + 背景模糊，
+   同时抬高卡片内部的表面令牌，避免内层小块继续透出壁纸。 */
+[data-theme='frosted'] .tool-call-expanded {
+  --color-background-primary: rgba(14, 19, 26, 0.86);
+  --color-background-secondary: rgba(30, 37, 47, 0.82);
+  --color-background-tertiary: rgba(255, 255, 255, 0.1);
+  background-color: rgba(10, 15, 21, 0.74) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(115%);
+  backdrop-filter: blur(14px) saturate(115%);
+}
+
 /* 磨砂主题下给左侧导航一层略实的玻璃底，让会话列表在壁纸上可读。 */
 [data-theme='frosted'] .frosted-nav-surface {
   background-color: rgba(8, 12, 17, 0.46);

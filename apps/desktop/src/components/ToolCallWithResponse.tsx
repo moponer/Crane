@@ -395,7 +395,7 @@ function ToolCallExpandable({
   }, [isForceExpand]);
 
   return (
-    <div className={cn(isExpanded && 'mb-1 rounded-xl bg-background-tertiary')}>
+    <div className={cn(isExpanded && 'tool-call-expanded mb-1 rounded-xl bg-background-tertiary')}>
       <button
         type="button"
         onClick={toggleExpand}
