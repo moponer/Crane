@@ -55,6 +55,12 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+# Load CLI adapter config (MCO-style: detect + argv template + output format).
+$script:AdapterConfig = $null
+$adapterPath = Join-Path $PSScriptRoot 'cli-agents.json'
+if (Test-Path $adapterPath) {
+  $script:AdapterConfig = (Get-Content $adapterPath -Raw | ConvertFrom-Json).adapters
+}
 function Now-Iso { (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ') }
 function Clean-Banner([string]$text) {
   if (-not $text) { return '' }
@@ -65,8 +71,19 @@ function Clean-Banner([string]$text) {
   }) -join "`n"
 }
 
-# ---- resolve binaries (C0 detection) ----
+# ---- resolve binaries (C0 detection, config-driven with hardcoded fallback) ----
 function Resolve-Bin([string]$provider) {
+  $extra = @()
+  if ($script:AdapterConfig -and $script:AdapterConfig.$provider) {
+    $a = $script:AdapterConfig.$provider
+    $extra = @($a.extra_paths | ForEach-Object { [System.Environment]::ExpandEnvironmentVariables($_) })
+    $cmd = Get-Command $a.command -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($cmd -and $cmd.Source) { return [string]$cmd.Source }
+  }
+  foreach ($c in $extra) {
+    if ($c -and (Test-Path $c)) { return (Resolve-Path $c).Path }
+  }
+  # hardcoded fallback
   $candidates = switch ($provider) {
     'atomcode'  { @('atomcode', (Join-Path $env:LOCALAPPDATA 'AtomCode\atomcode.exe')) }
     'opencode'  { @('opencode', (Join-Path $env:LOCALAPPDATA 'Programs\ai.opencode.desktop\resources\opencode-cli.exe')) }
@@ -214,13 +231,22 @@ $runResults = $invocations | ForEach-Object -Parallel {
     }
   }
   function _parse([string]$provider,[string]$raw){
-    $clean=_clean $raw; $text=''; $usage=@{}
+    $clean=_clean $raw; $text=''; $usage=@{}; $errorMsg=''
     foreach($ln in ($clean -split "`r?`n")){
       if(-not $ln.Trim().StartsWith('{')){continue}
       try{$evt=$ln|ConvertFrom-Json}catch{continue}
+      if($evt.type -eq 'error'){
+        # structured provider error: capture the message, never treat the raw HTML body as an answer
+        $em = $evt.error
+        if($em -and $em.message){$errorMsg=[string]$em.message}
+        elseif($em){$errorMsg=($em|ConvertTo-Json -Compress)}
+        else{$errorMsg='provider error'}
+        continue
+      }
       if($provider -eq 'atomcode'){
         if($evt.type -eq 'message.delta'){$text+=[string]$evt.text}
         elseif($evt.type -eq 'usage'){$usage=@{prompt_tokens=$evt.prompt_tokens;completion_tokens=$evt.completion_tokens}}
+        elseif($evt.type -eq 'turn.completed' -and $evt.exit_code -ne 0 -and -not $errorMsg){$errorMsg="atomcode exit_code=$($evt.exit_code)"}
       } elseif($provider -eq 'opencode'){
         # opencode --format json emits an event stream; the answer is in part.text of type=='text'
         if($evt.type -eq 'text' -and $evt.part -and $evt.part.text){$text+=[string]$evt.part.text}
@@ -232,8 +258,9 @@ $runResults = $invocations | ForEach-Object -Parallel {
         elseif($evt.content){$text+=[string]$evt.content}
       }
     }
-    if(-not $text){$text=$clean.Trim()}
-    return @{text=$text.Trim();usage=$usage}
+    # Only fall back to the raw body when there is no structured JSON at all (plain-text provider).
+    if(-not $text -and -not $errorMsg -and $clean -notmatch '"jsonrpc"|"type"\s*:'){$text=$clean.Trim()}
+    return @{text=$text.Trim();usage=$usage;error=$errorMsg}
   }
   $start=Get-Date
   try{
@@ -263,8 +290,9 @@ $runResults = $invocations | ForEach-Object -Parallel {
     }
     $so = $soTask.GetAwaiter().GetResult(); $se = $seTask.GetAwaiter().GetResult()
     $parsed=_parse $inv.provider $so
-    $status= if($proc.ExitCode -eq 0 -and $parsed.text){'success'} elseif($parsed.text){'partial'} else {'failed'}
-    [pscustomobject][ordered]@{alias=$inv.alias;provider=$inv.provider;model=$inv.model;status=$status;exit_code=$proc.ExitCode;text=$parsed.text;usage=$parsed.usage;stderr=(_clean $se).Trim();duration_ms=[int]((Get-Date)-$start).TotalMilliseconds}
+    $errText = if($parsed.error){[string]$parsed.error}else{''}
+    $status= if($errText){'failed'} elseif($proc.ExitCode -eq 0 -and $parsed.text){'success'} elseif($parsed.text){'partial'} else {'failed'}
+    [pscustomobject][ordered]@{alias=$inv.alias;provider=$inv.provider;model=$inv.model;status=$status;exit_code=$proc.ExitCode;text=$parsed.text;usage=$parsed.usage;error=$errText;stderr=(_clean $se).Trim();duration_ms=[int]((Get-Date)-$start).TotalMilliseconds}
   } catch {
     [pscustomobject][ordered]@{alias=$inv.alias;provider=$inv.provider;model=$inv.model;status='failed';exit_code=-1;text='';usage=@{};stderr=$_.Exception.Message;duration_ms=0}
   }

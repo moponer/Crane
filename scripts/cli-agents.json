@@ -1,0 +1,149 @@
+{
+  "_comment": "MCO-style CLI adapters. Each adapter = detect (command + extra paths) + argv template + output format. Add a new CLI by appending one entry; no code change needed.",
+  "adapters": {
+    "atomcode": {
+      "display_name": "AtomCode",
+      "command": "atomcode",
+      "extra_paths": ["%LOCALAPPDATA%\\AtomCode\\atomcode.exe"],
+      "version_flag": "--version",
+      "auth_check": ["status"],
+      "auth_ok_regex": "Logged in as",
+      "headless": {
+        "args": ["-p", "{prompt}", "--output-format", "jsonl", "--ephemeral", "--no-telemetry"],
+        "model_flag": "--model",
+        "write_flag": ["-y"],
+        "read_only_args": [],
+        "output_format": "jsonl",
+        "text_event": "message.delta",
+        "text_field": "text",
+        "usage_event": "usage"
+      }
+    },
+    "opencode": {
+      "display_name": "OpenCode",
+      "command": "opencode",
+      "extra_paths": ["%LOCALAPPDATA%\\Programs\\ai.opencode.desktop\\resources\\opencode-cli.exe"],
+      "version_flag": "--version",
+      "auth_check": ["auth", "list"],
+      "auth_ok_regex": "(?i)anthropic|openai|opencode|oauth|api[_-]?key|environment",
+      "headless": {
+        "args": ["run", "{prompt}", "--format", "json"],
+        "model_flag": "-m",
+        "write_flag": ["--auto"],
+        "read_only_args": [],
+        "output_format": "json",
+        "text_event": "text",
+        "text_field": "part.text",
+        "usage_event": "step_finish"
+      }
+    },
+    "codebuddy": {
+      "display_name": "CodeBuddy",
+      "command": "codebuddy",
+      "extra_paths": ["%APPDATA%\\npm\\codebuddy.ps1", "%LOCALAPPDATA%\\npm\\codebuddy.ps1"],
+      "version_flag": "--version",
+      "auth_check": ["status"],
+      "auth_ok_regex": "(?i)logged in|已登录",
+      "headless": {
+        "args": ["-p", "{prompt}", "--output-format", "json"],
+        "model_flag": "--model",
+        "write_flag": ["--permission-mode", "bypassPermissions"],
+        "read_only_args": ["--permission-mode", "plan"],
+        "output_format": "json",
+        "text_event": "result",
+        "text_field": "result",
+        "usage_event": ""
+      }
+    },
+    "claude": {
+      "display_name": "Claude Code",
+      "command": "claude",
+      "extra_paths": ["%APPDATA%\\npm\\claude.ps1", "%LOCALAPPDATA%\\npm\\claude.ps1"],
+      "version_flag": "--version",
+      "auth_check": ["auth", "status"],
+      "auth_ok_regex": "(?i)logged in|authenticated|api key",
+      "headless": {
+        "args": ["-p", "{prompt}", "--output-format", "json"],
+        "model_flag": "--model",
+        "write_flag": ["--dangerously-skip-permissions"],
+        "read_only_args": ["--permission-mode", "plan"],
+        "output_format": "json",
+        "text_event": "result",
+        "text_field": "result",
+        "usage_event": ""
+      }
+    },
+    "codex": {
+      "display_name": "Codex CLI",
+      "command": "codex",
+      "extra_paths": ["%APPDATA%\\npm\\codex.ps1", "%LOCALAPPDATA%\\npm\\codex.ps1"],
+      "version_flag": "--version",
+      "auth_check": ["login", "status"],
+      "auth_ok_regex": "(?i)logged in|authenticated",
+      "headless": {
+        "args": ["exec", "--skip-git-repo-check", "{prompt}"],
+        "model_flag": "--model",
+        "write_flag": ["--dangerously-bypass-approvals-and-sandbox"],
+        "read_only_args": ["--sandbox", "read-only"],
+        "output_format": "text",
+        "text_event": "",
+        "text_field": "",
+        "usage_event": ""
+      }
+    },
+    "gemini": {
+      "display_name": "Gemini CLI",
+      "command": "gemini",
+      "extra_paths": ["%APPDATA%\\npm\\gemini.ps1", "%LOCALAPPDATA%\\npm\\gemini.ps1"],
+      "version_flag": "--version",
+      "auth_check": ["auth", "status"],
+      "auth_ok_regex": "(?i)logged in|authenticated",
+      "headless": {
+        "args": ["-m", "default", "-p", "{prompt}", "--output-format", "stream-json"],
+        "model_flag": "-m",
+        "write_flag": ["--yolo"],
+        "read_only_args": [],
+        "output_format": "jsonl",
+        "text_event": "message",
+        "text_field": "content",
+        "usage_event": "result"
+      }
+    },
+    "qwen": {
+      "display_name": "Qwen Code",
+      "command": "qwen",
+      "extra_paths": ["%APPDATA%\\npm\\qwen.ps1", "%LOCALAPPDATA%\\npm\\qwen.ps1"],
+      "version_flag": "--version",
+      "auth_check": ["status"],
+      "auth_ok_regex": "(?i)logged in|authenticated|已登录",
+      "headless": {
+        "args": ["-p", "{prompt}", "--output-format", "json"],
+        "model_flag": "--model",
+        "write_flag": ["--yolo"],
+        "read_only_args": ["--approval-mode", "plan"],
+        "output_format": "json",
+        "text_event": "result",
+        "text_field": "result",
+        "usage_event": ""
+      }
+    },
+    "kimi": {
+      "display_name": "Kimi Code",
+      "command": "kimi",
+      "extra_paths": ["%APPDATA%\\npm\\kimi.ps1", "%LOCALAPPDATA%\\npm\\kimi.ps1"],
+      "version_flag": "--version",
+      "auth_check": ["status"],
+      "auth_ok_regex": "(?i)logged in|authenticated|已登录",
+      "headless": {
+        "args": ["-p", "{prompt}", "--output-format", "json"],
+        "model_flag": "--model",
+        "write_flag": ["--yolo"],
+        "read_only_args": [],
+        "output_format": "json",
+        "text_event": "result",
+        "text_field": "result",
+        "usage_event": ""
+      }
+    }
+  }
+}
