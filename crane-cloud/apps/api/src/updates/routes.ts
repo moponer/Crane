@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 import { createHash } from 'node:crypto'
-import { readFile, writeFile, mkdir } from 'node:fs/promises'
+import { readFile, writeFile, mkdir, stat, unlink } from 'node:fs/promises'
 import path from 'node:path'
 import { z } from 'zod'
 import type { AppConfig } from '../config.js'
@@ -28,7 +28,27 @@ const publishSchema = z.object({
   installer: z.string().regex(/^[A-Za-z0-9._-]+$/).optional(),
 })
 
+const MOBILE_DIR = 'mobile'
+const MOBILE_RELEASE_FILE = 'release.json'
+const MOBILE_APK_FILE = 'Crane-mobile.apk'
+const mobilePublishSchema = z.object({
+  version: z.string().regex(/^\d+\.\d+\.\d+$/),
+  versionCode: z.number().int().min(1).max(2_000_000_000).optional(),
+  apk: z.string().regex(/^[A-Za-z0-9._-]+\.apk$/).optional(),
+  notes: z.string().max(4000).optional(),
+})
+
 type Release = { version: string; installer: string; size: number; sha512: string; releasedAt: string }
+type MobileRelease = {
+  version: string
+  versionCode?: number
+  apk: string
+  size: number
+  sha256: string
+  url: string
+  releasedAt: string
+  notes?: string
+}
 
 function yamlString(value: string): string {
   return JSON.stringify(value)
@@ -53,6 +73,26 @@ async function hashFile(filePath: string): Promise<{ size: number; sha512: strin
   const content = await readFile(filePath).catch(() => null)
   if (!content) throw new ApiError('UPDATES_INSTALLER_MISSING', 404, true)
   return { size: content.length, sha512: createHash('sha512').update(content).digest('base64') }
+}
+
+async function hashMobileFile(filePath: string): Promise<{ size: number; sha256: string }> {
+  const content = await readFile(filePath).catch(() => null)
+  if (!content) throw new ApiError('UPDATES_MOBILE_APK_MISSING', 404, true)
+  return { size: content.length, sha256: createHash('sha256').update(content).digest('hex') }
+}
+
+async function mobileDir(config: AppConfig): Promise<string> {
+  const dir = path.join(await ensureAssetsDir(config), MOBILE_DIR)
+  await mkdir(dir, { recursive: true })
+  return dir
+}
+
+async function readMobileRelease(dir: string): Promise<MobileRelease> {
+  try {
+    return JSON.parse(await readFile(path.join(dir, MOBILE_RELEASE_FILE), 'utf8')) as MobileRelease
+  } catch {
+    throw new ApiError('UPDATES_MOBILE_NOT_PUBLISHED', 404, true)
+  }
 }
 
 function buildManifest(release: Release): string {
@@ -93,6 +133,64 @@ export function registerUpdateRoutes(app: FastifyInstance, config: AppConfig): v
     reply.header('Content-Length', String(content.length))
     reply.header('Cache-Control', 'no-cache')
     return reply.send(content)
+  })
+
+  /** Public Android update feed: latest version metadata, no login required. */
+  app.get('/updates/mobile/latest.json', async (_request, reply) => {
+    const dir = await mobileDir(config)
+    const release = await readMobileRelease(dir)
+    const apk = path.join(dir, release.apk)
+    const info = await stat(apk).catch(() => null)
+    if (!info) throw new ApiError('UPDATES_MOBILE_APK_MISSING', 404, true)
+    reply.header('Content-Type', 'application/json; charset=utf-8')
+    reply.header('Cache-Control', 'no-cache')
+    return reply.send({ ...release, size: info.size })
+  })
+
+  /** Public Android APK download — strict allowlist of the published filename. */
+  app.get('/updates/mobile/:file', async (request, reply) => {
+    const file = (request.params as { file: string }).file
+    const dir = await mobileDir(config)
+    const release = await readMobileRelease(dir)
+    if (file !== release.apk) throw new ApiError('NOT_FOUND', 404)
+    const apkPath = path.join(dir, release.apk)
+    const content = await readFile(apkPath).catch(() => null)
+    if (!content) throw new ApiError('UPDATES_MOBILE_APK_MISSING', 404, true)
+    reply.header('Content-Type', 'application/vnd.android.package-archive')
+    reply.header('Content-Length', String(content.length))
+    reply.header('Cache-Control', 'no-cache')
+    return reply.send(content)
+  })
+
+  /**
+   * Admin: publish a new Android APK. The APK is already on disk under
+   * <updates dir>/mobile/ (deployed via scp/ops); this records the version and
+   * hashes the file. Previous APK files are removed so only the current build
+   * is served.
+   */
+  app.post('/v1/admin/updates/mobile/publish', async request => {
+    requireAdminSession(request, config)
+    const body = mobilePublishSchema.parse(request.body)
+    const dir = await mobileDir(config)
+    const apk = body.apk ?? MOBILE_APK_FILE
+    const { size, sha256 } = await hashMobileFile(path.join(dir, apk))
+    let previous: MobileRelease | undefined
+    try { previous = await readMobileRelease(dir) } catch { /* first publish */ }
+    const release: MobileRelease = {
+      version: body.version,
+      ...(body.versionCode === undefined ? {} : { versionCode: body.versionCode }),
+      apk,
+      size,
+      sha256,
+      url: `/updates/mobile/${apk}`,
+      releasedAt: new Date().toISOString(),
+      ...(body.notes === undefined ? {} : { notes: body.notes }),
+    }
+    await writeFile(path.join(dir, MOBILE_RELEASE_FILE), JSON.stringify(release), 'utf8')
+    if (previous !== undefined && previous.apk !== apk) {
+      await unlink(path.join(dir, previous.apk)).catch(() => undefined)
+    }
+    return release
   })
 
   /**

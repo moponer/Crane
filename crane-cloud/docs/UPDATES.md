@@ -66,6 +66,31 @@ UPDATE_ASSETS_DIR=/var/lib/crane-cloud/updates
 留空表示不提供更新源（所有 `/updates/*` 返回 404）。目录需对运行用户可写；
 `release.json`、两个 yml 由发布接口生成，安装包由部署流程放置。
 
+## 手机端（Android APK）更新源
+
+同一 `UPDATE_ASSETS_DIR` 下的 `mobile/` 子目录存放 Android 安装包与清单，公开、无需登录：
+
+| 接口 | 用途 |
+|---|---|
+| `GET /updates/mobile/latest.json` | 最新版本清单：`version`、`versionCode`、`apk`、`size`、`sha256`、`url`、`releasedAt`、`notes` |
+| `GET /updates/mobile/Crane-mobile-<version>.apk` | 当前已发布的 APK（严格白名单，无缓存） |
+
+发布新版本：
+
+1. 修改 `crane-mobile/apps/android/app.json` 的 `expo.version` / `versionCode` 并打 Release APK。
+2. 把 APK 上传到 `<UPDATE_ASSETS_DIR>/mobile/Crane-mobile-<version>.apk`（生产为 `/www/wwwroot/crane-cloud/updates/mobile/`）。
+3. 带管理员会话 cookie 或 `x-crane-admin-key` 调发布接口：
+
+   ```bash
+   curl -X POST https://hermix.cssso.com/v1/admin/updates/mobile/publish \
+     -H 'Content-Type: application/json' \
+     -H "x-crane-admin-key: $ADMIN_API_KEY" \
+     -d '{"version":"0.1.1","versionCode":2,"apk":"Crane-mobile-0.1.1.apk","notes":"..."}'
+   ```
+
+   接口会计算 size/sha256、写入 `mobile/release.json`，并删除上一版 APK。
+4. 手机端默认检查 `https://hermix.cssso.com/updates/mobile/latest.json`（`EXPO_PUBLIC_CRANE_RELEASE_API` 可覆盖），启动自动检查一次，设置/关于页可手动检查；下载后交给 Android 系统安装器。
+
 ## 客户端覆盖
 
 开发/测试可用环境变量指向任意更新源：
