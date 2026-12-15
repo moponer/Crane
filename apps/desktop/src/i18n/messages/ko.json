@@ -581,9 +581,6 @@
   "createEditRecipe.generatingDeeplink": {
     "defaultMessage": "딥링크 생성 중..."
   },
-  "createEditRecipe.learnMore": {
-    "defaultMessage": "자세히 알아보기"
-  },
   "createEditRecipe.recipeSavedAndLaunchedMsg": {
     "defaultMessage": "레시피가 저장되고 성공적으로 실행되었습니다."
   },

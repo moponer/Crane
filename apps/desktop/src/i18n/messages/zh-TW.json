@@ -583,9 +583,6 @@
   "createEditRecipe.generatingDeeplink": {
     "defaultMessage": "正在產生深層連結…"
   },
-  "createEditRecipe.learnMore": {
-    "defaultMessage": "瞭解更多"
-  },
   "createEditRecipe.recipeSavedAndLaunchedMsg": {
     "defaultMessage": "食譜已成功儲存並啟動"
   },

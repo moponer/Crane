@@ -581,9 +581,6 @@
   "createEditRecipe.generatingDeeplink": {
     "defaultMessage": "Derin bağlantı oluşturuluyor..."
   },
-  "createEditRecipe.learnMore": {
-    "defaultMessage": "Daha fazla bilgi edinin"
-  },
   "createEditRecipe.recipeSavedAndLaunchedMsg": {
     "defaultMessage": "Tarif başarıyla kaydedildi ve başlatıldı"
   },

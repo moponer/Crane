@@ -581,9 +581,6 @@
   "createEditRecipe.generatingDeeplink": {
     "defaultMessage": "Menjana deeplink..."
   },
-  "createEditRecipe.learnMore": {
-    "defaultMessage": "Ketahui lebih lanjut"
-  },
   "createEditRecipe.recipeSavedAndLaunchedMsg": {
     "defaultMessage": "Resipi berjaya disimpan dan dilancarkan"
   },

@@ -581,9 +581,6 @@
   "createEditRecipe.generatingDeeplink": {
     "defaultMessage": "Đang tạo deeplink..."
   },
-  "createEditRecipe.learnMore": {
-    "defaultMessage": "Tìm hiểu thêm"
-  },
   "createEditRecipe.recipeSavedAndLaunchedMsg": {
     "defaultMessage": "Đã lưu và khởi chạy công thức thành công"
   },

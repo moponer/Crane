@@ -581,9 +581,6 @@
   "createEditRecipe.generatingDeeplink": {
     "defaultMessage": "Создание диплинка..."
   },
-  "createEditRecipe.learnMore": {
-    "defaultMessage": "Подробнее"
-  },
   "createEditRecipe.recipeSavedAndLaunchedMsg": {
     "defaultMessage": "Рецепт успешно сохранен и запущен"
   },

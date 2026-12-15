@@ -581,9 +581,6 @@
   "createEditRecipe.generatingDeeplink": {
     "defaultMessage": "डीपलिंक जनरेट किया जा रहा है..."
   },
-  "createEditRecipe.learnMore": {
-    "defaultMessage": "और जानें"
-  },
   "createEditRecipe.recipeSavedAndLaunchedMsg": {
     "defaultMessage": "रेसिपी सहेजी गई और सफलतापूर्वक लॉन्च की गई"
   },

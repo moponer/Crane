@@ -581,9 +581,6 @@
   "createEditRecipe.generatingDeeplink": {
     "defaultMessage": "A gerar deeplink..."
   },
-  "createEditRecipe.learnMore": {
-    "defaultMessage": "Saber mais"
-  },
   "createEditRecipe.recipeSavedAndLaunchedMsg": {
     "defaultMessage": "Receita guardada e iniciada com sucesso"
   },

@@ -581,9 +581,6 @@
   "createEditRecipe.generatingDeeplink": {
     "defaultMessage": "ディープリンクを生成中..."
   },
-  "createEditRecipe.learnMore": {
-    "defaultMessage": "詳しく見る"
-  },
   "createEditRecipe.recipeSavedAndLaunchedMsg": {
     "defaultMessage": "レシピを保存して起動しました"
   },

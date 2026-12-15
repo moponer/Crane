@@ -583,9 +583,6 @@
   "createEditRecipe.generatingDeeplink": {
     "defaultMessage": "正在生成深层链接…"
   },
-  "createEditRecipe.learnMore": {
-    "defaultMessage": "了解更多"
-  },
   "createEditRecipe.recipeSavedAndLaunchedMsg": {
     "defaultMessage": "工作流保存并启动成功"
   },
