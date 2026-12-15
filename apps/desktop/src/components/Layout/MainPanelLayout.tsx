@@ -9,7 +9,7 @@ export const MainPanelLayout: React.FC<{
     <div className="h-full min-h-0">
       {/* Padding top matches the app toolbar drag area height - can be removed for full bleed */}
       <div
-        className={`flex flex-col ${backgroundColor} flex-1 min-w-0 h-full min-h-0 ${removeTopPadding ? 'pt-[32px]' : ''}`}
+        className={`flex flex-col ${backgroundColor} flex-1 min-w-0 h-full min-h-0 ${removeTopPadding ? '' : 'pt-[32px]'}`}
       >
         {children}
       </div>
