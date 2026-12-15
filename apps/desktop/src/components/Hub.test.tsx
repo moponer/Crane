@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  */
-import { act, render, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router';
 import Hub from './Hub';
@@ -14,6 +14,7 @@ import type { LiveVoiceController } from '../liveVoice/useLiveVoice';
 
 type ChatInputCapture = {
   draftRef?: { current: string };
+  initialValue?: string;
   handleSubmit: (input: UserInput) => void;
   workingDir: string;
   onWorkingDirChange: (dir: string) => void;
@@ -196,6 +197,20 @@ describe('Hub', () => {
     renderHub(draftRef);
 
     expect(captured.chatInput?.draftRef).toBe(draftRef);
+  });
+
+  it('fills a starter prompt into the composer without sending it', async () => {
+    vi.mocked(createSession).mockResolvedValue({ id: 'session-1' } as Session);
+    const draftRef = { current: DRAFT };
+    renderHub(draftRef);
+
+    fireEvent.click(screen.getByRole('button', { name: /Understand this project/i }));
+
+    await waitFor(() =>
+      expect(captured.chatInput?.initialValue).toContain("project's structure")
+    );
+    expect(draftRef.current).toBe('');
+    expect(createSession).not.toHaveBeenCalled();
   });
 
   it('drops the draft once the chat starts', async () => {

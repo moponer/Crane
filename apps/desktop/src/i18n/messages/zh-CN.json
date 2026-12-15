@@ -6557,5 +6557,32 @@
   },
   "previewPanel.working": {
     "defaultMessage": "处理中…"
+  },
+  "hub.quickStart": {
+    "defaultMessage": "快速开始"
+  },
+  "hub.starterDesktopPrompt": {
+    "defaultMessage": "帮我看看桌面上的文件，并按类型整理。"
+  },
+  "hub.starterDesktopTitle": {
+    "defaultMessage": "整理桌面文件"
+  },
+  "hub.starterOfficePrompt": {
+    "defaultMessage": "帮我处理一份 Office 文档（Word / Excel / PPT / PDF）。"
+  },
+  "hub.starterOfficeTitle": {
+    "defaultMessage": "处理 Office 文档"
+  },
+  "hub.starterProjectPrompt": {
+    "defaultMessage": "帮我梳理当前工作目录的项目结构，并告诉我从哪里开始读。"
+  },
+  "hub.starterProjectTitle": {
+    "defaultMessage": "读懂当前项目"
+  },
+  "hub.starterWebPrompt": {
+    "defaultMessage": "帮我联网搜索并总结最新的相关资料。"
+  },
+  "hub.starterWebTitle": {
+    "defaultMessage": "联网查资料"
   }
 }
