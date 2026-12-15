@@ -195,17 +195,8 @@ foreach ($spec in $flatSpecs) {
   $invocations += [pscustomobject]@{ alias = $alias.Trim(); provider = $provider.Trim(); model = $model }
 }
 
-# Read-only guardrail: when not writing, prepend an explicit "do not modify files" constraint,
-# because headless CLI agents may otherwise apply edits on their own (observed with atomcode).
-$effectivePrompt = $Prompt
-if (-not $Write -and -not $NoReadOnlyHint) {
-  $effectivePrompt = @(
-    "IMPORTANT: This is a READ-ONLY task. Do not modify, create, or delete any files;",
-    "do not run commands that change state. Only inspect and report.",
-    "",
-    "Task: $Prompt"
-  ) -join "`n"
-}
+# Read-only guardrail is applied per-invocation inside the runspace (see _prompt below),
+# so providers that mis-handle it (e.g. codebuddy, via config skip_readonly_hint) can opt out.
 
 Write-Host "[crane] task=$TaskId repo=$repoPath mode=$(if($Write){'write'}else{'read_only'}) parallel=$MaxParallel timeout=${TimeoutSec}s"
 foreach ($inv in $invocations) {
@@ -218,6 +209,14 @@ foreach ($inv in $invocations) {
 $scriptPath = $PSCommandPath
 $writeFlag = [bool]$Write
 $timeoutSec = [int]$TimeoutSec
+# Providers whose config sets skip_readonly_hint=true should not get the prompt guardrail.
+$skipHintProviders = @()
+if ($script:AdapterConfig) {
+  foreach ($pn in $script:AdapterConfig.PSObject.Properties.Name) {
+    $ad = $script:AdapterConfig.$pn
+    if ($ad.PSObject.Properties['skip_readonly_hint'] -and $ad.skip_readonly_hint) { $skipHintProviders += $pn }
+  }
+}
 $runResults = $invocations | ForEach-Object -Parallel {
   $inv = $_
   # Re-declare the minimal helpers inside the runspace (functions are not shared across runspaces).
@@ -230,8 +229,45 @@ $runResults = $invocations | ForEach-Object -Parallel {
       default { throw "no argv template for provider '$provider'" }
     }
   }
+  function _prompt([string]$provider,[string]$base,[bool]$write,[bool]$noHint,[string[]]$skipList){
+    if($write -or $noHint -or ($skipList -contains $provider)){ return $base }
+    return @(
+      "IMPORTANT: This is a READ-ONLY task. Do not modify, create, or delete any files;",
+      "do not run commands that change state. Only inspect and report.",
+      "",
+      "Task: $base"
+    ) -join "`n"
+  }
+  function _textFromObj($obj,[string]$provider){
+    $t=''; $u=@{}
+    if($obj.type -eq 'result' -and $obj.result){
+      # Final answer: prefer this and stop (codebuddy repeats it in message/output_text too).
+      $t=[string]$obj.result
+    }
+    elseif($obj.type -eq 'message' -and $obj.role -eq 'assistant' -and $provider -ne 'codebuddy'){
+      foreach($c in @($obj.content)){ if($c.type -eq 'output_text' -and $c.text){$t+=[string]$c.text} }
+    }
+    if($obj.type -eq 'result' -and $obj.usage){$u=@{prompt_tokens=$obj.usage.input_tokens;completion_tokens=$obj.usage.output_tokens}}
+    return @{text=$t;usage=$u}
+  }
   function _parse([string]$provider,[string]$raw){
     $clean=_clean $raw; $text=''; $usage=@{}; $errorMsg=''
+    # Some providers (codebuddy) emit ONE pretty-printed JSON document/array spanning
+    # multiple lines; others emit JSONL (one object per line). Try whole-document first.
+    if($clean -match '(?s)^\s*[\[{]'){
+      try{
+        $doc = $clean | ConvertFrom-Json
+        foreach($obj in @($doc)){
+          if($obj.type -eq 'error'){
+            $em=$obj.error; if($em -and $em.message){$errorMsg=[string]$em.message}else{$errorMsg='provider error'}; continue
+          }
+          $r=_textFromObj $obj $provider
+          if($r.text){$text+=$r.text}
+          if($r.usage.Count -gt 0){$usage=$r.usage}
+        }
+        if($text -or $errorMsg){ return @{text=$text.Trim();usage=$usage;error=$errorMsg} }
+      }catch{}
+    }
     foreach($ln in ($clean -split "`r?`n")){
       if(-not $ln.Trim().StartsWith('{')){continue}
       try{$evt=$ln|ConvertFrom-Json}catch{continue}
@@ -264,7 +300,8 @@ $runResults = $invocations | ForEach-Object -Parallel {
   }
   $start=Get-Date
   try{
-    $a=_args $inv.provider $inv.model $using:effectivePrompt $using:writeFlag
+    $prompt = _prompt $inv.provider $using:Prompt $using:writeFlag $using:NoReadOnlyHint $using:skipHintProviders
+    $a=_args $inv.provider $inv.model $prompt $using:writeFlag
     # Build a properly-quoted command line: each arg wrapped in "..." with inner quotes escaped.
     $quoted = ($a | ForEach-Object { '"' + ([string]$_ -replace '"','\"') + '"' }) -join ' '
     $psi = New-Object System.Diagnostics.ProcessStartInfo

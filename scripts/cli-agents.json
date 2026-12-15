@@ -39,11 +39,12 @@
     },
     "codebuddy": {
       "display_name": "CodeBuddy",
-      "command": "codebuddy",
-      "extra_paths": ["%APPDATA%\\npm\\codebuddy.ps1", "%LOCALAPPDATA%\\npm\\codebuddy.ps1"],
+      "command": "codebuddy.cmd",
+      "extra_paths": ["%APPDATA%\\npm\\codebuddy.cmd", "%LOCALAPPDATA%\\npm\\codebuddy.cmd", "%APPDATA%\\npm\\codebuddy.ps1"],
       "version_flag": "--version",
       "auth_check": ["status"],
       "auth_ok_regex": "(?i)logged in|已登录",
+      "skip_readonly_hint": true,
       "headless": {
         "args": ["-p", "{prompt}", "--output-format", "json"],
         "model_flag": "--model",
