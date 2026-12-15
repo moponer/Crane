@@ -4493,6 +4493,18 @@
   "remoteHost.description": {
     "defaultMessage": "Sign in once. This desktop connects automatically so your phone can send tasks here; no remote configuration is needed."
   },
+  "previewPanel.findNext": {
+    "defaultMessage": "次の一致"
+  },
+  "previewPanel.findNoResults": {
+    "defaultMessage": "該当なし"
+  },
+  "previewPanel.findPlaceholder": {
+    "defaultMessage": "ファイル内を検索"
+  },
+  "previewPanel.findPrevious": {
+    "defaultMessage": "前の一致"
+  },
   "previewPanel.copyFile": {
     "defaultMessage": "ファイルの内容をコピー"
   },
@@ -6511,6 +6523,9 @@
   },
   "previewPanel.splitRangesPlaceholder": {
     "defaultMessage": "e.g. 1-3, 4-6"
+  },
+  "previewPanel.toggleWrap": {
+    "defaultMessage": "折り返しを切り替え"
   },
   "previewPanel.spreadsheetTruncated": {
     "defaultMessage": "プレビューは切り詰められています。最初の {rows} 行と {columns} 列のみ表示しています。"

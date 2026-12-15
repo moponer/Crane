@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
+  ChevronDown,
+  ChevronUp,
   Copy,
   Droplets,
   FolderOpen,
@@ -9,6 +11,7 @@ import {
   PanelRightClose,
   RefreshCw,
   Scissors,
+  WrapText,
   X,
 } from 'lucide-react';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
@@ -125,6 +128,30 @@ const i18n = defineMessages({
     id: 'previewPanel.pdfRenderFailed',
     defaultMessage: 'Unable to render this PDF.',
   },
+  findPlaceholder: {
+    id: 'previewPanel.findPlaceholder',
+    defaultMessage: 'Find in file',
+  },
+  findNoResults: {
+    id: 'previewPanel.findNoResults',
+    defaultMessage: 'No results',
+  },
+  findPrevious: {
+    id: 'previewPanel.findPrevious',
+    defaultMessage: 'Previous match',
+  },
+  findNext: {
+    id: 'previewPanel.findNext',
+    defaultMessage: 'Next match',
+  },
+  toggleWrap: {
+    id: 'previewPanel.toggleWrap',
+    defaultMessage: 'Toggle line wrapping',
+  },
+  copyFile: {
+    id: 'previewPanel.copyFile',
+    defaultMessage: 'Copy file content',
+  },
 });
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
@@ -142,6 +169,17 @@ const PREVIEW_EVENT = 'crane:preview-file';
 
 function baseName(filePath: string): string {
   return filePath.split(/[\\/]/).pop() || filePath;
+}
+
+/** 0 → A、25 → Z、26 → AA：表格列标号（与 Excel 一致）。 */
+function columnLabel(index: number): string {
+  let label = '';
+  let value = index;
+  while (value >= 0) {
+    label = String.fromCharCode((value % 26) + 65) + label;
+    value = Math.floor(value / 26) - 1;
+  }
+  return label;
 }
 
 function languageLabel(data: PreviewData): string {
@@ -290,6 +328,19 @@ function SpreadsheetPreview({ dataUrl }: { dataUrl: string }) {
       )}
       <div className="max-h-[calc(100vh-220px)] overflow-auto rounded-md border border-border-primary">
         <table className="min-w-full border-collapse text-xs">
+          <thead className="sticky top-0 z-10">
+            <tr>
+              <th className="w-8 border-b border-r border-border-primary bg-background-tertiary px-1 py-1 text-[10px] font-normal text-text-tertiary" />
+              {Array.from({ length: table.columnCount }, (_, columnIndex) => (
+                <th
+                  key={columnIndex}
+                  className="border-b border-r border-border-primary bg-background-tertiary px-2 py-1 text-left text-[10px] font-normal text-text-tertiary last:border-r-0"
+                >
+                  {columnLabel(columnIndex)}
+                </th>
+              ))}
+            </tr>
+          </thead>
           <tbody>
             {table.rows.map((row, rowIndex) => (
               <tr key={rowIndex} className="border-b border-border-primary last:border-b-0">
@@ -544,6 +595,8 @@ function PdfActions({ filePath, onDone }: { filePath: string; onDone: () => void
 
 const MAX_PREVIEW_TABS = 8;
 const MAX_HIGHLIGHT_CHARS = 200_000;
+const CODE_LINE_HEIGHT = 20;
+const CODE_FONT_SIZE = 13;
 
 /**
  * 独立的代码文件预览：不走 Markdown 管线，避免文件内容里的 ```
@@ -552,6 +605,10 @@ const MAX_HIGHLIGHT_CHARS = 200_000;
 function CodeFilePreview({ text, language }: { text: string; language: string }) {
   const intl = useIntl();
   const [copied, setCopied] = useState(false);
+  const [wrap, setWrap] = useState(false);
+  const [query, setQuery] = useState('');
+  const [matchIndex, setMatchIndex] = useState(0);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   let content = text;
   if (language === 'json') {
@@ -562,6 +619,38 @@ function CodeFilePreview({ text, language }: { text: string; language: string })
     }
   }
   const highlight = content.length <= MAX_HIGHLIGHT_CHARS;
+
+  const matches = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    if (needle === '' || !highlight) return [];
+    const found: number[] = [];
+    content.split('\n').forEach((line, index) => {
+      if (line.toLowerCase().includes(needle)) found.push(index + 1);
+    });
+    return found;
+  }, [content, query, highlight]);
+
+  const activeLine = matches.length > 0 ? matches[Math.min(matchIndex, matches.length - 1)] : undefined;
+
+  useEffect(() => {
+    setMatchIndex(0);
+  }, [query]);
+
+  useEffect(() => {
+    if (activeLine === undefined) return;
+    const container = scrollRef.current;
+    if (!container) return;
+    container.scrollTo({
+      top: Math.max(0, (activeLine - 3) * CODE_LINE_HEIGHT),
+      behavior: 'smooth',
+    });
+  }, [activeLine]);
+
+  const step = (delta: number) => {
+    if (matches.length === 0) return;
+    setMatchIndex((current) => (current + delta + matches.length) % matches.length);
+  };
+
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(content);
@@ -573,26 +662,96 @@ function CodeFilePreview({ text, language }: { text: string; language: string })
   };
 
   return (
-    <div className="relative w-full" dir="ltr">
-      <button
-        type="button"
-        onClick={() => void copy()}
-        className="absolute right-2 top-2 z-10 rounded-lg bg-gray-700/50 p-1.5 text-gray-300 opacity-0 transition-opacity duration-200 hover:bg-gray-600/50 hover:text-gray-100 group-hover:opacity-100"
-        title={intl.formatMessage({
-          id: 'previewPanel.copyFile',
-          defaultMessage: 'Copy file content',
-        })}
-      >
-        {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
-      </button>
-      <div className="w-full overflow-x-auto rounded-md">
+    <div className="flex h-full w-full flex-col gap-2" dir="ltr">
+      <div className="flex shrink-0 items-center gap-1.5">
+        {highlight && (
+          <>
+            <input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  event.preventDefault();
+                  step(event.shiftKey ? -1 : 1);
+                } else if (event.key === 'Escape') {
+                  setQuery('');
+                }
+              }}
+              placeholder={intl.formatMessage(i18n.findPlaceholder)}
+              aria-label={intl.formatMessage(i18n.findPlaceholder)}
+              className="h-7 min-w-0 flex-1 rounded-md border border-border-primary bg-background-secondary px-2 text-xs text-text-primary placeholder:text-text-tertiary focus:outline-none focus:ring-1 focus:ring-border-info"
+            />
+            {query.trim() !== '' && (
+              <span className="shrink-0 text-[11px] tabular-nums text-text-tertiary">
+                {matches.length === 0
+                  ? intl.formatMessage(i18n.findNoResults)
+                  : `${Math.min(matchIndex + 1, matches.length)}/${matches.length}`}
+              </span>
+            )}
+            <button
+              type="button"
+              aria-label={intl.formatMessage(i18n.findPrevious)}
+              title={intl.formatMessage(i18n.findPrevious)}
+              disabled={matches.length === 0}
+              onClick={() => step(-1)}
+              className="grid size-7 shrink-0 place-items-center rounded-md text-text-secondary hover:bg-background-secondary hover:text-text-primary disabled:opacity-40"
+            >
+              <ChevronUp className="size-4" />
+            </button>
+            <button
+              type="button"
+              aria-label={intl.formatMessage(i18n.findNext)}
+              title={intl.formatMessage(i18n.findNext)}
+              disabled={matches.length === 0}
+              onClick={() => step(1)}
+              className="grid size-7 shrink-0 place-items-center rounded-md text-text-secondary hover:bg-background-secondary hover:text-text-primary disabled:opacity-40"
+            >
+              <ChevronDown className="size-4" />
+            </button>
+          </>
+        )}
+        <button
+          type="button"
+          aria-label={intl.formatMessage(i18n.toggleWrap)}
+          title={intl.formatMessage(i18n.toggleWrap)}
+          aria-pressed={wrap}
+          onClick={() => setWrap((value) => !value)}
+          className={cn(
+            'grid size-7 shrink-0 place-items-center rounded-md hover:bg-background-secondary',
+            wrap ? 'bg-background-secondary text-text-primary' : 'text-text-secondary hover:text-text-primary'
+          )}
+        >
+          <WrapText className="size-4" />
+        </button>
+        <button
+          type="button"
+          aria-label={intl.formatMessage(i18n.copyFile)}
+          title={intl.formatMessage(i18n.copyFile)}
+          onClick={() => void copy()}
+          className="grid size-7 shrink-0 place-items-center rounded-md text-text-secondary hover:bg-background-secondary hover:text-text-primary"
+        >
+          {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
+        </button>
+      </div>
+
+      <div ref={scrollRef} className="min-h-0 flex-1 overflow-auto rounded-md">
         {highlight ? (
           <SyntaxHighlighter
             language={language}
             style={oneDark}
             PreTag="div"
             showLineNumbers
-            wrapLongLines={false}
+            wrapLines={matches.length > 0}
+            wrapLongLines={wrap}
+            lineProps={(lineNumber: number) => {
+              if (lineNumber === activeLine) {
+                return { style: { backgroundColor: 'rgba(250, 204, 21, 0.28)' } };
+              }
+              if (matches.includes(lineNumber)) {
+                return { style: { backgroundColor: 'rgba(250, 204, 21, 0.12)' } };
+              }
+              return {};
+            }}
             customStyle={{
               background: 'var(--code-block-background, #282c34)',
               margin: 0,
@@ -602,7 +761,9 @@ function CodeFilePreview({ text, language }: { text: string; language: string })
             codeTagProps={{
               style: {
                 fontFamily: 'var(--font-mono)',
-                fontSize: '13px',
+                fontSize: `${CODE_FONT_SIZE}px`,
+                lineHeight: `${CODE_LINE_HEIGHT}px`,
+                whiteSpace: wrap ? 'pre-wrap' : 'pre',
               },
             }}
           >
@@ -610,7 +771,10 @@ function CodeFilePreview({ text, language }: { text: string; language: string })
           </SyntaxHighlighter>
         ) : (
           <pre
-            className="whitespace-pre bg-background-secondary px-3 py-2 text-xs leading-5 text-text-primary"
+            className={cn(
+              'bg-background-secondary px-3 py-2 text-xs text-text-primary',
+              wrap ? 'whitespace-pre-wrap break-words' : 'whitespace-pre'
+            )}
             style={{ fontFamily: 'var(--font-mono)' }}
           >
             {content}
@@ -620,6 +784,81 @@ function CodeFilePreview({ text, language }: { text: string; language: string })
     </div>
   );
 }
+
+const PDF_PAGE_SCALE = 1.5;
+
+/**
+ * 单页画布：滚动接近视口时才真正渲染，
+ * 避免几百页的 PDF 一次性把画布和内存全占满。
+ */
+const PdfPageCanvas = memo(function PdfPageCanvas({
+  doc,
+  pageNumber,
+  aspect,
+}: {
+  doc: pdfjsLib.PDFDocumentProxy;
+  pageNumber: number;
+  aspect: number;
+}) {
+  const holderRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [visible, setVisible] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    const holder = holderRef.current;
+    if (!holder) return undefined;
+    if (typeof globalThis.IntersectionObserver === 'undefined') {
+      setVisible(true);
+      return undefined;
+    }
+    const observer = new globalThis.IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '800px 0px' }
+    );
+    observer.observe(holder);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!visible) return undefined;
+    let cancelled = false;
+    (async () => {
+      const page = await doc.getPage(pageNumber);
+      if (cancelled) return;
+      const viewport = page.getViewport({ scale: PDF_PAGE_SCALE });
+      const canvas = canvasRef.current;
+      const context = canvas?.getContext('2d');
+      if (!canvas || !context) return;
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      await page.render({ canvasContext: context, viewport, canvas }).promise;
+    })().catch((error) => {
+      if (!cancelled) {
+        console.error('Failed to render PDF page:', error);
+        setFailed(true);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [doc, pageNumber, visible]);
+
+  return (
+    <div
+      ref={holderRef}
+      className="w-full overflow-hidden rounded-md bg-background-secondary"
+      style={{ aspectRatio: aspect }}
+    >
+      {visible && !failed && <canvas ref={canvasRef} className="block w-full" />}
+    </div>
+  );
+});
 
 export default function PreviewPanel() {
   const intl = useIntl();
@@ -631,7 +870,9 @@ export default function PreviewPanel() {
   const [isWide, setIsWide] = useState(false);
   const userWide = useRef<boolean | null>(null);
   const lastRequest = useRef<{ path: string; base?: string } | null>(null);
-  const pdfHostRef = useRef<HTMLDivElement>(null);
+  const [pdfDoc, setPdfDoc] = useState<pdfjsLib.PDFDocumentProxy | null>(null);
+  const [pdfPageCount, setPdfPageCount] = useState(0);
+  const [pdfAspect, setPdfAspect] = useState(1.414);
   const data = tabs.find((tab) => tab.path === activePath) ?? null;
 
   const loadPreview = useCallback(
@@ -702,26 +943,26 @@ export default function PreviewPanel() {
   }, [loadPreview]);
 
   useEffect(() => {
-    if (!data || data.kind !== 'pdf' || !data.dataUrl || !pdfHostRef.current) return undefined;
-    const host = pdfHostRef.current;
-    host.innerHTML = '';
+    if (!data || data.kind !== 'pdf' || !data.dataUrl) {
+      setPdfDoc(null);
+      setPdfPageCount(0);
+      setPdfError(false);
+      return undefined;
+    }
     let cancelled = false;
     setPdfError(false);
+    setPdfDoc(null);
+    setPdfPageCount(0);
 
     (async () => {
       const pdf = await pdfjsLib.getDocument({ url: data.dataUrl }).promise;
-      for (let pageNumber = 1; pageNumber <= pdf.numPages && !cancelled; pageNumber += 1) {
-        const page = await pdf.getPage(pageNumber);
-        const viewport = page.getViewport({ scale: 1.5 });
-        const canvas = document.createElement('canvas');
-        const context = canvas.getContext('2d');
-        if (!context) break;
-        canvas.width = viewport.width;
-        canvas.height = viewport.height;
-        canvas.className = 'mb-3 w-full rounded-md bg-background-secondary';
-        host.appendChild(canvas);
-        await page.render({ canvasContext: context, viewport, canvas }).promise;
-      }
+      if (cancelled) return;
+      const firstPage = await pdf.getPage(1);
+      const viewport = firstPage.getViewport({ scale: PDF_PAGE_SCALE });
+      if (cancelled) return;
+      setPdfAspect(viewport.width / viewport.height);
+      setPdfDoc(pdf);
+      setPdfPageCount(pdf.numPages);
     })().catch((error) => {
       if (!cancelled) {
         console.error('Failed to render PDF:', error);
@@ -781,10 +1022,18 @@ export default function PreviewPanel() {
       return <img src={data.dataUrl} alt="" className="max-w-full rounded-md" />;
     }
     if (data.kind === 'pdf' && data.dataUrl) {
-      return pdfError ? (
-        <p className="text-xs text-text-danger">{intl.formatMessage(i18n.pdfRenderFailed)}</p>
-      ) : (
-        <div ref={pdfHostRef} />
+      if (pdfError) {
+        return <p className="text-xs text-text-danger">{intl.formatMessage(i18n.pdfRenderFailed)}</p>;
+      }
+      if (!pdfDoc) {
+        return <p className="text-xs text-text-secondary">{intl.formatMessage(i18n.loading)}</p>;
+      }
+      return (
+        <div className="flex flex-col gap-3">
+          {Array.from({ length: pdfPageCount }, (_, index) => (
+            <PdfPageCanvas key={index + 1} doc={pdfDoc} pageNumber={index + 1} aspect={pdfAspect} />
+          ))}
+        </div>
       );
     }
     if (data.kind === 'spreadsheet' && data.dataUrl) {

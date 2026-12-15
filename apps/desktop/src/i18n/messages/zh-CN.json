@@ -5556,6 +5556,18 @@
   "settings.frostedBackground.applying": {
     "defaultMessage": "正在应用视频…"
   },
+  "previewPanel.findNext": {
+    "defaultMessage": "下一处匹配"
+  },
+  "previewPanel.findNoResults": {
+    "defaultMessage": "无结果"
+  },
+  "previewPanel.findPlaceholder": {
+    "defaultMessage": "在文件中查找"
+  },
+  "previewPanel.findPrevious": {
+    "defaultMessage": "上一处匹配"
+  },
   "previewPanel.copyFile": {
     "defaultMessage": "复制文件内容"
   },
@@ -6527,6 +6539,9 @@
   },
   "previewPanel.splitRangesPlaceholder": {
     "defaultMessage": "例如 1-3, 4-6"
+  },
+  "previewPanel.toggleWrap": {
+    "defaultMessage": "切换自动折行"
   },
   "previewPanel.spreadsheetTruncated": {
     "defaultMessage": "预览已截断：仅显示前 {rows} 行、{columns} 列。"

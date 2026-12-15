@@ -3656,6 +3656,18 @@
   "previewPanel.expand": {
     "defaultMessage": "Expand preview"
   },
+  "previewPanel.findNext": {
+    "defaultMessage": "Next match"
+  },
+  "previewPanel.findNoResults": {
+    "defaultMessage": "No results"
+  },
+  "previewPanel.findPlaceholder": {
+    "defaultMessage": "Find in file"
+  },
+  "previewPanel.findPrevious": {
+    "defaultMessage": "Previous match"
+  },
   "previewPanel.loading": {
     "defaultMessage": "Loading…"
   },
@@ -3697,6 +3709,9 @@
   },
   "previewPanel.spreadsheetTruncated": {
     "defaultMessage": "Preview truncated: showing the first {rows} rows and {columns} columns."
+  },
+  "previewPanel.toggleWrap": {
+    "defaultMessage": "Toggle line wrapping"
   },
   "previewPanel.unsupported": {
     "defaultMessage": "This file cannot be previewed here. Use the button above to open it in the system."

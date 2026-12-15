@@ -4493,6 +4493,18 @@
   "remoteHost.description": {
     "defaultMessage": "Sign in once. This desktop connects automatically so your phone can send tasks here; no remote configuration is needed."
   },
+  "previewPanel.findNext": {
+    "defaultMessage": "अगला मिलान"
+  },
+  "previewPanel.findNoResults": {
+    "defaultMessage": "कोई परिणाम नहीं"
+  },
+  "previewPanel.findPlaceholder": {
+    "defaultMessage": "फ़ाइल में खोजें"
+  },
+  "previewPanel.findPrevious": {
+    "defaultMessage": "पिछला मिलान"
+  },
   "previewPanel.copyFile": {
     "defaultMessage": "फ़ाइल सामग्री कॉपी करें"
   },
@@ -6511,6 +6523,9 @@
   },
   "previewPanel.splitRangesPlaceholder": {
     "defaultMessage": "e.g. 1-3, 4-6"
+  },
+  "previewPanel.toggleWrap": {
+    "defaultMessage": "पंक्ति रैपिंग टॉगल करें"
   },
   "previewPanel.spreadsheetTruncated": {
     "defaultMessage": "प्रीव्यू सीमित: पहली {rows} पंक्तियाँ और {columns} कॉलम दिखाए जाते हैं।"

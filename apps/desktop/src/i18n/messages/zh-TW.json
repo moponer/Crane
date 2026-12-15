@@ -4495,6 +4495,18 @@
   "remoteHost.description": {
     "defaultMessage": "登入一次即可。此桌面會自動連線，手機可以直接向這裡傳送任務，無需設定「遠端」。"
   },
+  "previewPanel.findNext": {
+    "defaultMessage": "下一處符合"
+  },
+  "previewPanel.findNoResults": {
+    "defaultMessage": "無結果"
+  },
+  "previewPanel.findPlaceholder": {
+    "defaultMessage": "在檔案中尋找"
+  },
+  "previewPanel.findPrevious": {
+    "defaultMessage": "上一處符合"
+  },
   "previewPanel.copyFile": {
     "defaultMessage": "複製檔案內容"
   },
@@ -6527,6 +6539,9 @@
   },
   "previewPanel.splitRangesPlaceholder": {
     "defaultMessage": "例如 1-3, 4-6"
+  },
+  "previewPanel.toggleWrap": {
+    "defaultMessage": "切換自動換行"
   },
   "previewPanel.spreadsheetTruncated": {
     "defaultMessage": "預覽已截斷：僅顯示前 {rows} 行、{columns} 列。"

@@ -4493,6 +4493,18 @@
   "remoteHost.description": {
     "defaultMessage": "Sign in once. This desktop connects automatically so your phone can send tasks here; no remote configuration is needed."
   },
+  "previewPanel.findNext": {
+    "defaultMessage": "Volgende treffer"
+  },
+  "previewPanel.findNoResults": {
+    "defaultMessage": "Geen resultaten"
+  },
+  "previewPanel.findPlaceholder": {
+    "defaultMessage": "Zoeken in bestand"
+  },
+  "previewPanel.findPrevious": {
+    "defaultMessage": "Vorige treffer"
+  },
   "previewPanel.copyFile": {
     "defaultMessage": "Bestandsinhoud kopiëren"
   },
@@ -6511,6 +6523,9 @@
   },
   "previewPanel.splitRangesPlaceholder": {
     "defaultMessage": "e.g. 1-3, 4-6"
+  },
+  "previewPanel.toggleWrap": {
+    "defaultMessage": "Regelafbreking aan/uit"
   },
   "previewPanel.spreadsheetTruncated": {
     "defaultMessage": "Voorbeeld ingekort: de eerste {rows} rijen en {columns} kolommen worden getoond."

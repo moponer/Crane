@@ -4493,6 +4493,18 @@
   "remoteHost.description": {
     "defaultMessage": "Sign in once. This desktop connects automatically so your phone can send tasks here; no remote configuration is needed."
   },
+  "previewPanel.findNext": {
+    "defaultMessage": "Sonraki eşleşme"
+  },
+  "previewPanel.findNoResults": {
+    "defaultMessage": "Sonuç yok"
+  },
+  "previewPanel.findPlaceholder": {
+    "defaultMessage": "Dosyada ara"
+  },
+  "previewPanel.findPrevious": {
+    "defaultMessage": "Önceki eşleşme"
+  },
   "previewPanel.copyFile": {
     "defaultMessage": "Dosya içeriğini kopyala"
   },
@@ -6511,6 +6523,9 @@
   },
   "previewPanel.splitRangesPlaceholder": {
     "defaultMessage": "e.g. 1-3, 4-6"
+  },
+  "previewPanel.toggleWrap": {
+    "defaultMessage": "Satır kaydırmayı aç/kapat"
   },
   "previewPanel.spreadsheetTruncated": {
     "defaultMessage": "Önizleme kısaltıldı: ilk {rows} satır ve {columns} sütun gösteriliyor."
