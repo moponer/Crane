@@ -264,8 +264,33 @@ export function setupAutoUpdater() {
 
   log.info('Auto-updater setup completed');
 
+  // A running app can outlive several releases. Without a periodic check the
+  // sidebar badge would only reflect whatever was true at launch, so poll in
+  // the background (and when the window regains focus) to surface new versions
+  // without the user having to open the settings panel.
+  const UPDATE_CHECK_INTERVAL_MS = 30 * 60 * 1000;
+  const FOCUS_CHECK_MIN_GAP_MS = 10 * 60 * 1000;
+  let lastCheckAt = 0;
+
+  const checkInBackground = (reason: string) => {
+    if (!app.isPackaged && process.env.ENABLE_DEV_UPDATES !== 'true') return;
+    // Already known: keep the badge in its "Install" state and skip traffic.
+    if (lastUpdateState?.updateAvailable) return;
+    const now = Date.now();
+    if (now - lastCheckAt < FOCUS_CHECK_MIN_GAP_MS) return;
+    lastCheckAt = now;
+    log.info(`=== ${reason} UPDATE CHECK ===`);
+    void autoUpdater.checkForUpdates().catch((err) => {
+      log.warn(`${reason} update check failed:`, err);
+    });
+  };
+
+  setInterval(() => checkInBackground('PERIODIC'), UPDATE_CHECK_INTERVAL_MS);
+  app.on('browser-window-focus', () => checkInBackground('FOCUS'));
+
   // Check for updates on startup
   setTimeout(() => {
+    lastCheckAt = Date.now();
     const currentVersion = autoUpdater.currentVersion?.version || app.getVersion();
     const checkStartTime = Date.now();
     log.info('=== STARTUP UPDATE CHECK INITIATED ===');
