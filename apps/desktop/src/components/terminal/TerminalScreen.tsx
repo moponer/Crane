@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { defineMessages, useIntl } from '../../i18n';
 import type { Message } from '../../types/message';
+import MarkdownContent from '../MarkdownContent';
 import { buildTerminalModel } from '../../utils/terminalScreenModel';
 
 const i18n = defineMessages({
@@ -111,9 +112,20 @@ export default function TerminalScreen({
                       <span className="ts-dot" />
                       {intl.formatMessage(entry.role === 'user' ? i18n.user : i18n.assistant)}
                     </div>
-                    <div className="ts-msg-text">
-                      {entry.text}
-                      {showCursor && <span className="ts-cursor" />}
+                    <div
+                      className={`ts-msg-text${entry.role === 'assistant' ? ' ts-markdown' : ''}`}
+                    >
+                      {entry.role === 'assistant' ? (
+                        <>
+                          <MarkdownContent content={entry.text} />
+                          {showCursor && <span className="ts-cursor" />}
+                        </>
+                      ) : (
+                        <>
+                          {entry.text}
+                          {showCursor && <span className="ts-cursor" />}
+                        </>
+                      )}
                     </div>
                   </div>
                 );
