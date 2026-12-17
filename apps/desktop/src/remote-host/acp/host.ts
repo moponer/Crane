@@ -451,6 +451,7 @@ export class CraneAcpHost {
           createdAt: parseTimestamp(session.updatedAt),
           updatedAt: parseTimestamp(session.updatedAt),
           ...(publicCwd === undefined ? {} : { cwd: publicCwd }),
+          ...(session.running === true ? { running: true } : {}),
         };
       })
     );

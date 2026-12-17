@@ -348,12 +348,14 @@ describe('CraneAcpHost', () => {
   it('lists native sessions for a trusted workspace and pages them', async () => {
     const { peer } = test.peer('conn-a');
     await peer.call({ method: 'session/new', params: { cwd: test.workspaceRoot } });
+    test.agent.sessions[0]!.running = true;
     const page = (await peer.call({
       method: 'dsh/sessionList',
       params: { path: test.workspaceRoot, offset: 0, limit: 10 },
     })) as { items: Array<Record<string, unknown>>; hasMore: boolean };
     expect(page.items).toHaveLength(1);
     expect(page.items[0].conversationId).toBe('native-1');
+    expect(page.items[0].running).toBe(true);
     expect(page.hasMore).toBe(false);
 
     await expect(

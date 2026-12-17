@@ -20,6 +20,8 @@ export interface AcpSessionInfo {
   cwd?: string;
   title?: string;
   updatedAt?: string;
+  /** True when the engine has an active run for this session. */
+  running?: boolean;
 }
 
 export interface AcpPermissionBridge {
@@ -114,11 +116,15 @@ export class LoopbackAcpAgent implements AcpAgent {
       if (typeof item !== 'object' || item === null) continue;
       const record = item as Record<string, unknown>;
       if (typeof record.sessionId !== 'string') continue;
+      const meta = typeof record._meta === 'object' && record._meta !== null
+        ? record._meta as Record<string, unknown>
+        : undefined;
       sessions.push({
         sessionId: record.sessionId,
         ...(typeof record.cwd === 'string' ? { cwd: record.cwd } : {}),
         ...(typeof record.title === 'string' ? { title: record.title } : {}),
         ...(typeof record.updatedAt === 'string' ? { updatedAt: record.updatedAt } : {}),
+        ...(meta?.craneActive === true ? { running: true } : {}),
       });
     }
     return {

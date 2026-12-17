@@ -223,8 +223,23 @@ impl AcpConnection {
             .await
             .internal_err()?;
 
-        let session_infos: Vec<SessionInfo> =
-            page.sessions.into_iter().map(build_session_info).collect();
+        let session_infos: Vec<SessionInfo> = page
+            .sessions
+            .into_iter()
+            .map(|session| {
+                let session_id = session.id.clone();
+                let mut info = build_session_info(session);
+                if self.runs().is_active(&session_id) {
+                    let mut meta = info.meta.take().unwrap_or_default();
+                    meta.insert(
+                        "craneActive".to_string(),
+                        serde_json::Value::Bool(true),
+                    );
+                    info.meta = Some(meta);
+                }
+                info
+            })
+            .collect();
         let next_cursor = page
             .next_cursor
             .as_ref()
