@@ -202,10 +202,10 @@ export const MessageQueue: React.FC<MessageQueueProps> = ({
     setDragOverItem(null);
   };
 
-  // 相对时间走 i18n：原来硬编码的 'now' 在多语言界面里很突兀。
+  // 相对时间走 i18n；刚入队的消息不显示「just now」这种没信息量的时间。
   const formatTimestamp = (timestamp: number) => {
     const diff = Date.now() - timestamp;
-    if (diff < 60_000) return intl.formatMessage(i18n.queuedJustNow);
+    if (diff < 60_000) return null;
     if (diff < 3_600_000) {
       return intl.formatMessage(i18n.queuedMinutesAgo, { count: Math.floor(diff / 60_000) });
     }
@@ -486,9 +486,11 @@ export const MessageQueue: React.FC<MessageQueueProps> = ({
 
                   {/* 右侧：相对时间 + 操作，平时只显示时间，悬停才露出按钮 */}
                   <div className="flex shrink-0 items-center gap-0.5">
-                    <span className="text-[10px] text-text-tertiary tabular-nums">
-                      {formatTimestamp(message.timestamp)}
-                    </span>
+                    {formatTimestamp(message.timestamp) ? (
+                      <span className="text-[10px] text-text-tertiary tabular-nums">
+                        {formatTimestamp(message.timestamp)}
+                      </span>
+                    ) : null}
                     {onStopAndSend && !isSending && (
                       <button
                         onClick={() => onStopAndSend(message.id)}

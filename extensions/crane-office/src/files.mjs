@@ -293,3 +293,33 @@ export async function describeDocx(filePath) {
   }));
   return { file: filePath, ...info, body, headers, footers };
 }
+
+/**
+ * 列出目录里的 Office / PDF 文件（面板用，不递归）。
+ * kind 取值：docx / xlsx / pptx / pdf。按文件名排序，跳过临时锁文件与备份。
+ */
+export async function listOfficeFiles(directory, limit) {
+  const entries = await fs.readdir(directory, { withFileTypes: true });
+  const files = [];
+  for (const entry of entries) {
+    if (!entry.isFile()) continue;
+    const name = entry.name;
+    if (/^~\$/.test(name) || /\.bak$/i.test(name) || /\.tmp-/i.test(name)) continue;
+    const kind = /\.docx$/i.test(name)
+      ? 'docx'
+      : /\.xlsx$/i.test(name)
+        ? 'xlsx'
+        : /\.pptx$/i.test(name)
+          ? 'pptx'
+          : /\.pdf$/i.test(name)
+            ? 'pdf'
+            : null;
+    if (!kind) continue;
+    const full = path.join(directory, name);
+    const info = await fs.stat(full).catch(() => null);
+    if (!info) continue;
+    files.push({ name, path: full, kind, size: info.size, mtime: info.mtime.toISOString() });
+  }
+  files.sort((a, b) => a.name.localeCompare(b.name));
+  return limit && files.length > limit ? files.slice(0, limit) : files;
+}

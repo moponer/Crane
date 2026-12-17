@@ -6,6 +6,7 @@ import { acpCloseSession, acpNewSession, acpSetSessionMode } from '../../acp/ses
 import { formatAppName } from '../../utils/conversionUtils';
 import { errorMessage } from '../../utils/conversionUtils';
 import { defineMessages, useIntl } from '../../i18n';
+import { appHasOwnTitleBar, useAppWindowTitleBarMode } from './appWindowTitleBarMode';
 
 const i18n = defineMessages({
   failedToLoad: {
@@ -24,6 +25,7 @@ const i18n = defineMessages({
 
 export default function StandaloneAppView() {
   const intl = useIntl();
+  const { setMode: setTitleBarMode } = useAppWindowTitleBarMode();
   const [searchParams] = useSearchParams();
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [cachedHtml, setCachedHtml] = useState<string | null>(null);
@@ -69,6 +71,11 @@ export default function StandaloneAppView() {
 
     loadCachedHtml();
   }, [resourceUri, extensionName, intl]);
+
+  // 应用 UI 自带 data-crane-titlebar 时窗口只留细窗控条；没有时窗口自绘标题栏。
+  useEffect(() => {
+    setTitleBarMode(appHasOwnTitleBar(cachedHtml) ? 'app' : 'host');
+  }, [cachedHtml, setTitleBarMode]);
 
   useEffect(() => {
     async function initSession() {
@@ -168,7 +175,7 @@ export default function StandaloneAppView() {
   }
 
   return (
-    <div style={{ width: '100%', height: '100%', overflow: 'hidden' }}>
+    <div className="absolute inset-0 overflow-hidden">
       <McpAppRenderer
         resourceUri={resourceUri!}
         extensionName={extensionName!}

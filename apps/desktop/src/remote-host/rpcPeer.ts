@@ -96,7 +96,19 @@ export class RemoteRpcPeer {
         error instanceof RemoteRpcError
           ? error
           : new RemoteRpcError('ACP_ERROR', 'The Host could not complete the ACP request.');
-      this.log.warn('remote RPC failed', { method, code: rpcError.code });
+      // 诊断：METHOD_NOT_ALLOWED 既可能是内层 method 不在白名单，也可能是
+      // envelope 顶层除了 method/params 还带了额外键（host.ts 的 Object.keys 判定）。
+      // 把内层 method 名 + envelope 顶层键名都拼进日志文案，便于一次复现即定位。
+      let diag = '';
+      if (method === 'agent.acp.call') {
+        const params = message.payload.params as { method?: unknown } | undefined;
+        const innerMethod = typeof params?.method === 'string' ? params.method : '(no-method)';
+        const extraKeys = params
+          ? Object.keys(params).filter((k) => k !== 'method' && k !== 'params')
+          : [];
+        diag = ` a=${innerMethod} keys=[${Object.keys(params ?? {}).join(',')}] extra=[${extraKeys.join(',')}]`;
+      }
+      this.log.warn(`remote RPC failed${diag}`, { method, code: rpcError.code });
       await this.send(
         createRpcError(message.id, rpcError.code, rpcError.message, rpcError.details, rpcError.retryable)
       );

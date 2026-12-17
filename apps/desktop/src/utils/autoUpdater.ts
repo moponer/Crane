@@ -15,6 +15,7 @@ import { isInstallerManaged } from './githubUpdater';
 import { loadRecentDirs } from './recentDirs';
 import { errorMessage } from './conversionUtils';
 import { isScreenshotWindow } from '../screenshot/main';
+import { getMainDialogStrings } from '../mainDialogStrings';
 import {
   trackUpdateCheckStarted,
   trackUpdateCheckCompleted,
@@ -37,6 +38,11 @@ let lastReportedProgress = 0;
 let ipcUpdateHandlersRegistered = false;
 
 let autoDownloadDisabled = false;
+let updaterLocale = 'zh-CN';
+
+export function setUpdaterLocale(locale: string) {
+  updaterLocale = locale;
+}
 
 export function setAutoDownloadDisabled(disabled: boolean) {
   autoDownloadDisabled = disabled;
@@ -418,9 +424,10 @@ export function setupAutoUpdater() {
     sendStatusToWindow('update-downloaded', info);
 
     // Show native notification
+    const strings = getMainDialogStrings(updaterLocale);
     const notification = new Notification({
-      title: 'Update Ready',
-      body: `Version ${info.version} will be installed when you quit Crane. Click to install now.`,
+      title: strings.updateReadyTitle,
+      body: strings.updateReadyBody(info.version),
     });
     notification.show();
 

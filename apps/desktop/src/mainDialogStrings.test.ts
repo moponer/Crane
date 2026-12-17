@@ -43,4 +43,11 @@ describe('getMainDialogStrings', () => {
     expect(strings.selectWorkflowTitle).toBe('選擇工作流程');
     expect(strings.couldNotOpenDirectory('C:\\tmp')).toBe('無法開啟目錄：C:\\tmp');
   });
+
+  it('localizes update-ready notifications and keeps the version dynamic', () => {
+    expect(getMainDialogStrings('zh-CN').updateReadyTitle).toBe('更新已就绪');
+    expect(getMainDialogStrings('zh-CN').updateReadyBody('1.61.20')).toContain('1.61.20');
+    expect(getMainDialogStrings('en').updateReadyTitle).toBe('Update Ready');
+    expect(getMainDialogStrings('en').updateReadyBody('1.61.20')).toContain('1.61.20');
+  });
 });

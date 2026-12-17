@@ -75,7 +75,7 @@
     "defaultMessage": "Register with your email and password."
   },
   "accountMenu.registerFailed": {
-    "defaultMessage": "Registration failed. The email may already be registered."
+    "defaultMessage": "Registration failed. Check your details and try again."
   },
   "accountMenu.registerLink": {
     "defaultMessage": "No account? Sign up"
@@ -275,6 +275,12 @@
   "backButton.back": {
     "defaultMessage": "Back"
   },
+  "baseChat.durationMinSec": {
+    "defaultMessage": "{minutes}m {seconds}s"
+  },
+  "baseChat.durationSec": {
+    "defaultMessage": "{seconds}s"
+  },
   "baseChat.failedToLoadSession": {
     "defaultMessage": "Failed to Load Session"
   },
@@ -289,6 +295,9 @@
   },
   "baseChat.retry": {
     "defaultMessage": "Retry"
+  },
+  "baseChat.thinkingElapsed": {
+    "defaultMessage": "Thinking… {duration}"
   },
   "bottomMenuExtensionSelection.extensionUpdated": {
     "defaultMessage": "Extension Updated"
@@ -1555,6 +1564,9 @@
   },
   "fileDrop.compressImageFailed": {
     "defaultMessage": "Failed to compress image"
+  },
+  "fileDrop.dropOverlay": {
+    "defaultMessage": "Drop images or files to attach"
   },
   "fileDrop.getFilePathFailed": {
     "defaultMessage": "Failed to get file path"
@@ -3452,6 +3464,9 @@
   "onboardingGuard.retry": {
     "defaultMessage": "Retry"
   },
+  "onboardingGuard.skip": {
+    "defaultMessage": "Skip for now"
+  },
   "onboardingGuard.welcomeDescription": {
     "defaultMessage": "Your local AI agent. Connect an AI model provider to get started."
   },
@@ -3474,7 +3489,7 @@
     "defaultMessage": "Local model ready"
   },
   "onboardingSuccess.privacyDescription": {
-    "defaultMessage": "Anonymous usage data helps improve Crane. We never collect your conversations, code, or personal data."
+    "defaultMessage": "Crane does not upload any data. Your conversations, files, and settings stay on this device and are never sent to a server."
   },
   "onboardingSuccess.privacyTitle": {
     "defaultMessage": "Privacy"
@@ -3747,7 +3762,7 @@
     "defaultMessage": "Crane version and install method"
   },
   "privacyInfoModal.description": {
-    "defaultMessage": "Anonymous usage data helps us understand how Crane is used and identify areas for improvement."
+    "defaultMessage": "Crane does not upload any data. Your conversations, files, and settings stay on this device and are never sent to a server."
   },
   "privacyInfoModal.neverCollect": {
     "defaultMessage": "We never collect your conversations, code, tool arguments, error messages, or any personal data. You can change this setting anytime in Settings."

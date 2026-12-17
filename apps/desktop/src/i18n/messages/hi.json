@@ -69,7 +69,7 @@
     "defaultMessage": "Register with your email and password."
   },
   "accountMenu.registerFailed": {
-    "defaultMessage": "Registration failed. The email may already be registered."
+    "defaultMessage": "Registration failed. Check your details and try again."
   },
   "accountMenu.registerLink": {
     "defaultMessage": "No account? Sign up"
@@ -3459,7 +3459,7 @@
     "defaultMessage": "स्थानीय मॉडल तैयार"
   },
   "onboardingSuccess.privacyDescription": {
-    "defaultMessage": "अनाम उपयोग डेटा Crane को बेहतर बनाने में मदद करता है। हम कभी भी आपकी बातचीत, कोड या व्यक्तिगत डेटा एकत्र नहीं करते हैं।"
+    "defaultMessage": "Crane कोई भी डेटा अपलोड नहीं करता। आपकी बातचीत, फ़ाइलें और सेटिंग्स इसी डिवाइस पर रहती हैं और कभी सर्वर पर नहीं भेजी जातीं।"
   },
   "onboardingSuccess.privacyTitle": {
     "defaultMessage": "गोपनीयता"
@@ -3678,7 +3678,7 @@
     "defaultMessage": "Crane संस्करण और इंस्टाल विधि"
   },
   "privacyInfoModal.description": {
-    "defaultMessage": "अनाम उपयोग डेटा हमें यह समझने में मदद करता है कि Crane का उपयोग कैसे किया जाता है और सुधार के क्षेत्रों की पहचान की जाती है।"
+    "defaultMessage": "Crane कोई भी डेटा अपलोड नहीं करता। आपकी बातचीत, फ़ाइलें और सेटिंग्स इसी डिवाइस पर रहती हैं और कभी सर्वर पर नहीं भेजी जातीं।"
   },
   "privacyInfoModal.neverCollect": {
     "defaultMessage": "हम कभी भी आपकी बातचीत, कोड, टूल तर्क, त्रुटि संदेश या कोई व्यक्तिगत डेटा एकत्र नहीं करते हैं। आप इस सेटिंग को सेटिंग्स में कभी भी बदल सकते हैं।"
@@ -6571,5 +6571,20 @@
   },
   "terminalScreen.user": {
     "defaultMessage": "USER"
+  },
+  "fileDrop.dropOverlay": {
+    "defaultMessage": "संलग्न करने के लिए छवियाँ या फ़ाइलें यहाँ छोड़ें"
+  },
+  "onboardingGuard.skip": {
+    "defaultMessage": "अभी के लिए छोड़ें"
+  },
+  "baseChat.thinkingElapsed": {
+    "defaultMessage": "Thinking… {duration}"
+  },
+  "baseChat.durationMinSec": {
+    "defaultMessage": "{minutes}m {seconds}s"
+  },
+  "baseChat.durationSec": {
+    "defaultMessage": "{seconds}s"
   }
 }

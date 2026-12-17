@@ -122,3 +122,35 @@ test('readPdfBinary 返回 base64 并限制大小', async () => {
   assert.equal(buf.subarray(0, 5).toString(), '%PDF-');
   await assert.rejects(readPdfBinary(REPORT, 10), /文件过大/);
 });
+
+test('extract 忽略越界页并去重', async () => {
+  const result = await extractPdfText({ filePath: REPORT, pages: [2, 2, 99, 0] });
+  assert.deepEqual(result.pages.map((p) => p.index), [2]);
+  assert.equal(result.pageCount, 4);
+});
+
+test('非 PDF 输入给出中文报错', async () => {
+  const fake = path.join(FIXTURES, 'simple.docx');
+  await assert.rejects(inspectPdf(fake), /PDF 文件损坏或不是有效的 PDF/);
+});
+
+test('split 重复范围会报错而不是静默覆盖', async () => {
+  const dir = await tempDir();
+  await assert.rejects(
+    splitPdf({ filePath: REPORT, outputDir: dir, ranges: ['1-2', '1-2'] }),
+    /拆分范围重复/
+  );
+});
+
+test('watermark 自动创建输出目录', async () => {
+  const dir = await tempDir();
+  const output = path.join(dir, 'nested', 'out', 'marked.pdf');
+  const result = await watermarkPdf({ filePath: REPORT, output, text: 'X', dryRun: false });
+  assert.equal(result.written, true);
+  const info = await inspectPdf(output);
+  assert.equal(info.pageCount, 4);
+});
+
+test('merge 缺少输出路径报错', async () => {
+  await assert.rejects(mergePdfs({ inputs: [REPORT, APPENDIX] }), /缺少输出路径/);
+});

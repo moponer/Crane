@@ -38,9 +38,14 @@ const i18n = defineMessages({
     id: 'onboardingGuard.retry',
     defaultMessage: 'Retry',
   },
+  skip: {
+    id: 'onboardingGuard.skip',
+    defaultMessage: 'Skip for now',
+  },
 });
 
 const TELEMETRY_CONFIG_KEY = 'GOOSE_TELEMETRY_ENABLED';
+const ONBOARDING_SKIPPED_CONFIG_KEY = 'GOOSE_ONBOARDING_SKIPPED';
 
 interface OnboardingGuardProps {
   children: React.ReactNode;
@@ -49,7 +54,7 @@ interface OnboardingGuardProps {
 export default function OnboardingGuard({ children }: OnboardingGuardProps) {
   const intl = useIntl();
   const navigate = useNavigate();
-  const { upsert } = useConfig();
+  const { upsert, read } = useConfig();
   const { getFallbackModelAndProvider, refreshCurrentModelAndProvider } = useModelAndProvider();
 
   const [isCheckingProvider, setIsCheckingProvider] = useState(true);
@@ -62,6 +67,7 @@ export default function OnboardingGuard({ children }: OnboardingGuardProps) {
     null
   );
   const [configuredModel, setConfiguredModel] = useState<string | null>(null);
+  const [skipOnboarding, setSkipOnboarding] = useState(false);
   const hasTrackedOnboardingStart = useRef(false);
 
   const checkProvider = async (retries = 3, delay = 1000) => {
@@ -106,6 +112,23 @@ export default function OnboardingGuard({ children }: OnboardingGuardProps) {
     checkProvider();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    read(ONBOARDING_SKIPPED_CONFIG_KEY, false)
+      .then((value) => {
+        if (value === true) setSkipOnboarding(true);
+      })
+      .catch(() => undefined);
+  }, [read]);
+
+  const handleSkip = async () => {
+    try {
+      await upsert(ONBOARDING_SKIPPED_CONFIG_KEY, true, false);
+    } catch (error) {
+      console.error('Failed to save onboarding skip preference:', error);
+    }
+    setSkipOnboarding(true);
+  };
 
   const retryBackend = async () => {
     setIsRetrying(true);
@@ -187,7 +210,7 @@ export default function OnboardingGuard({ children }: OnboardingGuardProps) {
     );
   }
 
-  if (hasProvider) {
+  if (hasProvider || skipOnboarding) {
     return <>{children}</>;
   }
 
@@ -222,6 +245,15 @@ export default function OnboardingGuard({ children }: OnboardingGuardProps) {
               onConfigured={handleConfigured}
               onFirstSelection={() => setHasSelection(true)}
             />
+            <div className="mt-6 text-center">
+              <button
+                type="button"
+                onClick={() => void handleSkip()}
+                className="text-sm text-text-secondary underline-offset-4 hover:text-text-primary hover:underline"
+              >
+                {intl.formatMessage(i18n.skip)}
+              </button>
+            </div>
           </div>
         </div>
       </div>

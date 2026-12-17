@@ -69,7 +69,7 @@
     "defaultMessage": "用邮箱和密码注册。"
   },
   "accountMenu.registerFailed": {
-    "defaultMessage": "注册失败，邮箱可能已被注册。"
+    "defaultMessage": "注册失败，请检查填写的信息后重试。"
   },
   "accountMenu.registerLink": {
     "defaultMessage": "还没有账号？注册"
@@ -3461,7 +3461,7 @@
     "defaultMessage": "本地模型就绪"
   },
   "onboardingSuccess.privacyDescription": {
-    "defaultMessage": "匿名使用数据有助于改善 Crane。我们绝不采集你的对话、代码或个人数据。"
+    "defaultMessage": "Crane 不会上传任何数据。对话、文件和设置都只保存在本机，不会发送到服务器。"
   },
   "onboardingSuccess.privacyTitle": {
     "defaultMessage": "隐私"
@@ -3680,7 +3680,7 @@
     "defaultMessage": "Crane 版本和安装方式"
   },
   "privacyInfoModal.description": {
-    "defaultMessage": "匿名使用数据帮助我们理解 Crane 的使用情况并找出改进方向。"
+    "defaultMessage": "Crane 不会上传任何数据。对话、文件和设置都只保存在本机，不会发送到服务器。"
   },
   "privacyInfoModal.neverCollect": {
     "defaultMessage": "我们绝不采集你的对话、代码、工具参数、错误消息或任何个人数据。你随时可以在“设置”中更改此设置。"
@@ -6587,5 +6587,20 @@
   },
   "terminalScreen.user": {
     "defaultMessage": "我"
+  },
+  "fileDrop.dropOverlay": {
+    "defaultMessage": "拖放要添加的图像或文件"
+  },
+  "onboardingGuard.skip": {
+    "defaultMessage": "暂时跳过"
+  },
+  "baseChat.thinkingElapsed": {
+    "defaultMessage": "思考中，用时 {duration}…"
+  },
+  "baseChat.durationMinSec": {
+    "defaultMessage": "{minutes} 分 {seconds} 秒"
+  },
+  "baseChat.durationSec": {
+    "defaultMessage": "{seconds} 秒"
   }
 }

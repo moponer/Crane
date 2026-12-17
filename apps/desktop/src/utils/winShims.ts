@@ -19,7 +19,12 @@ export function appendToWindowsPath(currentPath: string, dir: string): string {
 export async function ensureWinShims(): Promise<void> {
   if (process.platform !== 'win32') return;
 
-  const srcDir = path.join(process.resourcesPath, 'bin'); // existing dir
+  const candidateDirs = [
+    path.join(process.resourcesPath, 'bin'), // packaged (extraResource: src/bin)
+    path.join(process.cwd(), 'src', 'bin'), // dev: cwd = apps/desktop
+    path.join(process.cwd(), 'apps', 'desktop', 'src', 'bin'), // dev: cwd = repo root
+  ];
+  const srcDir = candidateDirs.find((dir) => fs.existsSync(path.join(dir, 'uvx.exe'))) ?? candidateDirs[0];
   const tgtDir = path.join(
     process.env.LOCALAPPDATA ?? path.join(os.homedir(), 'AppData', 'Local'),
     'Crane',
@@ -30,7 +35,7 @@ export async function ensureWinShims(): Promise<void> {
     await fs.promises.mkdir(tgtDir, { recursive: true });
 
     // Copy command-line tools only; the goose binary is never shimmed
-    const shims = ['uvx.exe', 'uv.exe', 'npx.cmd'];
+    const shims = ['uvx.exe', 'uv.exe', 'npx.cmd', 'crane-computer-use.exe'];
 
     await Promise.all(
       shims.map(async (shim) => {

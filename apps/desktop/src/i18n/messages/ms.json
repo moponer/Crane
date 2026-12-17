@@ -69,7 +69,7 @@
     "defaultMessage": "Register with your email and password."
   },
   "accountMenu.registerFailed": {
-    "defaultMessage": "Registration failed. The email may already be registered."
+    "defaultMessage": "Registration failed. Check your details and try again."
   },
   "accountMenu.registerLink": {
     "defaultMessage": "No account? Sign up"
@@ -3459,7 +3459,7 @@
     "defaultMessage": "Model setempat sedia"
   },
   "onboardingSuccess.privacyDescription": {
-    "defaultMessage": "Data penggunaan tanpa nama membantu menambah baik goose. Kami tidak sekali-kali mengumpul perbualan, kod atau data peribadi anda."
+    "defaultMessage": "Crane tidak memuat naik sebarang data. Perbualan, fail dan tetapan anda kekal pada peranti ini dan tidak pernah dihantar ke pelayan."
   },
   "onboardingSuccess.privacyTitle": {
     "defaultMessage": "Privasi"
@@ -3678,7 +3678,7 @@
     "defaultMessage": "Versi Crane dan kaedah pemasangan"
   },
   "privacyInfoModal.description": {
-    "defaultMessage": "Data penggunaan tanpa nama membantu kami memahami cara Crane digunakan dan mengenal pasti bidang untuk penambahbaikan."
+    "defaultMessage": "Crane tidak memuat naik sebarang data. Perbualan, fail dan tetapan anda kekal pada peranti ini dan tidak pernah dihantar ke pelayan."
   },
   "privacyInfoModal.neverCollect": {
     "defaultMessage": "Kami tidak sekali-kali mengumpul perbualan, kod, argumen alat, mesej ralat atau sebarang data peribadi anda. Anda boleh menukar tetapan ini pada bila-bila masa dalam Tetapan."
@@ -6571,5 +6571,20 @@
   },
   "terminalScreen.user": {
     "defaultMessage": "USER"
+  },
+  "fileDrop.dropOverlay": {
+    "defaultMessage": "Lepaskan imej atau fail untuk dilampirkan"
+  },
+  "onboardingGuard.skip": {
+    "defaultMessage": "Langkau buat masa ini"
+  },
+  "baseChat.thinkingElapsed": {
+    "defaultMessage": "Thinking… {duration}"
+  },
+  "baseChat.durationMinSec": {
+    "defaultMessage": "{minutes}m {seconds}s"
+  },
+  "baseChat.durationSec": {
+    "defaultMessage": "{seconds}s"
   }
 }

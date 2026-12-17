@@ -8,6 +8,14 @@ export interface AccountSignInResult {
 
 export type AccountAuthApi = Pick<RemoteServerApi, 'signIn' | 'signUp'>;
 
+function isEmailTakenError(error: unknown): boolean {
+  if (error instanceof ServerApiError) {
+    if (error.status === 409 || error.status === 422) return true;
+    if (/already exists|already registered|已注册|已被注册/i.test(error.message)) return true;
+  }
+  return false;
+}
+
 /** Explicit registration: create the account, then sign in. */
 export async function registerAccount(
   api: AccountAuthApi,
@@ -16,12 +24,21 @@ export async function registerAccount(
   trustedOrigin: string
 ): Promise<AccountSignInResult> {
   const normalized = email.trim();
-  await api.signUp(
-    normalized,
-    password,
-    normalized.split('@')[0] || 'Crane',
-    trustedOrigin
-  );
+  try {
+    await api.signUp(
+      normalized,
+      password,
+      normalized.split('@')[0] || 'Crane',
+      trustedOrigin
+    );
+  } catch (error) {
+    // 上次注册已经建过账号（或邮箱其实已注册）时，按「登录即注册」继续登录，
+    // 不再把「邮箱已占用」直接当失败抛回去。
+    if (isEmailTakenError(error)) {
+      return api.signIn(normalized, password, trustedOrigin);
+    }
+    throw error;
+  }
   return api.signIn(normalized, password, trustedOrigin);
 }
 

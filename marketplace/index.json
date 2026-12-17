@@ -1,28 +1,9 @@
 {
   "marketplace": "crane",
-  "version": 12,
-  "updated_at": "2026-12-13",
+  "version": 14,
+  "updated_at": "2026-12-17",
   "description": "Crane 扩展市场官方索引。客户端拉取本文件渲染目录；每个条目对应 extensions/ 下的同名 JSON 详情文件。",
   "extensions": [
-    {
-      "id": "crane-desktop-ops",
-      "name": "crane-desktop-ops",
-      "version": "0.3.0",
-      "title": "Windows 桌面自动化",
-      "description": "让 agent 看到并操作 Windows 桌面：22 个工具覆盖窗口枚举与查找、区域/窗口截图、鼠标键盘、UIA 控件点击、剪贴板与系统信息。",
-      "author": "Crane Official",
-      "tags": [
-        "windows",
-        "desktop",
-        "automation",
-        "uia",
-        "clipboard",
-        "screenshot"
-      ],
-      "type": "stdio",
-      "has_ui": false,
-      "entry": "extensions/crane-desktop-ops.json"
-    },
     {
       "id": "crane-notify",
       "name": "crane-notify",

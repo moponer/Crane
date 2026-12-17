@@ -9,6 +9,7 @@ import { entryText, openDocx, partText, DOCX_MAIN } from '../src/docx.mjs';
 import {
   backupFile,
   describeDocx,
+  listOfficeFiles,
   replaceInDirectory,
   replaceInDocxFile,
   replacePartText,
@@ -144,4 +145,20 @@ test('备份不覆盖既有 .bak（第二次加时间戳）', async () => {
   assert.equal(first, `${target}.bak`);
   assert.notEqual(second, first);
   await fs.access(second);
+});
+
+test('listOfficeFiles 列出 docx/xlsx/pptx/pdf，跳过备份与锁文件', async () => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'crane-office-list-'));
+  await fs.copyFile(path.join(FIXTURES, 'simple.docx'), path.join(dir, 'simple.docx'));
+  await fs.copyFile(path.join(FIXTURES, 'rsqas-list.xlsx'), path.join(dir, 'list.xlsx'));
+  await fs.copyFile(path.join(FIXTURES, 'rsqas-deck.pptx'), path.join(dir, 'deck.pptx'));
+  await fs.copyFile(path.join(FIXTURES, 'rsqas-appendix.pdf'), path.join(dir, 'appendix.pdf'));
+  await fs.copyFile(path.join(FIXTURES, 'simple.docx'), path.join(dir, 'simple.docx.bak'));
+  await fs.copyFile(path.join(FIXTURES, 'simple.docx'), path.join(dir, '~$lock.docx'));
+  const files = await listOfficeFiles(dir, 20);
+  assert.deepEqual(
+    files.map((f) => `${f.kind}:${f.name}`),
+    ['pdf:appendix.pdf', 'pptx:deck.pptx', 'xlsx:list.xlsx', 'docx:simple.docx']
+  );
+  assert.equal((await listOfficeFiles(dir, 2)).length, 2);
 });

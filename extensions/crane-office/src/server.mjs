@@ -13,6 +13,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
 import fs from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -20,6 +21,7 @@ import { inspectDocx, openDocx, outline, partText } from './docx.mjs';
 import {
   backupFile,
   describeDocx,
+  listOfficeFiles,
   PART_SCOPES,
   replaceInDirectory,
   replaceInDocxFile,
@@ -37,7 +39,13 @@ import {
   watermarkPdf,
 } from './pdf.mjs';
 
-const VERSION = '0.1.0';
+const VERSION = (() => {
+  try {
+    return JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version || '0.0.0';
+  } catch {
+    return '0.0.0';
+  }
+})();
 const PANEL_URI = 'ui://crane-office/panel';
 const PANEL_PATH = fileURLToPath(new URL('../ui/index.html', import.meta.url));
 
@@ -627,25 +635,28 @@ server.registerTool(
   {
     title: '读取 pdf 字节（面板用）',
     description: '面板用：把 pdf 以 base64 返回，用于内嵌预览。',
-    inputSchema: { file: z.string() },
+    inputSchema: {
+      file: z.string(),
+      maxBytes: z.number().int().min(1024).optional().describe('超过该大小拒绝（默认 25MB）'),
+    },
     annotations: PANEL_ONLY,
   },
-  async ({ file }) => {
+  async ({ file, maxBytes }) => {
     try {
       await assertPdf(file);
-      return text(await readPdfBinary(file));
+      return text(await readPdfBinary(file, maxBytes));
     } catch (error) {
       return fail(error);
     }
   }
 );
 
-// 面板专用：列出目录里的 docx 与 xlsx（模型不可见）
+// 面板专用：列出目录里的 docx / xlsx / pptx / pdf（模型不可见）
 server.registerTool(
   'office_list_dir',
   {
-    title: '列出目录中的 Office 文件（面板用）',
-    description: '面板用：列出目录里的 docx / xlsx 与基本信息。',
+    title: '列出目录中的 Office / PDF 文件（面板用）',
+    description: '面板用：列出目录里的 docx / xlsx / pptx / pdf 与基本信息。',
     inputSchema: {
       directory: z.string(),
       limit: z.number().int().min(1).max(500).optional(),
@@ -656,25 +667,7 @@ server.registerTool(
     try {
       const stat = await fs.stat(directory).catch(() => null);
       if (!stat || !stat.isDirectory()) throw new Error(`目录不存在：${directory}`);
-      const entries = await fs.readdir(directory, { withFileTypes: true });
-      const files = [];
-      for (const entry of entries) {
-        if (!entry.isFile() || /^~\$/.test(entry.name)) continue;
-        const isDocx = /\.docx$/i.test(entry.name);
-        const isXlsx = /\.xlsx$/i.test(entry.name);
-        const isPptx = /\.pptx$/i.test(entry.name);
-        if (!isDocx && !isXlsx && !isPptx) continue;
-        const full = path.join(directory, entry.name);
-        const info = await fs.stat(full);
-        files.push({
-          name: entry.name,
-          path: full,
-          kind: isDocx ? 'docx' : isXlsx ? 'xlsx' : 'pptx',
-          size: info.size,
-          mtime: info.mtime.toISOString(),
-        });
-        if (limit && files.length >= limit) break;
-      }
+      const files = await listOfficeFiles(directory, limit);
       return text({ directory, count: files.length, files });
     } catch (error) {
       return fail(error);
@@ -691,7 +684,7 @@ server.registerResource(
   PANEL_URI,
   {
     title: 'Office 文档批量处理',
-    description: '选择目录、预览 docx、批量替换正文/页眉/页脚。',
+    description: '选择目录、预览 docx / xlsx / pptx / pdf，批量替换或做 PDF 非重排操作。',
     mimeType: 'text/html;profile=mcp-app',
   },
   async (uri) => {

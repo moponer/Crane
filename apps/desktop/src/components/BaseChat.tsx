@@ -30,6 +30,8 @@ import type { Recipe } from '../recipe';
 import RecipeActivities from './recipes/RecipeActivities';
 import {
   getTextAndImageContent,
+  getThinkingContent,
+  getToolRequests,
   type ImageData,
   type Message,
   type UserInput,
@@ -43,6 +45,7 @@ import { isAcpRecovering, subscribeToAcpRecovery } from '../acp/acpConnection';
 import type { LiveVoiceAvailabilityResponse_unstable } from '@aaif/goose-acp-client';
 import { acpGetLiveVoiceAvailability } from '../acp/liveVoice';
 import type { LiveVoiceController } from '../liveVoice/useLiveVoice';
+import { useThinkingElapsed } from '../hooks/useThinkingElapsed';
 
 const i18n = defineMessages({
   liveVoiceGreeting: {
@@ -64,6 +67,18 @@ const i18n = defineMessages({
   reconnecting: {
     id: 'baseChat.reconnecting',
     defaultMessage: 'Connection lost. Reconnecting…',
+  },
+  thinkingElapsed: {
+    id: 'baseChat.thinkingElapsed',
+    defaultMessage: 'Thinking… {duration}',
+  },
+  durationMinSec: {
+    id: 'baseChat.durationMinSec',
+    defaultMessage: '{minutes}m {seconds}s',
+  },
+  durationSec: {
+    id: 'baseChat.durationSec',
+    defaultMessage: '{seconds}s',
   },
 });
 
@@ -181,6 +196,29 @@ export default function BaseChat({
   const sessionLoaded = session !== undefined;
   const isSubagentSession = session?.session_type === 'sub_agent';
   const liveVoiceChatBusy = chatState !== ChatState.Idle;
+
+  // 思考阶段：最后一条是 assistant 且只有 thinking 块（还没输出正文/工具调用）。
+  // 思考一结束（正文或工具出现）就停表，避免执行命令/工具时仍在涨。
+  const lastMessage = messages[messages.length - 1];
+  const thinkingPhaseActive =
+    chatState !== ChatState.Idle &&
+    lastMessage?.role === 'assistant' &&
+    getThinkingContent(lastMessage) !== null &&
+    getTextAndImageContent(lastMessage).textContent.trim().length === 0 &&
+    getToolRequests(lastMessage).length === 0;
+  const thinkingElapsedSec = useThinkingElapsed(thinkingPhaseActive);
+  const thinkingElapsedLabel =
+    thinkingElapsedSec !== null
+      ? intl.formatMessage(i18n.thinkingElapsed, {
+          duration:
+            thinkingElapsedSec >= 60
+              ? intl.formatMessage(i18n.durationMinSec, {
+                  minutes: Math.floor(thinkingElapsedSec / 60),
+                  seconds: thinkingElapsedSec % 60,
+                })
+              : intl.formatMessage(i18n.durationSec, { seconds: thinkingElapsedSec }),
+        })
+      : undefined;
 
   // 终端屏只在磨砂主题下替代消息输出区；有内联确认/提问时回退到普通消息列表，
   // 避免交互按钮被藏在终端后面。
@@ -666,7 +704,10 @@ export default function BaseChat({
               onAppendQuoteConsumed={() => setPendingQuote(null)}
               composerStatus={
                 chatState !== ChatState.Idle ? (
-                  <LoadingGoose chatState={chatState} message={progressMessage} />
+                  <LoadingGoose
+                    chatState={chatState}
+                    message={thinkingElapsedLabel ?? progressMessage}
+                  />
                 ) : null
               }
             />

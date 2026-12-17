@@ -64,7 +64,8 @@ impl CachedContextLimit {
 pub const OPEN_AI_DEFAULT_MODEL: &str = "gpt-6.1-sol";
 
 pub const OPEN_AI_DOC_URL: &str = "https://platform.openai.com/docs/models";
-const DEFAULT_TIMEOUT_SECONDS: u64 = 600;
+// 600s 时一次错误 key 的超时失败要等 10 分钟才回到界面（还要再重试），太久。
+const DEFAULT_TIMEOUT_SECONDS: u64 = 120;
 
 type OpenAiBaseUrlParts = (String, Vec<(String, String)>, bool);
 

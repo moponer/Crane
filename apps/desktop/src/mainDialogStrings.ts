@@ -29,6 +29,8 @@ export interface MainDialogStrings {
   craneErrorTitle: string;
   failedToCreateMainWindow: (reason: string) => string;
   couldNotOpenDirectory: (name: string) => string;
+  updateReadyTitle: string;
+  updateReadyBody: (version: string) => string;
 }
 
 const en: MainDialogStrings = {
@@ -58,6 +60,9 @@ const en: MainDialogStrings = {
   craneErrorTitle: 'Crane Error',
   failedToCreateMainWindow: (reason) => `Failed to create main window: ${reason}`,
   couldNotOpenDirectory: (name) => `Could not open directory: ${name}`,
+  updateReadyTitle: 'Update Ready',
+  updateReadyBody: (version) =>
+    `Version ${version} will be installed when you quit Crane. Click to install now.`,
 };
 
 const zhCN: MainDialogStrings = {
@@ -85,6 +90,8 @@ const zhCN: MainDialogStrings = {
   craneErrorTitle: 'Crane 出错',
   failedToCreateMainWindow: (reason) => `创建主窗口失败：${reason}`,
   couldNotOpenDirectory: (name) => `无法打开目录：${name}`,
+  updateReadyTitle: '更新已就绪',
+  updateReadyBody: (version) => `退出 Crane 时将安装 ${version} 版本。点击即可立即安装。`,
 };
 
 const zhTW: MainDialogStrings = {
@@ -112,6 +119,8 @@ const zhTW: MainDialogStrings = {
   craneErrorTitle: 'Crane 發生錯誤',
   failedToCreateMainWindow: (reason) => `建立主視窗失敗：${reason}`,
   couldNotOpenDirectory: (name) => `無法開啟目錄：${name}`,
+  updateReadyTitle: '更新已就緒',
+  updateReadyBody: (version) => `結束 Crane 時將安裝 ${version} 版本。點擊即可立即安裝。`,
 };
 
 /** Maps a locale tag such as `zh-TW`, `zh_Hant` or `pt-BR` to a supported dialog language. */

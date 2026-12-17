@@ -62,9 +62,20 @@ const STATE_MESSAGE_KEYS: Record<ChatState, keyof typeof i18n> = {
   [ChatState.RestartingAgent]: 'restartingAgent',
 };
 
+// 引擎的进度文案是英文硬编码（如 compaction），这里按文案映射到本地化消息。
+const ENGINE_STATUS_PATTERNS: Array<{ pattern: RegExp; key: keyof typeof i18n }> = [
+  { pattern: /^Compacting the conversation\.{0,3}$/i, key: 'compacting' },
+];
+
 const LoadingGoose = ({ message, chatState = ChatState.Idle }: LoadingGooseProps) => {
   const intl = useIntl();
-  const displayMessage = message || intl.formatMessage(i18n[STATE_MESSAGE_KEYS[chatState]]);
+  const trimmedMessage = message?.trim();
+  const engineMessageKey = trimmedMessage
+    ? ENGINE_STATUS_PATTERNS.find(({ pattern }) => pattern.test(trimmedMessage))?.key
+    : undefined;
+  const displayMessage = engineMessageKey
+    ? intl.formatMessage(i18n[engineMessageKey])
+    : message || intl.formatMessage(i18n[STATE_MESSAGE_KEYS[chatState]]);
   const icon = STATE_ICONS[chatState];
 
   return (

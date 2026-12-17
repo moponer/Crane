@@ -230,6 +230,23 @@ type ElectronAPI = {
     deleteEpisode: (id: string, scope: 'global' | 'local') => Promise<boolean>;
   };
   writeFile: (directory: string, content: string) => Promise<boolean>;
+  writeFilesToDirectory: (
+    directory: string,
+    files: Array<{ name: string; base64: string }>
+  ) => Promise<{ ok: boolean; written: number; error?: string }>;
+  readFilesFromDirectory: (
+    directory: string,
+    options: { extensions?: string[]; imageOnly?: boolean }
+  ) => Promise<{
+    ok: boolean;
+    files: Array<{ name: string; size: number; lastModified: number; dataBase64: string }>;
+    error?: string;
+  }>;
+  saveFileAs: (options: {
+    suggestedName: string;
+    mimeType?: string;
+    base64: string;
+  }) => Promise<{ canceled: boolean; filePath?: string }>;
   ensureDirectory: (dirPath: string) => Promise<boolean>;
   listFiles: (dirPath: string, extension?: string) => Promise<string[]>;
   getAllowedExtensions: () => Promise<string[] | null>;
@@ -515,6 +532,14 @@ const electronAPI: ElectronAPI = {
   },
   writeFile: (filePath: string, content: string) =>
     ipcRenderer.invoke('write-file', filePath, content),
+  writeFilesToDirectory: (directory: string, files: Array<{ name: string; base64: string }>) =>
+    ipcRenderer.invoke('write-files-to-directory', directory, files),
+  readFilesFromDirectory: (
+    directory: string,
+    options: { extensions?: string[]; imageOnly?: boolean }
+  ) => ipcRenderer.invoke('read-files-from-directory', directory, options),
+  saveFileAs: (options: { suggestedName: string; mimeType?: string; base64: string }) =>
+    ipcRenderer.invoke('save-file-as', options),
   ensureDirectory: (dirPath: string) => ipcRenderer.invoke('ensure-directory', dirPath),
   listFiles: (dirPath: string, extension?: string) =>
     ipcRenderer.invoke('list-files', dirPath, extension),

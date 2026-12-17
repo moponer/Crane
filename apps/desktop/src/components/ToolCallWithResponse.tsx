@@ -1009,9 +1009,10 @@ function CodeModeView({ toolGraph, code }: CodeModeViewProps) {
     const lines: string[] = [];
 
     graph.forEach((node, index) => {
+      const dependsOn = Array.isArray(node?.depends_on) ? node.depends_on : [];
       const deps =
-        node.depends_on.length > 0 ? ` (uses ${node.depends_on.map((d) => d + 1).join(', ')})` : '';
-      lines.push(`${index + 1}. ${node.tool}: ${node.description}${deps}`);
+        dependsOn.length > 0 ? ` (uses ${dependsOn.map((d) => d + 1).join(', ')})` : '';
+      lines.push(`${index + 1}. ${node?.tool ?? ''}: ${node?.description ?? ''}${deps}`);
     });
 
     return lines.join('\n');

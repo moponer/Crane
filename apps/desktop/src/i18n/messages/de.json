@@ -69,7 +69,7 @@
     "defaultMessage": "Register with your email and password."
   },
   "accountMenu.registerFailed": {
-    "defaultMessage": "Registration failed. The email may already be registered."
+    "defaultMessage": "Registration failed. Check your details and try again."
   },
   "accountMenu.registerLink": {
     "defaultMessage": "No account? Sign up"
@@ -3459,7 +3459,7 @@
     "defaultMessage": "Lokales Modell bereit"
   },
   "onboardingSuccess.privacyDescription": {
-    "defaultMessage": "Anonyme Nutzungsdaten helfen, Crane zu verbessern. Wir erfassen niemals Ihre Konversationen, Ihren Code oder Ihre persönlichen Daten."
+    "defaultMessage": "Crane lädt keine Daten hoch. Ihre Gespräche, Dateien und Einstellungen bleiben auf diesem Gerät und werden niemals an einen Server gesendet."
   },
   "onboardingSuccess.privacyTitle": {
     "defaultMessage": "Datenschutz"
@@ -3678,7 +3678,7 @@
     "defaultMessage": "goose-Version und Installationsmethode"
   },
   "privacyInfoModal.description": {
-    "defaultMessage": "Anonyme Nutzungsdaten helfen uns zu verstehen, wie Crane genutzt wird, und Verbesserungsbereiche zu identifizieren."
+    "defaultMessage": "Crane lädt keine Daten hoch. Ihre Gespräche, Dateien und Einstellungen bleiben auf diesem Gerät und werden niemals an einen Server gesendet."
   },
   "privacyInfoModal.neverCollect": {
     "defaultMessage": "Wir erfassen niemals Ihre Konversationen, Ihren Code, Tool-Argumente, Fehlermeldungen oder persönliche Daten. Sie können diese Einstellung jederzeit in den Einstellungen ändern."
@@ -6571,5 +6571,20 @@
   },
   "terminalScreen.user": {
     "defaultMessage": "USER"
+  },
+  "fileDrop.dropOverlay": {
+    "defaultMessage": "Bilder oder Dateien zum Anhängen hier ablegen"
+  },
+  "onboardingGuard.skip": {
+    "defaultMessage": "Vorerst überspringen"
+  },
+  "baseChat.thinkingElapsed": {
+    "defaultMessage": "Thinking… {duration}"
+  },
+  "baseChat.durationMinSec": {
+    "defaultMessage": "{minutes}m {seconds}s"
+  },
+  "baseChat.durationSec": {
+    "defaultMessage": "{seconds}s"
   }
 }

@@ -93,4 +93,17 @@ describe('McpAppRenderer display modes', () => {
     );
     expect(detachedIframe).toBe(false);
   });
+
+  it('standalone fills its route container instead of overlaying the window title bar', async () => {
+    const { container } = render(renderApp('standalone'), { wrapper: IntlTestWrapper });
+    const shell = await waitFor(() => {
+      const el = container.querySelector('.mcp-app-container');
+      expect(el).not.toBeNull();
+      return el as HTMLElement;
+    });
+
+    expect(shell.className).not.toContain('fixed');
+    expect(shell.className).not.toContain('inset-0');
+    expect(shell.className).toContain('h-full');
+  });
 });

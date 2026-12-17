@@ -69,7 +69,7 @@
     "defaultMessage": "Register with your email and password."
   },
   "accountMenu.registerFailed": {
-    "defaultMessage": "Registration failed. The email may already be registered."
+    "defaultMessage": "Registration failed. Check your details and try again."
   },
   "accountMenu.registerLink": {
     "defaultMessage": "No account? Sign up"
@@ -3459,7 +3459,7 @@
     "defaultMessage": "Mô hình cục bộ đã sẵn sàng"
   },
   "onboardingSuccess.privacyDescription": {
-    "defaultMessage": "Dữ liệu sử dụng ẩn danh giúp cải thiện goose. Chúng tôi không bao giờ thu thập cuộc trò chuyện, mã nguồn hoặc dữ liệu cá nhân của bạn."
+    "defaultMessage": "Crane không tải lên bất kỳ dữ liệu nào. Hội thoại, tệp và cài đặt của bạn được lưu trên thiết bị này và không bao giờ được gửi đến máy chủ."
   },
   "onboardingSuccess.privacyTitle": {
     "defaultMessage": "Quyền riêng tư"
@@ -3678,7 +3678,7 @@
     "defaultMessage": "Phiên bản Crane và phương thức cài đặt"
   },
   "privacyInfoModal.description": {
-    "defaultMessage": "Dữ liệu sử dụng ẩn danh giúp chúng tôi hiểu cách Crane được sử dụng và xác định các lĩnh vực cần cải thiện."
+    "defaultMessage": "Crane không tải lên bất kỳ dữ liệu nào. Hội thoại, tệp và cài đặt của bạn được lưu trên thiết bị này và không bao giờ được gửi đến máy chủ."
   },
   "privacyInfoModal.neverCollect": {
     "defaultMessage": "Chúng tôi không bao giờ thu thập cuộc trò chuyện, mã nguồn, đối số công cụ, thông báo lỗi hoặc bất kỳ dữ liệu cá nhân nào của bạn. Bạn có thể thay đổi cài đặt này bất cứ lúc nào trong Cài đặt."
@@ -6571,5 +6571,20 @@
   },
   "terminalScreen.user": {
     "defaultMessage": "USER"
+  },
+  "fileDrop.dropOverlay": {
+    "defaultMessage": "Thả ảnh hoặc tệp vào đây để đính kèm"
+  },
+  "onboardingGuard.skip": {
+    "defaultMessage": "Bỏ qua lúc này"
+  },
+  "baseChat.thinkingElapsed": {
+    "defaultMessage": "Thinking… {duration}"
+  },
+  "baseChat.durationMinSec": {
+    "defaultMessage": "{minutes}m {seconds}s"
+  },
+  "baseChat.durationSec": {
+    "defaultMessage": "{seconds}s"
   }
 }

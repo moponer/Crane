@@ -128,18 +128,20 @@ export function registerRoutes(app: FastifyInstance, deps: Dependencies): void {
     url: '/api/auth/*',
     async handler(request, reply) {
       rateLimit(`auth:${clientKey(request)}`, request.method === 'POST' ? 20 : 240)
-      const isLogin = request.method === 'POST' && /\/api\/auth\/sign-(in|up)\//.test(request.url)
-      const email = isLogin ? readEmail(request.body) : undefined
-      if (isLogin) assertLoginAllowed(clientKey(request), email, lockoutEnabled)
+      const isAuthPost = request.method === 'POST' && /\/api\/auth\/sign-(in|up)\//.test(request.url)
+      // 登录失败锁定只统计 sign-in：注册失败（比如邮箱已存在）不该把登录也锁住。
+      const isSignIn = request.method === 'POST' && /\/api\/auth\/sign-in\//.test(request.url)
+      const email = isAuthPost ? readEmail(request.body) : undefined
+      if (isSignIn) assertLoginAllowed(clientKey(request), email, lockoutEnabled)
       const url = new URL(request.url, config.publicUrl)
       const headers = fromNodeHeadersCompat(request)
       const init: RequestInit = { method: request.method, headers }
       if (request.body !== undefined) init.body = Buffer.isBuffer(request.body) ? new Uint8Array(request.body) : JSON.stringify(request.body)
       const response = await auth.handler(new Request(url, init))
-      if (isLogin && !response.ok) recordLoginFailure(clientKey(request), email, lockoutEnabled)
-      if (isLogin && response.ok) clearLoginFailures(clientKey(request), email)
+      if (isSignIn && !response.ok) recordLoginFailure(clientKey(request), email, lockoutEnabled)
+      if (isAuthPost && response.ok) clearLoginFailures(clientKey(request), email)
       // Better Auth 不认识我们的 status 列，停用账号必须在签发会话这一步拦住。
-      if (response.ok && isLogin) {
+      if (response.ok && isAuthPost) {
         const payload = await response.clone().json().catch(() => undefined) as { user?: { id?: string } } | undefined
         const userId = payload?.user?.id
         if (userId && deps.isSuspended && await deps.isSuspended(userId)) {

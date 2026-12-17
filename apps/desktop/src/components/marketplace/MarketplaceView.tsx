@@ -515,6 +515,7 @@ export default function MarketplaceView() {
 
       <BaseModal
         isOpen={!!installTarget}
+        widthClassName="w-[760px] max-w-[calc(100vw-32px)]"
         title={
           installTarget
             ? intl.formatMessage(i18n.installTitle, { name: installTarget.name })

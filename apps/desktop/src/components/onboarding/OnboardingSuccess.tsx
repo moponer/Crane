@@ -25,7 +25,7 @@ const i18n = defineMessages({
   privacyDescription: {
     id: 'onboardingSuccess.privacyDescription',
     defaultMessage:
-      'Anonymous usage data helps improve Crane. We never collect your conversations, code, or personal data.',
+      'Crane does not upload any data. Your conversations, files, and settings stay on this device and are never sent to a server.',
   },
   learnMore: {
     id: 'onboardingSuccess.learnMore',
@@ -49,7 +49,6 @@ interface OnboardingSuccessProps {
 export default function OnboardingSuccess({ providerName, onFinish }: OnboardingSuccessProps) {
   const intl = useIntl();
   const [showPrivacyInfo, setShowPrivacyInfo] = useState(false);
-  const [telemetryOptIn, setTelemetryOptIn] = useState(true);
 
   return (
     <div className="h-screen w-full bg-background-primary overflow-hidden">
@@ -93,20 +92,9 @@ export default function OnboardingSuccess({ providerName, onFinish }: Onboarding
                   {intl.formatMessage(i18n.learnMore)}
                 </button>
               </p>
-              <label className="mt-3 flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={telemetryOptIn}
-                  onChange={(e) => setTelemetryOptIn(e.target.checked)}
-                  className="rounded"
-                />
-                <span className="text-text-secondary text-sm">
-                  {intl.formatMessage(i18n.shareUsageData)}
-                </span>
-              </label>
             </div>
 
-            <Button onClick={() => onFinish(telemetryOptIn)} className="w-full">
+            <Button onClick={() => onFinish(false)} className="w-full">
               {intl.formatMessage(i18n.getStarted)}
             </Button>
           </div>

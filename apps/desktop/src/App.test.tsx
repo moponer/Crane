@@ -4,7 +4,7 @@
  * @vitest-environment jsdom
  */
 import React from 'react';
-import { screen, render, waitFor } from '@testing-library/react';
+import { act, screen, render, waitFor } from '@testing-library/react';
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { AppInner, PairRouteWrapper, resolveSessionInitialMessage } from './App';
 import { IntlTestWrapper } from './i18n/test-utils';
@@ -412,5 +412,45 @@ describe('App Component - Brand New State', () => {
       msg: 'Write a release note for the latest change',
       images: [],
     });
+  });
+
+  it('shows the drop overlay only for file drags over a drop zone', async () => {
+    render(<AppInner />, { wrapper: AppInnerTestWrapper });
+    await waitFor(() => expect(mockElectron.reactReady).toHaveBeenCalled());
+
+    const zone = document.createElement('div');
+    zone.setAttribute('data-drop-zone', 'true');
+    document.body.appendChild(zone);
+
+    const fireDrag = (
+      type: string,
+      target: Element,
+      { files, relatedTarget }: { files: boolean; relatedTarget?: EventTarget | null }
+    ) => {
+      const event = new Event(type, { bubbles: true, cancelable: true });
+      Object.defineProperty(event, 'dataTransfer', {
+        value: { types: files ? ['Files'] : ['text/plain'] },
+      });
+      Object.defineProperty(event, 'relatedTarget', { value: relatedTarget ?? null });
+      act(() => {
+        target.dispatchEvent(event);
+      });
+    };
+
+    try {
+      fireDrag('dragenter', zone, { files: true });
+      expect(screen.getByText('Drop images or files to attach')).toBeInTheDocument();
+
+      fireDrag('dragenter', document.body, { files: true });
+      expect(screen.queryByText('Drop images or files to attach')).not.toBeInTheDocument();
+
+      fireDrag('dragover', zone, { files: true });
+      expect(screen.getByText('Drop images or files to attach')).toBeInTheDocument();
+
+      fireDrag('drop', zone, { files: true });
+      expect(screen.queryByText('Drop images or files to attach')).not.toBeInTheDocument();
+    } finally {
+      zone.remove();
+    }
   });
 });

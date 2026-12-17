@@ -25,6 +25,8 @@ import { Button } from './ui/button';
 import { defineMessages, useIntl } from '../i18n';
 import { cn } from '../utils';
 import { usePreviewPanel } from '../contexts/PreviewPanelContext';
+import { PreviewBaseContext } from '../contexts/PreviewBaseContext';
+import { dirName } from '../utils/previewPath';
 
 const i18n = defineMessages({
   preview: {
@@ -1043,7 +1045,11 @@ export default function PreviewPanel() {
       return <DocumentPreview dataUrl={data.dataUrl} />;
     }
     if (data.kind === 'markdown' && data.text) {
-      return <MarkdownContent content={data.text} />;
+      return (
+        <PreviewBaseContext.Provider value={dirName(data.path)}>
+          <MarkdownContent content={data.text} />
+        </PreviewBaseContext.Provider>
+      );
     }
     if (data.kind === 'code' && data.text !== undefined) {
       return <CodeFilePreview text={data.text} language={data.language || 'text'} />;
@@ -1058,105 +1064,104 @@ export default function PreviewPanel() {
         isWide ? 'w-[70%] max-w-[960px]' : 'w-[44%] max-w-[760px]'
       )}
     >
-      <header className="flex shrink-0 items-center gap-1 border-b border-border-primary px-2 py-1.5">
-        <div className="flex min-w-0 flex-1 items-center gap-1.5 rounded-md bg-background-secondary px-2 py-1">
-          {data ? (
-            <FileTypeIcon path={data.path} />
-          ) : (
-            <span className="grid size-[18px] shrink-0 place-items-center rounded-[4px] bg-background-tertiary font-mono text-[9px] font-bold text-text-secondary">
-              PV
+      <div className="flex h-9 shrink-0 items-end gap-1 border-b border-border-primary bg-background-secondary/40 pl-1.5 pr-2">
+        <div className="flex min-w-0 flex-1 items-end gap-0.5 self-stretch overflow-x-auto">
+          {tabs.length === 0 ? (
+            <span className="flex items-center px-2 pb-1.5 text-[11px] text-text-tertiary">
+              {intl.formatMessage(i18n.preview)}
             </span>
+          ) : (
+            tabs.map((tab) => (
+              <div
+                key={tab.path}
+                className={cn(
+                  'group flex h-7 min-w-0 shrink-0 items-center gap-1.5 rounded-t-md px-2 text-xs',
+                  tab.path === activePath
+                    ? 'bg-background-primary text-text-primary'
+                    : 'text-text-secondary hover:bg-background-primary/60 hover:text-text-primary'
+                )}
+              >
+                <FileTypeIcon path={tab.path} />
+                <button
+                  type="button"
+                  className="max-w-[160px] truncate"
+                  title={tab.path}
+                  onClick={() => setActivePath(tab.path)}
+                >
+                  {baseName(tab.path)}
+                </button>
+                <button
+                  type="button"
+                  aria-label={intl.formatMessage(i18n.closePreview)}
+                  title={intl.formatMessage(i18n.closePreview)}
+                  className="grid size-4 shrink-0 place-items-center rounded hover:bg-background-tertiary hover:text-text-primary"
+                  onClick={() => closeTab(tab.path)}
+                >
+                  <X className="size-3" />
+                </button>
+              </div>
+            ))
           )}
-          <span className="min-w-0 flex-1 truncate text-xs text-text-primary">
-            {data ? baseName(data.path) : intl.formatMessage(i18n.preview)}
-          </span>
         </div>
-        <button
-          type="button"
-          aria-label={intl.formatMessage(isWide ? i18n.collapse : i18n.expand)}
-          title={intl.formatMessage(isWide ? i18n.collapse : i18n.expand)}
-          className="grid size-7 shrink-0 place-items-center rounded-md text-text-secondary hover:bg-background-secondary hover:text-text-primary"
-          onClick={() => {
-            userWide.current = !isWide;
-            setIsWide(!isWide);
-          }}
-        >
-          {isWide ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
-        </button>
-        <button
-          type="button"
-          aria-label={intl.formatMessage(i18n.closePreview)}
-          title={intl.formatMessage(i18n.closePreview)}
-          className="grid size-7 shrink-0 place-items-center rounded-md text-text-secondary hover:bg-background-secondary hover:text-text-primary"
-          onClick={() => setOpen(false)}
-        >
-          <PanelRightClose className="size-4" />
-        </button>
-      </header>
-
-      {tabs.length > 1 && (
-        <div className="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-border-primary px-2 py-1">
-          {tabs.map((tab) => (
-            <div
-              key={tab.path}
-              className={cn(
-                'group flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-xs',
-                tab.path === activePath
-                  ? 'bg-background-secondary text-text-primary'
-                  : 'text-text-secondary hover:bg-background-secondary/60'
-              )}
-            >
-              <button
-                type="button"
-                className="max-w-[160px] truncate"
-                title={tab.path}
-                onClick={() => setActivePath(tab.path)}
-              >
-                {baseName(tab.path)}
-              </button>
-              <button
-                type="button"
-                aria-label={intl.formatMessage(i18n.closePreview)}
-                title={intl.formatMessage(i18n.closePreview)}
-                className="grid size-4 shrink-0 place-items-center rounded hover:bg-background-tertiary hover:text-text-primary"
-                onClick={() => closeTab(tab.path)}
-              >
-                <X className="size-3" />
-              </button>
-            </div>
-          ))}
+        <div className="flex shrink-0 items-center gap-0.5 pb-0.5">
+          <button
+            type="button"
+            aria-label={intl.formatMessage(isWide ? i18n.collapse : i18n.expand)}
+            title={intl.formatMessage(isWide ? i18n.collapse : i18n.expand)}
+            className="grid size-7 shrink-0 place-items-center rounded-md text-text-secondary hover:bg-background-tertiary hover:text-text-primary"
+            onClick={() => {
+              userWide.current = !isWide;
+              setIsWide(!isWide);
+            }}
+          >
+            {isWide ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
+          </button>
+          <button
+            type="button"
+            aria-label={intl.formatMessage(i18n.closePreview)}
+            title={intl.formatMessage(i18n.closePreview)}
+            className="grid size-7 shrink-0 place-items-center rounded-md text-text-secondary hover:bg-background-tertiary hover:text-text-primary"
+            onClick={() => setOpen(false)}
+          >
+            <PanelRightClose className="size-4" />
+          </button>
         </div>
-      )}
-
-      <div className="flex shrink-0 items-center gap-2 border-b border-border-primary px-3 py-1 text-[11px] text-text-secondary">
-        <span className="min-w-0 flex-1 truncate font-mono" title={data?.path}>
-          {data?.path ?? ''}
-        </span>
-        {data ? <span className="shrink-0">{languageLabel(data)}</span> : null}
-        <button
-          type="button"
-          aria-label={intl.formatMessage(i18n.refresh)}
-          title={intl.formatMessage(i18n.refresh)}
-          className="grid size-6 shrink-0 place-items-center rounded text-text-secondary hover:bg-background-secondary hover:text-text-primary disabled:opacity-40"
-          disabled={!lastRequest.current}
-          onClick={() => {
-            const request = lastRequest.current;
-            if (request) void loadPreview(request.path, request.base);
-          }}
-        >
-          <RefreshCw className="size-3.5" />
-        </button>
-        <button
-          type="button"
-          aria-label={intl.formatMessage(i18n.openFolder)}
-          title={intl.formatMessage(i18n.openFolder)}
-          className="grid size-6 shrink-0 place-items-center rounded text-text-secondary hover:bg-background-secondary hover:text-text-primary disabled:opacity-40"
-          disabled={!data}
-          onClick={() => data && void window.electron.preview.showInFolder(data.path)}
-        >
-          <FolderOpen className="size-3.5" />
-        </button>
       </div>
+
+      {data ? (
+        <div className="flex shrink-0 items-center gap-1.5 border-b border-border-primary px-3 py-1 text-[11px] text-text-secondary">
+          <FolderOpen className="size-3.5 shrink-0 text-text-tertiary" aria-hidden="true" />
+          <span className="min-w-0 flex-1 truncate font-mono" title={data.path}>
+            {dirName(data.path)}
+          </span>
+          {languageLabel(data) ? (
+            <span className="shrink-0 text-[11px] text-text-tertiary">{languageLabel(data)}</span>
+          ) : null}
+          <button
+            type="button"
+            aria-label={intl.formatMessage(i18n.refresh)}
+            title={intl.formatMessage(i18n.refresh)}
+            className="grid size-6 shrink-0 place-items-center rounded text-text-secondary hover:bg-background-secondary hover:text-text-primary disabled:opacity-40"
+            disabled={!lastRequest.current}
+            onClick={() => {
+              const request = lastRequest.current;
+              if (request) void loadPreview(request.path, request.base);
+            }}
+          >
+            <RefreshCw className="size-3.5" />
+          </button>
+          <button
+            type="button"
+            aria-label={intl.formatMessage(i18n.openFolder)}
+            title={intl.formatMessage(i18n.openFolder)}
+            className="grid size-6 shrink-0 place-items-center rounded text-text-secondary hover:bg-background-secondary hover:text-text-primary disabled:opacity-40"
+            disabled={!data}
+            onClick={() => data && void window.electron.preview.showInFolder(data.path)}
+          >
+            <FolderOpen className="size-3.5" />
+          </button>
+        </div>
+      ) : null}
 
       {data?.kind === 'pdf' ? (
         <PdfActions

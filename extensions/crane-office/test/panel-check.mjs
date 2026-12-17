@@ -2,10 +2,10 @@
 /**
  * 面板端到端自检（脏检查版）：假宿主桥初始化面板 → 加载目录 → 点文件 → 等预览 → 断言。
  *
- * 支持 docx（渲染预览 + 高亮）与 xlsx（表格预览）两种文件，用真实内核产出假桥数据，
- * 避免"假数据通过、真数据失败"。
+ * 支持 docx（渲染预览 + 高亮）、xlsx（表格预览）、pptx（文本卡片）与 pdf（画布渲染 + 按页文本），
+ * 用真实内核产出假桥数据，避免"假数据通过、真数据失败"。
  *
- * 用法：node test/panel-check.mjs <file.docx|file.xlsx> [--wait ms] [--shot out.png]
+ * 用法：node test/panel-check.mjs <file.docx|file.xlsx|file.pptx|file.pdf> [--wait ms] [--shot out.png]
  */
 import { spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
@@ -88,7 +88,6 @@ if (kind === 'docx') {
 
 const inject = `<script>
 window.__b64 = ${JSON.stringify(b64)};
-window.confirm = function () { return true; };
 (function () {
   var DOCX_TEXT = ${JSON.stringify(docxText)};
   var XLSX_INFO = ${JSON.stringify(xlsxInfo)};
@@ -136,7 +135,13 @@ window.confirm = function () { return true; };
             document.getElementById('find').value = '上海';
             document.getElementById('replace').value = '上海 ABC';
             document.getElementById('find').dispatchEvent(new Event('input'));
-            setTimeout(function () { document.getElementById('dry').click(); }, 500);
+            setTimeout(function () {
+              document.getElementById('dry').click();
+              setTimeout(function () {
+                var ok = document.getElementById('confirm-ok');
+                if (ok) ok.click();
+              }, 150);
+            }, 500);
           }, 1200);
         }, 400);
       }, 100);
@@ -203,6 +208,10 @@ const expr = `JSON.stringify({
   slideCards: document.getElementById('grid-host').querySelectorAll('.slide-card').length,
   slideHitCards: document.getElementById('grid-host').querySelectorAll('.slide-card.hit').length,
   slideText: (document.getElementById('grid-host').textContent || '').replace(/\\s+/g, ' ').trim().slice(0, 140),
+  pdfCanvases: document.getElementById('render-host').querySelectorAll('canvas.pdf-page').length,
+  pdfTextCards: document.getElementById('render-host').querySelectorAll('.pdf-text .slide-card').length,
+  pdfToolsVisible: !document.getElementById('pdf-tools-card').hidden,
+  textTabBody: (document.getElementById('preview-body').textContent || '').length,
   resultRows: document.querySelectorAll('#result tbody tr').length,
   steps: (window.__craneOfficeDebug || {}).steps,
 })`;

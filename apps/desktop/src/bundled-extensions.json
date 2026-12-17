@@ -10,12 +10,14 @@
     "timeout": 300
   },
   {
-    "id": "computercontroller",
-    "name": "computercontroller",
-    "display_name": "Computer Controller",
-    "description": "General computer control tools that don't require you to be a developer or engineer.",
-    "enabled": false,
-    "type": "builtin",
+    "id": "crane-computer-use",
+    "name": "crane-computer-use",
+    "display_name": "Computer Use",
+    "description": "Windows 电脑控制：open-computer-use 内核（get_app_state / click / type_text / set_value）加窗口与系统工具。",
+    "enabled": true,
+    "type": "stdio",
+    "cmd": "crane-computer-use.exe",
+    "args": ["mcp"],
     "env_keys": [],
     "timeout": 300
   },

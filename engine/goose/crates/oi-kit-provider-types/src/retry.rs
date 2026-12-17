@@ -111,6 +111,8 @@ pub fn should_retry(error: &ProviderError, config: &RetryConfig) -> bool {
         // 配额用尽（免费额度 / 订阅额度）是永久性失败：重试不可能成功，
         // 只会让界面一直停在“处理中”。不能按限流去退避重试。
         ProviderError::RateLimitExceeded { details, .. } if is_quota_exhausted(details) => false,
+        // 已经等到超时的请求不要再连着重试（默认超时 × 重试次数会把一次失败拉成几十分钟）。
+        ProviderError::NetworkError(message) if is_timeout_message(message) => false,
         ProviderError::RateLimitExceeded { .. }
         | ProviderError::ServerError(_)
         | ProviderError::NetworkError(_) => true,
@@ -127,6 +129,10 @@ fn is_quota_exhausted(details: &str) -> bool {
         || d.contains("insufficient_quota")
         || d.contains("quota exceeded")
         || d.contains("exceeded your current quota")
+}
+
+fn is_timeout_message(message: &str) -> bool {
+    message.starts_with("Request timed out") || message.starts_with("Response body timed out")
 }
 
 pub async fn retry_operation<F, Fut, T>(
@@ -403,6 +409,21 @@ mod tests {
         let config = RetryConfig::default();
         assert!(!should_retry(
             &ProviderError::Authentication("invalid key".into()),
+            &config
+        ));
+    }
+
+    #[test]
+    fn never_retries_request_timeouts() {
+        let config = RetryConfig::default();
+        assert!(!should_retry(
+            &ProviderError::NetworkError(
+                "Request timed out — check your network connection and try again.".into()
+            ),
+            &config
+        ));
+        assert!(!should_retry(
+            &ProviderError::NetworkError("Response body timed out — x".into()),
             &config
         ));
     }

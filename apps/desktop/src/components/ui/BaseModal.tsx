@@ -6,17 +6,21 @@ export function BaseModal({
   title,
   children,
   actions,
+  widthClassName = 'w-[440px]',
 }: {
   isOpen: boolean;
   title?: string;
   children: React.ReactNode;
   actions: React.ReactNode; // Buttons for actions
+  widthClassName?: string;
 }) {
   if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 bg-black/20 backdrop-blur-sm z-[9999]">
-      <Card className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[440px] bg-background-primary rounded-xl shadow-xl overflow-hidden p-[16px] pt-[24px] pb-0">
+      <Card
+        className={`fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 ${widthClassName} bg-background-primary rounded-xl shadow-xl overflow-hidden p-[16px] pt-[24px] pb-0`}
+      >
         <div className="px-8 pb-0 space-y-8">
           {/* Header */}
           {title && (

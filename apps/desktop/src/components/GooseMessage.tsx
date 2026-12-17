@@ -78,6 +78,13 @@ function GooseMessage({
   const displayText = isOutputTokenLimitFallback ? '' : textContent;
   const imagePaths = isOutputTokenLimitFallback ? [] : allImagePaths;
   const thinkingContent = isOutputTokenLimitFallback ? null : getThinkingContent(message);
+  const toolRequests = getToolRequests(message);
+  // 思考流只在「纯 thinking 块」阶段继续；出现正文或工具请求（思考结束）就停表。
+  const isThinkingStreaming =
+    isStreaming &&
+    displayText.trim().length === 0 &&
+    imagePaths.length === 0 &&
+    toolRequests.length === 0;
   const thinkingElapsedMs = message.metadata.usage?.elapsedMs;
   const thinkingDurationSec =
     thinkingContent && !isStreaming && thinkingElapsedMs && thinkingElapsedMs > 0
@@ -85,7 +92,6 @@ function GooseMessage({
       : null;
 
   const timestamp = useMemo(() => formatMessageTimestamp(message.created), [message.created]);
-  const toolRequests = getToolRequests(message);
   const shouldThrottleStreamingText =
     isStreaming && displayText.length > 0 && toolRequests.length === 0 && imagePaths.length === 0;
   const streamingRenderCooldownMs =
@@ -122,7 +128,7 @@ function GooseMessage({
           <div className="group">
             <ThinkingContent
               content={thinkingContent}
-              isStreaming={isStreaming}
+              isStreaming={isThinkingStreaming}
               durationSec={thinkingDurationSec}
             />
             {!displayText.trim() && imagePaths.length === 0 && toolRequests.length === 0 && (

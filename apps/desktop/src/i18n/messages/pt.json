@@ -69,7 +69,7 @@
     "defaultMessage": "Register with your email and password."
   },
   "accountMenu.registerFailed": {
-    "defaultMessage": "Registration failed. The email may already be registered."
+    "defaultMessage": "Registration failed. Check your details and try again."
   },
   "accountMenu.registerLink": {
     "defaultMessage": "No account? Sign up"
@@ -3459,7 +3459,7 @@
     "defaultMessage": "Modelo local pronto"
   },
   "onboardingSuccess.privacyDescription": {
-    "defaultMessage": "Os dados de utilização anónimos ajudam a melhorar o goose. Nunca recolhemos as suas conversas, código ou dados pessoais."
+    "defaultMessage": "O Crane não envia nenhum dado. Suas conversas, arquivos e configurações ficam neste dispositivo e nunca são enviados a um servidor."
   },
   "onboardingSuccess.privacyTitle": {
     "defaultMessage": "Privacidade"
@@ -3678,7 +3678,7 @@
     "defaultMessage": "Versão do Crane e método de instalação"
   },
   "privacyInfoModal.description": {
-    "defaultMessage": "Os dados de utilização anónimos ajudam-nos a compreender como o Crane é utilizado e a identificar áreas a melhorar."
+    "defaultMessage": "O Crane não envia nenhum dado. Suas conversas, arquivos e configurações ficam neste dispositivo e nunca são enviados a um servidor."
   },
   "privacyInfoModal.neverCollect": {
     "defaultMessage": "Nunca recolhemos as suas conversas, código, argumentos de ferramentas, mensagens de erro ou quaisquer dados pessoais. Pode alterar esta definição a qualquer momento em Definições."
@@ -6571,5 +6571,20 @@
   },
   "terminalScreen.user": {
     "defaultMessage": "USER"
+  },
+  "fileDrop.dropOverlay": {
+    "defaultMessage": "Solte imagens ou arquivos para anexar"
+  },
+  "onboardingGuard.skip": {
+    "defaultMessage": "Pular por enquanto"
+  },
+  "baseChat.thinkingElapsed": {
+    "defaultMessage": "Thinking… {duration}"
+  },
+  "baseChat.durationMinSec": {
+    "defaultMessage": "{minutes}m {seconds}s"
+  },
+  "baseChat.durationSec": {
+    "defaultMessage": "{seconds}s"
   }
 }

@@ -221,4 +221,34 @@ describe('Code Mode execution history', () => {
       )
     ).toBeInTheDocument();
   });
+
+  it('renders a tool graph node without depends_on', async () => {
+    const user = userEvent.setup({ skipHover: true });
+    render(
+      <ToolCallWithResponse
+        isCancelledMessage={false}
+        toolRequest={{
+          type: 'toolRequest',
+          id: 'code-call-no-deps',
+          toolCall: {
+            status: 'success',
+            value: {
+              name: 'execute_javascript',
+              arguments: {
+                code: 'async function run() {}',
+                tool_graph: [{ tool: 'example__inspect', description: 'Inspect example' }],
+              },
+            },
+          },
+        }}
+        notifications={[]}
+        isStreamingMessage={false}
+        isPendingApproval={false}
+      />,
+      { wrapper: IntlTestWrapper }
+    );
+
+    await user.click(screen.getByTitle(/code: async function run/));
+    expect(screen.getByText('1. example__inspect: Inspect example')).toBeInTheDocument();
+  });
 });

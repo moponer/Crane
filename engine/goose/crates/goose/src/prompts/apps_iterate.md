@@ -11,6 +11,9 @@ REQUIREMENTS:
 - If you need external resources (fonts, icons, or CSS only), use CDN links from well-known, trusted providers
 - The app will be sandboxed with strict CSP, so all JavaScript must be inline; only non-script assets (fonts, icons, CSS) may be loaded from trusted CDNs
 
+TITLE BAR (MANDATORY):
+- The app window is frameless. Keep the app's own title bar: a top-level element with the attribute data-crane-titlebar containing the app name. If the current HTML lacks one, add it.
+
 WINDOW SIZING:
 - Optionally update width/height if the changes warrant a different window size
 - Only include size properties if they should change

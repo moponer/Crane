@@ -135,6 +135,7 @@ export default function SubmitModal({ isOpen, onClose, onSubmitted }: SubmitModa
   return (
     <BaseModal
       isOpen={isOpen}
+      widthClassName="w-[760px] max-w-[calc(100vw-32px)]"
       title={intl.formatMessage(i18n.title)}
       actions={
         <div className="flex items-center justify-end gap-2 border-t border-border-secondary px-8 py-4">
@@ -160,32 +161,40 @@ export default function SubmitModal({ isOpen, onClose, onSubmitted }: SubmitModa
           </p>
         ) : null}
 
-        {(
-          [
-            [i18n.dirLabel, dir, setDir, 'D:\\extensions\\my-ext'],
-            [i18n.idLabel, id, setId, 'my-ext'],
-            [i18n.nameLabel, name, setName, 'my-ext'],
-            [i18n.versionLabel, version, setVersion, '0.1.0'],
-            [i18n.titleLabel, title, setTitle, ''],
-            [i18n.authorLabel, author, setAuthor, ''],
-            [i18n.tagsLabel, tags, setTags, 'tools, example'],
-            [i18n.cmdLabel, cmd, setCmd, 'node'],
-            [i18n.argsLabel, argsTemplate, setArgsTemplate, '${EXTENSION_DIR}/index.js'],
-          ] as const
-        ).map(([label, value, setter, placeholder]) => (
-          <div key={label.id} className="space-y-1">
-            <label className="text-sm font-medium text-text-primary" htmlFor={`submit-${label.id}`}>
-              {intl.formatMessage(label)}
-            </label>
-            <Input
-              id={`submit-${label.id}`}
-              value={value}
-              onChange={(event) => setter(event.target.value)}
-              placeholder={placeholder}
-              spellCheck={false}
-            />
-          </div>
-        ))}
+        <div className="grid grid-cols-2 gap-x-4 gap-y-3">
+          {(
+            [
+              [i18n.dirLabel, dir, setDir, 'D:\\extensions\\my-ext'],
+              [i18n.idLabel, id, setId, 'my-ext'],
+              [i18n.nameLabel, name, setName, 'my-ext'],
+              [i18n.versionLabel, version, setVersion, '0.1.0'],
+              [i18n.titleLabel, title, setTitle, ''],
+              [i18n.authorLabel, author, setAuthor, ''],
+              [i18n.tagsLabel, tags, setTags, 'tools, example'],
+              [i18n.cmdLabel, cmd, setCmd, 'node'],
+              [i18n.argsLabel, argsTemplate, setArgsTemplate, '${EXTENSION_DIR}/index.js'],
+            ] as const
+          ).map(([label, value, setter, placeholder]) => {
+            const wide = label.id === i18n.dirLabel.id || label.id === i18n.argsLabel.id;
+            return (
+              <div key={label.id} className={wide ? 'col-span-2 space-y-1' : 'space-y-1'}>
+                <label
+                  className="text-sm font-medium text-text-primary"
+                  htmlFor={`submit-${label.id}`}
+                >
+                  {intl.formatMessage(label)}
+                </label>
+                <Input
+                  id={`submit-${label.id}`}
+                  value={value}
+                  onChange={(event) => setter(event.target.value)}
+                  placeholder={placeholder}
+                  spellCheck={false}
+                />
+              </div>
+            );
+          })}
+        </div>
 
         <div className="space-y-1">
           <label

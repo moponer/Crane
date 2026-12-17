@@ -8,7 +8,8 @@ const i18n = defineMessages({
   },
   description: {
     id: 'privacyInfoModal.description',
-    defaultMessage: 'Anonymous usage data helps us understand how Crane is used and identify areas for improvement.',
+    defaultMessage:
+      'Crane does not upload any data. Your conversations, files, and settings stay on this device and are never sent to a server.',
   },
   whatWeCollect: {
     id: 'privacyInfoModal.whatWeCollect',
@@ -62,18 +63,6 @@ export default function PrivacyInfoModal({ isOpen, onClose }: PrivacyInfoModalPr
         <div>
           <p className="text-text-secondary text-sm mb-3">
             {intl.formatMessage(i18n.description)}
-          </p>
-          <p className="font-medium text-text-primary text-sm mb-1.5">{intl.formatMessage(i18n.whatWeCollect)}</p>
-          <ul className="text-text-secondary text-sm list-disc list-outside space-y-0.5 ml-5 mb-3">
-            <li>{intl.formatMessage(i18n.collectOs)}</li>
-            <li>{intl.formatMessage(i18n.collectVersion)}</li>
-            <li>{intl.formatMessage(i18n.collectProvider)}</li>
-            <li>{intl.formatMessage(i18n.collectExtensions)}</li>
-            <li>{intl.formatMessage(i18n.collectSession)}</li>
-            <li>{intl.formatMessage(i18n.collectErrors)}</li>
-          </ul>
-          <p className="text-text-secondary text-sm">
-            {intl.formatMessage(i18n.neverCollect)}
           </p>
         </div>
       </DialogContent>

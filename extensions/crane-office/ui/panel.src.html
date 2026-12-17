@@ -130,6 +130,36 @@
       .banner.error { background: color-mix(in srgb, var(--danger) 10%, transparent); color: var(--danger); }
       .banner.info { background: color-mix(in srgb, var(--accent) 10%, transparent); }
       .spacer { flex: 1; }
+      .pdf-page-wrap {
+        margin: 0 auto 10px; max-width: 100%; overflow: auto;
+        background: #fff; border: 1px solid var(--line); border-radius: 6px;
+      }
+      .pdf-page-wrap canvas { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+      .pdf-tools { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+      .pdf-tools .tool-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+      .pdf-tools textarea {
+        font: inherit; border-radius: 6px; border: 1px solid var(--line);
+        background: var(--bg); color: var(--fg); padding: 6px 9px; min-height: 44px;
+      }
+      .pdf-tools input[type="number"] {
+        font: inherit; border-radius: 6px; border: 1px solid var(--line);
+        background: var(--bg); color: var(--fg); padding: 4px 6px; width: 72px;
+      }
+      .pdf-result { font-size: 12px; color: var(--fg-soft); white-space: pre-wrap; }
+      .pdf-result .ok { color: var(--success); }
+      .pdf-result .err { color: var(--danger); }
+      .confirm-mask {
+        position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center;
+        background: rgba(0, 0, 0, 0.35);
+      }
+      .confirm-mask[hidden] { display: none; }
+      .confirm-box {
+        width: min(360px, calc(100% - 32px)); padding: 14px; border-radius: 10px;
+        background: var(--bg); border: 1px solid var(--line);
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
+      }
+      .confirm-text { font-size: 13px; line-height: 1.5; margin-bottom: 12px; white-space: pre-wrap; }
+      .confirm-actions { display: flex; justify-content: flex-end; gap: 8px; }
     </style>
   </head>
   <body>
@@ -145,7 +175,7 @@
       <div class="row">
         <label for="dir">目录</label>
         <input type="text" id="dir" placeholder="例如 C:\\work\\体系文件" />
-        <button id="load" class="primary">加载 docx</button>
+        <button id="load" class="primary">加载文件</button>
         <span class="spacer"></span>
         <label for="scope">范围</label>
         <select id="scope">
@@ -162,7 +192,7 @@
           <span class="count" id="file-count">0 个</span>
         </header>
         <div class="list" id="files">
-          <div class="empty">输入目录后点「加载 docx」</div>
+          <div class="empty">输入目录后点「加载文件」</div>
         </div>
       </div>
 
@@ -180,6 +210,33 @@
         <div class="grid-host" id="grid-host" hidden></div>
         <div class="render-note" id="render-note"></div>
         <div class="preview" id="preview-body" hidden></div>
+      </div>
+
+      <div class="card" id="pdf-tools-card" hidden>
+        <header>PDF 工具 <span class="count">非重排操作</span></header>
+        <div class="pdf-tools">
+          <div class="tool-row">
+            <label for="pdf-wm-text">水印</label>
+            <input type="text" id="pdf-wm-text" placeholder="水印文字（中文需系统字体）" style="flex: 1" />
+            <label>透明度 <input type="number" id="pdf-wm-opacity" value="0.18" min="0.02" max="1" step="0.02" /></label>
+            <button id="pdf-wm-run">添加水印</button>
+          </div>
+          <div class="tool-row">
+            <label for="pdf-split-ranges">拆分</label>
+            <input type="text" id="pdf-split-ranges" placeholder="页码范围，如 1-3,4-6（留空则每页一个）" style="flex: 1" />
+            <label>输出目录</label>
+            <input type="text" id="pdf-split-dir" placeholder="默认同目录" style="width: 220px" />
+            <button id="pdf-split-run">拆分</button>
+          </div>
+          <div class="tool-row">
+            <label for="pdf-merge-inputs">合并</label>
+            <input type="text" id="pdf-merge-inputs" placeholder="其他 PDF 路径（用 | 分隔），当前文件排第一" style="flex: 1" />
+            <label>输出</label>
+            <input type="text" id="pdf-merge-output" placeholder="默认同目录 merged.pdf" style="width: 220px" />
+            <button id="pdf-merge-run">合并</button>
+          </div>
+          <div class="pdf-result" id="pdf-result">水印默认覆盖当前文件并自动 .bak 备份；拆分 / 合并会生成新文件。</div>
+        </div>
       </div>
 
       <div class="card">
@@ -204,6 +261,16 @@
         </div>
       </div>
     </main>
+
+    <div class="confirm-mask" id="confirm-mask" hidden>
+      <div class="confirm-box" role="dialog" aria-modal="true">
+        <div class="confirm-text" id="confirm-text"></div>
+        <div class="confirm-actions">
+          <button id="confirm-cancel">取消</button>
+          <button id="confirm-ok" class="primary">确认</button>
+        </div>
+      </div>
+    </div>
 
     <!-- 由 scripts/build-panel.mjs 内联生成（不要把 bundle 手写进来） -->
     <script>/*DOCX_PREVIEW_BUNDLE*/</script>
@@ -312,6 +379,34 @@
           errorEl.textContent = message;
         }
 
+        /**
+         * 面板内确认框。不能用 window.confirm：MCP App 跑在沙箱 iframe 里，
+         * 没有 allow-modals，confirm() 会被浏览器直接忽略并返回 false。
+         */
+        var confirmResolve = null;
+        function appConfirm(message) {
+          return new Promise(function (resolve) {
+            if (confirmResolve) confirmResolve(false);
+            confirmResolve = resolve;
+            document.getElementById('confirm-text').textContent = message;
+            document.getElementById('confirm-mask').hidden = false;
+            document.getElementById('confirm-ok').focus();
+          });
+        }
+        function settleConfirm(value) {
+          var resolve = confirmResolve;
+          confirmResolve = null;
+          document.getElementById('confirm-mask').hidden = true;
+          if (resolve) resolve(value);
+        }
+        document.getElementById('confirm-ok').addEventListener('click', function () { settleConfirm(true); });
+        document.getElementById('confirm-cancel').addEventListener('click', function () { settleConfirm(false); });
+        window.addEventListener('keydown', function (event) {
+          if (!confirmResolve) return;
+          if (event.key === 'Escape') settleConfirm(false);
+          if (event.key === 'Enter') { event.preventDefault(); settleConfirm(true); }
+        });
+
         function formatSize(bytes) {
           if (bytes < 1024) return bytes + ' B';
           if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
@@ -362,7 +457,9 @@
           var replace = document.getElementById('replace').value.trim();
           var terms = [find, replace].filter(function (t) { return t.length >= 1; });
           if (terms.length === 0) {
-            renderNote.textContent = '已渲染（填「查找」可高亮匹配位置）';
+            renderNote.textContent = activeKind === 'pdf'
+              ? PDF_RENDER_NOTE
+              : '已渲染（填「查找」可高亮匹配位置）';
             return;
           }
 
@@ -419,9 +516,9 @@
           renderNote.textContent = marks > 0
             ? '已高亮 ' + marks + ' 处匹配（黄色标记）'
             : '当前文档里没有匹配「查找 / 替换」的文本';
-          // pdf 的提示（扫描件/内嵌状态）比"高亮几处"更重要，保留原提示
+          // pdf 的提示（扫描件/渲染状态）比"高亮几处"更重要，保留原提示
           if (activeKind === 'pdf') {
-            renderNote.textContent = '文本预览 + 内嵌 pdf（若浏览器不显示内嵌，用文本标签查看）';
+            renderNote.textContent = PDF_RENDER_NOTE;
           }
         }
 
@@ -547,6 +644,52 @@
           }
         }
 
+        var PDF_RENDER_NOTE = 'pdf 渲染预览 + 按页文本（可在「文本」标签看全文）';
+        var activePdfDoc = null;
+        var activePdfRenderToken = 0;
+
+        function dirOf(filePath) {
+          var index = Math.max(filePath.lastIndexOf('/'), filePath.lastIndexOf('\\'));
+          return index > 0 ? filePath.slice(0, index) : '.';
+        }
+
+        function baseNameOf(filePath) {
+          var index = Math.max(filePath.lastIndexOf('/'), filePath.lastIndexOf('\\'));
+          return index >= 0 ? filePath.slice(index + 1) : filePath;
+        }
+
+        async function renderPdfPages(bytes, token) {
+          if (!window.pdfjsLib) throw new Error('PDF 渲染器未内置');
+          var pdf = await window.pdfjsLib.getDocument({
+            data: bytes,
+            isEvalSupported: false,
+            useWorkerFetch: false,
+            verbosity: 0,
+          }).promise;
+          activePdfDoc = pdf;
+          if (token !== activePdfRenderToken) { await pdf.destroy(); activePdfDoc = null; return; }
+          var maxPages = Math.min(pdf.numPages, 30);
+          var wrap = document.createElement('div');
+          wrap.className = 'pdf-pages';
+          renderHost.insertBefore(wrap, renderHost.firstChild);
+          for (var n = 1; n <= maxPages; n += 1) {
+            if (token !== activePdfRenderToken) break;
+            var page = await pdf.getPage(n);
+            var viewport = page.getViewport({ scale: 1.4 });
+            var canvas = document.createElement('canvas');
+            canvas.className = 'pdf-page';
+            canvas.width = Math.floor(viewport.width);
+            canvas.height = Math.floor(viewport.height);
+            canvas.title = '第 ' + n + ' 页';
+            var holder = document.createElement('div');
+            holder.className = 'pdf-page-wrap';
+            holder.appendChild(canvas);
+            wrap.appendChild(holder);
+            await page.render({ canvasContext: canvas.getContext('2d'), viewport: viewport, canvas: canvas }).promise;
+          }
+          if (pdf.numPages > maxPages) addTag('仅渲染前 ' + maxPages + ' 页', 'warn');
+        }
+
         async function openPdf(file) {
           setTab('render');
           gridHost.dataset.active = '0';
@@ -554,21 +697,25 @@
           renderHost.hidden = false;
           gridHost.hidden = true;
           renderHost.innerHTML = '';
+          previewBody.textContent = '';
           renderNote.textContent = '读取中…';
+          var token = ++activePdfRenderToken;
           try {
             var info = await callTool('pdf_inspect', { file: file.path });
+            if (token !== activePdfRenderToken) return;
             var text = await callTool('pdf_extract_text', { file: file.path });
+            if (token !== activePdfRenderToken) return;
             previewTags.innerHTML = '';
             previewMeta.textContent = info.pageCount + ' 页 · ' + info.textChars + ' 字符';
             if (info.pages.some(function (p) { return p.landscape; })) addTag('含横向页');
             if (info.looksScanned) addTag('可能是扫描件（无文字层）', 'warn');
             if (info.title) addTag('标题：' + info.title);
 
-            // 文本预览（可高亮）
+            // 文本预览（可高亮）放在后面，画布渲染结果插在前面
             var find = document.getElementById('find').value.trim();
             var wrap = document.createElement('div');
             wrap.className = 'pdf-text';
-            text.pages.forEach(function (page) {
+            (text.pages || []).forEach(function (page) {
               var card = document.createElement('div');
               card.className = 'slide-card';
               if (find && page.text.indexOf(find) !== -1) card.classList.add('hit');
@@ -584,25 +731,28 @@
             });
             renderHost.appendChild(wrap);
 
-            // 内嵌预览（blob URL）
+            // 「文本」标签展示纯文本全文
+            var fullText = (text.pages || []).map(function (page) {
+              return '第 ' + page.index + ' 页\n' + (page.text || '（本页无文字层）');
+            }).join('\n\n');
+            previewBody.textContent = fullText.length > 20000 ? fullText.slice(0, 20000) + '\n…（已截断）' : fullText;
+
+            // 渲染预览：pdfjs 逐页画到 canvas（Electron 沙箱不内置 PDF 插件，embed 会空白）
             try {
               var bin = await callTool('pdf_read_binary', { file: file.path });
+              if (token !== activePdfRenderToken) return;
               var raw = atob(bin.base64 || '');
               var bytes = new Uint8Array(raw.length);
               for (var i = 0; i < raw.length; i += 1) bytes[i] = raw.charCodeAt(i);
-              var url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
-              var embed = document.createElement('embed');
-              embed.src = url;
-              embed.type = 'application/pdf';
-              embed.className = 'pdf-embed';
-              renderHost.insertBefore(embed, renderHost.firstChild);
-              addTag('已内嵌预览');
-            } catch (embedError) {
-              addTag('内嵌预览不可用', 'warn');
+              await renderPdfPages(bytes, token);
+              if (token === activePdfRenderToken) addTag('已渲染预览');
+            } catch (renderError) {
+              addTag('渲染预览不可用：' + renderError.message, 'warn');
             }
-            renderNote.textContent = '文本预览 + 内嵌 pdf（若浏览器不显示内嵌，用文本标签查看）';
+            if (token !== activePdfRenderToken) return;
+            renderNote.textContent = PDF_RENDER_NOTE;
           } catch (error) {
-            renderNote.textContent = '读取失败：' + error.message;
+            if (token === activePdfRenderToken) renderNote.textContent = '读取失败：' + error.message;
           }
         }
 
@@ -688,7 +838,7 @@
           if (files.length === 0) {
             var empty = document.createElement('div');
             empty.className = 'empty';
-            empty.textContent = '该目录没有 .docx';
+            empty.textContent = '该目录没有 docx / xlsx / pptx / pdf';
             filesEl.appendChild(empty);
             return;
           }
@@ -697,7 +847,7 @@
             item.className = 'item' + (activeFile === file.path ? ' active' : '');
             var kind = document.createElement('span');
             kind.className = 'kind';
-            kind.textContent = file.kind || (/\.xlsx$/i.test(file.name) ? 'xlsx' : 'docx');
+            kind.textContent = file.kind || (/\.xlsx$/i.test(file.name) ? 'xlsx' : /\.pptx$/i.test(file.name) ? 'pptx' : /\.pdf$/i.test(file.name) ? 'pdf' : 'docx');
             var name = document.createElement('span');
             name.className = 'name';
             name.textContent = file.name;
@@ -720,9 +870,17 @@
         }
 
         async function openFile(file) {
+          activePdfRenderToken += 1;
+          if (activePdfDoc) {
+            try { activePdfDoc.destroy(); } catch (e) { /* ignore */ }
+            activePdfDoc = null;
+          }
           activeFile = file.path;
           activeFileName = file.name;
-          activeKind = file.kind || (/\.xlsx$/i.test(file.name) ? 'xlsx' : /\.pptx$/i.test(file.name) ? 'pptx' : 'docx');
+          activeKind = file.kind || (/\.xlsx$/i.test(file.name) ? 'xlsx' : /\.pptx$/i.test(file.name) ? 'pptx' : /\.pdf$/i.test(file.name) ? 'pdf' : 'docx');
+          document.getElementById('pdf-tools-card').hidden = activeKind !== 'pdf';
+          document.getElementById('pdf-result').textContent = '水印默认覆盖当前文件并自动 .bak 备份；拆分 / 合并会生成新文件。';
+          document.getElementById('pdf-result').className = 'pdf-result';
           Array.prototype.forEach.call(filesEl.children, function (child) {
             child.classList.toggle('active', child.querySelector('.name') &&
               child.querySelector('.name').textContent === file.name);
@@ -836,9 +994,13 @@
             activeKind = 'docx';
             renderFiles(currentFiles);
             previewCard.hidden = true;
-            var docxCount = currentFiles.filter(function (f) { return (f.kind || 'docx') === 'docx'; }).length;
-            var xlsxCount = currentFiles.filter(function (f) { return f.kind === 'xlsx'; }).length;
-            statusEl.textContent = '找到 ' + currentFiles.length + ' 个（docx ' + docxCount + ' / xlsx ' + xlsxCount + '）';
+            var counts = { docx: 0, xlsx: 0, pptx: 0, pdf: 0 };
+            currentFiles.forEach(function (f) {
+              var k = f.kind || (/\.xlsx$/i.test(f.name) ? 'xlsx' : /\.pptx$/i.test(f.name) ? 'pptx' : /\.pdf$/i.test(f.name) ? 'pdf' : 'docx');
+              if (counts[k] !== undefined) counts[k] += 1;
+            });
+            document.getElementById('pdf-tools-card').hidden = true;
+            statusEl.textContent = '找到 ' + currentFiles.length + ' 个（docx ' + counts.docx + ' / xlsx ' + counts.xlsx + ' / pptx ' + counts.pptx + ' / pdf ' + counts.pdf + '）';
           } catch (error) {
             showError(error.message);
             statusEl.textContent = '出错';
@@ -848,6 +1010,10 @@
         function runReplace(dryRun) {
           return async function () {
             showError(null);
+            if (activeFile && activeKind === 'pdf') {
+              showError('PDF 是定稿格式，不支持正文替换；请用下方「PDF 工具」做水印 / 拆分 / 合并');
+              return;
+            }
             var find = document.getElementById('find').value;
             var replace = document.getElementById('replace').value;
             if (!find) { showError('查找内容不能为空'); return; }
@@ -900,16 +1066,88 @@
           };
         }
 
-        document.getElementById('dry').addEventListener('click', function () {
+        document.getElementById('dry').addEventListener('click', async function () {
+          if (activeFile && activeKind === 'pdf') {
+            showError('PDF 是定稿格式，不支持正文替换；请用下方「PDF 工具」做水印 / 拆分 / 合并');
+            return;
+          }
           var target = activeFile ? '当前文件' : '整个目录';
-          if (!confirm('对' + target + '预览命中（不写入）？')) return;
+          if (!(await appConfirm('对' + target + '预览命中（不写入）？'))) return;
           runReplace(true)();
         });
 
-        document.getElementById('apply').addEventListener('click', function () {
+        document.getElementById('apply').addEventListener('click', async function () {
+          if (activeFile && activeKind === 'pdf') {
+            showError('PDF 是定稿格式，不支持正文替换；请用下方「PDF 工具」做水印 / 拆分 / 合并');
+            return;
+          }
           var target = activeFile ? '当前文件' : '整个目录';
-          if (!confirm('对' + target + '执行替换？会先自动备份为 .bak')) return;
+          if (!(await appConfirm('对' + target + '执行替换？会先自动备份为 .bak'))) return;
           runReplace(false)();
+        });
+
+        function setPdfResult(message, kind) {
+          var el = document.getElementById('pdf-result');
+          el.textContent = message;
+          el.className = 'pdf-result' + (kind ? ' ' + kind : '');
+        }
+
+        document.getElementById('pdf-wm-run').addEventListener('click', async function () {
+          if (!activeFile || activeKind !== 'pdf') return;
+          var wmText = document.getElementById('pdf-wm-text').value.trim();
+          if (!wmText) { showError('请填水印文字'); return; }
+          var opacity = Number(document.getElementById('pdf-wm-opacity').value);
+          if (!(await appConfirm('给当前 PDF 添加水印？会覆盖原文件并自动备份 .bak'))) return;
+          try {
+            var payload = await callTool('pdf_watermark', {
+              file: activeFile,
+              text: wmText,
+              opacity: isFinite(opacity) ? opacity : 0.18,
+            });
+            var file = currentFiles.filter(function (f) { return f.path === activeFile; })[0];
+            if (file) await openFile(file);
+            setPdfResult('已加水印到 ' + payload.pages + ' 页，备份：' + (payload.backedUp || '无'), 'ok');
+          } catch (error) {
+            setPdfResult('加水印失败：' + error.message, 'err');
+          }
+        });
+
+        document.getElementById('pdf-split-run').addEventListener('click', async function () {
+          if (!activeFile || activeKind !== 'pdf') return;
+          var rangesText = document.getElementById('pdf-split-ranges').value.trim();
+          var outputDir = document.getElementById('pdf-split-dir').value.trim() || dirOf(activeFile);
+          var ranges = rangesText
+            ? rangesText.split(/[,\s]+/).map(function (r) { return r.trim(); }).filter(Boolean)
+            : [];
+          if (!(await appConfirm('把当前 PDF ' + (ranges.length ? '按范围 ' + ranges.join(' / ') : '每页一个') + ' 拆分到 ' + outputDir + '？'))) return;
+          try {
+            var payload = await callTool('pdf_split', {
+              file: activeFile,
+              outputDir: outputDir,
+              ranges: ranges.length ? ranges : undefined,
+              everyPage: ranges.length ? undefined : true,
+            });
+            setPdfResult('已拆分为 ' + payload.outputs.length + ' 个文件：\n' +
+              payload.outputs.map(function (o) { return baseNameOf(o.file) + '（' + o.pages + '）'; }).join('\n'), 'ok');
+          } catch (error) {
+            setPdfResult('拆分失败：' + error.message, 'err');
+          }
+        });
+
+        document.getElementById('pdf-merge-run').addEventListener('click', async function () {
+          if (!activeFile || activeKind !== 'pdf') return;
+          var others = document.getElementById('pdf-merge-inputs').value
+            .split(/[|\n]+/).map(function (p) { return p.trim().replace(/^"|"$/g, ''); }).filter(Boolean);
+          if (others.length === 0) { setPdfResult('请至少填一个要合并的 PDF 路径（可用 | 分隔多个）', 'err'); return; }
+          var output = document.getElementById('pdf-merge-output').value.trim() || (dirOf(activeFile) + '/merged.pdf');
+          var inputs = [activeFile].concat(others);
+          if (!(await appConfirm('按顺序合并 ' + inputs.length + ' 个 PDF 到 ' + output + '？'))) return;
+          try {
+            var payload = await callTool('pdf_merge', { inputs: inputs, output: output });
+            setPdfResult('已合并 ' + payload.sources.length + ' 个文件，共 ' + payload.totalPages + ' 页：' + payload.output, 'ok');
+          } catch (error) {
+            setPdfResult('合并失败：' + error.message, 'err');
+          }
         });
 
         connect().catch(function (error) {

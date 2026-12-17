@@ -431,12 +431,6 @@
   --color-background-tertiary: rgba(255, 255, 255, 0.12);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .frosted-backdrop__video {
-    display: none;
-  }
-}
-
 /* ═══════════════════════════════════════════════════════════════════════════
    6. BASE LAYER + FONTS + ANIMATIONS + COMPONENTS
    Everything below is standard Tailwind @layer base / component styles.
@@ -1279,6 +1273,28 @@ pre:has(> code.bg-inline-code) {
 }
 [data-theme='frosted'] .composer-sheet {
   box-shadow: var(--shadow-default);
+}
+
+/* 拖入文件时的整页提示层：主题色底 + 斜向水墨纹，告诉用户可以松手的位置。 */
+.file-drop-overlay {
+  background-color: color-mix(in srgb, var(--color-background-primary) 82%, transparent);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--color-text-primary) 6%, transparent) 0px,
+    color-mix(in srgb, var(--color-text-primary) 6%, transparent) 8px,
+    transparent 8px,
+    transparent 20px
+  );
+  backdrop-filter: blur(1.5px);
+  animation: file-drop-overlay-in 140ms ease-out;
+}
+@keyframes file-drop-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .hero-enter {

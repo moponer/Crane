@@ -58,6 +58,19 @@ describe('useFileDrop', () => {
     expect(vi.mocked(toastError).mock.calls[0][0].msg).toContain('report.pdf');
   });
 
+  it('marks file drags as copy operations on dragover', () => {
+    const { result } = renderHook(() => useFileDrop(), { wrapper: IntlTestWrapper });
+    const event = {
+      preventDefault: vi.fn(),
+      dataTransfer: { types: ['Files'], dropEffect: 'none' },
+    } as unknown as React.DragEvent<HTMLDivElement>;
+
+    result.current.handleDragOver(event);
+
+    expect(event.preventDefault).toHaveBeenCalled();
+    expect(event.dataTransfer.dropEffect).toBe('copy');
+  });
+
   it('filters picked files the same way', () => {
     setExternalBackend(true);
     const { result } = renderHook(() => useFileDrop(), { wrapper: IntlTestWrapper });

@@ -178,6 +178,9 @@ export const useFileDrop = () => {
 
   const handleDragOver = useCallback((e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
+    if (Array.from(e.dataTransfer?.types ?? []).includes('Files')) {
+      e.dataTransfer.dropEffect = 'copy';
+    }
   }, []);
 
   return {

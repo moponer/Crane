@@ -105,7 +105,9 @@ export function FrostedBackdrop(): React.ReactElement | null {
   // HashRouter paths look like `#/launcher?x=1`; take the first segment only.
   const route = window.location.hash.replace(/^#/, '').split('?')[0].split('/')[1] ?? '';
   const hidden = ROUTES_WITHOUT_VIDEO.includes(route);
-  const showVideo = active && !hidden && !reducedMotion;
+  // 系统关了「显示动画」(prefers-reduced-motion) 时仍然显示壁纸：只展示静止首帧、
+  // 不自动播放，而不是把整个背景换成一版看不出壁纸的纯色渐变。
+  const showVideo = active && !hidden;
   const videoSrc =
     customSrc ?? (builtin === 'galaxy' ? galaxyVideo : backgroundVideo);
 
@@ -113,6 +115,7 @@ export function FrostedBackdrop(): React.ReactElement | null {
   // deferred. Retry on focus and park the decoder while the window is hidden.
   useEffect(() => {
     if (!showVideo) return;
+    if (reducedMotion) return;
     const video = videoRef.current;
     if (!video) return;
     const play = () => {
@@ -130,7 +133,7 @@ export function FrostedBackdrop(): React.ReactElement | null {
       window.removeEventListener('focus', play);
       document.removeEventListener('visibilitychange', handleVisibility);
     };
-  }, [showVideo, videoSrc]);
+  }, [showVideo, videoSrc, reducedMotion]);
 
   if (!active) {
     return null;
@@ -150,7 +153,7 @@ export function FrostedBackdrop(): React.ReactElement | null {
         className="frosted-backdrop__video"
         src={videoSrc}
         onError={clearCustomSrc}
-        autoPlay
+        autoPlay={!reducedMotion}
         loop
         muted
         playsInline

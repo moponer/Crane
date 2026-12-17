@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { IntlTestWrapper } from '../../i18n/test-utils';
 import StandaloneAppView from './StandaloneAppView';
+import { AppWindowTitleBarModeContext } from './appWindowTitleBarMode';
 
 const acpNewSession = vi.fn();
 const acpSetSessionMode = vi.fn();
@@ -25,15 +26,17 @@ vi.mock('../McpApps/McpAppRenderer', () => ({
   ),
 }));
 
-function renderView() {
+function renderView(setTitleBarMode = vi.fn()) {
   return render(
-    <MemoryRouter
-      initialEntries={[
-        '/standalone-app?resourceUri=ui%3A%2F%2Fcrane-notify%2Fsettings&extensionName=crane-notify&appName=settings&workingDir=C%3A%5Cwork',
-      ]}
-    >
-      <StandaloneAppView />
-    </MemoryRouter>,
+    <AppWindowTitleBarModeContext.Provider value={{ mode: 'host', setMode: setTitleBarMode }}>
+      <MemoryRouter
+        initialEntries={[
+          '/standalone-app?resourceUri=ui%3A%2F%2Fcrane-notify%2Fsettings&extensionName=crane-notify&appName=settings&workingDir=C%3A%5Cwork',
+        ]}
+      >
+        <StandaloneAppView />
+      </MemoryRouter>
+    </AppWindowTitleBarModeContext.Provider>,
     { wrapper: IntlTestWrapper }
   );
 }
@@ -128,5 +131,45 @@ describe('StandaloneAppView', () => {
 
     resolveSession({ sessionId: 'session-1' });
     expect(await screen.findByTestId('renderer')).toBeInTheDocument();
+  });
+
+  it('uses the host title bar when the app html has no data-crane-titlebar', async () => {
+    const setTitleBarMode = vi.fn();
+    listMcpApps.mockImplementation(async (sessionId?: string) =>
+      sessionId
+        ? []
+        : [
+            {
+              uri: 'ui://crane-notify/settings',
+              name: 'settings',
+              mcpServers: ['crane-notify'],
+              text: '<html><body>no title bar</body></html>',
+            },
+          ]
+    );
+
+    renderView(setTitleBarMode);
+
+    await waitFor(() => expect(setTitleBarMode).toHaveBeenCalledWith('host'));
+  });
+
+  it('keeps the thin bar when the app html brings its own data-crane-titlebar', async () => {
+    const setTitleBarMode = vi.fn();
+    listMcpApps.mockImplementation(async (sessionId?: string) =>
+      sessionId
+        ? []
+        : [
+            {
+              uri: 'ui://crane-notify/settings',
+              name: 'settings',
+              mcpServers: ['crane-notify'],
+              text: '<header data-crane-titlebar>settings</header>',
+            },
+          ]
+    );
+
+    renderView(setTitleBarMode);
+
+    await waitFor(() => expect(setTitleBarMode).toHaveBeenCalledWith('app'));
   });
 });

@@ -26,7 +26,12 @@ async function bundle() {
     stdin: {
       contents: [
         "import * as docxPreview from 'docx-preview';",
+        "import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';",
+        // 引入 worker 模块会设置 globalThis.pdfjsWorker，pdfjs 据此走同线程 fake worker，
+        // 不需要外链 worker 文件（面板是单文件 HTML，在沙箱 iframe 里无法加载相对路径）。
+        "import 'pdfjs-dist/legacy/build/pdf.worker.mjs';",
         'window.docxPreview = docxPreview;',
+        'window.pdfjsLib = pdfjsLib;',
       ].join('\n'),
       resolveDir: root,
       loader: 'js',
@@ -66,7 +71,7 @@ async function main() {
 
   await fs.writeFile(OUT, html, 'utf8');
   const kb = (Buffer.byteLength(html) / 1024).toFixed(0);
-  console.log(`已生成 ui/index.html（${kb} KB，含内联 docx-preview）`);
+  console.log(`已生成 ui/index.html（${kb} KB，含内联 docx-preview 与 pdfjs）`);
 }
 
 main().catch((error) => {

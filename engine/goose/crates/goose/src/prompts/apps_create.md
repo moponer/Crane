@@ -11,6 +11,9 @@ REQUIREMENTS:
 - If you need external resources (fonts, icons, or CSS only), use CDN links from well-known, trusted providers
 - The app will be sandboxed with strict CSP, so all JavaScript must be inline; only non-script assets (fonts, icons, CSS) may be loaded from trusted CDNs
 
+TITLE BAR (MANDATORY):
+- The app window is frameless. The app UI must render its own title bar: a top-level element with the attribute data-crane-titlebar containing the app name and (optionally) window control placeholders. Without it the window shows no title.
+
 WINDOW SIZING:
 - Choose appropriate width and height based on the app's content and layout
 - Typical sizes: small utilities (400x300), standard apps (800x600), large apps (1200x800)

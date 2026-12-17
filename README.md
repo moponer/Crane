@@ -1,6 +1,8 @@
 # Crane
 
-Crane 是一个**本地优先的 Windows 桌面 AI 助手**：Electron 界面 + Rust 引擎
+> 一笔鹤影，万事从容。
+
+Crane 是一个 Windows 桌面 AI 助手：Electron 界面 + Rust 引擎
 （基于 [goose](https://github.com/aaif-goose/goose) v1.61.1 源码编译）。
 会话、记忆、权限规则、模型配置都保存在本机；模型请求只发往你选择的提供商。
 界面默认简体中文。
@@ -27,10 +29,10 @@ Crane 是一个**本地优先的 Windows 桌面 AI 助手**：Electron 界面 + 
 
 ## 扩展
 
-内置扩展包括开发者工具、电脑控制、代码分析、待办、扩展管理、聊天回溯、定时任务、
-内容摘要、应用、召唤子代理、常驻上下文、记忆、教程等；另提供消息通知、联网搜索、
-Office 文档处理和 Windows 桌面自动化等 Crane 官方扩展。旧的 `hx-modules` /
-`hx-model` 实验扩展已经移除，启动时会从配置和历史会话里清理。
+内置扩展包括开发者工具、电脑控制（crane-computer-use）、代码分析、待办、扩展管理、
+聊天回溯、定时任务、内容摘要、应用、召唤子代理、常驻上下文、记忆、教程等；另提供
+消息通知、联网搜索、Office 文档处理等扩展。旧的 `hx-modules` / `hx-model` 实验扩展
+已经移除，启动时会从配置和历史会话里清理。
 
 扩展工具通过 goose 的 MCP 机制接入（设置 → Extensions）。
 

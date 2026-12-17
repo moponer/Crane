@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import MarkdownContent from './MarkdownContent';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collapsible';
 import Expand from './ui/Expand';
@@ -23,16 +23,10 @@ interface ThinkingContentProps {
   durationSec?: number | null;
 }
 
-export default function ThinkingContent({
-  content,
-  isStreaming = false,
-  durationSec = null,
-}: ThinkingContentProps) {
+export default function ThinkingContent({ content, durationSec = null }: ThinkingContentProps) {
   const intl = useIntl();
   const [showThinking, setShowThinking] = useState<ShowThinking | null>(null);
   const [manualToggle, setManualToggle] = useState<boolean | null>(null);
-  const [elapsedSec, setElapsedSec] = useState<number | null>(durationSec);
-  const startedRef = useRef<number>(Date.now());
 
   useEffect(() => {
     const loadShowThinking = () => {
@@ -47,33 +41,18 @@ export default function ThinkingContent({
     };
   }, []);
 
-  // 流式思考时计时；流结束后停在最后一次读数。
-  useEffect(() => {
-    if (!isStreaming) return undefined;
-    startedRef.current = Date.now();
-    const timer = window.setInterval(() => {
-      setElapsedSec(Math.max(1, Math.round((Date.now() - startedRef.current) / 1000)));
-    }, 500);
-    return () => window.clearInterval(timer);
-  }, [isStreaming]);
-
-  // 历史消息/重新挂载时没有本地计时，用消息 usage 里的耗时补上。
-  useEffect(() => {
-    if (!isStreaming && durationSec != null) {
-      setElapsedSec(durationSec);
-    }
-  }, [isStreaming, durationSec]);
-
   // Wait for the setting so 'never' and 'always' do not flash a collapsed block.
   if (showThinking === null || showThinking === 'never') {
     return null;
   }
 
   const expanded = manualToggle !== null ? manualToggle : showThinking === 'always';
+  // 进行中的实时计时显示在输入框上方的状态行（BaseChat composerStatus）；
+  // 这里只在结束后显示最终耗时。
   const label =
-    elapsedSec === null
-      ? intl.formatMessage(i18n.label)
-      : intl.formatMessage(i18n.labelWithSeconds, { seconds: elapsedSec });
+    durationSec != null
+      ? intl.formatMessage(i18n.labelWithSeconds, { seconds: durationSec })
+      : intl.formatMessage(i18n.label);
 
   return (
     <Collapsible open={expanded} onOpenChange={(open) => setManualToggle(open)} className="mb-1.5">

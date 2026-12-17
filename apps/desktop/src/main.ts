@@ -82,6 +82,7 @@ import {
   getUpdateAvailable,
   registerUpdateIpcHandlers,
   setAutoDownloadDisabled,
+  setUpdaterLocale,
   setTrayRef,
   setupAutoUpdater,
   updateTrayMenu,
@@ -2482,7 +2483,12 @@ const marketplaceFetchers: NamedFetcher[] = [
 
 // 安装比索引多一步：文件放大了，单文件超时放宽到 20s。
 async function fetchMarketplacePackageFile(url: string): Promise<string> {
-  const result = await fetchMarketplaceText(url, marketplaceFetchers, 20_000);
+  const result = await fetchMarketplaceText(
+    url,
+    marketplaceFetchers,
+    20_000,
+    marketplaceTrustedOrigins()
+  );
   if (!result.ok || typeof result.body !== 'string') {
     throw new Error(result.error ?? `HTTP ${result.status}`);
   }
@@ -2491,10 +2497,14 @@ async function fetchMarketplacePackageFile(url: string): Promise<string> {
 
 // 市场事实源在 Crane 云端：baseUrl 来自设置或环境变量，作为第一方可信
 // origin 加入白名单；静态白名单仅保留兼容旧条目资产地址的兜底。
+const DEFAULT_CLOUD_BASE_URL = 'https://hermix.cssso.com';
+
 function marketplaceBaseUrl(): string {
   const settings = getSettings();
   const fromEnv = process.env.CRANE_MARKETPLACE_BASE_URL?.trim();
-  return (fromEnv || settings.marketplace.baseUrl || settings.remoteHost.baseUrl || '')
+  return (
+    fromEnv || settings.marketplace.baseUrl || settings.remoteHost.baseUrl || DEFAULT_CLOUD_BASE_URL
+  )
     .trim()
     .replace(/\/+$/, '');
 }
@@ -3232,6 +3242,7 @@ ipcMain.handle('set-setting', (_event, key: SettingKey, value: unknown) => {
 
   if (key === 'language') {
     appConfig.GOOSE_LOCALE = getConfiguredGooseLocale();
+    setUpdaterLocale(getConfiguredGooseLocale());
   }
 
   // Re-register shortcuts if keyboard shortcuts changed
@@ -3871,6 +3882,114 @@ ipcMain.handle('write-file', async (event, filePath, content) => {
   }
 });
 
+// MCP App 在沙箱 iframe 里不能自己调 showDirectoryPicker / 写二进制：由宿主选目录并代写。
+ipcMain.handle('write-files-to-directory', async (event, directory, files) => {
+  const senderWindow = requireRegularRendererWindow(event);
+  if (typeof directory !== 'string' || !Array.isArray(files)) {
+    return { ok: false, written: 0, error: 'Invalid parameters' };
+  }
+  const expandedDir = expandTilde(directory);
+  if (
+    !isPathInsideAny(expandedDir, rendererWriteRoots(senderWindow.id)) &&
+    !isGrantedRendererPath(senderWindow.id, expandedDir)
+  ) {
+    return { ok: false, written: 0, error: 'Directory is not allowed' };
+  }
+  let written = 0;
+  try {
+    for (const entry of files) {
+      const rawName = (entry as { name?: unknown })?.name;
+      const rawBase64 = (entry as { base64?: unknown })?.base64;
+      if (typeof rawName !== 'string' || typeof rawBase64 !== 'string') {
+        return { ok: false, written, error: 'Invalid file entry' };
+      }
+      const name = rawName.trim();
+      if (!name || name === '.' || name === '..' || name !== path.basename(name) || /[\\/]/.test(name)) {
+        return { ok: false, written, error: `Invalid file name: ${rawName}` };
+      }
+      const target = path.join(expandedDir, name);
+      if (!isPathInsideAny(target, [expandedDir])) {
+        return { ok: false, written, error: `Invalid file name: ${rawName}` };
+      }
+      await fs.writeFile(target, Buffer.from(rawBase64, 'base64'));
+      written += 1;
+    }
+    return { ok: true, written };
+  } catch (error) {
+    console.error('Error writing files to directory:', error);
+    return {
+      ok: false,
+      written,
+      error: error instanceof Error ? error.message : String(error),
+    };
+  }
+});
+
+// 应用点「选择文件夹」时，由宿主把该目录里当前模式支持的文件读进沙箱 iframe。
+ipcMain.handle('read-files-from-directory', async (event, directory, options) => {
+  const senderWindow = requireRegularRendererWindow(event);
+  if (typeof directory !== 'string') return { ok: false, files: [], error: 'Invalid parameters' };
+  const expandedDir = expandTilde(directory);
+  if (
+    !isPathInsideAny(expandedDir, rendererReadRoots(senderWindow.id)) &&
+    !isGrantedRendererPath(senderWindow.id, expandedDir)
+  ) {
+    return { ok: false, files: [], error: 'Directory is not allowed' };
+  }
+  const rawExtensions = (options as { extensions?: unknown })?.extensions;
+  const extensions = Array.isArray(rawExtensions)
+    ? rawExtensions
+        .filter((entry): entry is string => typeof entry === 'string')
+        .map((entry) => entry.toLowerCase())
+    : [];
+  const imageOnly = (options as { imageOnly?: unknown })?.imageOnly === true;
+  const imageExtensions = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.bmp', '.svg']);
+  const MAX_FILE_BYTES = 256 * 1024 * 1024;
+  const MAX_TOTAL_BYTES = 512 * 1024 * 1024;
+  try {
+    const entries = await fs.readdir(expandedDir, { withFileTypes: true });
+    const files: Array<{ name: string; size: number; lastModified: number; dataBase64: string }> =
+      [];
+    let total = 0;
+    for (const entry of entries) {
+      if (!entry.isFile()) continue;
+      const ext = path.extname(entry.name).toLowerCase();
+      if (!extensions.includes(ext) && !(imageOnly && imageExtensions.has(ext))) continue;
+      const full = path.join(expandedDir, entry.name);
+      const stat = await fs.stat(full);
+      if (stat.size > MAX_FILE_BYTES || total + stat.size > MAX_TOTAL_BYTES) continue;
+      const buf = await fs.readFile(full);
+      total += buf.length;
+      files.push({
+        name: entry.name,
+        size: stat.size,
+        lastModified: stat.mtimeMs,
+        dataBase64: buf.toString('base64'),
+      });
+    }
+    return { ok: true, files };
+  } catch (error) {
+    return { ok: false, files: [], error: error instanceof Error ? error.message : String(error) };
+  }
+});
+
+// 应用内「下载」走宿主：弹系统保存对话框并写文件，绕开沙箱 iframe 的下载限制。
+ipcMain.handle('save-file-as', async (event, options) => {
+  const senderWindow = requireRegularRendererWindow(event);
+  const rawBase64 = (options as { base64?: unknown })?.base64;
+  if (typeof rawBase64 !== 'string') return { canceled: true };
+  const rawName = (options as { suggestedName?: unknown })?.suggestedName;
+  const suggestedName =
+    typeof rawName === 'string' && rawName.trim() ? path.basename(rawName.trim()) : 'download';
+  const result = await dialog.showSaveDialog(senderWindow, {
+    defaultPath: path.join(app.getPath('downloads'), suggestedName),
+  });
+  if (result.canceled || !result.filePath) return { canceled: true };
+  await fs.writeFile(result.filePath, Buffer.from(rawBase64, 'base64'));
+  grantRendererPath(senderWindow.id, result.filePath);
+  return { canceled: false, filePath: result.filePath };
+});
+
 // Enhanced file operations
 ipcMain.handle('ensure-directory', async (event, dirPath) => {
   const senderWindow = requireRegularRendererWindow(event);
@@ -4118,6 +4237,7 @@ async function appMain() {
         if (settings.disableAutoDownload) {
           setAutoDownloadDisabled(true);
         }
+        setUpdaterLocale(getConfiguredGooseLocale());
         setupAutoUpdater();
       } catch (error) {
         log.error('Error setting up auto-updater:', error);

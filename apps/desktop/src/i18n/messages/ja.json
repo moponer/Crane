@@ -69,7 +69,7 @@
     "defaultMessage": "Register with your email and password."
   },
   "accountMenu.registerFailed": {
-    "defaultMessage": "Registration failed. The email may already be registered."
+    "defaultMessage": "Registration failed. Check your details and try again."
   },
   "accountMenu.registerLink": {
     "defaultMessage": "No account? Sign up"
@@ -3459,7 +3459,7 @@
     "defaultMessage": "ローカルモデルの準備ができました"
   },
   "onboardingSuccess.privacyDescription": {
-    "defaultMessage": "匿名の使用データはCraneの改善に役立ちます。会話、コード、個人データは収集しません。"
+    "defaultMessage": "Crane はデータをアップロードしません。会話、ファイル、設定はすべてこのデバイス内に保存され、サーバーには送信されません。"
   },
   "onboardingSuccess.privacyTitle": {
     "defaultMessage": "プライバシー"
@@ -3678,7 +3678,7 @@
     "defaultMessage": "Craneのバージョンとインストール方法"
   },
   "privacyInfoModal.description": {
-    "defaultMessage": "匿名の使用データは、Craneの利用状況を把握し、改善点を見つけるのに役立ちます。"
+    "defaultMessage": "Crane はデータをアップロードしません。会話、ファイル、設定はすべてこのデバイス内に保存され、サーバーには送信されません。"
   },
   "privacyInfoModal.neverCollect": {
     "defaultMessage": "会話、コード、ツール引数、エラーメッセージ、個人データは一切収集しません。この設定はいつでも設定で変更できます。"
@@ -6571,5 +6571,20 @@
   },
   "terminalScreen.user": {
     "defaultMessage": "USER"
+  },
+  "fileDrop.dropOverlay": {
+    "defaultMessage": "画像またはファイルをドラッグして添付"
+  },
+  "onboardingGuard.skip": {
+    "defaultMessage": "今はスキップ"
+  },
+  "baseChat.thinkingElapsed": {
+    "defaultMessage": "Thinking… {duration}"
+  },
+  "baseChat.durationMinSec": {
+    "defaultMessage": "{minutes}m {seconds}s"
+  },
+  "baseChat.durationSec": {
+    "defaultMessage": "{seconds}s"
   }
 }

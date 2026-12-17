@@ -98,7 +98,8 @@ const i18n = defineMessages({
 
 const DEFAULT_IFRAME_HEIGHT = 200;
 const FULLSCREEN_HEADER_HEIGHT = 48;
-const DEFAULT_SANDBOX_PERMISSIONS = 'allow-scripts allow-same-origin allow-forms';
+const DEFAULT_SANDBOX_PERMISSIONS =
+  'allow-scripts allow-same-origin allow-forms allow-downloads';
 
 async function fetchMcpAppProxyUrl(csp: McpUiResourceCsp | null): Promise<string | null> {
   try {
@@ -876,10 +877,73 @@ export default function McpAppRenderer({
 
   const handleFallbackRequest = useCallback(
     async (request: JSONRPCRequest, _extra: RequestHandlerExtra) => {
-      return {
-        status: 'error' as const,
-        message: `Unhandled JSON-RPC method: ${request.method ?? '<unknown>'}`,
-      };
+      switch (request.method) {
+        case 'crane/fs/pick-directory': {
+          const result = await window.electron.directoryChooser();
+          const directory = result.canceled ? undefined : result.filePaths[0];
+          if (!directory) return { canceled: true };
+          const name = directory.replace(/[\\/]+$/, '').split(/[\\/]/).pop() ?? directory;
+          return { canceled: false, directory, name };
+        }
+        case 'crane/fs/write-files': {
+          const params = (request.params ?? {}) as { directory?: unknown; files?: unknown };
+          if (typeof params.directory !== 'string' || !Array.isArray(params.files)) {
+            throw new Error('Invalid params for crane/fs/write-files');
+          }
+          const files = params.files.map((entry) => {
+            const record = (entry ?? {}) as { name?: unknown; base64?: unknown };
+            if (typeof record.name !== 'string' || typeof record.base64 !== 'string') {
+              throw new Error('Invalid file entry for crane/fs/write-files');
+            }
+            return { name: record.name, base64: record.base64 };
+          });
+          const result = await window.electron.writeFilesToDirectory(params.directory, files);
+          if (!result.ok) {
+            throw new Error(result.error ?? 'Write failed');
+          }
+          return { written: result.written, directory: params.directory };
+        }
+        case 'crane/fs/read-directory': {
+          const params = (request.params ?? {}) as {
+            directory?: unknown;
+            extensions?: unknown;
+            imageOnly?: unknown;
+          };
+          if (typeof params.directory !== 'string') {
+            throw new Error('Invalid params for crane/fs/read-directory');
+          }
+          return await window.electron.readFilesFromDirectory(params.directory, {
+            extensions: Array.isArray(params.extensions)
+              ? params.extensions.filter((entry): entry is string => typeof entry === 'string')
+              : undefined,
+            imageOnly: params.imageOnly === true,
+          });
+        }
+        case 'crane/fs/save-file': {
+          const params = (request.params ?? {}) as {
+            suggestedName?: unknown;
+            mimeType?: unknown;
+            base64?: unknown;
+          };
+          if (typeof params.base64 !== 'string') {
+            throw new Error('Invalid params for crane/fs/save-file');
+          }
+          const suggestedName =
+            typeof params.suggestedName === 'string' && params.suggestedName.trim()
+              ? params.suggestedName.trim()
+              : 'download';
+          return await window.electron.saveFileAs({
+            suggestedName,
+            mimeType: typeof params.mimeType === 'string' ? params.mimeType : undefined,
+            base64: params.base64,
+          });
+        }
+        default:
+          return {
+            status: 'error' as const,
+            message: `Unhandled JSON-RPC method: ${request.method ?? '<unknown>'}`,
+          };
+      }
     },
     []
   );
@@ -1118,7 +1182,9 @@ export default function McpAppRenderer({
   // The iframe is never unmounted, preserving app state across mode changes.
   const containerClasses = cn(
     'mcp-app-container bg-background-primary [&_iframe]:!w-full',
-    isFillsViewport && 'fixed inset-0 z-[1000] overflow-hidden [&_iframe]:!h-full',
+    isFullscreen && 'fixed inset-0 z-[1000] overflow-hidden',
+    isStandalone && 'h-full w-full overflow-hidden',
+    isFillsViewport && '[&_iframe]:!h-full',
     isPip && PIP_SHELL_CLASSES.panel,
     isInline && 'group/mcp-app relative overflow-hidden',
     isInline && !isError && 'mt-6 mb-2',

@@ -86,7 +86,7 @@ const i18n = defineMessages({
   registering: { id: 'accountMenu.registering', defaultMessage: 'Creating account...' },
   registerFailed: {
     id: 'accountMenu.registerFailed',
-    defaultMessage: 'Registration failed. The email may already be registered.',
+    defaultMessage: 'Registration failed. Check your details and try again.',
   },
   light: { id: 'accountMenu.light', defaultMessage: 'Light' },
   dark: { id: 'accountMenu.dark', defaultMessage: 'Dark' },
@@ -250,10 +250,12 @@ export default function AccountMenu({ collapsed = false }: { collapsed?: boolean
       setLoginOpen(false);
       setPassword('');
       setConfirmPassword('');
-    } catch {
-      setError(
-        intl.formatMessage(authMode === 'register' ? i18n.registerFailed : i18n.loginFailed)
+    } catch (err) {
+      const detail = err instanceof Error ? err.message.trim() : '';
+      const base = intl.formatMessage(
+        authMode === 'register' ? i18n.registerFailed : i18n.loginFailed
       );
+      setError(detail ? `${base} (${detail})` : base);
     } finally {
       setBusy(false);
     }

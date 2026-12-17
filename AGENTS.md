@@ -59,6 +59,9 @@ pnpm --dir apps/desktop run engine:check
 
 ## 5. 前端约定
 
+> 改动/开发「应用」（Apps 页的 HTML 应用）前，先读 `docs/developing-apps.md`：
+> 应用迭代走数据目录 HTML + `app_updated` 热刷新链路，不要重启主程序、不要替换 app.asar。
+
 - **主题令牌唯一来源**：`apps/desktop/src/theme/theme-tokens.ts`（light / dark 两套）。
   不要在组件里写死色值；语义 token 已经注册在 `styles/main.css` 的 `@theme inline` 里，
   直接用 `bg-background-info`、`text-text-primary` 这类工具类。

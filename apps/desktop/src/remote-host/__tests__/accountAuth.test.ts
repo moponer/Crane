@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseWalletBalance, parseWalletCurrency, signInOrSignUp, type AccountAuthApi } from '../accountAuth';
+import {
+  parseWalletBalance,
+  parseWalletCurrency,
+  registerAccount,
+  signInOrSignUp,
+  type AccountAuthApi,
+} from '../accountAuth';
 import { ServerApiError } from '../serverApi';
 
 function stubApi(overrides: Partial<AccountAuthApi> = {}): AccountAuthApi {
@@ -64,6 +70,45 @@ describe('account login is also registration', () => {
       signInOrSignUp(api, 'dev@example.com', 'password123', 'https://hermix.cssso.com')
     ).rejects.toMatchObject({ code: 'CONNECTION_FAILED' });
     expect(calls).toEqual(['signIn']);
+  });
+});
+
+describe('explicit registration', () => {
+  it('creates the account and signs in', async () => {
+    const calls: string[] = [];
+    const api = stubApi({
+      signUp: async () => {
+        calls.push('signUp');
+      },
+      signIn: async () => {
+        calls.push('signIn');
+        return { token: 'token-value-1234567890', account: 'new@example.com' };
+      },
+    });
+
+    await expect(
+      registerAccount(api, 'new@example.com', 'password123', 'https://hermix.cssso.com')
+    ).resolves.toMatchObject({ token: 'token-value-1234567890' });
+    expect(calls).toEqual(['signUp', 'signIn']);
+  });
+
+  it('falls back to sign-in when the email is already registered', async () => {
+    const calls: string[] = [];
+    const api = stubApi({
+      signUp: async () => {
+        calls.push('signUp');
+        throw new ServerApiError('INVALID_MESSAGE', 'User already exists. Use another email.', 422, false);
+      },
+      signIn: async () => {
+        calls.push('signIn');
+        return { token: 'token-value-1234567890', account: 'dev@example.com' };
+      },
+    });
+
+    await expect(
+      registerAccount(api, 'dev@example.com', 'password123', 'https://hermix.cssso.com')
+    ).resolves.toMatchObject({ token: 'token-value-1234567890' });
+    expect(calls).toEqual(['signUp', 'signIn']);
   });
 });
 

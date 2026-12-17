@@ -52,6 +52,10 @@ import RecipesView from './components/recipes/RecipesView';
 import SkillsView from './components/skills/SkillsView';
 import { TitleBar } from './components/Layout/TitleBar';
 import { AppWindowTitleBar } from './components/apps/AppWindowTitleBar';
+import {
+  AppWindowTitleBarModeContext,
+  type AppWindowTitleBarMode,
+} from './components/apps/appWindowTitleBarMode';
 import AppsView from './components/apps/AppsView';
 import StandaloneAppView from './components/apps/StandaloneAppView';
 import { View, ViewOptions } from './utils/navigationUtils';
@@ -66,6 +70,7 @@ import { registerPlatformEventHandlers } from './utils/platform_events';
 import { reconnectAcpAfterSystemResume } from './acp/acpConnection';
 import { useLiveVoice, type LiveVoiceController } from './liveVoice/useLiveVoice';
 import { defineMessages, useIntl } from './i18n';
+import { FileDropOverlay } from './components/FileDropOverlay';
 
 const i18n = defineMessages({
   toastNotifications: {
@@ -369,6 +374,8 @@ const ExtensionsRoute = () => {
 export function AppInner() {
   const intl = useIntl();
   const [fatalError, setFatalError] = useState<string | null>(null);
+  const [isFileDragActive, setIsFileDragActive] = useState(false);
+  const [appWindowTitleBarMode, setAppWindowTitleBarMode] = useState<AppWindowTitleBarMode>('host');
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -510,15 +517,29 @@ export function AppInner() {
     };
   }, []);
 
-  // Prevent default drag and drop behavior globally to avoid opening files in new windows
-  // but allow our React components to handle drops in designated areas
+  // 桌面端拖入文件时阻止默认打开行为，并在可放置区域上方显示整页提示。
+  // 只对真实文件拖拽（types 含 Files）响应；队列重排等内部拖拽不触发。
   useEffect(() => {
-    const preventDefaults = (e: globalThis.DragEvent) => {
-      // Only prevent default if we're not over a designated drop zone
-      const target = e.target as HTMLElement;
-      const isOverDropZone = target.closest('[data-drop-zone="true"]') !== null;
+    const hasFiles = (e: globalThis.DragEvent) =>
+      Array.from(e.dataTransfer?.types ?? []).includes('Files');
+    const isOverDropZone = (target: EventTarget | null) =>
+      target instanceof Element && target.closest('[data-drop-zone="true"]') !== null;
 
-      if (!isOverDropZone) {
+    const handleDragEnter = (e: globalThis.DragEvent) => {
+      if (hasFiles(e)) setIsFileDragActive(isOverDropZone(e.target));
+      // Only prevent default if we're not over a designated drop zone
+      if (!isOverDropZone(e.target)) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+
+    const handleDragLeave = (e: globalThis.DragEvent) => {
+      if (hasFiles(e) && !isOverDropZone(e.relatedTarget)) {
+        setIsFileDragActive(false);
+      }
+      // Only prevent default if we're not over a designated drop zone
+      if (!isOverDropZone(e.target)) {
         e.preventDefault();
         e.stopPropagation();
       }
@@ -528,28 +549,27 @@ export function AppInner() {
       // Always prevent default for dragover to allow dropping
       e.preventDefault();
       e.stopPropagation();
+      if (hasFiles(e)) setIsFileDragActive(isOverDropZone(e.target));
     };
 
     const handleDrop = (e: globalThis.DragEvent) => {
+      setIsFileDragActive(false);
       // Only prevent default if we're not over a designated drop zone
-      const target = e.target as HTMLElement;
-      const isOverDropZone = target.closest('[data-drop-zone="true"]') !== null;
-
-      if (!isOverDropZone) {
+      if (!isOverDropZone(e.target)) {
         e.preventDefault();
         e.stopPropagation();
       }
     };
 
     // Add event listeners to document to catch drag events
-    document.addEventListener('dragenter', preventDefaults, false);
-    document.addEventListener('dragleave', preventDefaults, false);
+    document.addEventListener('dragenter', handleDragEnter, false);
+    document.addEventListener('dragleave', handleDragLeave, false);
     document.addEventListener('dragover', handleDragOver, false);
     document.addEventListener('drop', handleDrop, false);
 
     return () => {
-      document.removeEventListener('dragenter', preventDefaults, false);
-      document.removeEventListener('dragleave', preventDefaults, false);
+      document.removeEventListener('dragenter', handleDragEnter, false);
+      document.removeEventListener('dragleave', handleDragLeave, false);
       document.removeEventListener('dragover', handleDragOver, false);
       document.removeEventListener('drop', handleDrop, false);
     };
@@ -651,88 +671,93 @@ export function AppInner() {
   }
 
   return (
-    <>
-      <PageViewTracker />
-      <ToastContainer
-        aria-label={intl.formatMessage(i18n.toastNotifications)}
-        toastClassName={() =>
-          `relative min-h-16 mb-4 p-2 rounded-lg
-               flex justify-between overflow-hidden cursor-pointer
-               text-text-inverse bg-background-inverse
-              `
-        }
-        style={{ width: '450px' }}
-        className="mt-6"
-        position="top-right"
-        autoClose={3000}
-        closeOnClick
-        pauseOnHover
-      />
-      <ExtensionInstallModal addExtension={addExtension} setView={setView} />
-      <RecipeConsentModalContainer />
-      <RecipeParamsModalContainer />
-      <NavigationProvider>
-        <div className="relative w-screen h-screen overflow-hidden bg-background-secondary flex flex-col">
-          {(window?.electron?.platform || '') === 'darwin' ? (
-            <div className="titlebar-drag-region" />
-          ) : location.pathname === '/standalone-app' ? (
-            // 应用面板窗口用「应用自己的」标题栏（应用名 + 窗口控制），
-            // 不再渲染项目默认的 Crane TitleBar。
-            <AppWindowTitleBar />
-          ) : (
-            <TitleBar />
-          )}
-          <div className="relative w-full flex-1 min-h-0">
-          <Routes>
-            <Route path="launcher" element={<LauncherView />} />
-            <Route path="configure-providers" element={<ConfigureProvidersRoute />} />
-            <Route path="standalone-app" element={<StandaloneAppView />} />
-            <Route
-              path="/"
-              element={
-                <OnboardingGuard>
-                  <ChatProvider chat={chat} setChat={setChat} contextKey="hub">
-                    <AppLayout activeSessions={activeSessions} liveVoice={liveVoice} />
-                  </ChatProvider>
-                </OnboardingGuard>
-              }
-            >
+    <AppWindowTitleBarModeContext.Provider
+      value={{ mode: appWindowTitleBarMode, setMode: setAppWindowTitleBarMode }}
+    >
+      <>
+        <PageViewTracker />
+        <ToastContainer
+          aria-label={intl.formatMessage(i18n.toastNotifications)}
+          toastClassName={() =>
+            `relative min-h-16 mb-4 p-2 rounded-lg
+                 flex justify-between overflow-hidden cursor-pointer
+                 text-text-inverse bg-background-inverse
+                `
+          }
+          style={{ width: '450px' }}
+          className="mt-6"
+          position="top-right"
+          autoClose={3000}
+          closeOnClick
+          pauseOnHover
+        />
+        <ExtensionInstallModal addExtension={addExtension} setView={setView} />
+        <RecipeConsentModalContainer />
+        <RecipeParamsModalContainer />
+        <NavigationProvider>
+          <div className="relative w-screen h-screen overflow-hidden bg-background-secondary flex flex-col">
+            {(window?.electron?.platform || '') === 'darwin' ? (
+              <div className="titlebar-drag-region" />
+            ) : location.pathname === '/standalone-app' ? (
+              // 应用面板窗口用「应用自己的」标题栏（应用名 + 窗口控制），
+              // 不再渲染项目默认的 Crane TitleBar。
+              <AppWindowTitleBar />
+            ) : (
+              <TitleBar />
+            )}
+            <div className="relative w-full flex-1 min-h-0">
+            <Routes>
+              <Route path="launcher" element={<LauncherView />} />
+              <Route path="configure-providers" element={<ConfigureProvidersRoute />} />
+              <Route path="standalone-app" element={<StandaloneAppView />} />
               <Route
-                index
-                element={<HubRouteWrapper draftRef={hubDraftRef} liveVoice={liveVoice} />}
-              />
-              <Route
-                path="pair"
+                path="/"
                 element={
-                  <PairRouteWrapper
-                    activeSessions={activeSessions}
-                    setActiveSessions={setActiveSessions}
-                  />
+                  <OnboardingGuard>
+                    <ChatProvider chat={chat} setChat={setChat} contextKey="hub">
+                      <AppLayout activeSessions={activeSessions} liveVoice={liveVoice} />
+                    </ChatProvider>
+                  </OnboardingGuard>
                 }
-              />
-              <Route path="settings" element={<SettingsRoute />} />
-              <Route
-                path="extensions"
-                element={
-                  <ChatProvider chat={chat} setChat={setChat} contextKey="extensions">
-                    <ExtensionsRoute />
-                  </ChatProvider>
-                }
-              />
-              <Route path="apps" element={<AppsView />} />
-              <Route path="workflows" element={<WorkflowsRoute />} />
-              <Route path="more" element={<MoreRoute />} />
-              <Route path="sessions" element={<SessionsRoute />} />
-              <Route path="schedules" element={<SchedulesRoute />} />
-              <Route path="recipes" element={<RecipesRoute />} />
-              <Route path="skills" element={<SkillsRoute />} />
-              <Route path="permission" element={<PermissionRoute />} />
-            </Route>
-          </Routes>
+              >
+                <Route
+                  index
+                  element={<HubRouteWrapper draftRef={hubDraftRef} liveVoice={liveVoice} />}
+                />
+                <Route
+                  path="pair"
+                  element={
+                    <PairRouteWrapper
+                      activeSessions={activeSessions}
+                      setActiveSessions={setActiveSessions}
+                    />
+                  }
+                />
+                <Route path="settings" element={<SettingsRoute />} />
+                <Route
+                  path="extensions"
+                  element={
+                    <ChatProvider chat={chat} setChat={setChat} contextKey="extensions">
+                      <ExtensionsRoute />
+                    </ChatProvider>
+                  }
+                />
+                <Route path="apps" element={<AppsView />} />
+                <Route path="workflows" element={<WorkflowsRoute />} />
+                <Route path="more" element={<MoreRoute />} />
+                <Route path="sessions" element={<SessionsRoute />} />
+                <Route path="schedules" element={<SchedulesRoute />} />
+                <Route path="recipes" element={<RecipesRoute />} />
+                <Route path="skills" element={<SkillsRoute />} />
+                <Route path="permission" element={<PermissionRoute />} />
+              </Route>
+            </Routes>
+            </div>
           </div>
-        </div>
-      </NavigationProvider>
-    </>
+        </NavigationProvider>
+        {isFileDragActive && <FileDropOverlay />}
+      </>
+    </AppWindowTitleBarModeContext.Provider>
   );
 }
 

@@ -1,4 +1,8 @@
-# crane-desktop-ops
+# crane-desktop-ops（已合并，勿安装）
+
+> 已并入内置扩展 `extensions/crane-computer-use`（open-computer-use Windows 源码 fork，18 个工具）。
+> 本目录仅作历史源码参考，已从扩展市场下架并加入 `retiredExtensions` 清理名单。
+> 被 open-computer-use 覆盖的 9 个工具下线，其余窗口/系统工具已迁入 crane-computer-use。
 
 Crane 官方 Windows 桌面自动化扩展（MCP stdio 服务器），当前版本 **0.3.0**，共 **22 个工具**。让 agent 看到并操作 Windows 桌面：枚举/查找窗口、截图、鼠标键盘、UIA 控件、剪贴板与系统信息。
 

@@ -69,7 +69,7 @@
     "defaultMessage": "Register with your email and password."
   },
   "accountMenu.registerFailed": {
-    "defaultMessage": "Registration failed. The email may already be registered."
+    "defaultMessage": "Registration failed. Check your details and try again."
   },
   "accountMenu.registerLink": {
     "defaultMessage": "No account? Sign up"
@@ -3459,7 +3459,7 @@
     "defaultMessage": "Modèle local prêt"
   },
   "onboardingSuccess.privacyDescription": {
-    "defaultMessage": "Les données d'utilisation anonymes contribuent à améliorer goose. Nous ne collectons jamais vos conversations, votre code ni vos données personnelles."
+    "defaultMessage": "Crane n'envoie aucune donnée. Vos conversations, fichiers et paramètres restent sur cet appareil et ne sont jamais envoyés à un serveur."
   },
   "onboardingSuccess.privacyTitle": {
     "defaultMessage": "Confidentialité"
@@ -3678,7 +3678,7 @@
     "defaultMessage": "Version de Crane et méthode d'installation"
   },
   "privacyInfoModal.description": {
-    "defaultMessage": "Les données d'utilisation anonymes nous aident à comprendre comment Crane est utilisé et à identifier les points à améliorer."
+    "defaultMessage": "Crane n'envoie aucune donnée. Vos conversations, fichiers et paramètres restent sur cet appareil et ne sont jamais envoyés à un serveur."
   },
   "privacyInfoModal.neverCollect": {
     "defaultMessage": "Nous ne collectons jamais vos conversations, votre code, les arguments des outils, les messages d'erreur ni aucune donnée personnelle. Vous pouvez modifier ce paramètre à tout moment dans les Paramètres."
@@ -6571,5 +6571,20 @@
   },
   "terminalScreen.user": {
     "defaultMessage": "USER"
+  },
+  "fileDrop.dropOverlay": {
+    "defaultMessage": "Déposez des images ou des fichiers pour les joindre"
+  },
+  "onboardingGuard.skip": {
+    "defaultMessage": "Passer pour l’instant"
+  },
+  "baseChat.thinkingElapsed": {
+    "defaultMessage": "Thinking… {duration}"
+  },
+  "baseChat.durationMinSec": {
+    "defaultMessage": "{minutes}m {seconds}s"
+  },
+  "baseChat.durationSec": {
+    "defaultMessage": "{seconds}s"
   }
 }

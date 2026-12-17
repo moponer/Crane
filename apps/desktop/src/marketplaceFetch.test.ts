@@ -20,6 +20,19 @@ describe('isAllowedMarketplaceUrl', () => {
     );
   });
 
+  it('accepts caller-trusted first-party origins', () => {
+    const cloudOrigin = 'https://hermix.cssso.com';
+    expect(
+      isAllowedMarketplaceUrl(
+        `${cloudOrigin}/api/v1/marketplace/assets/demo/1.0.0/index.js`,
+        [cloudOrigin]
+      )
+    ).toBe(true);
+    expect(
+      isAllowedMarketplaceUrl('https://evil.example/asset.js', [cloudOrigin])
+    ).toBe(false);
+  });
+
   it('rejects unknown hosts, plain http and garbage', () => {
     expect(isAllowedMarketplaceUrl('https://example.com/index.json')).toBe(false);
     expect(isAllowedMarketplaceUrl('http://raw.githubusercontent.com/a/b')).toBe(false);
