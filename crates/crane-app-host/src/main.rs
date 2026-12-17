@@ -242,16 +242,61 @@ fn save_file(params: &Value) -> Result<Value, String> {
     }
 }
 
+/// 读取打包时注入的 `CRANEAPP` PE 资源（type=`CRANEAPP`, name=`APP`, lang=0x0409）。
+#[cfg(windows)]
+fn read_embedded_app() -> Option<Vec<u8>> {
+    use windows_sys::Win32::System::LibraryLoader::{
+        FindResourceExW, GetModuleHandleW, LoadResource, LockResource, SizeofResource,
+    };
+
+    const LANG_EN_US: u16 = 0x0409;
+    let type_w: Vec<u16> = "CRANEAPP".encode_utf16().chain(std::iter::once(0)).collect();
+    let name_w: Vec<u16> = "APP".encode_utf16().chain(std::iter::once(0)).collect();
+    unsafe {
+        let hmod = GetModuleHandleW(std::ptr::null());
+        if hmod.is_null() {
+            return None;
+        }
+        let hres = FindResourceExW(hmod, type_w.as_ptr(), name_w.as_ptr(), LANG_EN_US);
+        if hres.is_null() {
+            return None;
+        }
+        let size = SizeofResource(hmod, hres);
+        if size == 0 {
+            return None;
+        }
+        let hload = LoadResource(hmod, hres);
+        if hload.is_null() {
+            return None;
+        }
+        let ptr = LockResource(hload) as *const u8;
+        if ptr.is_null() {
+            return None;
+        }
+        Some(std::slice::from_raw_parts(ptr, size as usize).to_vec())
+    }
+}
+
+#[cfg(not(windows))]
+fn read_embedded_app() -> Option<Vec<u8>> {
+    None
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
-    let Some(app_path) = args.get(1).map(PathBuf::from) else {
-        eprintln!("用法: crane-app-host <app.html>");
-        std::process::exit(2);
+    let html: Vec<u8> = match args.get(1) {
+        Some(arg) => {
+            let app_path = PathBuf::from(arg);
+            std::fs::read(&app_path).unwrap_or_else(|e| {
+                eprintln!("无法读取应用文件 {}: {e}", app_path.display());
+                std::process::exit(1);
+            })
+        }
+        None => read_embedded_app().unwrap_or_else(|| {
+            eprintln!("用法: crane-app-host <app.html>（或使用注入 CRANEAPP 资源的独立 exe）");
+            std::process::exit(2);
+        }),
     };
-    let html = std::fs::read(&app_path).unwrap_or_else(|e| {
-        eprintln!("无法读取应用文件 {}: {e}", app_path.display());
-        std::process::exit(1);
-    });
     let text = String::from_utf8_lossy(&html).to_string();
     let meta = parse_meta(&text);
     let app_html: Arc<Vec<u8>> = Arc::new(html);

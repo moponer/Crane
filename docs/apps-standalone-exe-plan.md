@@ -5,6 +5,16 @@
 > 目标方案是新增一个 **Rust + WebView2 的单文件运行时**（约 4~6MB，`crane-app-host.exe`），
 > 导出时把应用 HTML 作为 PE 资源注入预编译运行时，双击即开、离线可用、不依赖 Crane。
 
+## 实施进度
+
+- P0（已完成，commit `021c70f`）：`crates/crane-app-host`——tao + wry/WebView2 窗口、`crane-app://` 内嵌页面、
+  `shell.html` + iframe 桥（`crane/fs/pick-directory|read-directory|write-files|save-file`）。
+  用格式转换器实测通过（打开 PDF→转图片、对话框、文件读写）。
+- P1（已完成）：`scripts/pack-app-exe.mjs` 用 resedit 把 `app.html` 作为 PE 资源
+  `CRANEAPP/APP(lang=0x0409)` 注入 `target/release/crane-app-host.exe`，并写入图标与版本信息；
+  运行时无参数启动时用 `FindResourceExW` 读取自身资源。实测产物 `格式转换器.exe` 约 4.98MB
+  （运行时 1.1MB + HTML 3.88MB），从空目录双击即可运行。
+
 ## 1. 现状与缺口
 
 ### 1.1 应用是什么
