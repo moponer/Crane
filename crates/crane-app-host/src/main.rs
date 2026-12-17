@@ -313,7 +313,7 @@ fn main() {
 
     let html_for_protocol = app_html.clone();
     let proxy_for_ipc = proxy.clone();
-    let webview = WebViewBuilder::new()
+    let builder = WebViewBuilder::new()
         .with_url("crane-app://localhost/shell.html")
         .with_custom_protocol("crane-app".into(), move |_webview_id, request| {
             match request.uri().path() {
@@ -332,8 +332,32 @@ fn main() {
             let params = v.get("params").cloned().unwrap_or(Value::Null);
             let _ = proxy_for_ipc.send_event(UserEvent::Rpc { id, method, params });
         })
-        .build(&window)
-        .expect("创建 WebView 失败");
+        .build(&window);
+
+    let webview = match builder {
+        Ok(webview) => webview,
+        Err(err) => {
+            let message = format!(
+                "未能启动 WebView2 组件：{err}\n\n本应用依赖系统自带的 Microsoft Edge WebView2 运行时（Windows 10/11 通常已随 Edge 预装）。\n是否打开微软官方下载页面？"
+            );
+            let choice = rfd::MessageDialog::new()
+                .set_title("无法启动应用")
+                .set_description(message)
+                .set_buttons(rfd::MessageButtons::OkCancel)
+                .show();
+            if choice == rfd::MessageDialogResult::Ok {
+                let _ = std::process::Command::new("cmd")
+                    .args([
+                        "/C",
+                        "start",
+                        "",
+                        "https://go.microsoft.com/fwlink/p/?LinkId=2124703",
+                    ])
+                    .spawn();
+            }
+            std::process::exit(1);
+        }
+    };
 
     event_loop.run(move |event, _target, control_flow| {
         *control_flow = ControlFlow::Wait;

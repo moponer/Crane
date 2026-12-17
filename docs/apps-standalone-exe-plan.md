@@ -14,6 +14,14 @@
   `CRANEAPP/APP(lang=0x0409)` 注入 `target/release/crane-app-host.exe`，并写入图标与版本信息；
   运行时无参数启动时用 `FindResourceExW` 读取自身资源。实测产物 `格式转换器.exe` 约 4.98MB
   （运行时 1.1MB + HTML 3.88MB），从空目录双击即可运行。
+- P2（已完成）：
+  - 打包器改为纯 Rust `crane-app-pack.exe`（Win32 `UpdateResourceW` 写 payload / RT_ICON / RT_GROUP_ICON / RT_VERSION），
+    不再依赖 Node/resedit（Electron 的 RunAsNode fuse 关闭，不能用 Crane.exe 跑 Node 脚本）。
+  - Apps 页每个 Crane 生成的应用增加「导出为独立应用（.exe）」按钮（`export-app-exe` IPC）：
+    另存为对话框 → 写临时 html → 调 `crane-app-pack.exe` 生成 exe；`prepare-app-host.js` 把
+    `crane-app-host.exe` / `crane-app-pack.exe` 复制到 `src/bin`（随 extraResource 进 `resources/bin`）。
+  - 运行时 WebView2 初始化失败时弹窗说明，并可打开微软官方 WebView2 下载页。
+  - 代码签名尚未接入（待正式证书）。
 
 ## 1. 现状与缺口
 

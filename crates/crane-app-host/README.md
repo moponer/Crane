@@ -1,16 +1,18 @@
 # crane-app-host
 
-Crane 应用的独立运行时（P0/P1）：把单个 Crane 应用 HTML 用系统 WebView2 打开成一个独立窗口，
+Crane 应用的独立运行时（P0/P1/P2）：把单个 Crane 应用 HTML 用系统 WebView2 打开成一个独立窗口，
 不依赖 Crane 主程序。
 
 ## 用法
 
 ```powershell
-# 1) 直接传 HTML（P0 开发/调试用）
+# 1) 直接传 HTML（开发/调试用）
 target\release\crane-app-host.exe "$env:APPDATA\Crane\crane\data\apps\格式转换器.html"
 
-# 2) 打包成单个独立 exe（P1 正式分发）
+# 2) 打包成单个独立 exe（正式分发）
 node scripts/pack-app-exe.mjs "$env:APPDATA\Crane\crane\data\apps\格式转换器.html" --out 格式转换器.exe
+# 或直接调 Rust 打包器：
+target\release\crane-app-pack.exe <app.html> --out <exe> --template target\release\crane-app-host.exe [--icon icon.ico] [--name 应用名]
 # 产物双击即用：app.html 作为 PE 资源 CRANEAPP/APP(lang=0x0409) 注入模板 exe，
 # 同时写入图标（默认 Crane 图标，可 --icon 覆盖）与版本信息（FileDescription=应用名）。
 ```
@@ -39,9 +41,9 @@ cargo build --release
 # 产物：<workspace>/target/release/crane-app-host.exe（约 1.1MB）
 ```
 
-## 已知限制（P2 待做）
+## 已知限制（P3 待做）
 
 - 标题栏暂时用系统原生标题栏，尚未接 Crane 的 36px host 标题栏 / `data-crane-titlebar` 细条。
-- 尚未检测 WebView2 Runtime 缺失、没有代码签名。
-- Apps 页还没有接「导出为独立应用」按钮（目前用 `scripts/pack-app-exe.mjs` 命令行导出）。
-- 单 exe 体积 ≈ 运行时 1.1MB + 应用 HTML 体积（格式转换器 4.98MB）。
+- 没有代码签名（SmartScreen 会告警；需正式证书后接入 signtool）。
+- WebView2 缺失时运行时会弹窗提示并可打开微软下载页，但还没有自动安装/兜底 Electron 模式。
+- 单 exe 体积 ≈ 运行时 1.1MB + 应用 HTML 体积（格式转换器 5.0MB）。

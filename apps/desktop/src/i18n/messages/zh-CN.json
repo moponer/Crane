@@ -6605,5 +6605,8 @@
   },
   "systemNotification.contextCompacted": {
     "defaultMessage": "上下文已压缩 — 较早的消息已归档"
+  },
+  "appsView.exportAppExe": {
+    "defaultMessage": "导出为独立应用（.exe）"
   }
 }

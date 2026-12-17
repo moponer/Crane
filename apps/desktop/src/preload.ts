@@ -434,6 +434,10 @@ type ElectronAPI = {
   launchApp: (app: GooseApp) => Promise<void>;
   refreshApp: (app: GooseApp) => Promise<void>;
   closeApp: (appName: string) => Promise<void>;
+  exportAppExe: (options: {
+    name: string;
+    html: string;
+  }) => Promise<{ canceled: boolean; filePath?: string; error?: string }>;
   addRecentDir: (dir: string) => Promise<boolean>;
   listRecentDirs: () => Promise<string[]>;
   listGitWorktreeDirs: (dir: string) => Promise<string[]>;
@@ -764,6 +768,8 @@ const electronAPI: ElectronAPI = {
   launchApp: (app: GooseApp) => ipcRenderer.invoke('launch-app', app),
   refreshApp: (app: GooseApp) => ipcRenderer.invoke('refresh-app', app),
   closeApp: (appName: string) => ipcRenderer.invoke('close-app', appName),
+  exportAppExe: (options: { name: string; html: string }) =>
+    ipcRenderer.invoke('export-app-exe', options),
   addRecentDir: (dir: string) => ipcRenderer.invoke('add-recent-dir', dir),
   listRecentDirs: () => ipcRenderer.invoke('list-recent-dirs'),
   listGitWorktreeDirs: (dir: string) => ipcRenderer.invoke('list-git-worktree-dirs', dir),

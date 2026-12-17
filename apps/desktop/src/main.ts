@@ -4818,6 +4818,91 @@ async function appMain() {
     }
   });
 
+  ipcMain.handle('export-app-exe', async (event, options: { name?: string; html?: string }) => {
+    try {
+      const senderWindow = BrowserWindow.fromWebContents(event.sender);
+      if (!senderWindow) throw new Error('Could not find sender window');
+      const rawName = typeof options?.name === 'string' ? options.name.trim() : '';
+      const html = typeof options?.html === 'string' ? options.html : '';
+      if (!html) throw new Error('应用内容为空，无法导出');
+      const safeName = (rawName || 'crane-app').replace(/[\\/:*?"<>|]/g, '_') || 'crane-app';
+
+      const result = await dialog.showSaveDialog(senderWindow, {
+        title: '导出为独立应用',
+        defaultPath: path.join(app.getPath('downloads'), `${safeName}.exe`),
+        filters: [{ name: 'Windows 可执行文件', extensions: ['exe'] }],
+      });
+      if (result.canceled || !result.filePath) return { canceled: true };
+
+      const hostBinDir = app.isPackaged
+        ? path.join(process.resourcesPath, 'bin')
+        : path.join(app.getAppPath(), 'src', 'bin');
+      const templatePath = path.join(hostBinDir, 'crane-app-host.exe');
+      const packerPath = path.join(hostBinDir, 'crane-app-pack.exe');
+      const iconPath = app.isPackaged
+        ? path.join(process.resourcesPath, 'images', 'icon.ico')
+        : path.join(app.getAppPath(), 'src', 'images', 'icon.ico');
+      if (!fsSync.existsSync(templatePath)) throw new Error(`找不到独立运行模板：${templatePath}`);
+      if (!fsSync.existsSync(packerPath)) throw new Error(`找不到应用打包器：${packerPath}`);
+
+      const tmpDir = path.join(os.tmpdir(), `crane-app-export-${process.pid}-${Date.now()}`);
+      fsSync.mkdirSync(tmpDir, { recursive: true });
+      const htmlPath = path.join(tmpDir, `${safeName}.html`);
+      fsSync.writeFileSync(htmlPath, html, 'utf8');
+      try {
+        const spawnArgs = [
+          htmlPath,
+          '--out',
+          result.filePath,
+          '--template',
+          templatePath,
+          '--name',
+          safeName,
+          ...(fsSync.existsSync(iconPath) ? ['--icon', iconPath] : []),
+        ];
+        const outcome = await new Promise<{ code: number | null; stdout: string; stderr: string }>(
+          (resolve, reject) => {
+            const child = spawn(packerPath, spawnArgs, { windowsHide: true });
+            let stdout = '';
+            let stderr = '';
+            child.stdout?.on('data', (chunk: Buffer | string) => {
+              stdout += chunk.toString();
+            });
+            child.stderr?.on('data', (chunk: Buffer | string) => {
+              stderr += chunk.toString();
+            });
+            const timer = setTimeout(() => {
+              try {
+                child.kill();
+              } catch {
+                /* ignore */
+              }
+              reject(new Error('导出超时（120 秒）'));
+            }, 120_000);
+            child.on('error', (err) => {
+              clearTimeout(timer);
+              reject(err);
+            });
+            child.on('close', (code) => {
+              clearTimeout(timer);
+              resolve({ code, stdout, stderr });
+            });
+          }
+        );
+        if (outcome.code !== 0) {
+          throw new Error(
+            outcome.stderr.trim() || outcome.stdout.trim() || `打包器退出码 ${outcome.code}`
+          );
+        }
+        return { canceled: false, filePath: result.filePath };
+      } finally {
+        fsSync.rmSync(tmpDir, { recursive: true, force: true });
+      }
+    } catch (error) {
+      return { canceled: false, error: error instanceof Error ? error.message : String(error) };
+    }
+  });
+
   ipcMain.handle('refresh-app', async (_event, gooseApp: GooseApp) => {
     try {
       const appWindow = appWindows.get(gooseApp.name);

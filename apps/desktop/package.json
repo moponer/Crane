@@ -21,7 +21,7 @@
     "start-gui-debug": "pnpm run build-goose-acp-client && pnpm run i18n:compile && electron-forge start -- --inspect=9229",
     "start": "cd ../.. && just run-ui",
     "start:test-error": "GOOSE_TEST_ERROR=true electron-forge start",
-    "package": "pnpm run engine:build && pnpm run computer-use:build && pnpm run build-goose-acp-client && node scripts/prepare-platform-binaries.js && pnpm run i18n:compile && electron-forge package",
+    "package": "pnpm run engine:build && pnpm run computer-use:build && pnpm run build-goose-acp-client && node scripts/prepare-platform-binaries.js && node scripts/prepare-app-host.js && pnpm run i18n:compile && electron-forge package",
     "make": "pnpm run engine:build && pnpm run computer-use:build && pnpm run build-goose-acp-client && node scripts/prepare-platform-binaries.js && pnpm run i18n:compile && electron-forge make",
     "make:win32-installer": "node scripts/patch-electron-builder-nsis.js && electron-builder --win --config electron-builder.nsis.yml --publish never --prepackaged out/Crane-win32-x64",
     "bundle:default": "node scripts/prepare-platform-binaries.js && pnpm run make && BUNDLE_NAME=\"${GOOSE_BUNDLE_NAME:-Crane}\" && APP_DIR=\"out/${BUNDLE_NAME}-darwin-arm64\" && APP_BUNDLE=\"${APP_DIR}/${BUNDLE_NAME}.app\" && (cd \"$APP_DIR\" && ditto -c -k --sequesterRsrc --keepParent \"${BUNDLE_NAME}.app\" \"${BUNDLE_NAME}.zip\")",

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AlertTriangle, Download, LayoutGrid, Play, Trash2, Upload } from 'lucide-react';
+import { AlertTriangle, Download, MonitorDown, LayoutGrid, Play, Trash2, Upload } from 'lucide-react';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
@@ -66,6 +66,10 @@ const i18n = defineMessages({
     id: 'appsView.downloadApp',
     defaultMessage: 'Download app',
   },
+  exportAppExe: {
+    id: 'appsView.exportAppExe',
+    defaultMessage: 'Export as standalone app (.exe)',
+  },
   retiredChatApp: {
     id: 'appsView.retiredChatApp',
     defaultMessage: 'Chat app retired',
@@ -113,6 +117,7 @@ export default function AppsView() {  const intl = useIntl();
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [deletesInProgress, setDeletesInProgress] = useState<Set<string>>(new Set());
+  const [exportsInProgress, setExportsInProgress] = useState<Set<string>>(new Set());
   const chatContext = useChatContext();
   const sessionId = chatContext?.chat.sessionId;
 
@@ -247,6 +252,29 @@ export default function AppsView() {  const intl = useIntl();
     }
   };
 
+  const handleExportAppExe = async (app: GooseApp) => {
+    const exportKey = app.name;
+    if (exportsInProgress.has(exportKey)) return;
+    setExportsInProgress((prev) => new Set(prev).add(exportKey));
+    setError(null);
+    try {
+      const html = await exportMcpApp(app.name);
+      const result = await window.electron.exportAppExe({ name: app.name, html });
+      if (result?.error) {
+        throw new Error(result.error);
+      }
+    } catch (err) {
+      console.error('Failed to export standalone app:', err);
+      setError(errorMessage(err, 'Failed to export app'));
+    } finally {
+      setExportsInProgress((prev) => {
+        const next = new Set(prev);
+        next.delete(exportKey);
+        return next;
+      });
+    }
+  };
+
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleImportClick = () => {
@@ -378,6 +406,19 @@ export default function AppsView() {  const intl = useIntl();
                     title={intl.formatMessage(i18n.downloadApp)}
                   >
                     <Download className="size-4" />
+                  </Button>
+                )}
+                {isCustomApp && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => handleExportAppExe(app)}
+                    disabled={exportsInProgress.has(app.name)}
+                    className="size-8 p-0"
+                    aria-label={intl.formatMessage(i18n.exportAppExe)}
+                    title={intl.formatMessage(i18n.exportAppExe)}
+                  >
+                    <MonitorDown className="size-4" />
                   </Button>
                 )}
                 {canDelete && (

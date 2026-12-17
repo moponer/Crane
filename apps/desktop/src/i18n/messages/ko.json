@@ -6589,5 +6589,8 @@
   },
   "systemNotification.contextCompacted": {
     "defaultMessage": "Context compacted — earlier messages archived"
+  },
+  "appsView.exportAppExe": {
+    "defaultMessage": "Export as standalone app (.exe)"
   }
 }

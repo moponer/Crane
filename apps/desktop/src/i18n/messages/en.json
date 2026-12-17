@@ -170,6 +170,9 @@
   "appsView.errorPrefix": {
     "defaultMessage": "Error: {error}"
   },
+  "appsView.exportAppExe": {
+    "defaultMessage": "Export as standalone app (.exe)"
+  },
   "appsView.importApp": {
     "defaultMessage": "Import App"
   },

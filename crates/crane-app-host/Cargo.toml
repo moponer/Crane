@@ -8,6 +8,10 @@ license.workspace = true
 name = "crane-app-host"
 path = "src/main.rs"
 
+[[bin]]
+name = "crane-app-pack"
+path = "src/bin/crane-app-pack.rs"
+
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_LibraryLoader"] }
 
