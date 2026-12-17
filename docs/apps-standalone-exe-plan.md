@@ -21,7 +21,13 @@
     另存为对话框 → 写临时 html → 调 `crane-app-pack.exe` 生成 exe；`prepare-app-host.js` 把
     `crane-app-host.exe` / `crane-app-pack.exe` 复制到 `src/bin`（随 extraResource 进 `resources/bin`）。
   - 运行时 WebView2 初始化失败时弹窗说明，并可打开微软官方 WebView2 下载页。
-  - 代码签名尚未接入（待正式证书）。
+  - 代码签名接入：`crane-app-pack` 支持 `CRANE_SIGNTOOL` + `CRANE_SIGN_ARGS` 环境变量，
+    写完 PE 资源后调用 signtool（已用桩脚本验证参数传递；正式签名需提供证书）。
+- P3（已完成）：
+  - 无边框窗口 + 自绘标题栏（与桌面端一致）：`data-crane-titlebar` → 28px 细窗控条，否则 36px
+    host 标题栏（图标 + 应用名 + 最小化/最大化/关闭）；支持拖动移动、双击最大化/还原、8 向边缘缩放
+    （tao `drag_window` / `drag_resize_window`，经 `craneWindow` IPC 通道）。
+  - WebView2 数据目录改为 `%LOCALAPPDATA%\Crane\AppHost\<应用名>`，不再在 exe 旁生成 `<exe>.WebView2`。
 
 ## 1. 现状与缺口
 

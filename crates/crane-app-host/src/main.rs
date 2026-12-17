@@ -18,9 +18,9 @@ use serde_json::{json, Value};
 use tao::dpi::LogicalSize;
 use tao::event::{Event, WindowEvent};
 use tao::event_loop::{ControlFlow, EventLoopBuilder};
-use tao::window::WindowBuilder;
+use tao::window::{ResizeDirection, WindowBuilder};
 use wry::http::Response;
-use wry::WebViewBuilder;
+use wry::{WebContext, WebViewBuilder};
 
 const SHELL_HTML: &str = include_str!("shell.html");
 const MAX_FILE_BYTES: u64 = 256 * 1024 * 1024;
@@ -30,6 +30,52 @@ const IMAGE_EXTS: &[&str] = &["png", "jpg", "jpeg", "webp", "gif", "bmp", "svg"]
 enum UserEvent {
     Rpc { id: Value, method: String, params: Value },
     Reply { payload: Value },
+    Window(WindowCmd),
+}
+
+enum WindowCmd {
+    Minimize,
+    MaximizeToggle,
+    Close,
+    Drag,
+    Resize(ResizeDirection),
+}
+
+/// WebView2 用户数据目录放到 %LOCALAPPDATA%\Crane\AppHost\<应用名>，
+/// 避免在 exe 旁边生成 `<exe>.WebView2`（只读目录/分发目录会失败）。
+fn webview_data_dir(app_name: &str) -> PathBuf {
+    let safe: String = app_name
+        .chars()
+        .map(|c| {
+            if c.is_control() || matches!(c, '\\' | '/' | ':' | '*' | '?' | '"' | '<' | '>' | '|') {
+                '_'
+            } else {
+                c
+            }
+        })
+        .collect();
+    let safe = safe.trim();
+    let leaf = if safe.is_empty() { "app" } else { safe };
+    let base = std::env::var_os("LOCALAPPDATA")
+        .map(PathBuf::from)
+        .unwrap_or_else(std::env::temp_dir);
+    let dir = base.join("Crane").join("AppHost").join(leaf);
+    let _ = std::fs::create_dir_all(&dir);
+    dir
+}
+
+fn parse_resize_direction(arg: &str) -> Option<ResizeDirection> {
+    Some(match arg {
+        "North" => ResizeDirection::North,
+        "South" => ResizeDirection::South,
+        "East" => ResizeDirection::East,
+        "West" => ResizeDirection::West,
+        "NorthEast" => ResizeDirection::NorthEast,
+        "NorthWest" => ResizeDirection::NorthWest,
+        "SouthEast" => ResizeDirection::SouthEast,
+        "SouthWest" => ResizeDirection::SouthWest,
+        _ => return None,
+    })
 }
 
 struct AppMeta {
@@ -300,6 +346,15 @@ fn main() {
     let text = String::from_utf8_lossy(&html).to_string();
     let meta = parse_meta(&text);
     let app_html: Arc<Vec<u8>> = Arc::new(html);
+    let titlebar_mode = if text.contains("data-crane-titlebar") { "app" } else { "host" };
+    let app_name_json = serde_json::to_string(&meta.name)
+        .unwrap_or_else(|_| "\"Crane 应用\"".to_string());
+    let shell_html: Arc<Vec<u8>> = Arc::new(
+        SHELL_HTML
+            .replace("__CRANE_APP_JSON__", &app_name_json)
+            .replace("__CRANE_TITLEBAR_MODE__", titlebar_mode)
+            .into_bytes(),
+    );
 
     let event_loop = EventLoopBuilder::<UserEvent>::with_user_event().build();
     let proxy = event_loop.create_proxy();
@@ -308,16 +363,21 @@ fn main() {
         .with_title(&meta.name)
         .with_inner_size(LogicalSize::new(meta.width, meta.height))
         .with_min_inner_size(LogicalSize::new(480.0, 360.0))
+        .with_decorations(false)
         .build(&event_loop)
         .expect("创建窗口失败");
 
+    let mut web_context = WebContext::new(Some(webview_data_dir(&meta.name)));
     let html_for_protocol = app_html.clone();
+    let shell_for_protocol = shell_html.clone();
     let proxy_for_ipc = proxy.clone();
-    let builder = WebViewBuilder::new()
+    let builder = WebViewBuilder::new_with_web_context(&mut web_context)
         .with_url("crane-app://localhost/shell.html")
         .with_custom_protocol("crane-app".into(), move |_webview_id, request| {
             match request.uri().path() {
-                "/" | "/shell.html" => html_response(Cow::Borrowed(SHELL_HTML.as_bytes())),
+                "/" | "/shell.html" => {
+                    html_response(Cow::Owned(shell_for_protocol.as_ref().clone()))
+                }
                 "/app.html" => html_response(Cow::Owned(html_for_protocol.as_ref().clone())),
                 "/favicon.ico" => plain_response(204, ""),
                 _ => plain_response(404, "not found"),
@@ -327,6 +387,21 @@ fn main() {
             let Ok(v) = serde_json::from_str::<Value>(request.body()) else {
                 return;
             };
+            if let Some(cmd) = v.get("craneWindow").and_then(|c| c.as_str()) {
+                let arg = v.get("arg").and_then(|a| a.as_str()).unwrap_or("");
+                let window_cmd = match cmd {
+                    "minimize" => Some(WindowCmd::Minimize),
+                    "maximize-toggle" => Some(WindowCmd::MaximizeToggle),
+                    "close" => Some(WindowCmd::Close),
+                    "drag" => Some(WindowCmd::Drag),
+                    "resize" => parse_resize_direction(arg).map(WindowCmd::Resize),
+                    _ => None,
+                };
+                if let Some(window_cmd) = window_cmd {
+                    let _ = proxy_for_ipc.send_event(UserEvent::Window(window_cmd));
+                }
+                return;
+            }
             let id = v.get("id").cloned().unwrap_or(Value::Null);
             let method = v.get("method").and_then(|m| m.as_str()).unwrap_or("").to_string();
             let params = v.get("params").cloned().unwrap_or(Value::Null);
@@ -360,6 +435,7 @@ fn main() {
     };
 
     event_loop.run(move |event, _target, control_flow| {
+        let _keep_context = &web_context;
         *control_flow = ControlFlow::Wait;
         match event {
             Event::WindowEvent {
@@ -368,6 +444,20 @@ fn main() {
             } => {
                 *control_flow = ControlFlow::Exit;
             }
+            Event::UserEvent(UserEvent::Window(cmd)) => match cmd {
+                WindowCmd::Minimize => window.set_minimized(true),
+                WindowCmd::MaximizeToggle => {
+                    let maximized = window.is_maximized();
+                    window.set_maximized(!maximized);
+                }
+                WindowCmd::Close => *control_flow = ControlFlow::Exit,
+                WindowCmd::Drag => {
+                    let _ = window.drag_window();
+                }
+                WindowCmd::Resize(direction) => {
+                    let _ = window.drag_resize_window(direction);
+                }
+            },
             Event::UserEvent(UserEvent::Rpc { id, method, params }) => {
                 let proxy = proxy.clone();
                 std::thread::spawn(move || {

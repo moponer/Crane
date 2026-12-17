@@ -41,9 +41,27 @@ cargo build --release
 # 产物：<workspace>/target/release/crane-app-host.exe（约 1.1MB）
 ```
 
-## 已知限制（P3 待做）
+## 已知限制
 
-- 标题栏暂时用系统原生标题栏，尚未接 Crane 的 36px host 标题栏 / `data-crane-titlebar` 细条。
-- 没有代码签名（SmartScreen 会告警；需正式证书后接入 signtool）。
+- 没有有效代码签名（需正式证书）：未设置签名环境变量时产物未签名，SmartScreen 会告警。
 - WebView2 缺失时运行时会弹窗提示并可打开微软下载页，但还没有自动安装/兜底 Electron 模式。
-- 单 exe 体积 ≈ 运行时 1.1MB + 应用 HTML 体积（格式转换器 5.0MB）。
+- 单 exe 体积 ≈ 运行时 1.1MB + 应用 HTML 体积（格式转换器 5.06MB）。
+- 应用 HTML 若使用 `data-crane-titlebar` 则壳只保留 28px 细窗控条；否则为 36px（图标 + 应用名 + 窗控）。
+
+## 窗口与数据目录
+
+- 无边框窗口，标题栏由内嵌壳页面绘制（与 Crane 桌面端一致）：36px host 模式（图标 + 应用名 + 最小化/最大化/关闭）
+  或 28px app 模式；支持拖动标题栏移动、双击最大化/还原、8 方向边缘拖拽缩放。
+- WebView2 用户数据目录在 `%LOCALAPPDATA%\Crane\AppHost\<应用名>\`，不会在 exe 旁生成 `<exe>.WebView2`。
+
+## 代码签名（可选）
+
+打包器支持在写资源完成后调用 signtool：
+
+```powershell
+$env:CRANE_SIGNTOOL = 'C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64\signtool.exe'
+$env:CRANE_SIGN_ARGS = 'sign /fd sha256 /tr http://timestamp.digicert.com /td sha256 /f cert.pfx /p <密码>'
+node scripts/pack-app-exe.mjs <app.html> --out <exe>
+```
+
+未设置 `CRANE_SIGNTOOL` 时跳过签名。

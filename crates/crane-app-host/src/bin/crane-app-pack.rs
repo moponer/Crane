@@ -11,7 +11,7 @@
 
 use std::ffi::OsStr;
 use std::os::windows::ffi::OsStrExt;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use windows_sys::Win32::System::LibraryLoader::{
@@ -403,6 +403,35 @@ fn run() -> Result<(), String> {
     }
     if unsafe { EndUpdateResourceW(handle, 0) } == 0 {
         return Err("提交 PE 资源更新失败".into());
+    }
+
+    // 可选代码签名：设置 CRANE_SIGNTOOL（signtool.exe 路径）后，用 CRANE_SIGN_ARGS 的
+    // 参数（如 "sign /fd sha256 /tr http://timestamp.digicert.com /td sha256 /f cert.pfx /p 密码"）
+    // 对产物签名；未设置时跳过。
+    if let Some(signtool) = std::env::var_os("CRANE_SIGNTOOL") {
+        if !signtool.is_empty() {
+            let extra = std::env::var("CRANE_SIGN_ARGS").unwrap_or_default();
+            let cmdline = format!(
+                "/C \"\"{}\" {} \"{}\"\"",
+                Path::new(&signtool).display(),
+                extra.trim(),
+                args.out.display()
+            );
+            let mut command = std::process::Command::new("cmd");
+            {
+                use std::os::windows::process::CommandExt;
+                command.raw_arg(cmdline);
+            }
+            let status = command
+                .status()
+                .map_err(|e| format!("调用签名工具失败：{e}"))?;
+            if !status.success() {
+                return Err(format!(
+                    "代码签名失败（signtool 退出码 {:?}）",
+                    status.code()
+                ));
+            }
+        }
     }
     Ok(())
 }

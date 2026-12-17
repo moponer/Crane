@@ -4,16 +4,128 @@
 <meta charset="utf-8">
 <title>Crane App</title>
 <style>
-  html, body { height: 100%; margin: 0; background: #f2f2f2; }
-  #appFrame { display: block; width: 100%; height: 100%; border: 0; }
+  html, body {
+    height: 100%; margin: 0; overflow: hidden; user-select: none;
+    background: #f2f2f2; color: #1e1e1e;
+    font-family: "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  #root { display: flex; flex-direction: column; height: 100%; }
+  #titlebar {
+    height: 36px; flex: 0 0 auto; display: flex; align-items: center; gap: 8px;
+    padding-left: 12px; background: #f7f7f7; border-bottom: 1px solid #e3e3e3;
+    font-size: 13px; box-sizing: border-box;
+  }
+  #titlebar .brand { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 auto; }
+  #titlebar .logo {
+    width: 16px; height: 16px; border-radius: 3px; flex: 0 0 auto;
+    background: linear-gradient(135deg, #0f766e, #45bda9);
+    color: #fff; font-size: 10px; font-weight: 700; display: grid; place-items: center;
+  }
+  #titlebar .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #titlebar .fill { flex: 1 1 auto; }
+  .ctrls { display: flex; align-self: stretch; flex: 0 0 auto; }
+  .ctrls button {
+    width: 46px; border: 0; background: transparent; color: inherit;
+    display: grid; place-items: center; cursor: default; padding: 0;
+  }
+  .ctrls button:hover { background: rgba(0, 0, 0, .07); }
+  .ctrls button.close:hover { background: #e5484d; color: #fff; }
+  .ctrls svg { width: 10px; height: 10px; stroke: currentColor; fill: none; stroke-width: 1; }
+
+  /* 应用自带 data-crane-titlebar → 28px 细窗控条（与 Crane 桌面端 app 模式一致） */
+  body.app-owned #titlebar { height: 28px; background: transparent; border-bottom: none; }
+  body.app-owned #titlebar .brand { display: none; }
+  body.app-owned .ctrls button { width: 38px; }
+
+  #appFrame { flex: 1 1 auto; width: 100%; min-height: 0; border: 0; display: block; background: #f2f2f2; }
+
+  .rz { position: fixed; z-index: 1000; }
+  .rz-n { top: 0; left: 6px; right: 6px; height: 4px; cursor: ns-resize; }
+  .rz-s { bottom: 0; left: 6px; right: 6px; height: 4px; cursor: ns-resize; }
+  .rz-w { left: 0; top: 6px; bottom: 6px; width: 4px; cursor: ew-resize; }
+  .rz-e { right: 0; top: 6px; bottom: 6px; width: 4px; cursor: ew-resize; }
+  .rz-nw { left: 0; top: 0; width: 8px; height: 8px; cursor: nwse-resize; }
+  .rz-ne { right: 0; top: 0; width: 8px; height: 8px; cursor: nesw-resize; }
+  .rz-sw { left: 0; bottom: 0; width: 8px; height: 8px; cursor: nesw-resize; }
+  .rz-se { right: 0; bottom: 0; width: 8px; height: 8px; cursor: nwse-resize; }
+
+  @media (prefers-color-scheme: dark) {
+    html, body { background: #1b1b1b; color: #ececec; }
+    #titlebar { background: #202020; border-bottom-color: #343434; }
+    .ctrls button:hover { background: rgba(255, 255, 255, .09); }
+    #appFrame { background: #1b1b1b; }
+  }
 </style>
 </head>
 <body>
-<iframe id="appFrame" src="app.html" sandbox="allow-scripts allow-same-origin allow-forms allow-downloads allow-popups"></iframe>
+<div id="root">
+  <div id="titlebar">
+    <div class="brand">
+      <div class="logo">C</div>
+      <div class="name" id="appName"></div>
+    </div>
+    <div class="fill"></div>
+    <div class="ctrls">
+      <button id="btnMin" type="button" title="最小化" aria-label="最小化">
+        <svg viewBox="0 0 10 10"><path d="M0 5h10"/></svg>
+      </button>
+      <button id="btnMax" type="button" title="最大化 / 还原" aria-label="最大化 / 还原">
+        <svg viewBox="0 0 10 10"><rect x="0.5" y="0.5" width="9" height="9"/></svg>
+      </button>
+      <button id="btnClose" type="button" class="close" title="关闭" aria-label="关闭">
+        <svg viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10"/></svg>
+      </button>
+    </div>
+  </div>
+  <iframe id="appFrame" src="app.html" sandbox="allow-scripts allow-same-origin allow-forms allow-downloads allow-popups"></iframe>
+</div>
+<div class="rz rz-n" data-dir="North"></div>
+<div class="rz rz-s" data-dir="South"></div>
+<div class="rz rz-w" data-dir="West"></div>
+<div class="rz rz-e" data-dir="East"></div>
+<div class="rz rz-nw" data-dir="NorthWest"></div>
+<div class="rz rz-ne" data-dir="NorthEast"></div>
+<div class="rz rz-sw" data-dir="SouthWest"></div>
+<div class="rz rz-se" data-dir="SouthEast"></div>
 <script>
   (function () {
+    var APP_NAME = __CRANE_APP_JSON__;
+    var TITLEBAR_MODE = "__CRANE_TITLEBAR_MODE__";
     var frame = document.getElementById('appFrame');
+    var titlebar = document.getElementById('titlebar');
 
+    document.getElementById('appName').textContent = APP_NAME;
+    if (TITLEBAR_MODE === 'app') document.body.classList.add('app-owned');
+
+    function winCmd(cmd, arg) {
+      if (window.ipc && typeof window.ipc.postMessage === 'function') {
+        window.ipc.postMessage(JSON.stringify({ craneWindow: cmd, arg: arg || null }));
+      }
+    }
+
+    document.getElementById('btnMin').addEventListener('click', function () { winCmd('minimize'); });
+    document.getElementById('btnMax').addEventListener('click', function () { winCmd('maximize-toggle'); });
+    document.getElementById('btnClose').addEventListener('click', function () { winCmd('close'); });
+
+    titlebar.addEventListener('mousedown', function (e) {
+      if (e.button !== 0) return;
+      if (e.target.closest('.ctrls')) return;
+      winCmd('drag');
+    });
+    titlebar.addEventListener('dblclick', function (e) {
+      if (e.target.closest('.ctrls')) return;
+      winCmd('maximize-toggle');
+    });
+
+    document.querySelectorAll('.rz').forEach(function (el) {
+      el.addEventListener('mousedown', function (e) {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        winCmd('resize', el.dataset.dir);
+      });
+    });
+
+    // 应用 iframe ↔ 宿主 JSON-RPC 桥
     window.addEventListener('message', function (e) {
       if (e.source !== frame.contentWindow) return;
       var d = e.data;
