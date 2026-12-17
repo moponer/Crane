@@ -6248,6 +6248,9 @@
   "systemNotification.compactionComplete": {
     "defaultMessage": "Compaction complete"
   },
+  "systemNotification.contextCompacted": {
+    "defaultMessage": "Context compacted — earlier messages archived"
+  },
   "telemetryConsentPrompt.description": {
     "defaultMessage": "Would you like to share anonymous usage data to help improve Crane? We never collect your conversations, code, or personal data."
   },

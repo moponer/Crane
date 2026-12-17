@@ -16,12 +16,17 @@ const i18n = defineMessages({
     id: 'systemNotification.compactionComplete',
     defaultMessage: 'Compaction complete',
   },
+  contextCompacted: {
+    id: 'systemNotification.contextCompacted',
+    defaultMessage: 'Context compacted — earlier messages archived',
+  },
 });
 
 // 引擎发出的自动压缩提示是英文硬编码，这里在渲染层做本地化，
 // 匹配不上时保留原文，避免把其他系统通知吞掉。
 const AUTO_COMPACT_RE =
   /^Exceeded auto-compact threshold of ([\d.,]+)k tokens\.\s*Performing auto-compaction\.{0,3}$/i;
+const CONTEXT_COMPACTED_RE = /^Context compacted\s*[—–-]\s*earlier messages archived$/i;
 
 export const SystemNotificationInline: React.FC<SystemNotificationInlineProps> = ({
   notification,
@@ -40,6 +45,14 @@ export const SystemNotificationInline: React.FC<SystemNotificationInlineProps> =
         <span className="h-px flex-1 bg-border-primary" />
         <span className="text-xs font-medium text-text-tertiary">{label}</span>
         <span className="h-px flex-1 bg-border-primary" />
+      </div>
+    );
+  }
+
+  if (CONTEXT_COMPACTED_RE.test(message)) {
+    return (
+      <div className="text-xs text-text-secondary py-2 text-left">
+        {intl.formatMessage(i18n.contextCompacted)}
       </div>
     );
   }

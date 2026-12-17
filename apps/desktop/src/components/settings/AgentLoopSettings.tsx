@@ -146,7 +146,7 @@ type NumberSettings = Record<NumberSetting, string>;
 const defaultNumberSettings: NumberSettings = {
   maxTurns: '1000',
   compactionThreshold: '80',
-  compactionTokenLimit: '225000',
+  compactionTokenLimit: '',
   toolCallCutoff: '',
   retryTimeout: '300',
   failureTimeout: '600',
@@ -285,7 +285,12 @@ export default function AgentLoopSettings() {
           compactionThreshold: String(
             Number((readNumber(compactionThreshold, 0.8) * 100).toFixed(2))
           ),
-          compactionTokenLimit: String(readNumber(compactionTokenLimit, 225000)),
+          compactionTokenLimit:
+            typeof compactionTokenLimit === 'number' &&
+            Number.isFinite(compactionTokenLimit) &&
+            compactionTokenLimit > 0
+              ? String(compactionTokenLimit)
+              : '',
           toolCallCutoff:
             typeof toolCallCutoff === 'number' && Number.isFinite(toolCallCutoff)
               ? String(toolCallCutoff)
@@ -466,15 +471,20 @@ export default function AgentLoopSettings() {
                 min={1000}
                 max={10000000}
                 step={1000}
+                placeholder={intl.formatMessage(i18n.autoPlaceholder)}
                 onChange={(value) => setNumber('compactionTokenLimit', value)}
-                onBlur={() =>
-                  saveNumber(
+                onBlur={() => {
+                  if (numbers.compactionTokenLimit.trim() === '') {
+                    void remove('GOOSE_AUTO_COMPACT_TOKEN_LIMIT', false);
+                    return;
+                  }
+                  void saveNumber(
                     'compactionTokenLimit',
                     'GOOSE_AUTO_COMPACT_TOKEN_LIMIT',
                     1000,
                     10000000
-                  )
-                }
+                  );
+                }}
               />
             </div>
           </OperationRow>

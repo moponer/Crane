@@ -24,9 +24,10 @@ use tracing::Instrument;
 
 pub use oi_kit_context_management::DEFAULT_COMPACTION_THRESHOLD;
 
-/// Starts compaction with headroom below OpenAI's long-context price tier
-/// (above 272k input tokens). This is not a maximum request size.
-pub const DEFAULT_AUTO_COMPACT_TOKEN_LIMIT: usize = 225_000;
+/// No absolute token cap by default: the ratio threshold (default 0.8) decides,
+/// so a 1M-token model compacts around 800k instead of being capped at 225k.
+/// Set GOOSE_AUTO_COMPACT_TOKEN_LIMIT explicitly to apply an absolute cap.
+pub const DEFAULT_AUTO_COMPACT_TOKEN_LIMIT: usize = usize::MAX;
 
 pub(crate) const TOOLCALL_SUMMARIZATION_BATCH_SIZE: usize = 10;
 
@@ -51,6 +52,9 @@ pub fn capped_compaction_threshold(
     context_limit: usize,
 ) -> f64 {
     if threshold <= 0.0 || threshold >= 1.0 || context_limit == 0 {
+        return threshold;
+    }
+    if token_limit == usize::MAX {
         return threshold;
     }
     threshold.min(token_limit as f64 / context_limit as f64)

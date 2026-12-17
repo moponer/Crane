@@ -8,7 +8,7 @@ Crane 是一个 Windows 桌面 AI 助手：Electron 界面 + Rust 引擎
 界面默认简体中文。
 
 > 当前为 Windows x64 早期版本，安装包**未签名**，SmartScreen 可能提示。
-> 应用版本 1.61.20；引擎仍基于上游 goose v1.61.1。
+> 应用版本 1.61.21；引擎仍基于上游 goose v1.61.1。
 
 ## 功能
 

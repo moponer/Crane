@@ -6586,5 +6586,8 @@
   },
   "baseChat.durationSec": {
     "defaultMessage": "{seconds}s"
+  },
+  "systemNotification.contextCompacted": {
+    "defaultMessage": "Context compacted — earlier messages archived"
   }
 }

@@ -6602,5 +6602,8 @@
   },
   "baseChat.durationSec": {
     "defaultMessage": "{seconds} 秒"
+  },
+  "systemNotification.contextCompacted": {
+    "defaultMessage": "上下文已壓縮 — 較早的訊息已歸檔"
   }
 }

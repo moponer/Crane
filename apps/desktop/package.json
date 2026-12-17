@@ -2,7 +2,7 @@
   "name": "crane-app",
   "productName": "Crane",
   "desktopName": "Crane.desktop",
-  "version": "1.61.20",
+  "version": "1.61.21",
   "description": "Crane - 一笔鹤影，万事从容",
   "engines": {
     "node": "^24.22.3",
