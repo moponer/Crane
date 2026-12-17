@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Crane App</title>
+<style>
+  html, body { height: 100%; margin: 0; background: #f2f2f2; }
+  #appFrame { display: block; width: 100%; height: 100%; border: 0; }
+</style>
+</head>
+<body>
+<iframe id="appFrame" src="app.html" sandbox="allow-scripts allow-same-origin allow-forms allow-downloads allow-popups"></iframe>
+<script>
+  (function () {
+    var frame = document.getElementById('appFrame');
+
+    window.addEventListener('message', function (e) {
+      if (e.source !== frame.contentWindow) return;
+      var d = e.data;
+      if (!d || d.jsonrpc !== '2.0' || d.id == null || !d.method) return;
+      if (!window.ipc || typeof window.ipc.postMessage !== 'function') return;
+      window.ipc.postMessage(JSON.stringify({
+        id: d.id,
+        method: String(d.method),
+        params: d.params === undefined ? null : d.params
+      }));
+    });
+
+    window.__craneDeliver = function (payload) {
+      if (!payload || !frame.contentWindow) return;
+      var msg = payload.error
+        ? { jsonrpc: '2.0', id: payload.id, error: payload.error }
+        : { jsonrpc: '2.0', id: payload.id, result: payload.result };
+      frame.contentWindow.postMessage(msg, '*');
+    };
+  })();
+</script>
+</body>
+</html>

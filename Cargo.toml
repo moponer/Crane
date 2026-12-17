@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/hx-acp", "crates/hx-shell"]
+members = ["crates/hx-acp", "crates/hx-shell", "crates/crane-app-host"]
 
 [workspace.package]
 version = "0.1.0"
