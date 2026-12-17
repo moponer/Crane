@@ -1220,7 +1220,7 @@ export default function McpAppRenderer({
           iframe keeps its state. Mode-specific chrome renders as siblings of
           the container inside this frame, never as its ancestors. */}
       <div
-        className={cn(isPip && PIP_SHELL_CLASSES.frame)}
+        className={cn(isStandalone && 'h-full w-full', isPip && PIP_SHELL_CLASSES.frame)}
         style={isPip ? pipFrameStyle(pip.geometry) : undefined}
       >
         {isPip && (

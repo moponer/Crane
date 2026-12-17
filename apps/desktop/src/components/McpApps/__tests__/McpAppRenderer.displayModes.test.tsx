@@ -105,5 +105,9 @@ describe('McpAppRenderer display modes', () => {
     expect(shell.className).not.toContain('fixed');
     expect(shell.className).not.toContain('inset-0');
     expect(shell.className).toContain('h-full');
+    // The wrapper between the route container and the shell must also carry the
+    // height; otherwise `h-full` collapses to auto and the iframe falls back to
+    // its intrinsic 150px, clipping the app's main area.
+    expect(shell.parentElement?.className ?? '').toContain('h-full');
   });
 });
