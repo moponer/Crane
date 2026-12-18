@@ -1215,7 +1215,9 @@ function requireRegularRendererWindow(event: IpcMainInvokeEvent): BrowserWindow 
     !senderFrame ||
     !isAuthorizedFileAccessRequest(
       {
-        isRegisteredWindow: windowMap.get(senderWindow.id) === senderWindow,
+        isRegisteredWindow:
+          windowMap.get(senderWindow.id) === senderWindow ||
+          [...appWindows.values()].includes(senderWindow),
         isMainFrame: senderFrame === event.sender.mainFrame,
         rendererUrl: senderFrame.url,
       },
@@ -4793,10 +4795,13 @@ async function appMain() {
       hardenWindowNavigation(appWindow);
 
       appWindows.set(gooseApp.name, appWindow);
+      await desktopFileAccess.bindWindow(appWindow.id, workingDir);
 
       appWindow.on('closed', () => {
         void gooseServeLeases.releaseWindow(appWindow.id);
         appWindows.delete(gooseApp.name);
+        desktopFileAccess.unbindWindow(appWindow.id);
+        explicitlyGrantedPaths.delete(appWindow.id);
       });
 
       const extensionName = gooseApp.mcpServers?.[0] ?? '';
