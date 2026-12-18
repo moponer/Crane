@@ -81,9 +81,14 @@ export async function compressImageDataUrl(dataUrl: string): Promise<string> {
 }
 
 export function formatAppName(name: string): string {
-  return name
-    .split(/[-_\s]+/)
-    .filter((word) => word.length > 0)
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
-    .join(' ');
+  const words = name.split(/[-_\s]+/).filter((word) => word.length > 0);
+  let out = '';
+  words.forEach((word, i) => {
+    // PDF / API / PDF全能王 这类不含小写的缩写词原样保留；紧跟其后的连接符保留为 "-"
+    const isAcronym = /[A-Z]/.test(word) && !/[a-z]/.test(word);
+    const display = isAcronym ? word : word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+    if (i === 0) out = display;
+    else out += (isAcronym ? '-' : ' ') + display;
+  });
+  return out;
 }
