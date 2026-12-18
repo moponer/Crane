@@ -38,13 +38,22 @@ impl TodoClient {
             )
             .with_instructions(
                 indoc! {r#"
-                Your todo content is automatically available in your context.
+                MANDATORY for multi-step work: whenever the user's request has more than one
+                step, mentions a task list / plan / 进度 / 任务列表, or will take multiple tool
+                calls to finish, your FIRST action must be a `todo_write` call that lists every
+                step. Do not start any other tool call before the list exists.
 
-                Maintain it as a live checklist for multi-step work:
+                Then keep it as a live checklist for the whole task:
                 - One item per line, using `- [ ] pending`, `- [>] in progress`, `- [x] done`, `- [!] failed`
-                - Keep at most one `[>]` item; move it forward as steps start, finish, or fail
-                - Update the entire list when status changes so the desktop shows accurate progress
+                - Keep at most one `[>]` item
+                - After each step starts, finishes, or fails, immediately call `todo_write` again
+                  with the full updated list (the tool replaces the whole content)
+                - Never end a turn while items are still `[ ]` or `[>]` without a fresh `todo_write`
+                  reflecting current progress, and never summarize the remaining work in prose
+                  instead of updating the list
+                - The user sees this list rendered live in the desktop UI; a stale list misleads them
 
+                Your todo content is automatically available in your context.
                 Do not redo completed work just because it is listed here.
             "#}
                 .to_string(),
