@@ -109,9 +109,9 @@ export function buildCSP(
     scriptSrc +
     "script-src-attr 'none';" +
     "img-src 'self' data: https:;" +
-    `connect-src ${connectSrc};` +
+    `connect-src ${connectSrc} crane-preview:;` +
     "object-src 'none';" +
-    "frame-src 'self' https: http:;" +
+    "frame-src 'self' crane-preview: https: http:;" +
     "font-src 'self' data: https:;" +
     "media-src 'self' mediastream: blob:;" +
     "form-action 'none';" +

@@ -2419,6 +2419,86 @@ pub struct SetToolPermissionsRequest {
 #[derive(Debug, Default, Clone, Serialize, Deserialize, JsonSchema, JsonRpcResponse)]
 pub struct SetToolPermissionsResponse {}
 
+/// One background job as exposed to desktop clients.
+#[derive(Debug, Default, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct BackgroundJobView {
+    pub id: String,
+    pub kind: String,
+    pub label: String,
+    pub status: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub progress: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub detail: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub exit_code: Option<i32>,
+    pub started_at: i64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub finished_at: Option<i64>,
+    pub output_total: u64,
+    pub output_preview: String,
+}
+
+/// List the background jobs visible to one session.
+#[derive(Debug, Default, Clone, Serialize, Deserialize, JsonSchema, JsonRpcRequest)]
+#[request(
+    method = "_goose/unstable/background-jobs/list",
+    response = ListBackgroundJobsResponse
+)]
+#[serde(rename_all = "camelCase")]
+pub struct ListBackgroundJobsRequest {
+    pub session_id: String,
+}
+
+#[derive(Debug, Default, Clone, Serialize, Deserialize, JsonSchema, JsonRpcResponse)]
+#[serde(rename_all = "camelCase")]
+pub struct ListBackgroundJobsResponse {
+    pub jobs: Vec<BackgroundJobView>,
+}
+
+/// List background jobs for every session (used for cross-session badges).
+#[derive(Debug, Default, Clone, Serialize, Deserialize, JsonSchema, JsonRpcRequest)]
+#[request(
+    method = "_goose/unstable/background-jobs/list-all",
+    response = ListAllBackgroundJobsResponse
+)]
+#[serde(rename_all = "camelCase")]
+pub struct ListAllBackgroundJobsRequest {}
+
+#[derive(Debug, Default, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct BackgroundJobSessionView {
+    pub session_id: String,
+    pub jobs: Vec<BackgroundJobView>,
+}
+
+#[derive(Debug, Default, Clone, Serialize, Deserialize, JsonSchema, JsonRpcResponse)]
+#[serde(rename_all = "camelCase")]
+pub struct ListAllBackgroundJobsResponse {
+    pub sessions: Vec<BackgroundJobSessionView>,
+}
+
+/// Ask the engine to cancel one background job.
+#[derive(Debug, Default, Clone, Serialize, Deserialize, JsonSchema, JsonRpcRequest)]
+#[request(
+    method = "_goose/unstable/background-jobs/kill",
+    response = BackgroundJobKillResponse
+)]
+#[serde(rename_all = "camelCase")]
+pub struct BackgroundJobKillRequest {
+    pub session_id: String,
+    pub job_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reason: Option<String>,
+}
+
+#[derive(Debug, Default, Clone, Serialize, Deserialize, JsonSchema, JsonRpcResponse)]
+#[serde(rename_all = "camelCase")]
+pub struct BackgroundJobKillResponse {
+    pub job: BackgroundJobView,
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

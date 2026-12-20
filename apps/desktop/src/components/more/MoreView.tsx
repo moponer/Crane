@@ -1,7 +1,7 @@
 // 更多聚合页：技能 / 应用 / 扩展 / 会话历史 四个 Tab。
 // 前三者是 FeaturePage 页面，直接内嵌；会话历史自带滚动容器，用 bodyOverflow=hidden 交接。
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AppWindow, History, Puzzle, Store, Zap } from 'lucide-react';
 import { FeaturePage, EmbeddedPageProvider } from '../ui/feature-page';
 import { PageTabs, type PageTabItem } from '../ui/page-tabs';
@@ -57,6 +57,18 @@ export default function MoreView({
 
   const handleTabChange = useCallback((id: string) => setTab(asTab(id)), []);
 
+  // Keep visited tabs mounted (hidden) so switching back is instant and the
+  // views' fetched data survives the round trip.
+  const [mountedTabs, setMountedTabs] = useState<Record<MoreTab, boolean>>({
+    [tab]: true,
+  } as Record<MoreTab, boolean>);
+  useEffect(() => {
+    setMountedTabs((mounted) => {
+      if (mounted[tab]) return mounted;
+      return { ...mounted, [tab]: true };
+    });
+  }, [tab]);
+
   // Apps 扩展停用时不展示该 Tab（应用能力由该扩展提供）。
   const availableTabs = tabs.filter((item) => item.id !== 'apps' || appsEnabled);
 
@@ -67,22 +79,27 @@ export default function MoreView({
       toolbar={<PageTabs items={availableTabs} value={tab} onChange={handleTabChange} />}
       bodyOverflow={tab === 'sessions' ? 'hidden' : 'auto'}
     >
-      {tab === 'sessions' ? (
-        <SessionListView embedded onSelectSession={onSelectSession} />
-      ) : (
-        <EmbeddedPageProvider>
-          {tab === 'skills' ? <SkillsView /> : null}
-          {tab === 'apps' && appsEnabled ? <AppsView /> : null}
-          {tab === 'extensions' ? (
-            <ExtensionsView
-              onClose={() => undefined}
-              setView={() => undefined}
-              viewOptions={{}}
-            />
+      <EmbeddedPageProvider>
+        <div style={{ display: tab === 'skills' ? undefined : 'none' }}>
+          {mountedTabs.skills ? <SkillsView /> : null}
+        </div>
+        <div style={{ display: tab === 'apps' && appsEnabled ? undefined : 'none' }}>
+          {mountedTabs.apps && appsEnabled ? <AppsView /> : null}
+        </div>
+        <div style={{ display: tab === 'extensions' ? undefined : 'none' }}>
+          {mountedTabs.extensions ? (
+            <ExtensionsView onClose={() => undefined} setView={() => undefined} viewOptions={{}} />
           ) : null}
-          {tab === 'marketplace' ? <MarketplaceView /> : null}
-        </EmbeddedPageProvider>
-      )}
+        </div>
+        <div style={{ display: tab === 'marketplace' ? undefined : 'none' }}>
+          {mountedTabs.marketplace ? <MarketplaceView /> : null}
+        </div>
+      </EmbeddedPageProvider>
+      <div style={{ display: tab === 'sessions' ? undefined : 'none' }}>
+        {mountedTabs.sessions ? (
+          <SessionListView embedded onSelectSession={onSelectSession} />
+        ) : null}
+      </div>
     </FeaturePage>
   );
 }

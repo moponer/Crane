@@ -1,4 +1,4 @@
-use crate::custom_requests::CustomMethodSchema;
+use crate::custom_requests::{BackgroundJobView, CustomMethodSchema};
 use agent_client_protocol::{JsonRpcMessage, JsonRpcNotification};
 use schemars::{JsonSchema, SchemaGenerator};
 use serde::{Deserialize, Serialize};
@@ -27,7 +27,8 @@ pub struct GooseSessionNotification {
         "usage_update": "#/$defs/SessionUsageUpdate",
         "status_message": "#/$defs/StatusMessageUpdate",
         "message_usage": "#/$defs/MessageUsageUpdate",
-        "live_voice_interaction_ended": "#/$defs/LiveVoiceInteractionEndedUpdate"
+        "live_voice_interaction_ended": "#/$defs/LiveVoiceInteractionEndedUpdate",
+        "background_job_update": "#/$defs/BackgroundJobUpdate"
     }
 }))]
 pub enum GooseSessionUpdate {
@@ -35,6 +36,13 @@ pub enum GooseSessionUpdate {
     StatusMessage(StatusMessageUpdate),
     MessageUsage(MessageUsageUpdate),
     LiveVoiceInteractionEnded(LiveVoiceInteractionEndedUpdate),
+    BackgroundJobUpdate(BackgroundJobUpdate),
+}
+
+#[derive(Debug, Default, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct BackgroundJobUpdate {
+    pub jobs: Vec<BackgroundJobView>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]

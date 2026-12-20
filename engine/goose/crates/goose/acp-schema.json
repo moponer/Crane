@@ -5096,6 +5096,174 @@
       "x-side": "agent",
       "x-method": "_goose/unstable/session/info"
     },
+    "ListBackgroundJobsRequest_unstable": {
+      "type": "object",
+      "properties": {
+        "sessionId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "sessionId"
+      ],
+      "description": "List the background jobs visible to one session.",
+      "x-side": "agent",
+      "x-method": "_goose/unstable/background-jobs/list"
+    },
+    "ListBackgroundJobsResponse_unstable": {
+      "type": "object",
+      "properties": {
+        "jobs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BackgroundJobView"
+          }
+        }
+      },
+      "required": [
+        "jobs"
+      ],
+      "x-side": "agent",
+      "x-method": "_goose/unstable/background-jobs/list"
+    },
+    "BackgroundJobView": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "progress": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "detail": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "exitCode": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "startedAt": {
+          "type": "integer"
+        },
+        "finishedAt": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "outputTotal": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "outputPreview": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "label",
+        "status",
+        "startedAt",
+        "outputTotal",
+        "outputPreview"
+      ],
+      "description": "One background job as exposed to desktop clients."
+    },
+    "ListAllBackgroundJobsRequest_unstable": {
+      "type": "object",
+      "description": "List background jobs for every session (used for cross-session badges).",
+      "x-side": "agent",
+      "x-method": "_goose/unstable/background-jobs/list-all"
+    },
+    "ListAllBackgroundJobsResponse_unstable": {
+      "type": "object",
+      "properties": {
+        "sessions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BackgroundJobSessionView"
+          }
+        }
+      },
+      "required": [
+        "sessions"
+      ],
+      "x-side": "agent",
+      "x-method": "_goose/unstable/background-jobs/list-all"
+    },
+    "BackgroundJobSessionView": {
+      "type": "object",
+      "properties": {
+        "sessionId": {
+          "type": "string"
+        },
+        "jobs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BackgroundJobView"
+          }
+        }
+      },
+      "required": [
+        "sessionId",
+        "jobs"
+      ]
+    },
+    "BackgroundJobKillRequest_unstable": {
+      "type": "object",
+      "properties": {
+        "sessionId": {
+          "type": "string"
+        },
+        "jobId": {
+          "type": "string"
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "sessionId",
+        "jobId"
+      ],
+      "description": "Ask the engine to cancel one background job.",
+      "x-side": "agent",
+      "x-method": "_goose/unstable/background-jobs/kill"
+    },
+    "BackgroundJobKillResponse_unstable": {
+      "type": "object",
+      "properties": {
+        "job": {
+          "$ref": "#/$defs/BackgroundJobView"
+        }
+      },
+      "required": [
+        "job"
+      ],
+      "x-side": "agent",
+      "x-method": "_goose/unstable/background-jobs/kill"
+    },
     "TruncateSessionConversationRequest_unstable": {
       "type": "object",
       "properties": {
@@ -6934,6 +7102,19 @@
           "required": [
             "sessionUpdate"
           ]
+        },
+        {
+          "$ref": "#/$defs/BackgroundJobUpdate",
+          "type": "object",
+          "properties": {
+            "sessionUpdate": {
+              "type": "string",
+              "const": "background_job_update"
+            }
+          },
+          "required": [
+            "sessionUpdate"
+          ]
         }
       ],
       "description": "Discriminated union of goose-specific session update payloads.\nVariant tag matches ACP's convention (`sessionUpdate: \"<snake_case>\"`).\n\n`discriminator.mapping` is what makes TS codegen (`@hey-api/openapi-ts`)\nemit the correct snake_case tag value even when this enum has a single\nvariant. Add a mapping entry per variant.",
@@ -6943,7 +7124,8 @@
           "usage_update": "#/$defs/SessionUsageUpdate",
           "status_message": "#/$defs/StatusMessageUpdate",
           "message_usage": "#/$defs/MessageUsageUpdate",
-          "live_voice_interaction_ended": "#/$defs/LiveVoiceInteractionEndedUpdate"
+          "live_voice_interaction_ended": "#/$defs/LiveVoiceInteractionEndedUpdate",
+          "background_job_update": "#/$defs/BackgroundJobUpdate"
         }
       }
     },
@@ -7156,6 +7338,20 @@
       "required": [
         "interactionId",
         "outcome"
+      ]
+    },
+    "BackgroundJobUpdate": {
+      "type": "object",
+      "properties": {
+        "jobs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BackgroundJobView"
+          }
+        }
+      },
+      "required": [
+        "jobs"
       ]
     },
     "ProviderDeviceCodeNotification_unstable": {
@@ -7972,6 +8168,33 @@
                 {
                   "allOf": [
                     {
+                      "$ref": "#/$defs/ListBackgroundJobsRequest_unstable"
+                    }
+                  ],
+                  "description": "Params for _goose/unstable/background-jobs/list",
+                  "title": "ListBackgroundJobsRequest_unstable"
+                },
+                {
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/ListAllBackgroundJobsRequest_unstable"
+                    }
+                  ],
+                  "description": "Params for _goose/unstable/background-jobs/list-all",
+                  "title": "ListAllBackgroundJobsRequest_unstable"
+                },
+                {
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/BackgroundJobKillRequest_unstable"
+                    }
+                  ],
+                  "description": "Params for _goose/unstable/background-jobs/kill",
+                  "title": "BackgroundJobKillRequest_unstable"
+                },
+                {
+                  "allOf": [
+                    {
                       "$ref": "#/$defs/TruncateSessionConversationRequest_unstable"
                     }
                   ],
@@ -8741,6 +8964,30 @@
                         }
                       ],
                       "title": "GetSessionInfoResponse_unstable"
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/$defs/ListBackgroundJobsResponse_unstable"
+                        }
+                      ],
+                      "title": "ListBackgroundJobsResponse_unstable"
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/$defs/ListAllBackgroundJobsResponse_unstable"
+                        }
+                      ],
+                      "title": "ListAllBackgroundJobsResponse_unstable"
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/$defs/BackgroundJobKillResponse_unstable"
+                        }
+                      ],
+                      "title": "BackgroundJobKillResponse_unstable"
                     },
                     {
                       "allOf": [

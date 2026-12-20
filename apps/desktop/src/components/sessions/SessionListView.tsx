@@ -45,6 +45,7 @@ import {
 } from '../../acp/sessions';
 import type { SessionExportFormat } from '@aaif/goose-acp-client';
 import { acpChatSessionActions } from '../../acp/chatSessionStore';
+import { acpListAllBackgroundJobs } from '../../acp/backgroundJobs';
 import { cancelAcpPermissionRequestsForSession } from '../../acp/permissionRequests';
 import { cancelAcpElicitationRequestsForSession } from '../../acp/elicitationRequests';
 import { getSearchShortcutText } from '../../utils/keyboardShortcuts';
@@ -138,6 +139,10 @@ const i18n = defineMessages({
     defaultMessage: 'Include ACP sessions',
   },
   acpBadge: { id: 'sessions.acpBadge', defaultMessage: 'ACP' },
+  backgroundJobsBadge: {
+    id: 'sessions.backgroundJobsBadge',
+    defaultMessage: 'Background jobs: {count}',
+  },
 });
 
 const INCLUDE_ACP_SESSIONS_KEY = 'sessions_include_acp';
@@ -281,6 +286,196 @@ interface SessionListViewProps {
   embedded?: boolean;
 }
 
+interface SessionItemProps {
+  session: SessionListItem;
+  backgroundJobCount?: number;
+  onSelectSession: (sessionId: string) => void;
+  onEditClick: (session: SessionListItem) => void;
+  onDuplicateClick: (session: SessionListItem) => void;
+  onDeleteClick: (session: SessionListItem) => void;
+  onExportClick: (session: SessionListItem, format: SessionExportFormat) => void;
+  onOpenInNewWindow: (session: SessionListItem, e: React.MouseEvent) => void;
+}
+
+// 定义在模块作用域：放进组件体内会让每次渲染生成新组件类型，React.memo
+// 失效，父组件一动所有会话卡片整体重挂。
+const SessionItem = React.memo(function SessionItem({
+  session,
+  backgroundJobCount,
+  onSelectSession,
+  onEditClick,
+  onDuplicateClick,
+  onDeleteClick,
+  onExportClick,
+  onOpenInNewWindow,
+}: SessionItemProps) {
+  const intl = useIntl();
+
+  const handleEditClick = useCallback(
+    (e: React.MouseEvent) => {
+      e.stopPropagation();
+      onEditClick(session);
+    },
+    [onEditClick, session]
+  );
+
+  const handleDuplicateClick = useCallback(
+    (e: React.MouseEvent) => {
+      e.stopPropagation();
+      onDuplicateClick(session);
+    },
+    [onDuplicateClick, session]
+  );
+
+  const handleDeleteClick = useCallback(
+    (e: React.MouseEvent) => {
+      e.stopPropagation();
+      onDeleteClick(session);
+    },
+    [onDeleteClick, session]
+  );
+
+  const handleCardClick = useCallback(() => {
+    onSelectSession(session.id);
+  }, [onSelectSession, session.id]);
+
+  const handleExportSelect = useCallback(
+    (format: SessionExportFormat) => {
+      onExportClick(session, format);
+    },
+    [onExportClick, session]
+  );
+
+  const handleOpenInNewWindowClick = useCallback(
+    (e: React.MouseEvent) => {
+      onOpenInNewWindow(session, e);
+    },
+    [onOpenInNewWindow, session]
+  );
+
+  const displayName = session.name;
+
+  return (
+    <Card
+      onClick={handleCardClick}
+      className="group relative flex h-full cursor-pointer flex-col gap-0 rounded-lg px-3 py-2.5 transition-all duration-150 hover:border-border-secondary hover:shadow-default"
+    >
+      <div className="min-w-0">
+        <div className="flex items-center gap-1.5">
+          <h3
+            className="min-w-0 flex-1 truncate text-sm font-medium leading-5"
+            title={displayName}
+          >
+            {displayName}
+          </h3>
+          {session.sessionType === 'acp' && (
+            <span className="shrink-0 rounded-full bg-background-secondary px-1.5 py-0.5 text-[10px] leading-3 text-text-tertiary">
+              {intl.formatMessage(i18n.acpBadge)}
+            </span>
+          )}
+          {backgroundJobCount ? (
+            <span
+              title={intl.formatMessage(i18n.backgroundJobsBadge, { count: backgroundJobCount })}
+              className="shrink-0 rounded-full bg-background-info/15 px-1.5 py-0.5 text-[10px] leading-3 text-text-info"
+            >
+              {backgroundJobCount}
+            </span>
+          ) : null}
+        </div>
+        <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-xs leading-4 text-text-secondary">
+          <span className="inline-flex shrink-0 items-center gap-1">
+            <Calendar className="size-3 flex-shrink-0" />
+            {formatMessageTimestamp(Date.parse(sessionActivityAt(session)) / 1000)}
+          </span>
+          <span className="inline-flex min-w-0 items-center gap-1">
+            <Folder className="size-3 flex-shrink-0" />
+            {/* 只显示最终目录名，完整路径放 tooltip。 */}
+            <span className="truncate" title={session.workingDir}>
+              {(session.workingDir ?? '').replace(/[\\/]+$/, '').split(/[\\/]/).pop() ||
+                session.workingDir}
+            </span>
+          </span>
+          <span className="inline-flex shrink-0 items-center gap-1">
+            <MessageSquareText className="size-3 flex-shrink-0" />
+            <span className="font-mono">{session.messageCount}</span>
+          </span>
+        </div>
+      </div>
+      {/* 操作浮在右下角，不占布局高度（原先 opacity-0 仍占 ~32px）。 */}
+      <div className="absolute bottom-1 right-1 flex gap-0.5 rounded-md bg-background-primary/95 px-0.5 opacity-0 shadow-sm transition-opacity group-hover:opacity-100 has-data-[state=open]:opacity-100">
+        <button
+          onClick={handleOpenInNewWindowClick}
+          className="rounded p-1 hover:bg-background-secondary cursor-pointer"
+          title={intl.formatMessage(i18n.openInNewWindow)}
+        >
+          <ExternalLink className="size-3 text-text-secondary hover:text-text-primary" />
+        </button>
+        <button
+          onClick={handleEditClick}
+          className="rounded p-1 hover:bg-background-secondary cursor-pointer"
+          title={intl.formatMessage(i18n.editSessionName)}
+        >
+          <Edit2 className="size-3 text-text-secondary hover:text-text-primary" />
+        </button>
+        <button
+          onClick={handleDuplicateClick}
+          className="rounded p-1 hover:bg-background-secondary cursor-pointer"
+          title={intl.formatMessage(i18n.duplicateSession)}
+        >
+          <Copy className="size-3 text-text-secondary hover:text-text-primary" />
+        </button>
+        <button
+          onClick={handleDeleteClick}
+          className="rounded p-1 hover:bg-background-danger/10 cursor-pointer transition-colors"
+          title={intl.formatMessage(i18n.deleteSession)}
+        >
+          <Trash2 className="size-3 text-text-danger" />
+        </button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              onClick={(e) => e.stopPropagation()}
+              className="rounded p-1 hover:bg-background-secondary cursor-pointer"
+              title={intl.formatMessage(i18n.exportSession)}
+            >
+              <Download className="size-3 text-text-secondary hover:text-text-primary" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-64" onClick={(e) => e.stopPropagation()}>
+            <DropdownMenuItem onSelect={() => handleExportSelect('json')}>
+              <div className="flex flex-col">
+                <span>{intl.formatMessage(i18n.exportAsJson)}</span>
+              </div>
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => handleExportSelect('markdown')}>
+              <div className="flex flex-col">
+                <span>{intl.formatMessage(i18n.exportAsMarkdown)}</span>
+              </div>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    </Card>
+  );
+});
+
+const SessionSkeleton = React.memo(function SessionSkeleton({ variant }: { variant: number }) {
+  const titleWidths = ['w-3/4', 'w-2/3', 'w-4/5', 'w-1/2'];
+  const pathWidths = ['w-16', 'w-14', 'w-20', 'w-12'];
+
+  return (
+    <Card className="session-skeleton flex h-full flex-col gap-0 rounded-lg px-3 py-2.5">
+      <Skeleton className={`h-4 ${titleWidths[variant % titleWidths.length]}`} />
+      <div className="mt-1 flex items-center gap-3">
+        <Skeleton className="h-3 w-16" />
+        <Skeleton className={`h-3 ${pathWidths[variant % pathWidths.length]}`} />
+      </div>
+    </Card>
+  );
+});
+
+SessionSkeleton.displayName = 'SessionSkeleton';
+
 const SessionListView: React.FC<SessionListViewProps> = React.memo(
   ({ onSelectSession, embedded = false }) => {
   const intl = useIntl();
@@ -291,6 +486,46 @@ const SessionListView: React.FC<SessionListViewProps> = React.memo(
   const [showSkeleton, setShowSkeleton] = useState(true);
   const [showContent, setShowContent] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [backgroundJobCounts, setBackgroundJobCounts] = useState<Record<string, number>>({});
+
+  useEffect(() => {
+    let cancelled = false;
+    const countActive = (jobs: Array<{ status: string }>) =>
+      jobs.filter((job) => job.status === 'running' || job.status === 'stopping').length;
+    const load = async () => {
+      try {
+        const sessionsWithJobs = await acpListAllBackgroundJobs();
+        if (cancelled) return;
+        const counts: Record<string, number> = {};
+        for (const entry of sessionsWithJobs) {
+          const active = countActive(entry.jobs);
+          if (active > 0) counts[entry.sessionId] = active;
+        }
+        setBackgroundJobCounts(counts);
+      } catch {
+        // ACP is not connected yet.
+      }
+    };
+    void load();
+    const onUpdated = (event: Event) => {
+      const detail = (
+        event as CustomEvent<{ sessionId: string; jobs: Array<{ status: string }> }>
+      ).detail;
+      if (!detail?.sessionId) return;
+      const active = countActive(detail.jobs);
+      setBackgroundJobCounts((prev) => {
+        const next = { ...prev };
+        if (active > 0) next[detail.sessionId] = active;
+        else delete next[detail.sessionId];
+        return next;
+      });
+    };
+    window.addEventListener('goose:background-jobs-updated', onUpdated);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('goose:background-jobs-updated', onUpdated);
+    };
+  }, []);
 
   const [visibleGroupsCount, setVisibleGroupsCount] = useState(15);
   const [isScheduledExpanded, setIsScheduledExpanded] = useState(false);
@@ -350,15 +585,23 @@ const SessionListView: React.FC<SessionListViewProps> = React.memo(
   }, [debouncedSearchTerm, memoizedAllDateGroups.length]);
 
   const loadRemainingSessionPages = useCallback(
-    async (initialCursor: string, loadId: number, keyword: string, includeAcp: boolean) => {
+    async (
+      initialCursor: string,
+      loadId: number,
+      keyword: string,
+      includeAcp: boolean,
+      maxPages = Infinity
+    ) => {
       let cursor: string | null = initialCursor;
+      let pages = 0;
       setIsPrefetchingSessions(true);
 
       try {
-        while (cursor && loadGenerationRef.current === loadId) {
+        while (cursor && pages < maxPages && loadGenerationRef.current === loadId) {
           const resp = await acpListSessions(cursor, { keyword, includeAcp });
           if (loadGenerationRef.current !== loadId) return;
 
+          pages += 1;
           cursor = resp.nextCursor;
           startTransition(() => {
             setSessions((prev) => {
@@ -405,7 +648,14 @@ const SessionListView: React.FC<SessionListViewProps> = React.memo(
         });
 
         if (resp.nextCursor) {
-          void loadRemainingSessionPages(resp.nextCursor, loadId, keyword, includeAcp);
+          // 搜索时只预取有限页：每次按键都翻完所有匹配页会拖慢输入反馈。
+          void loadRemainingSessionPages(
+            resp.nextCursor,
+            loadId,
+            keyword,
+            includeAcp,
+            keyword ? 5 : Infinity
+          );
         }
       } catch (err) {
         if (loadGenerationRef.current !== loadId) return;
@@ -666,178 +916,6 @@ const SessionListView: React.FC<SessionListViewProps> = React.memo(
     });
   }, []);
 
-  const SessionItem = React.memo(function SessionItem({
-    session,
-    onEditClick,
-    onDuplicateClick,
-    onDeleteClick,
-    onExportClick,
-    onOpenInNewWindow,
-  }: {
-    session: SessionListItem;
-    onEditClick: (session: SessionListItem) => void;
-    onDuplicateClick: (session: SessionListItem) => void;
-    onDeleteClick: (session: SessionListItem) => void;
-    onExportClick: (session: SessionListItem, format: SessionExportFormat) => void;
-    onOpenInNewWindow: (session: SessionListItem, e: React.MouseEvent) => void;
-  }) {
-    const handleEditClick = useCallback(
-      (e: React.MouseEvent) => {
-        e.stopPropagation();
-        onEditClick(session);
-      },
-      [onEditClick, session]
-    );
-
-    const handleDuplicateClick = useCallback(
-      (e: React.MouseEvent) => {
-        e.stopPropagation();
-        onDuplicateClick(session);
-      },
-      [onDuplicateClick, session]
-    );
-
-    const handleDeleteClick = useCallback(
-      (e: React.MouseEvent) => {
-        e.stopPropagation();
-        onDeleteClick(session);
-      },
-      [onDeleteClick, session]
-    );
-
-    const handleCardClick = useCallback(() => {
-      onSelectSession(session.id);
-    }, [session.id]);
-
-    const handleExportSelect = useCallback(
-      (format: SessionExportFormat) => {
-        onExportClick(session, format);
-      },
-      [onExportClick, session]
-    );
-
-    const handleOpenInNewWindowClick = useCallback(
-      (e: React.MouseEvent) => {
-        onOpenInNewWindow(session, e);
-      },
-      [onOpenInNewWindow, session]
-    );
-
-    const displayName = session.name;
-
-    return (
-      <Card
-        onClick={handleCardClick}
-        className="group relative flex h-full cursor-pointer flex-col gap-0 rounded-lg px-3 py-2.5 transition-all duration-150 hover:border-border-secondary hover:shadow-default"
-      >
-        <div className="min-w-0">
-          <div className="flex items-center gap-1.5">
-            <h3
-              className="min-w-0 flex-1 truncate text-sm font-medium leading-5"
-              title={displayName}
-            >
-              {displayName}
-            </h3>
-            {session.sessionType === 'acp' && (
-              <span className="shrink-0 rounded-full bg-background-secondary px-1.5 py-0.5 text-[10px] leading-3 text-text-tertiary">
-                {intl.formatMessage(i18n.acpBadge)}
-              </span>
-            )}
-          </div>
-          <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-xs leading-4 text-text-secondary">
-            <span className="inline-flex shrink-0 items-center gap-1">
-              <Calendar className="size-3 flex-shrink-0" />
-              {formatMessageTimestamp(Date.parse(sessionActivityAt(session)) / 1000)}
-            </span>
-            <span className="inline-flex min-w-0 items-center gap-1">
-              <Folder className="size-3 flex-shrink-0" />
-              {/* 只显示最终目录名，完整路径放 tooltip。 */}
-              <span className="truncate" title={session.workingDir}>
-                {(session.workingDir ?? '').replace(/[\\/]+$/, '').split(/[\\/]/).pop() ||
-                  session.workingDir}
-              </span>
-            </span>
-            <span className="inline-flex shrink-0 items-center gap-1">
-              <MessageSquareText className="size-3 flex-shrink-0" />
-              <span className="font-mono">{session.messageCount}</span>
-            </span>
-          </div>
-        </div>
-        {/* 操作浮在右下角，不占布局高度（原先 opacity-0 仍占 ~32px）。 */}
-        <div className="absolute bottom-1 right-1 flex gap-0.5 rounded-md bg-background-primary/95 px-0.5 opacity-0 shadow-sm transition-opacity group-hover:opacity-100 has-data-[state=open]:opacity-100">
-          <button
-            onClick={handleOpenInNewWindowClick}
-            className="rounded p-1 hover:bg-background-secondary cursor-pointer"
-            title={intl.formatMessage(i18n.openInNewWindow)}
-          >
-            <ExternalLink className="size-3 text-text-secondary hover:text-text-primary" />
-          </button>
-          <button
-            onClick={handleEditClick}
-            className="rounded p-1 hover:bg-background-secondary cursor-pointer"
-            title={intl.formatMessage(i18n.editSessionName)}
-          >
-            <Edit2 className="size-3 text-text-secondary hover:text-text-primary" />
-          </button>
-          <button
-            onClick={handleDuplicateClick}
-            className="rounded p-1 hover:bg-background-secondary cursor-pointer"
-            title={intl.formatMessage(i18n.duplicateSession)}
-          >
-            <Copy className="size-3 text-text-secondary hover:text-text-primary" />
-          </button>
-          <button
-            onClick={handleDeleteClick}
-            className="rounded p-1 hover:bg-background-danger/10 cursor-pointer transition-colors"
-            title={intl.formatMessage(i18n.deleteSession)}
-          >
-            <Trash2 className="size-3 text-text-danger" />
-          </button>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                onClick={(e) => e.stopPropagation()}
-                className="rounded p-1 hover:bg-background-secondary cursor-pointer"
-                title={intl.formatMessage(i18n.exportSession)}
-              >
-                <Download className="size-3 text-text-secondary hover:text-text-primary" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-64" onClick={(e) => e.stopPropagation()}>
-              <DropdownMenuItem onSelect={() => handleExportSelect('json')}>
-                <div className="flex flex-col">
-                  <span>{intl.formatMessage(i18n.exportAsJson)}</span>
-                </div>
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => handleExportSelect('markdown')}>
-                <div className="flex flex-col">
-                  <span>{intl.formatMessage(i18n.exportAsMarkdown)}</span>
-                </div>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-      </Card>
-    );
-  });
-
-  const SessionSkeleton = React.memo(({ variant }: { variant: number }) => {
-    const titleWidths = ['w-3/4', 'w-2/3', 'w-4/5', 'w-1/2'];
-    const pathWidths = ['w-16', 'w-14', 'w-20', 'w-12'];
-
-    return (
-      <Card className="session-skeleton flex h-full flex-col gap-0 rounded-lg px-3 py-2.5">
-        <Skeleton className={`h-4 ${titleWidths[variant % titleWidths.length]}`} />
-        <div className="mt-1 flex items-center gap-3">
-          <Skeleton className="h-3 w-16" />
-          <Skeleton className={`h-3 ${pathWidths[variant % pathWidths.length]}`} />
-        </div>
-      </Card>
-    );
-  });
-
-  SessionSkeleton.displayName = 'SessionSkeleton';
-
   const renderActualContent = () => {
     if (error) {
       return (
@@ -885,6 +963,8 @@ const SessionListView: React.FC<SessionListViewProps> = React.memo(
                 <SessionItem
                   key={session.id}
                   session={session}
+                  backgroundJobCount={backgroundJobCounts[session.id]}
+                  onSelectSession={onSelectSession}
                   onEditClick={handleEditSession}
                   onDuplicateClick={handleDuplicateSession}
                   onDeleteClick={handleDeleteSession}
@@ -936,6 +1016,8 @@ const SessionListView: React.FC<SessionListViewProps> = React.memo(
                           <SessionItem
                             key={session.id}
                             session={session}
+                            backgroundJobCount={backgroundJobCounts[session.id]}
+                            onSelectSession={onSelectSession}
                             onEditClick={handleEditSession}
                             onDuplicateClick={handleDuplicateSession}
                             onDeleteClick={handleDeleteSession}

@@ -157,6 +157,14 @@ function currentPlatform(): string {
   return /Windows/i.test(navigator.userAgent) ? 'windows' : /Mac/i.test(navigator.userAgent) ? 'darwin' : 'linux';
 }
 
+// 条目详情按 URL 缓存：索引刷新只在 revision 变化或手动刷新时绕过缓存。
+const marketplaceDetailCache = new Map<string, MarketplaceExtension>();
+
+/** 模块级缓存会跨测试用例残留；测试在每个用例前重置。 */
+export function resetMarketplaceDetailCacheForTests() {
+  marketplaceDetailCache.clear();
+}
+
 export default function MarketplaceView() {
   const intl = useIntl();
   const { addExtension, extensionsList, setExtensionEnabled } = useConfig();
@@ -179,7 +187,7 @@ export default function MarketplaceView() {
   );
   const platform = currentPlatform();
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (options: { bypassCache?: boolean } = {}) => {
     setLoading(true);
     setError(null);
     try {
@@ -198,12 +206,20 @@ export default function MarketplaceView() {
       }
       setIndexData(snapshot.index);
 
+      // 每个条目一次详情请求；会话内缓存避免每次刷新都 N+1 全量重拉。
       const entries = await Promise.all(
         snapshot.index.extensions.map(async (item: MarketplaceIndexEntry) => {
+          const url = resolveEntryUrl(snapshot.baseUrl, item.entry);
+          const cached = options.bypassCache ? undefined : marketplaceDetailCache.get(url);
+          if (cached) {
+            return cached;
+          }
           try {
-            return await fetchMarketplaceJson<MarketplaceExtension>(
-              resolveEntryUrl(snapshot.baseUrl, item.entry)
-            );
+            const detail = await fetchMarketplaceJson<MarketplaceExtension>(url);
+            if (detail?.id) {
+              marketplaceDetailCache.set(url, detail);
+            }
+            return detail;
           } catch {
             return null;
           }
@@ -227,7 +243,7 @@ export default function MarketplaceView() {
 
   // 云端 revision 变化（后台定时同步或手动刷新）时自动重拉索引。
   useEffect(() => {
-    const off = window.electron?.onMarketplaceUpdated?.(() => void load());
+    const off = window.electron?.onMarketplaceUpdated?.(() => void load({ bypassCache: true }));
     return () => off?.();
   }, [load]);
 
@@ -385,7 +401,7 @@ export default function MarketplaceView() {
             <Upload className="size-4" />
             {intl.formatMessage(i18n.submit)}
           </Button>
-          <Button variant="outline" onClick={() => void load()} disabled={loading}>
+          <Button variant="outline" onClick={() => void load({ bypassCache: true })} disabled={loading}>
             <RefreshCw className={loading ? 'size-4 animate-spin' : 'size-4'} />
             {intl.formatMessage(i18n.refresh)}
           </Button>

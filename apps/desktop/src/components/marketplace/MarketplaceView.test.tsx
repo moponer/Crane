@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { IntlTestWrapper } from '../../i18n/test-utils';
 import type { ExtensionEntry } from '../../types/extensions';
-import MarketplaceView from './MarketplaceView';
+import MarketplaceView, { resetMarketplaceDetailCacheForTests } from './MarketplaceView';
 
 const addExtension = vi.fn();
 const setExtensionEnabled = vi.fn();
@@ -112,6 +112,7 @@ async function openInstallModal(user: ReturnType<typeof userEvent.setup>) {
 
 describe('MarketplaceView', () => {
   beforeEach(() => {
+    resetMarketplaceDetailCacheForTests();
     extensionsList = [];
     addExtension.mockReset();
     setExtensionEnabled.mockReset();

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, PropsWithChildren, useCallback, useRef } from 'react';
 import SearchBar from './SearchBar';
 import { SearchHighlighter } from '../../utils/searchHighlighter';
+import type { DebouncedFunc } from 'lodash';
 import debounce from 'lodash/debounce';
 
 /**
@@ -65,6 +66,9 @@ export const SearchView: React.FC<PropsWithChildren<SearchViewProps>> = ({
     term: '',
     caseSensitive: false,
   });
+  // 每次调用都新建 debounce 定时器等于没有防抖；同一个实例才能真正合并
+  // 连续输入，卸载时统一取消。
+  const performHighlightRef = React.useRef<DebouncedFunc<(fn: () => void) => void> | null>(null);
 
   // Create debounced highlight function
   const debouncedHighlight = useCallback(
@@ -94,15 +98,22 @@ export const SearchView: React.FC<PropsWithChildren<SearchViewProps>> = ({
         return;
       }
 
-      // Create a debounced version of performHighlight
-      const debouncedFn = debounce(performHighlight, 150);
-      debouncedFn();
-
-      // Store the debounced function for potential cancellation
-      return debouncedFn;
+      // 同一个 debounce 实例连续调用才能真正合并输入；每次新建等于没防抖。
+      if (!performHighlightRef.current) {
+        performHighlightRef.current = debounce((fn: () => void) => fn(), 150);
+      }
+      performHighlightRef.current(performHighlight);
+      return performHighlightRef.current;
     },
     []
   );
+
+  useEffect(() => {
+    return () => {
+      performHighlightRef.current?.cancel?.();
+      performHighlightRef.current = null;
+    };
+  }, []);
 
   /**
    * Handles the search operation when a user enters a search term.

@@ -670,6 +670,30 @@ impl AcpConnection {
         self.on_get_session_info(req).await
     }
 
+    #[custom_method(ListBackgroundJobsRequest)]
+    async fn dispatch_list_background_jobs(
+        &self,
+        req: ListBackgroundJobsRequest,
+    ) -> Result<ListBackgroundJobsResponse, agent_client_protocol::Error> {
+        self.on_list_background_jobs(req).await
+    }
+
+    #[custom_method(ListAllBackgroundJobsRequest)]
+    async fn dispatch_list_all_background_jobs(
+        &self,
+        req: ListAllBackgroundJobsRequest,
+    ) -> Result<ListAllBackgroundJobsResponse, agent_client_protocol::Error> {
+        self.on_list_all_background_jobs(req).await
+    }
+
+    #[custom_method(BackgroundJobKillRequest)]
+    async fn dispatch_kill_background_job(
+        &self,
+        req: BackgroundJobKillRequest,
+    ) -> Result<BackgroundJobKillResponse, agent_client_protocol::Error> {
+        self.on_kill_background_job(req).await
+    }
+
     #[custom_method(TruncateSessionConversationRequest)]
     async fn dispatch_truncate_session_conversation(
         &self,

@@ -13,6 +13,8 @@ import type {
   AppsListRequest_unstable,
   AppsListResponse_unstable,
   ArchiveSessionRequest_unstable,
+  BackgroundJobKillRequest_unstable,
+  BackgroundJobKillResponse_unstable,
   CanonicalModelInfoRequest_unstable,
   CanonicalModelInfoResponse_unstable,
   ConfigReadAllRequest_unstable,
@@ -85,6 +87,10 @@ import type {
   KillRunningJobResponse_unstable,
   ListAgentMentionsRequest_unstable,
   ListAgentMentionsResponse_unstable,
+  ListAllBackgroundJobsRequest_unstable,
+  ListAllBackgroundJobsResponse_unstable,
+  ListBackgroundJobsRequest_unstable,
+  ListBackgroundJobsResponse_unstable,
   ListPromptsRequest_unstable,
   ListPromptsResponse_unstable,
   ListProvidersRequest_unstable,
@@ -195,6 +201,7 @@ import {
   zAppsExportResponse_unstable,
   zAppsImportResponse_unstable,
   zAppsListResponse_unstable,
+  zBackgroundJobKillResponse_unstable,
   zCanonicalModelInfoResponse_unstable,
   zConfigReadAllResponse_unstable,
   zConfigReadResponse_unstable,
@@ -226,6 +233,8 @@ import {
   zInspectRunningJobResponse_unstable,
   zKillRunningJobResponse_unstable,
   zListAgentMentionsResponse_unstable,
+  zListAllBackgroundJobsResponse_unstable,
+  zListBackgroundJobsResponse_unstable,
   zListPromptsResponse_unstable,
   zListProvidersResponse_unstable,
   zListRecipesResponse_unstable,
@@ -1095,6 +1104,42 @@ export class GooseExtClient {
     return zGetSessionInfoResponse_unstable.parse(
       raw,
     ) as GetSessionInfoResponse_unstable;
+  }
+
+  async backgroundJobsList_unstable(
+    params: ListBackgroundJobsRequest_unstable,
+  ): Promise<ListBackgroundJobsResponse_unstable> {
+    const raw = await this.conn.request(
+      "_goose/unstable/background-jobs/list",
+      params,
+    );
+    return zListBackgroundJobsResponse_unstable.parse(
+      raw,
+    ) as ListBackgroundJobsResponse_unstable;
+  }
+
+  async backgroundJobsListAll_unstable(
+    params: ListAllBackgroundJobsRequest_unstable,
+  ): Promise<ListAllBackgroundJobsResponse_unstable> {
+    const raw = await this.conn.request(
+      "_goose/unstable/background-jobs/list-all",
+      params,
+    );
+    return zListAllBackgroundJobsResponse_unstable.parse(
+      raw,
+    ) as ListAllBackgroundJobsResponse_unstable;
+  }
+
+  async backgroundJobsKill_unstable(
+    params: BackgroundJobKillRequest_unstable,
+  ): Promise<BackgroundJobKillResponse_unstable> {
+    const raw = await this.conn.request(
+      "_goose/unstable/background-jobs/kill",
+      params,
+    );
+    return zBackgroundJobKillResponse_unstable.parse(
+      raw,
+    ) as BackgroundJobKillResponse_unstable;
   }
 
   async sessionConversationTruncate_unstable(

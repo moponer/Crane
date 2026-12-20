@@ -572,7 +572,10 @@ impl SessionManager {
     }
 
     pub async fn delete_session(&self, id: &str) -> Result<()> {
-        self.storage.delete_session(id).await
+        crate::agents::background_jobs::registry().cancel_session_jobs(id);
+        self.storage.delete_session(id).await?;
+        crate::agents::background_jobs::registry().remove_session_jobs(id);
+        Ok(())
     }
 
     pub async fn get_insights(&self) -> Result<SessionInsights> {

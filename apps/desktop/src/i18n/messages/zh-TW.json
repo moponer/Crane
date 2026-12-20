@@ -6608,5 +6608,35 @@
   },
   "appsView.exportAppExe": {
     "defaultMessage": "匯出為獨立應用程式（.exe）"
+  },
+  "scrollArea.jumpToTop": {
+    "defaultMessage": "回到頂部"
+  },
+  "scrollArea.jumpToBottom": {
+    "defaultMessage": "回到最新"
+  },
+  "previewPanel.viewRendered": {
+    "defaultMessage": "渲染"
+  },
+  "previewPanel.viewCode": {
+    "defaultMessage": "原始碼"
+  },
+  "backgroundJobsPanel.hideOutput": {
+    "defaultMessage": "隱藏輸出"
+  },
+  "backgroundJobsPanel.running": {
+    "defaultMessage": "{count} 個執行中"
+  },
+  "backgroundJobsPanel.showOutput": {
+    "defaultMessage": "顯示輸出"
+  },
+  "backgroundJobsPanel.stop": {
+    "defaultMessage": "停止"
+  },
+  "backgroundJobsPanel.title": {
+    "defaultMessage": "後台任務"
+  },
+  "sessions.backgroundJobsBadge": {
+    "defaultMessage": "後台任務：{count}"
   }
 }

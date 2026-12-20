@@ -5,6 +5,7 @@ pub use registry::PlatformExtensions;
 pub mod analyze;
 #[cfg(feature = "platform-apps")]
 pub mod apps;
+pub mod background_jobs;
 #[cfg(feature = "chat-recall")]
 pub mod chatrecall;
 #[cfg(feature = "code-mode")]
@@ -64,6 +65,23 @@ pub static PLATFORM_EXTENSIONS: Lazy<HashMap<&'static str, PlatformExtensionDef>
                 unprefixed_tools: false,
                 hidden: false,
                 client_factory: |ctx| Some(Box::new(todo::TodoClient::new(ctx).unwrap())),
+            },
+        );
+
+        map.insert(
+            background_jobs::EXTENSION_NAME,
+            PlatformExtensionDef {
+                name: background_jobs::EXTENSION_NAME,
+                display_name: "Background Jobs",
+                description: "Inspect and control background jobs started in this session",
+                default_enabled: true,
+                unprefixed_tools: true,
+                hidden: false,
+                client_factory: |ctx| {
+                    Some(Box::new(
+                        background_jobs::BackgroundJobsClient::new(ctx).unwrap(),
+                    ))
+                },
             },
         );
 

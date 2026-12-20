@@ -6608,5 +6608,35 @@
   },
   "appsView.exportAppExe": {
     "defaultMessage": "导出为独立应用（.exe）"
+  },
+  "scrollArea.jumpToTop": {
+    "defaultMessage": "回到顶部"
+  },
+  "scrollArea.jumpToBottom": {
+    "defaultMessage": "回到最新"
+  },
+  "previewPanel.viewRendered": {
+    "defaultMessage": "渲染"
+  },
+  "previewPanel.viewCode": {
+    "defaultMessage": "源代码"
+  },
+  "backgroundJobsPanel.hideOutput": {
+    "defaultMessage": "隐藏输出"
+  },
+  "backgroundJobsPanel.running": {
+    "defaultMessage": "{count} 个运行中"
+  },
+  "backgroundJobsPanel.showOutput": {
+    "defaultMessage": "显示输出"
+  },
+  "backgroundJobsPanel.stop": {
+    "defaultMessage": "停止"
+  },
+  "backgroundJobsPanel.title": {
+    "defaultMessage": "后台任务"
+  },
+  "sessions.backgroundJobsBadge": {
+    "defaultMessage": "后台任务：{count}"
   }
 }

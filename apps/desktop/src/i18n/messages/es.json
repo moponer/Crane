@@ -6592,5 +6592,35 @@
   },
   "appsView.exportAppExe": {
     "defaultMessage": "Export as standalone app (.exe)"
+  },
+  "scrollArea.jumpToTop": {
+    "defaultMessage": "Volver arriba"
+  },
+  "scrollArea.jumpToBottom": {
+    "defaultMessage": "Ir al final"
+  },
+  "previewPanel.viewRendered": {
+    "defaultMessage": "Renderizado"
+  },
+  "previewPanel.viewCode": {
+    "defaultMessage": "Código fuente"
+  },
+  "backgroundJobsPanel.hideOutput": {
+    "defaultMessage": "Hide output"
+  },
+  "backgroundJobsPanel.running": {
+    "defaultMessage": "{count} running"
+  },
+  "backgroundJobsPanel.showOutput": {
+    "defaultMessage": "Show output"
+  },
+  "backgroundJobsPanel.stop": {
+    "defaultMessage": "Stop"
+  },
+  "backgroundJobsPanel.title": {
+    "defaultMessage": "Background jobs"
+  },
+  "sessions.backgroundJobsBadge": {
+    "defaultMessage": "Background jobs: {count}"
   }
 }

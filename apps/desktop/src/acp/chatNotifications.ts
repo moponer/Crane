@@ -49,6 +49,15 @@ function maybeHandleLivePlatformEvent(notification: SessionNotification): void {
 export function handleAcpGooseSessionNotification(
   notification: GooseSessionNotification_unstable
 ): Promise<void> {
+  if (notification.update.sessionUpdate === 'background_job_update') {
+    window.dispatchEvent(
+      new CustomEvent('goose:background-jobs-updated', {
+        detail: { sessionId: notification.sessionId, jobs: notification.update.jobs },
+      })
+    );
+    return Promise.resolve();
+  }
+
   if (notification.update.sessionUpdate === 'live_voice_interaction_ended') {
     publishLiveVoiceInteractionEnded({
       sessionId: notification.sessionId,

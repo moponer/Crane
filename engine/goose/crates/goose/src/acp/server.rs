@@ -101,6 +101,7 @@ pub use agent_requests::agent_request_schemas;
 mod agent_mentions;
 use crate::agents::{ActiveRunRegistry, StartRunError};
 mod apps;
+mod background_jobs;
 mod config;
 mod context_report;
 mod custom_dispatch;

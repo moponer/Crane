@@ -238,7 +238,7 @@ interface ChatInputProps {
   composerStatus?: React.ReactNode;
 }
 
-export default function ChatInput({
+function ChatInput({
   sessionId,
   handleSubmit,
   chatState = ChatState.Idle,
@@ -2059,3 +2059,6 @@ export default function ChatInput({
     </div>
   );
 }
+
+// 流式生成时父组件每个 token 重渲一次；输入框很重，必须靠 memo 跳过无关更新。
+export default React.memo(ChatInput);

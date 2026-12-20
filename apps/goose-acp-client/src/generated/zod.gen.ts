@@ -1645,6 +1645,61 @@ export const zGetSessionInfoResponse_unstable = z.object({
 });
 
 /**
+ * List the background jobs visible to one session.
+ */
+export const zListBackgroundJobsRequest_unstable = z.object({
+    sessionId: z.string()
+});
+
+/**
+ * One background job as exposed to desktop clients.
+ */
+export const zBackgroundJobView = z.object({
+    id: z.string(),
+    kind: z.string(),
+    label: z.string(),
+    status: z.string(),
+    progress: z.string().nullish(),
+    detail: z.string().nullish(),
+    exitCode: z.int().nullish(),
+    startedAt: z.int(),
+    finishedAt: z.int().nullish(),
+    outputTotal: z.int().gte(0),
+    outputPreview: z.string()
+});
+
+export const zListBackgroundJobsResponse_unstable = z.object({
+    jobs: z.array(zBackgroundJobView)
+});
+
+/**
+ * List background jobs for every session (used for cross-session badges).
+ */
+export const zListAllBackgroundJobsRequest_unstable = z.record(z.string(), z.unknown());
+
+export const zBackgroundJobSessionView = z.object({
+    sessionId: z.string(),
+    jobs: z.array(zBackgroundJobView)
+});
+
+export const zListAllBackgroundJobsResponse_unstable = z.object({
+    sessions: z.array(zBackgroundJobSessionView)
+});
+
+/**
+ * Ask the engine to cancel one background job.
+ */
+export const zBackgroundJobKillRequest_unstable = z.object({
+    sessionId: z.string(),
+    jobId: z.string(),
+    reason: z.string().nullish()
+});
+
+export const zBackgroundJobKillResponse_unstable = z.object({
+    job: zBackgroundJobView
+});
+
+/**
  * Truncate a session conversation from the given message timestamp onward.
  */
 export const zTruncateSessionConversationRequest_unstable = z.object({
@@ -2306,6 +2361,10 @@ export const zLiveVoiceInteractionEndedUpdate = z.object({
     outcome: zLiveVoiceInteractionOutcome
 });
 
+export const zBackgroundJobUpdate = z.object({
+    jobs: z.array(zBackgroundJobView)
+});
+
 /**
  * Discriminated union of goose-specific session update payloads.
  * Variant tag matches ACP's convention (`sessionUpdate: "<snake_case>"`).
@@ -2318,7 +2377,8 @@ export const zGooseSessionUpdate = z.discriminatedUnion('sessionUpdate', [
     zSessionUsageUpdate.extend({ sessionUpdate: z.literal('usage_update') }),
     zStatusMessageUpdate.extend({ sessionUpdate: z.literal('status_message') }),
     zMessageUsageUpdate.extend({ sessionUpdate: z.literal('message_usage') }),
-    zLiveVoiceInteractionEndedUpdate.extend({ sessionUpdate: z.literal('live_voice_interaction_ended') })
+    zLiveVoiceInteractionEndedUpdate.extend({ sessionUpdate: z.literal('live_voice_interaction_ended') }),
+    zBackgroundJobUpdate.extend({ sessionUpdate: z.literal('background_job_update') })
 ]);
 
 /**
@@ -2443,6 +2503,9 @@ export const zExtRequest = z.object({
             zKillRunningJobRequest_unstable,
             zInspectRunningJobRequest_unstable,
             zGetSessionInfoRequest_unstable,
+            zListBackgroundJobsRequest_unstable,
+            zListAllBackgroundJobsRequest_unstable,
+            zBackgroundJobKillRequest_unstable,
             zTruncateSessionConversationRequest_unstable,
             zUpdateSessionProjectRequest_unstable,
             zRenameSessionRequest_unstable,
@@ -2542,6 +2605,9 @@ export const zExtResponse = z.union([
                 zKillRunningJobResponse_unstable,
                 zInspectRunningJobResponse_unstable,
                 zGetSessionInfoResponse_unstable,
+                zListBackgroundJobsResponse_unstable,
+                zListAllBackgroundJobsResponse_unstable,
+                zBackgroundJobKillResponse_unstable,
                 zCreateSourceResponse_unstable,
                 zListSourcesResponse_unstable,
                 zListAgentMentionsResponse_unstable,

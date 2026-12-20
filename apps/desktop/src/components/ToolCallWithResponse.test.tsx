@@ -10,7 +10,9 @@ import type {
 } from '../types/message';
 import { getAnyToolConfirmationData } from '../types/message';
 import { resolveAcpPermissionRequest } from '../acp/permissionRequests';
-import ToolCallWithResponse from './ToolCallWithResponse';
+import ToolCallWithResponse, {
+  resetResponseStyleCacheForTests,
+} from './ToolCallWithResponse';
 
 vi.mock('../acp/permissionRequests', () => ({
   resolveAcpPermissionRequest: vi.fn(),
@@ -102,6 +104,7 @@ function renderToolCall(response?: ToolResponseMessageContent) {
 
 describe('ToolCallWithResponse live output', () => {
   beforeEach(() => {
+    resetResponseStyleCacheForTests();
     vi.mocked(window.electron.getSetting).mockResolvedValue('detailed');
   });
 
@@ -176,6 +179,7 @@ describe('ToolCallWithResponse live output', () => {
 
 describe('Code Mode execution history', () => {
   beforeEach(() => {
+    resetResponseStyleCacheForTests();
     vi.mocked(window.electron.getSetting).mockResolvedValue('concise');
   });
   it.each([

@@ -1,7 +1,7 @@
 import { AppEvents } from '../constants/events';
 import { ToolIconWithStatus, ToolCallStatus } from './ToolCallStatusIndicator';
 import { getToolCallIcon } from '../utils/toolIconMapping';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ToolCallArguments, ToolCallArgumentValue } from './ToolCallArguments';
 import { FileChangeCard, extractEditChange } from './ui/file-change';
 import { CommandOutput } from './ui/command-output';
@@ -622,6 +622,44 @@ const getExtensionTooltip = (toolCallName: string): string | null => {
   return `${extensionName} extension`;
 };
 
+// responseStyle 对所有工具调用都相同：模块级缓存 + 共享订阅，避免每个历史
+// 工具调用实例在挂载时各发一次 IPC。
+let responseStyleCache: string | null = null;
+const responseStyleListeners = new Set<(value: string) => void>();
+
+function requestResponseStyle() {
+  window.electron.getSetting('responseStyle').then((value) => {
+    responseStyleCache = value;
+    responseStyleListeners.forEach((listener) => listener(value));
+  });
+}
+
+function useResponseStyle(): string {
+  const [style, setStyle] = useState<string>(responseStyleCache ?? 'concise');
+
+  useEffect(() => {
+    responseStyleListeners.add(setStyle);
+    if (responseStyleCache === null) {
+      requestResponseStyle();
+    } else {
+      setStyle(responseStyleCache);
+    }
+    const handleStyleChange = () => requestResponseStyle();
+    window.addEventListener(AppEvents.RESPONSE_STYLE_CHANGED, handleStyleChange);
+    return () => {
+      responseStyleListeners.delete(setStyle);
+      window.removeEventListener(AppEvents.RESPONSE_STYLE_CHANGED, handleStyleChange);
+    };
+  }, []);
+
+  return style;
+}
+
+/** 模块级缓存会跨测试用例残留；测试在每个用例前重置。 */
+export function resetResponseStyleCacheForTests() {
+  responseStyleCache = null;
+}
+
 function ToolCallView({
   isCancelledMessage,
   toolCall,
@@ -630,22 +668,7 @@ function ToolCallView({
   isStreamingMessage = false,
 }: ToolCallViewProps) {
   const intl = useIntl();
-  const [responseStyle, setResponseStyle] = useState<string>('concise');
-
-  useEffect(() => {
-    // Load initial value from settings
-    window.electron.getSetting('responseStyle').then(setResponseStyle);
-
-    const handleStyleChange = () => {
-      window.electron.getSetting('responseStyle').then(setResponseStyle);
-    };
-
-    window.addEventListener(AppEvents.RESPONSE_STYLE_CHANGED, handleStyleChange);
-
-    return () => {
-      window.removeEventListener(AppEvents.RESPONSE_STYLE_CHANGED, handleStyleChange);
-    };
-  }, []);
+  const responseStyle = useResponseStyle();
 
   const isExpandToolDetails = (() => {
     switch (responseStyle) {
@@ -677,27 +700,33 @@ function ToolCallView({
   const toolResults = toolResult ? getToolResultContent(toolResult) : [];
   const liveOutput = toolResponse ? '' : liveOutputToString(notifications);
 
-  const logs = notifications
-    ?.filter((notification) => {
-      const message = notification.message as { method?: string };
-      return message.method === 'notifications/message';
-    })
-    .map(logToString);
+  const logs = useMemo(
+    () =>
+      notifications
+        ?.filter((notification) => {
+          const message = notification.message as { method?: string };
+          return message.method === 'notifications/message';
+        })
+        .map(logToString),
+    [notifications]
+  );
 
-  const progress = notifications
-    ?.filter((notification) => {
-      const message = notification.message as { method?: string };
-      return message.method === 'notifications/progress';
-    })
-    .map(notificationToProgress)
-    .reduce((map, item) => {
-      const key = item.progressToken;
-      if (!map.has(key)) {
-        map.set(key, []);
-      }
-      map.get(key)!.push(item);
-      return map;
-    }, new Map<string, Progress[]>());
+  const progress = useMemo(() => {
+    return notifications
+      ?.filter((notification) => {
+        const message = notification.message as { method?: string };
+        return message.method === 'notifications/progress';
+      })
+      .map(notificationToProgress)
+      .reduce((map, item) => {
+        const key = item.progressToken;
+        if (!map.has(key)) {
+          map.set(key, []);
+        }
+        map.get(key)!.push(item);
+        return map;
+      }, new Map<string, Progress[]>());
+  }, [notifications]);
 
   const progressEntries = [...(progress?.values() || [])].map(
     (entries) => entries.sort((a, b) => b.progress - a.progress)[0]

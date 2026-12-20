@@ -9,6 +9,7 @@ import { MainPanelLayout } from './Layout/MainPanelLayout';
 import ChatInput from './ChatInput';
 import { ChatInputCard } from './ChatInputCard';
 import TodoPanel from './TodoPanel';
+import BackgroundJobsPanel from './BackgroundJobsPanel';
 import TerminalScreen from './terminal/TerminalScreen';
 import { hasPendingInteraction } from '../utils/terminalScreenModel';
 import { useTerminalScreenEnabled } from '../hooks/useTerminalScreen';
@@ -376,12 +377,51 @@ export default function BaseChat({
       .reverse();
   }, [messages]);
 
-  const chatInputSubmit = (input: UserInput) => {
-    if (recipe && input.msg.trim()) {
-      setHasStartedUsingRecipe(true);
-    }
-    handleSubmit(input);
-  };
+  const chatInputSubmit = useCallback(
+    (input: UserInput) => {
+      if (recipe && input.msg.trim()) {
+        setHasStartedUsingRecipe(true);
+      }
+      handleSubmit(input);
+    },
+    [recipe, handleSubmit]
+  );
+
+  // 这些 props 传给很重的 ChatInput（已 memo）：保持引用稳定，流式 token
+  // 重渲父组件时输入框子树才能被跳过。
+  const handleFilesProcessed = useCallback(() => setDroppedFiles([]), [setDroppedFiles]);
+  const handleAppendQuoteConsumed = useCallback(() => setPendingQuote(null), []);
+  const liveVoiceProps = useMemo(
+    () => ({
+      availability: liveVoiceAvailability,
+      phase: ownsLiveVoice ? liveVoice.phase : 'idle',
+      muted: ownsLiveVoice ? liveVoice.muted : false,
+      activeInAnotherSession: liveVoiceActiveInAnotherSession,
+      start: () => startLiveVoice(),
+      stop: liveVoice.stop,
+      toggleMute: liveVoice.toggleMute,
+    }),
+    [
+      liveVoiceAvailability,
+      ownsLiveVoice,
+      liveVoice.phase,
+      liveVoice.muted,
+      liveVoice.stop,
+      liveVoice.toggleMute,
+      liveVoiceActiveInAnotherSession,
+      startLiveVoice,
+    ]
+  );
+  const composerStatus = useMemo(
+    () =>
+      chatState !== ChatState.Idle ? (
+        <LoadingGoose
+          chatState={chatState}
+          message={thinkingElapsedLabel ?? progressMessage}
+        />
+      ) : null,
+    [chatState, thinkingElapsedLabel, progressMessage]
+  );
 
   const sessionModel = session?.model_config?.model_name ?? null;
   const sessionProvider = session?.provider_name ?? null;
@@ -566,6 +606,7 @@ export default function BaseChat({
             ref={scrollRef}
             className={`flex-1 min-h-0 relative ${contentClassName}`}
             autoScroll
+            showJumpControls
             onDrop={handleDrop}
             onDragOver={handleDragOver}
             data-drop-zone="true"
@@ -656,6 +697,9 @@ export default function BaseChat({
                 }
               />
             )}
+            {!terminalScreenRendered && (
+              <BackgroundJobsPanel sessionId={sessionId} active={isActiveSession} />
+            )}
             <ChatInputCard
               className={cn(
                 // 底边距收紧：卡内还有工具栏自身留白，外层只留 8px，
@@ -680,7 +724,7 @@ export default function BaseChat({
               totalTokens={tokenState?.totalTokens ?? session?.usage?.total_tokens ?? undefined}
               contextLimit={tokenState?.contextLimit}
               droppedFiles={droppedFiles}
-              onFilesProcessed={() => setDroppedFiles([])} // Clear dropped files after processing
+              onFilesProcessed={handleFilesProcessed} // Clear dropped files after processing
               messages={messages}
               disableAnimation={disableAnimation}
               recipe={recipe}
@@ -691,25 +735,10 @@ export default function BaseChat({
               workingDir={session?.working_dir}
               onWorkingDirChange={handleWorkingDirChange}
               latestInference={latestInference}
-              liveVoice={{
-                availability: liveVoiceAvailability,
-                phase: ownsLiveVoice ? liveVoice.phase : 'idle',
-                muted: ownsLiveVoice ? liveVoice.muted : false,
-                activeInAnotherSession: liveVoiceActiveInAnotherSession,
-                start: () => startLiveVoice(),
-                stop: liveVoice.stop,
-                toggleMute: liveVoice.toggleMute,
-              }}
+              liveVoice={liveVoiceProps}
               appendQuote={pendingQuote}
-              onAppendQuoteConsumed={() => setPendingQuote(null)}
-              composerStatus={
-                chatState !== ChatState.Idle ? (
-                  <LoadingGoose
-                    chatState={chatState}
-                    message={thinkingElapsedLabel ?? progressMessage}
-                  />
-                ) : null
-              }
+              onAppendQuoteConsumed={handleAppendQuoteConsumed}
+              composerStatus={composerStatus}
             />
           </ChatInputCard>
           </>

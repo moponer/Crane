@@ -13,6 +13,9 @@ use tokio_stream::{wrappers::SplitStream, StreamExt};
 use tokio_util::sync::CancellationToken;
 use tokio_util::task::AbortOnDropHandle;
 
+use crate::agents::background_jobs::{
+    registry as background_job_registry, BackgroundJobSpec, BackgroundJobStatus,
+};
 use crate::agents::tool_execution::ToolCallNotificationEmitter;
 use crate::subprocess::SubprocessExt;
 
@@ -186,6 +189,11 @@ pub struct ShellParams {
     /// If omitted, defaults to DEFAULT_EXTENSION_TIMEOUT.
     #[serde(default)]
     pub timeout_secs: Option<u64>,
+    /// Run the command in the background and return its job id immediately.
+    /// Use job_output to read its output and job_kill to stop it. Background
+    /// jobs have no timeout.
+    #[serde(default)]
+    pub run_in_background: bool,
 }
 
 #[derive(Debug, Serialize, Deserialize, JsonSchema)]
@@ -266,6 +274,12 @@ impl ShellTool {
             );
         }
 
+        if params.run_in_background {
+            return self
+                .run_in_background_command(&params.command, working_dir, session_id)
+                .await;
+        }
+
         let execution = match run_command(
             &params.command,
             params.timeout_secs,
@@ -336,7 +350,13 @@ impl ShellTool {
         .filter_map(|t| t.as_ref().map(truncation_notice))
         .collect();
 
-        let is_error = if execution.timed_out {
+        let is_error = if let Some(promoted) = &execution.promoted {
+            rendered.push_str(&format!(
+                "\n\n[still running after {}ms; moved to background job {}]",
+                promoted.timeout_ms, promoted.job_id
+            ));
+            false
+        } else if execution.timed_out {
             rendered.push_str(&format!(
                 "\n\nCommand timed out after {} seconds",
                 resolve_shell_timeout(params.timeout_secs)
@@ -394,6 +414,157 @@ impl ShellTool {
         result.structured_content = serde_json::to_value(&shell_output).ok();
         result
     }
+
+    /// Spawn a command as a background job and return its id immediately.
+    async fn run_in_background_command(
+        &self,
+        command_line: &str,
+        working_dir: Option<&std::path::Path>,
+        session_id: Option<&str>,
+    ) -> CallToolResult {
+        let Some(session_id) = session_id.filter(|id| !id.is_empty()) else {
+            return Self::error_result("Background jobs require a session.", None);
+        };
+        let label: String = command_line
+            .lines()
+            .next()
+            .unwrap_or(command_line)
+            .chars()
+            .take(120)
+            .collect();
+        let (job_id, cancel) = match background_job_registry().register(BackgroundJobSpec {
+            session_id: session_id.to_string(),
+            kind: "shell".to_string(),
+            label,
+        }) {
+            Ok(registered) => registered,
+            Err(error) => return Self::error_result(&error, None),
+        };
+
+        let mut command = build_shell_command(command_line, working_dir, Some(session_id)).await;
+        command.stdout(Stdio::piped());
+        command.stderr(Stdio::piped());
+        command.stdin(Stdio::null());
+        let mut process = match ShellProcess::spawn(&mut command) {
+            Ok(process) => process,
+            Err(error) => {
+                background_job_registry().settle(
+                    &job_id,
+                    BackgroundJobStatus::Failed,
+                    Some(format!("Failed to spawn shell command: {error}")),
+                    None,
+                );
+                return Self::error_result(
+                    &format!("Failed to spawn shell command: {error}"),
+                    None,
+                );
+            }
+        };
+
+        let child_stdout = match process.child.stdout.take() {
+            Some(stdout) => stdout,
+            None => {
+                background_job_registry().settle(
+                    &job_id,
+                    BackgroundJobStatus::Failed,
+                    Some("Failed to capture stdout".to_string()),
+                    None,
+                );
+                return Self::error_result("Failed to capture stdout", None);
+            }
+        };
+        let child_stderr = match process.child.stderr.take() {
+            Some(stderr) => stderr,
+            None => {
+                background_job_registry().settle(
+                    &job_id,
+                    BackgroundJobStatus::Failed,
+                    Some("Failed to capture stderr".to_string()),
+                    None,
+                );
+                return Self::error_result("Failed to capture stderr", None);
+            }
+        };
+
+        let registry = background_job_registry();
+        let job_id_for_task = job_id.clone();
+        let cancel_for_task = cancel.clone();
+        let session_id_for_task = session_id.to_string();
+        tokio::spawn(async move {
+            let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
+            let output_task =
+                tokio::spawn(collect_tagged_lines(child_stdout, child_stderr, tx, None));
+
+            let mut exit_code = None;
+            let mut failed = None;
+            let mut cancelled = cancel_for_task.is_cancelled();
+            if !cancelled {
+                tokio::select! {
+                    _ = cancel_for_task.cancelled() => {
+                        cancelled = true;
+                    }
+                    result = process.wait() => {
+                        match result {
+                            Ok(status) => exit_code = status.code(),
+                            Err(error) => failed = Some(format!("Failed waiting on shell command: {error}")),
+                        }
+                    }
+                }
+            }
+            if cancelled {
+                let _ = process.kill().await;
+            }
+
+            let drain_deadline = tokio::time::Instant::now() + Duration::from_millis(500);
+            loop {
+                tokio::select! {
+                    maybe = rx.recv() => match maybe {
+                        Some((is_stderr, line)) => {
+                            let mut chunk = line;
+                            chunk.push('\n');
+                            registry.append(
+                                &job_id_for_task,
+                                &chunk,
+                                Some(if is_stderr { "stderr" } else { "stdout" }),
+                            );
+                        }
+                        None => break,
+                    },
+                    _ = tokio::time::sleep_until(drain_deadline) => break,
+                }
+            }
+            output_task.abort();
+
+            let outcome = if let Some(error) = failed {
+                (BackgroundJobStatus::Failed, Some(error), exit_code)
+            } else if cancelled {
+                (
+                    BackgroundJobStatus::Killed,
+                    Some("killed".to_string()),
+                    exit_code,
+                )
+            } else {
+                let code = exit_code.unwrap_or(0);
+                (
+                    BackgroundJobStatus::Completed,
+                    Some(format!("exit code: {code}")),
+                    Some(code),
+                )
+            };
+            if let Some(view) = registry.settle(&job_id_for_task, outcome.0, outcome.1, outcome.2) {
+                crate::agents::background_jobs::notify_job_finished(&session_id_for_task, &view)
+                    .await;
+            }
+        });
+
+        let text = format!(
+            "started background job {job_id}\nUse job_output(job_id: \"{job_id}\") to read its output, job_list to list jobs, job_kill to stop it."
+        );
+        let mut result = CallToolResult::success(vec![Self::visible_text(text)]);
+        result.structured_content =
+            serde_json::to_value(serde_json::json!({ "jobId": job_id })).ok();
+        result
+    }
 }
 
 struct ExecutionOutput {
@@ -403,6 +574,14 @@ struct ExecutionOutput {
     timed_out: bool,
     output_truncated: bool,
     output_collection_error: Option<String>,
+    /// Set when a foreground command hit its timeout and was promoted to a
+    /// background job instead of being killed.
+    promoted: Option<PromotedJobInfo>,
+}
+
+struct PromotedJobInfo {
+    job_id: String,
+    timeout_ms: u64,
 }
 
 fn resolve_shell_timeout(timeout_secs: Option<u64>) -> u64 {
@@ -430,6 +609,7 @@ async fn run_command(
         timed_out,
         output_truncated: false,
         output_collection_error: None,
+        promoted: None,
     };
 
     let mut command = tokio::select! {
@@ -473,8 +653,6 @@ async fn run_command(
             .code(),
         _ = sleep_until_deadline(deadline) => {
             timed_out = true;
-            process.kill().await
-                .map_err(|error| format!("Failed to stop shell command: {}", error))?;
             None
         }
         _ = cancellation_token.cancelled() => {
@@ -483,6 +661,63 @@ async fn run_command(
             None
         }
     };
+
+    if timed_out {
+        if let Some(sid) = session_id.filter(|id| !id.is_empty()) {
+            let label: String = command_line
+                .lines()
+                .next()
+                .unwrap_or(command_line)
+                .chars()
+                .take(120)
+                .collect();
+            if let Ok((job_id, cancel)) = background_job_registry().register(BackgroundJobSpec {
+                session_id: sid.to_string(),
+                kind: "shell".to_string(),
+                label,
+            }) {
+                let mut lines = Vec::new();
+                while let Ok(item) = rx.try_recv() {
+                    lines.push(item);
+                }
+                for (is_stderr, line) in &lines {
+                    let mut chunk = line.clone();
+                    chunk.push('\n');
+                    background_job_registry().append(
+                        &job_id,
+                        &chunk,
+                        Some(if *is_stderr { "stderr" } else { "stdout" }),
+                    );
+                }
+                // The model already receives these bytes in this call, so
+                // advance its cursor to where a following job_output resumes.
+                let _ = background_job_registry().read_consuming(&job_id);
+                spawn_promoted_shell_job(
+                    job_id.clone(),
+                    sid.to_string(),
+                    cancel,
+                    process,
+                    rx,
+                    output_task,
+                );
+                return Ok(ExecutionOutput {
+                    lines,
+                    exit_code: None,
+                    timed_out: false,
+                    output_truncated: false,
+                    output_collection_error: None,
+                    promoted: Some(PromotedJobInfo {
+                        timeout_ms: resolve_shell_timeout(timeout_secs).saturating_mul(1000),
+                        job_id,
+                    }),
+                });
+            }
+        }
+        process
+            .kill()
+            .await
+            .map_err(|error| format!("Failed to stop shell command: {}", error))?;
+    }
 
     const OUTPUT_DRAIN_TIMEOUT_MILLIS: u64 = 500;
     let mut output_collection_error = None;
@@ -522,7 +757,80 @@ async fn run_command(
         timed_out,
         output_truncated,
         output_collection_error,
+        promoted: None,
     })
+}
+
+fn spawn_promoted_shell_job(
+    job_id: String,
+    session_id: String,
+    cancel: CancellationToken,
+    mut process: ShellProcess,
+    mut rx: tokio::sync::mpsc::UnboundedReceiver<(bool, String)>,
+    output_task: AbortOnDropHandle<Result<(), std::io::Error>>,
+) {
+    let registry = background_job_registry();
+    tokio::spawn(async move {
+        let mut exit_code = None;
+        let mut failed = None;
+        let mut cancelled = cancel.is_cancelled();
+        if !cancelled {
+            tokio::select! {
+                _ = cancel.cancelled() => {
+                    cancelled = true;
+                }
+                result = process.wait() => {
+                    match result {
+                        Ok(status) => exit_code = status.code(),
+                        Err(error) => failed = Some(format!("Failed waiting on shell command: {error}")),
+                    }
+                }
+            }
+        }
+        if cancelled {
+            let _ = process.kill().await;
+        }
+
+        let drain_deadline = tokio::time::Instant::now() + Duration::from_millis(500);
+        loop {
+            tokio::select! {
+                maybe = rx.recv() => match maybe {
+                    Some((is_stderr, line)) => {
+                        let mut chunk = line;
+                        chunk.push('\n');
+                        registry.append(
+                            &job_id,
+                            &chunk,
+                            Some(if is_stderr { "stderr" } else { "stdout" }),
+                        );
+                    }
+                    None => break,
+                },
+                _ = tokio::time::sleep_until(drain_deadline) => break,
+            }
+        }
+        output_task.abort_handle().abort();
+
+        let outcome = if let Some(error) = failed {
+            (BackgroundJobStatus::Failed, Some(error), exit_code)
+        } else if cancelled {
+            (
+                BackgroundJobStatus::Killed,
+                Some("killed".to_string()),
+                exit_code,
+            )
+        } else {
+            let code = exit_code.unwrap_or(0);
+            (
+                BackgroundJobStatus::Completed,
+                Some(format!("exit code: {code}")),
+                Some(code),
+            )
+        };
+        if let Some(view) = registry.settle(&job_id, outcome.0, outcome.1, outcome.2) {
+            crate::agents::background_jobs::notify_job_finished(&session_id, &view).await;
+        }
+    });
 }
 
 async fn sleep_until_deadline(deadline: Option<tokio::time::Instant>) {
@@ -586,7 +894,9 @@ async fn build_shell_command(
                 // 等工具写的是 UTF-8 字节。两者混在一起就会出现「欸稔ARN鈥�」这类乱码，
                 // 而且 GBK 字节常常恰好是合法 UTF-8，解码时不会报错，兜底也就不会触发。
                 // 把控制台代码页切到 UTF-8（65001），让子进程输出与我们的解码一致。
-                command.arg("/C").raw_arg(format!("chcp 65001>nul & {command_line}"));
+                command
+                    .arg("/C")
+                    .raw_arg(format!("chcp 65001>nul & {command_line}"));
             }
             // POSIX-like shells (bash, zsh, etc.) on Windows (e.g. Cygwin/MSYS2).
             //
@@ -938,6 +1248,7 @@ mod tests {
             .shell(ShellParams {
                 command: "echo hello".to_string(),
                 timeout_secs: None,
+                run_in_background: false,
             })
             .await;
 
@@ -969,6 +1280,7 @@ mod tests {
                 ShellParams {
                     command: "printf 'out-1\\nout-2\\n'; printf 'err-1\\nerr-2\\n' >&2".to_string(),
                     timeout_secs: None,
+                    run_in_background: false,
                 },
                 None,
                 None,
@@ -992,6 +1304,7 @@ mod tests {
             .shell(ShellParams {
                 command: "echo fail && exit 7".to_string(),
                 timeout_secs: None,
+                run_in_background: false,
             })
             .await;
 
@@ -1009,6 +1322,7 @@ mod tests {
                 ShellParams {
                     command: "pwd".to_string(),
                     timeout_secs: None,
+                    run_in_background: false,
                 },
                 Some(dir.path()),
                 None,
@@ -1093,6 +1407,7 @@ mod tests {
                 ShellParams {
                     command: "sleep 30".to_string(),
                     timeout_secs: None,
+                    run_in_background: false,
                 },
                 None,
                 None,
@@ -1303,6 +1618,7 @@ mod tests {
                 .shell(ShellParams {
                     command: command.to_string(),
                     timeout_secs: None,
+                    run_in_background: false,
                 })
                 .await;
             assert_eq!(
@@ -1334,7 +1650,11 @@ mod tests {
     #[tokio::test]
     async fn posix_shell_on_windows_uses_login_shell() {
         let command = build_shell_command("echo hi", None, None).await;
-        let program = command.as_std().get_program().to_string_lossy().to_lowercase();
+        let program = command
+            .as_std()
+            .get_program()
+            .to_string_lossy()
+            .to_lowercase();
         let args: Vec<String> = command
             .as_std()
             .get_args()
@@ -1371,6 +1691,7 @@ mod tests {
             .shell(ShellParams {
                 command: "echo before && sleep 300 & echo bgpid:$! && echo after".to_string(),
                 timeout_secs: None,
+                run_in_background: false,
             })
             .await;
 
@@ -1426,6 +1747,7 @@ mod tests {
             .shell(ShellParams {
                 command: "sleep 30".to_string(),
                 timeout_secs: Some(1),
+                run_in_background: false,
             })
             .await;
 
@@ -1441,5 +1763,93 @@ mod tests {
             "killed process should have no exit code"
         );
         assert!(extract_text(&result).contains("Command timed out after 1 seconds"));
+    }
+
+    #[tokio::test]
+    async fn shell_timeout_promotes_to_background_job() {
+        let tool = ShellTool::new().unwrap();
+        let start = std::time::Instant::now();
+        let command = if cfg!(windows) {
+            "echo before-promote & ping -n 30 127.0.0.1 > nul"
+        } else {
+            "echo before-promote; sleep 30"
+        };
+        let result = tool
+            .shell_with_cwd(
+                ShellParams {
+                    command: command.to_string(),
+                    timeout_secs: Some(1),
+                    run_in_background: false,
+                },
+                None,
+                Some("bg-promote-session"),
+                CancellationToken::new(),
+            )
+            .await;
+        assert!(start.elapsed().as_secs() < 10);
+        assert_eq!(result.is_error, Some(false));
+        let text = extract_text(&result);
+        assert!(text.contains("still running after"), "{text}");
+        assert!(text.contains("moved to background job"), "{text}");
+        let job_id = text
+            .split("moved to background job ")
+            .nth(1)
+            .unwrap()
+            .split(']')
+            .next()
+            .unwrap()
+            .trim()
+            .to_string();
+        let job = background_job_registry()
+            .list("bg-promote-session")
+            .into_iter()
+            .find(|job| job.id == job_id)
+            .expect("promoted job should be listed");
+        assert_eq!(job.status, "running");
+        assert!(job.output_preview.contains("before-promote"));
+        let _ = background_job_registry().kill("bg-promote-session", &job_id, None);
+    }
+
+    #[tokio::test]
+    async fn shell_run_in_background_returns_job_and_collects_output() {
+        let tool = ShellTool::new().unwrap();
+        let result = tool
+            .shell_with_cwd(
+                ShellParams {
+                    command: "echo bg-hello".to_string(),
+                    timeout_secs: None,
+                    run_in_background: true,
+                },
+                None,
+                Some("bg-test-session"),
+                CancellationToken::new(),
+            )
+            .await;
+        assert_eq!(result.is_error, Some(false));
+        let text = extract_text(&result);
+        assert!(text.starts_with("started background job "));
+        let job_id = text
+            .lines()
+            .next()
+            .unwrap()
+            .trim_start_matches("started background job ");
+
+        let mut view = None;
+        for _ in 0..100 {
+            if let Some(found) = background_job_registry()
+                .list("bg-test-session")
+                .into_iter()
+                .find(|candidate| candidate.id == job_id)
+            {
+                if found.status == "completed" {
+                    view = Some(found);
+                    break;
+                }
+            }
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
+        let view = view.expect("background job should settle");
+        assert_eq!(view.exit_code, Some(0));
+        assert!(view.output_preview.contains("bg-hello"));
     }
 }

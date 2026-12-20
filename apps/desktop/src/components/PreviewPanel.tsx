@@ -69,6 +69,14 @@ const i18n = defineMessages({
     id: 'previewPanel.refresh',
     defaultMessage: 'Refresh',
   },
+  viewRendered: {
+    id: 'previewPanel.viewRendered',
+    defaultMessage: 'Rendered',
+  },
+  viewCode: {
+    id: 'previewPanel.viewCode',
+    defaultMessage: 'Source',
+  },
   expand: {
     id: 'previewPanel.expand',
     defaultMessage: 'Expand preview',
@@ -163,6 +171,7 @@ interface PreviewData {
   path: string;
   text?: string;
   dataUrl?: string;
+  srcUrl?: string;
   language?: string;
   message?: string;
 }
@@ -190,6 +199,7 @@ function languageLabel(data: PreviewData): string {
   if (data.kind === 'pdf') return 'PDF';
   if (data.kind === 'spreadsheet') return 'Spreadsheet';
   if (data.kind === 'document') return 'Document';
+  if (data.kind === 'html') return 'HTML';
   const language = data.language?.trim();
   return language ? language.toUpperCase() : '';
 }
@@ -875,7 +885,13 @@ export default function PreviewPanel() {
   const [pdfDoc, setPdfDoc] = useState<pdfjsLib.PDFDocumentProxy | null>(null);
   const [pdfPageCount, setPdfPageCount] = useState(0);
   const [pdfAspect, setPdfAspect] = useState(1.414);
+  const [htmlView, setHtmlView] = useState<'rendered' | 'code'>('rendered');
   const data = tabs.find((tab) => tab.path === activePath) ?? null;
+
+  // 切到别的文件时回到渲染视图。
+  useEffect(() => {
+    setHtmlView('rendered');
+  }, [activePath]);
 
   const loadPreview = useCallback(
     async (path: string, base?: string) => {
@@ -1044,6 +1060,18 @@ export default function PreviewPanel() {
     if (data.kind === 'document' && data.dataUrl) {
       return <DocumentPreview dataUrl={data.dataUrl} />;
     }
+    if (data.kind === 'html' && data.srcUrl) {
+      if (htmlView === 'code' && data.text !== undefined) {
+        return <CodeFilePreview text={data.text} language="html" />;
+      }
+      return (
+        <iframe
+          src={data.srcUrl}
+          title={baseName(data.path)}
+          className="h-full w-full border-0 bg-white"
+        />
+      );
+    }
     if (data.kind === 'markdown' && data.text) {
       return (
         <PreviewBaseContext.Provider value={dirName(data.path)}>
@@ -1136,6 +1164,32 @@ export default function PreviewPanel() {
           </span>
           {languageLabel(data) ? (
             <span className="shrink-0 text-[11px] text-text-tertiary">{languageLabel(data)}</span>
+          ) : null}
+          {data.kind === 'html' && data.text !== undefined ? (
+            <span className="flex shrink-0 overflow-hidden rounded border border-border-primary">
+              <button
+                type="button"
+                className={`px-1.5 py-0.5 text-[11px] transition-colors ${
+                  htmlView === 'rendered'
+                    ? 'bg-background-secondary text-text-primary'
+                    : 'text-text-secondary hover:text-text-primary'
+                }`}
+                onClick={() => setHtmlView('rendered')}
+              >
+                {intl.formatMessage(i18n.viewRendered)}
+              </button>
+              <button
+                type="button"
+                className={`px-1.5 py-0.5 text-[11px] transition-colors ${
+                  htmlView === 'code'
+                    ? 'bg-background-secondary text-text-primary'
+                    : 'text-text-secondary hover:text-text-primary'
+                }`}
+                onClick={() => setHtmlView('code')}
+              >
+                {intl.formatMessage(i18n.viewCode)}
+              </button>
+            </span>
           ) : null}
           <button
             type="button"

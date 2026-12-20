@@ -6592,5 +6592,35 @@
   },
   "appsView.exportAppExe": {
     "defaultMessage": "Export as standalone app (.exe)"
+  },
+  "scrollArea.jumpToTop": {
+    "defaultMessage": "一番上へ戻る"
+  },
+  "scrollArea.jumpToBottom": {
+    "defaultMessage": "最新に戻る"
+  },
+  "previewPanel.viewRendered": {
+    "defaultMessage": "レンダリング"
+  },
+  "previewPanel.viewCode": {
+    "defaultMessage": "ソースコード"
+  },
+  "backgroundJobsPanel.hideOutput": {
+    "defaultMessage": "Hide output"
+  },
+  "backgroundJobsPanel.running": {
+    "defaultMessage": "{count} running"
+  },
+  "backgroundJobsPanel.showOutput": {
+    "defaultMessage": "Show output"
+  },
+  "backgroundJobsPanel.stop": {
+    "defaultMessage": "Stop"
+  },
+  "backgroundJobsPanel.title": {
+    "defaultMessage": "Background jobs"
+  },
+  "sessions.backgroundJobsBadge": {
+    "defaultMessage": "Background jobs: {count}"
   }
 }

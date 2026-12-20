@@ -13,6 +13,7 @@ import {
   Notification,
   powerMonitor,
   powerSaveBlocker,
+  protocol,
   screen,
   session,
   shell,
@@ -2680,6 +2681,51 @@ function broadcastMarketplaceUpdated(indexVersion: number): void {
 
 // 每 30 分钟对齐一次云端索引；revision 变化才广播，避免无谓的界面刷新。
 let marketplaceLastSeenVersion = 0;
+
+// HTML 预览走自定义协议：srcdoc 会继承渲染层 CSP，挡掉应用里的 CDN 资源，
+// 直接 file:// 又被 http 页面拦截，所以经此协议按白名单 token 流式回文件。
+protocol.registerSchemesAsPrivileged([
+  {
+    scheme: 'crane-preview',
+    privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true },
+  },
+]);
+
+const previewHtmlTokens = new Map<string, { path: string; windowId: number }>();
+
+function grantPreviewHtml(windowId: number, target: string): string {
+  const token = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  previewHtmlTokens.set(token, { path: target, windowId });
+  if (previewHtmlTokens.size > 64) {
+    const oldest = previewHtmlTokens.keys().next().value;
+    if (oldest !== undefined) previewHtmlTokens.delete(oldest);
+  }
+  return token;
+}
+
+const handleCranePreviewRequest = async (request: { url: string }): Promise<Response> => {
+  const url = new URL(request.url);
+  const token = url.hostname === 'p' ? url.pathname.replace(/^\//, '') : null;
+  const granted = token ? previewHtmlTokens.get(token) : undefined;
+  log.info('[crane-preview] handle', request.url, granted ? 'granted' : 'missing');
+  if (!token || !granted) {
+    return new Response('Preview token expired', { status: 404 });
+  }
+  // Node 的 ReadStream 不能直接作为 Response body，这里整块读入（≤20MB）。
+  const bytes = await fs.readFile(granted.path);
+  return new Response(new Uint8Array(bytes), {
+    headers: { 'content-type': 'text/html; charset=utf-8' },
+  });
+};
+
+void app.whenReady().then(() => {
+  // protocol 模块只作用于 default session，而渲染层窗口都在 persist:goose 分区；
+  // 不在该 session 上注册的话 iframe 的 crane-preview 请求会 ERR_UNKNOWN_URL_SCHEME。
+  for (const targetSession of [session.defaultSession, session.fromPartition('persist:goose')]) {
+    targetSession.protocol.handle('crane-preview', handleCranePreviewRequest);
+  }
+});
+
 void app.whenReady().then(() => {
   setInterval(() => {
     void getMarketplaceSync()
@@ -3014,6 +3060,22 @@ ipcMain.handle('preview:read', async (event, filePath: string, baseDir?: string)
     }
     if (PREVIEW_BINARY_EXT.has(ext)) {
       return { kind: 'binary', path: target };
+    }
+    if (ext === '.html' || ext === '.htm') {
+      // HTML 不做文本高亮预览：默认渲染成页面，源码视图按需切换；
+      // 经白名单协议回文件，绕开渲染层 CSP 对 iframe 资源的限制。
+      const token = grantPreviewHtml(event.sender.id, target);
+      const bytes = await fs.readFile(target);
+      const hasBom = bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf;
+      const text = bytes.includes(0)
+        ? undefined
+        : bytes.subarray(hasBom ? 3 : 0).toString('utf8');
+      return {
+        kind: 'html',
+        path: target,
+        srcUrl: `crane-preview://p/${token}`,
+        text,
+      };
     }
     if (PREVIEW_TEXT_EXT.has(ext) || stat.size < 512 * 1024) {
       // 渲染层整块高亮，超大文本会卡住界面；超过阈值交给系统打开。

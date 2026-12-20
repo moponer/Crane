@@ -4,8 +4,25 @@ import { stripWindowsExtendedPath } from '../utils/pathUtils';
 
 const SKILL_SOURCE_TYPES: SourceType[] = ['skill', 'builtinSkill'];
 const inFlightSkillSourceLoads = new Map<string, Promise<SourceEntry[]>>();
+const skillSourcesCache = new Map<string, SourceEntry[]>();
 
-export async function listSkillSources(projectDir: string): Promise<SourceEntry[]> {
+/**
+ * Returns the last loaded skill sources for a project dir without triggering a
+ * reload, so views can paint instantly and revalidate in the background.
+ */
+export function peekSkillSources(projectDir: string): SourceEntry[] | undefined {
+  return skillSourcesCache.get(projectDir);
+}
+
+export async function listSkillSources(
+  projectDir: string,
+  options: { refresh?: boolean } = {}
+): Promise<SourceEntry[]> {
+  const cached = skillSourcesCache.get(projectDir);
+  if (cached && !options.refresh) {
+    return cached;
+  }
+
   const inFlightLoad = inFlightSkillSourceLoads.get(projectDir);
   if (inFlightLoad) {
     return inFlightLoad;
@@ -15,7 +32,9 @@ export async function listSkillSources(projectDir: string): Promise<SourceEntry[
   inFlightSkillSourceLoads.set(projectDir, load);
 
   try {
-    return await load;
+    const sources = await load;
+    skillSourcesCache.set(projectDir, sources);
+    return sources;
   } finally {
     if (inFlightSkillSourceLoads.get(projectDir) === load) {
       inFlightSkillSourceLoads.delete(projectDir);

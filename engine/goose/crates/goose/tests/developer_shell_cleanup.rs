@@ -265,6 +265,7 @@ fn invoke(
             ShellParams {
                 command,
                 timeout_secs: Some(timeout),
+                run_in_background: false,
             },
             Some(&cwd),
             None,

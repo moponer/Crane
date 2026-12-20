@@ -6592,5 +6592,35 @@
   },
   "appsView.exportAppExe": {
     "defaultMessage": "Export as standalone app (.exe)"
+  },
+  "scrollArea.jumpToTop": {
+    "defaultMessage": "सबसे शीर्ष पर जाएं"
+  },
+  "scrollArea.jumpToBottom": {
+    "defaultMessage": "नवीनतम पर जाएं"
+  },
+  "previewPanel.viewRendered": {
+    "defaultMessage": "रेंडर किया गया"
+  },
+  "previewPanel.viewCode": {
+    "defaultMessage": "स्रोत कोड"
+  },
+  "backgroundJobsPanel.hideOutput": {
+    "defaultMessage": "Hide output"
+  },
+  "backgroundJobsPanel.running": {
+    "defaultMessage": "{count} running"
+  },
+  "backgroundJobsPanel.showOutput": {
+    "defaultMessage": "Show output"
+  },
+  "backgroundJobsPanel.stop": {
+    "defaultMessage": "Stop"
+  },
+  "backgroundJobsPanel.title": {
+    "defaultMessage": "Background jobs"
+  },
+  "sessions.backgroundJobsBadge": {
+    "defaultMessage": "Background jobs: {count}"
   }
 }

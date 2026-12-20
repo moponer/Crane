@@ -278,6 +278,21 @@
   "backButton.back": {
     "defaultMessage": "Back"
   },
+  "backgroundJobsPanel.hideOutput": {
+    "defaultMessage": "Hide output"
+  },
+  "backgroundJobsPanel.running": {
+    "defaultMessage": "{count} running"
+  },
+  "backgroundJobsPanel.showOutput": {
+    "defaultMessage": "Show output"
+  },
+  "backgroundJobsPanel.stop": {
+    "defaultMessage": "Stop"
+  },
+  "backgroundJobsPanel.title": {
+    "defaultMessage": "Background jobs"
+  },
   "baseChat.durationMinSec": {
     "defaultMessage": "{minutes}m {seconds}s"
   },
@@ -3734,6 +3749,12 @@
   "previewPanel.unsupported": {
     "defaultMessage": "This file cannot be previewed here. Use the button above to open it in the system."
   },
+  "previewPanel.viewCode": {
+    "defaultMessage": "Source"
+  },
+  "previewPanel.viewRendered": {
+    "defaultMessage": "Rendered"
+  },
   "previewPanel.watermark": {
     "defaultMessage": "Watermark"
   },
@@ -5123,6 +5144,12 @@
   "screenshot.undo": {
     "defaultMessage": "Undo"
   },
+  "scrollArea.jumpToBottom": {
+    "defaultMessage": "Back to latest"
+  },
+  "scrollArea.jumpToTop": {
+    "defaultMessage": "Back to top"
+  },
   "searchBar.caseSensitive": {
     "defaultMessage": "Case Sensitive"
   },
@@ -5416,6 +5443,9 @@
   },
   "sessions.action.openNewWindow": {
     "defaultMessage": "Open in new window"
+  },
+  "sessions.backgroundJobsBadge": {
+    "defaultMessage": "Background jobs: {count}"
   },
   "sessions.cancel": {
     "defaultMessage": "Cancel"

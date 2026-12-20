@@ -1,7 +1,23 @@
 import * as React from 'react';
 import * as ScrollAreaPrimitive from '@radix-ui/react-scroll-area';
+import { defineMessages, useIntl } from 'react-intl';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 
 type ScrollBehavior = 'auto' | 'smooth';
+
+const messages = defineMessages({
+  jumpToTop: {
+    id: 'scrollArea.jumpToTop',
+    defaultMessage: 'Back to top',
+  },
+  jumpToBottom: {
+    id: 'scrollArea.jumpToBottom',
+    defaultMessage: 'Back to latest',
+  },
+});
+
+/** Scroll distance beyond which the jump-to-top button appears. */
+const JUMP_TO_TOP_THRESHOLD = 800;
 
 import { cn } from '../../utils';
 
@@ -20,6 +36,7 @@ interface ScrollAreaProps extends React.ComponentPropsWithoutRef<typeof ScrollAr
   paddingX?: number;
   paddingY?: number;
   handleScroll?: (viewport: HTMLDivElement) => void;
+  showJumpControls?: boolean;
 }
 
 const ScrollArea = React.forwardRef<ScrollAreaHandle, ScrollAreaProps>(
@@ -32,6 +49,7 @@ const ScrollArea = React.forwardRef<ScrollAreaHandle, ScrollAreaProps>(
       paddingX,
       paddingY,
       handleScroll: handleScrollProp,
+      showJumpControls = false,
       ...props
     },
     ref
@@ -42,6 +60,8 @@ const ScrollArea = React.forwardRef<ScrollAreaHandle, ScrollAreaProps>(
     const contentRef = React.useRef<HTMLDivElement>(null);
     const [isFollowing, setIsFollowing] = React.useState(true);
     const [isScrolled, setIsScrolled] = React.useState(false);
+    const [farFromTop, setFarFromTop] = React.useState(false);
+    const intl = useIntl();
     const userScrolledUpRef = React.useRef(false);
     const lastScrollHeightRef = React.useRef(0);
     const lastScrollTopRef = React.useRef(0);
@@ -185,6 +205,7 @@ const ScrollArea = React.forwardRef<ScrollAreaHandle, ScrollAreaProps>(
 
       checkForGrowth();
       setIsScrolled(scrollTop > 0);
+      setFarFromTop(scrollTop > JUMP_TO_TOP_THRESHOLD);
 
       if (handleScrollProp) {
         handleScrollProp(viewport);
@@ -250,6 +271,28 @@ const ScrollArea = React.forwardRef<ScrollAreaHandle, ScrollAreaProps>(
         </ScrollAreaPrimitive.Viewport>
         <ScrollBar />
         <ScrollAreaPrimitive.Corner />
+        {showJumpControls && farFromTop && (
+          <button
+            type="button"
+            aria-label={intl.formatMessage(messages.jumpToTop)}
+            title={intl.formatMessage(messages.jumpToTop)}
+            className="absolute bottom-3 right-4 z-20 flex size-8 items-center justify-center rounded-full border border-border-primary bg-background-primary text-text-secondary shadow-md transition-colors hover:text-text-primary"
+            onClick={() => viewportRef.current?.scrollTo({ top: 0, behavior: 'smooth' })}
+          >
+            <ChevronUp className="size-4" />
+          </button>
+        )}
+        {showJumpControls && !isFollowing && (
+          <button
+            type="button"
+            aria-label={intl.formatMessage(messages.jumpToBottom)}
+            title={intl.formatMessage(messages.jumpToBottom)}
+            className="absolute bottom-12 right-4 z-20 flex size-8 items-center justify-center rounded-full border border-border-primary bg-background-primary text-text-secondary shadow-md transition-colors hover:text-text-primary"
+            onClick={() => scrollToBottom()}
+          >
+            <ChevronDown className="size-4" />
+          </button>
+        )}
       </ScrollAreaPrimitive.Root>
     );
   }

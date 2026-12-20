@@ -1,7 +1,12 @@
-import { createRef, StrictMode, useLayoutEffect } from 'react';
+import { createRef, StrictMode, useLayoutEffect, type ReactNode } from 'react';
 import { act, fireEvent, render } from '@testing-library/react';
+import { IntlProvider } from 'react-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ScrollArea, type ScrollAreaHandle } from './scroll-area';
+
+function withIntl(node: ReactNode) {
+  return <IntlProvider locale="en">{node}</IntlProvider>;
+}
 
 type ResizeCallback = ConstructorParameters<typeof ResizeObserver>[0];
 type FrameCallback = Parameters<typeof requestAnimationFrame>[0];
@@ -75,9 +80,11 @@ function renderScrollArea(autoScroll = true) {
   const ref = createRef<ScrollAreaHandle>();
   const child = <div data-testid="content">Message</div>;
   const result = render(
-    <ScrollArea autoScroll={autoScroll} ref={ref}>
-      {child}
-    </ScrollArea>
+    withIntl(
+      <ScrollArea autoScroll={autoScroll} ref={ref}>
+        {child}
+      </ScrollArea>
+    )
   );
   const viewport = ref.current!.viewportRef.current!;
   const content = result.getByTestId('content').parentElement!;
@@ -215,9 +222,11 @@ describe('ScrollArea auto-follow', () => {
     setHeight(viewport, 1260);
     resize(content);
     rerender(
-      <ScrollArea autoScroll ref={ref} onScrollChange={vi.fn()}>
-        {child}
-      </ScrollArea>
+      withIntl(
+        <ScrollArea autoScroll ref={ref} onScrollChange={vi.fn()}>
+          {child}
+        </ScrollArea>
+      )
     );
     settle();
     expect(viewport.scrollTop).toBe(860);
@@ -242,14 +251,16 @@ describe('ScrollArea auto-follow', () => {
     const { ref, viewport, content, child, rerender } = renderScrollArea();
     setHeight(viewport, 1260);
     resize(content);
-    rerender(<ScrollArea ref={ref}>{child}</ScrollArea>);
+    rerender(withIntl(<ScrollArea ref={ref}>{child}</ScrollArea>));
     settle();
     expect(viewport.scrollTo).not.toHaveBeenCalled();
 
     rerender(
-      <ScrollArea autoScroll ref={ref}>
-        {child}
-      </ScrollArea>
+      withIntl(
+        <ScrollArea autoScroll ref={ref}>
+          {child}
+        </ScrollArea>
+      )
     );
     settle();
     expect(viewport.scrollTop).toBe(860);
@@ -287,9 +298,11 @@ describe('ScrollArea auto-follow', () => {
       );
     }
     render(
-      <StrictMode>
-        <InitiallyLaidOutScrollArea />
-      </StrictMode>
+      withIntl(
+        <StrictMode>
+          <InitiallyLaidOutScrollArea />
+        </StrictMode>
+      )
     );
     flushFrames();
     expect(ref.current!.viewportRef.current!.scrollTop).toBe(600);

@@ -401,6 +401,21 @@
       "responseType": "GetSessionInfoResponse_unstable"
     },
     {
+      "method": "_goose/unstable/background-jobs/list",
+      "requestType": "ListBackgroundJobsRequest_unstable",
+      "responseType": "ListBackgroundJobsResponse_unstable"
+    },
+    {
+      "method": "_goose/unstable/background-jobs/list-all",
+      "requestType": "ListAllBackgroundJobsRequest_unstable",
+      "responseType": "ListAllBackgroundJobsResponse_unstable"
+    },
+    {
+      "method": "_goose/unstable/background-jobs/kill",
+      "requestType": "BackgroundJobKillRequest_unstable",
+      "responseType": "BackgroundJobKillResponse_unstable"
+    },
+    {
       "method": "_goose/unstable/session/conversation/truncate",
       "requestType": "TruncateSessionConversationRequest_unstable",
       "responseType": "EmptyResponse"

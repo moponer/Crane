@@ -11,7 +11,7 @@ import { stripWindowsExtendedPath } from '../../utils/pathUtils';
 import { defineMessages, useIntl } from '../../i18n';
 import { SearchView } from '../conversation/SearchView';
 import { getSearchShortcutText } from '../../utils/keyboardShortcuts';
-import { listSkillSources } from '../../acp/sources';
+import { listSkillSources, peekSkillSources } from '../../acp/sources';
 import type { SourceEntry } from '@aaif/goose-acp-client';
 
 const i18n = defineMessages({
@@ -113,12 +113,19 @@ export default function SkillsView() {
     );
   }, [disabledSkills, searchTerm]);
 
-  const loadSkills = useCallback(async () => {
+  const loadSkills = useCallback(async (options: { refresh?: boolean } = {}) => {
     try {
-      setLoading(true);
+      const cached = options.refresh ? undefined : peekSkillSources(getInitialWorkingDir());
+      if (cached) {
+        // Paint the cached list immediately, then revalidate below.
+        setSkills(cached);
+        setLoading(false);
+      } else {
+        setLoading(true);
+      }
       setError(null);
       const [sources, disabled] = await Promise.all([
-        listSkillSources(getInitialWorkingDir()),
+        listSkillSources(getInitialWorkingDir(), options),
         window.electron.skills.listDisabled(),
       ]);
       setSkills(sources);
@@ -138,7 +145,7 @@ export default function SkillsView() {
     ) => {
       try {
         await window.electron.skills.setEnabled(skillPath, enabled, meta);
-        await loadSkills();
+        await loadSkills({ refresh: true });
       } catch (err) {
         setError(errorMessage(err, 'Failed to update skill'));
       }

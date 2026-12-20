@@ -709,6 +709,7 @@ impl StateMachineServices {
     }
 
     async fn release(&self, session_id: &str) {
+        crate::agents::background_jobs::registry().cancel_session_jobs(session_id);
         self.runtime.forget(session_id);
         self.session_manager
             .action_required()
