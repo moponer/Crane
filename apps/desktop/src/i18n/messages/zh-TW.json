@@ -6638,5 +6638,74 @@
   },
   "sessions.backgroundJobsBadge": {
     "defaultMessage": "後台任務：{count}"
+  },
+  "modelRecommendation.available": {
+    "defaultMessage": "可用"
+  },
+  "modelRecommendation.candidates": {
+    "defaultMessage": "{count} 個模型"
+  },
+  "modelRecommendation.description": {
+    "defaultMessage": "對可用模型做一次快速回應測速，並按速度排序。"
+  },
+  "modelRecommendation.empty": {
+    "defaultMessage": "沒有可測的已設定模型"
+  },
+  "modelRecommendation.firstToken": {
+    "defaultMessage": "首字 {ms} ms"
+  },
+  "modelRecommendation.inUse": {
+    "defaultMessage": "使用中"
+  },
+  "modelRecommendation.intro": {
+    "defaultMessage": "點「開始測速」會向每個候選模型發一條極短的請求，可能產生少量 token 費用。測速後按回應快慢排序，並顯示狀態與來源。"
+  },
+  "modelRecommendation.latency": {
+    "defaultMessage": "{ms} ms"
+  },
+  "modelRecommendation.loading": {
+    "defaultMessage": "正在載入模型…"
+  },
+  "modelRecommendation.pending": {
+    "defaultMessage": "等待中"
+  },
+  "modelRecommendation.rerun": {
+    "defaultMessage": "重新測速"
+  },
+  "modelRecommendation.sourceAccount": {
+    "defaultMessage": "帳號"
+  },
+  "modelRecommendation.sourceBuiltin": {
+    "defaultMessage": "內建"
+  },
+  "modelRecommendation.sourceCustom": {
+    "defaultMessage": "自訂"
+  },
+  "modelRecommendation.sourceLabel": {
+    "defaultMessage": "來源"
+  },
+  "modelRecommendation.sourceLocal": {
+    "defaultMessage": "本地閘道"
+  },
+  "modelRecommendation.start": {
+    "defaultMessage": "開始測速"
+  },
+  "modelRecommendation.summary": {
+    "defaultMessage": "{ok} 個可用 · {failed} 個不可用"
+  },
+  "modelRecommendation.testing": {
+    "defaultMessage": "測速中 {done}/{total}…"
+  },
+  "modelRecommendation.title": {
+    "defaultMessage": "推薦模型"
+  },
+  "modelRecommendation.topRecommendation": {
+    "defaultMessage": "推薦"
+  },
+  "modelRecommendation.unavailable": {
+    "defaultMessage": "不可用"
+  },
+  "modelRecommendation.use": {
+    "defaultMessage": "使用"
   }
 }

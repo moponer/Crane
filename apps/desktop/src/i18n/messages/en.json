@@ -3107,6 +3107,75 @@
   "modelAndProviderContext.unknownProviderTitle": {
     "defaultMessage": "Provider name lookup"
   },
+  "modelRecommendation.available": {
+    "defaultMessage": "Available"
+  },
+  "modelRecommendation.candidates": {
+    "defaultMessage": "{count} models"
+  },
+  "modelRecommendation.description": {
+    "defaultMessage": "Run a quick response test across available models and sort them by speed."
+  },
+  "modelRecommendation.empty": {
+    "defaultMessage": "No configured models to test"
+  },
+  "modelRecommendation.firstToken": {
+    "defaultMessage": "first token {ms} ms"
+  },
+  "modelRecommendation.inUse": {
+    "defaultMessage": "In use"
+  },
+  "modelRecommendation.intro": {
+    "defaultMessage": "Speed-test models to see response status and latency. Speed testing sends one tiny request to each model and may cost a few tokens."
+  },
+  "modelRecommendation.latency": {
+    "defaultMessage": "{ms} ms"
+  },
+  "modelRecommendation.loading": {
+    "defaultMessage": "Loading models…"
+  },
+  "modelRecommendation.pending": {
+    "defaultMessage": "Pending"
+  },
+  "modelRecommendation.rerun": {
+    "defaultMessage": "Test again"
+  },
+  "modelRecommendation.sourceAccount": {
+    "defaultMessage": "Account"
+  },
+  "modelRecommendation.sourceBuiltin": {
+    "defaultMessage": "Built-in"
+  },
+  "modelRecommendation.sourceCustom": {
+    "defaultMessage": "Custom"
+  },
+  "modelRecommendation.sourceLabel": {
+    "defaultMessage": "Source"
+  },
+  "modelRecommendation.sourceLocal": {
+    "defaultMessage": "Local gateway"
+  },
+  "modelRecommendation.start": {
+    "defaultMessage": "Start speed test"
+  },
+  "modelRecommendation.summary": {
+    "defaultMessage": "{ok} available · {failed} unavailable"
+  },
+  "modelRecommendation.testing": {
+    "defaultMessage": "Testing {done}/{total}…"
+  },
+  "modelRecommendation.title": {
+    "defaultMessage": "Recommended models"
+  },
+  "modelRecommendation.topRecommendation": {
+    "defaultMessage": "Recommended"
+  },
+  "modelRecommendation.unavailable": {
+    "defaultMessage": "Unavailable"
+  },
+  "modelRecommendation.use": {
+    "defaultMessage": "Use"
+  },
   "modelSettingsPanel.allPlaceholder": {
     "defaultMessage": "All"
   },

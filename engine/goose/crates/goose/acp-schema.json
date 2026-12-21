@@ -2181,6 +2181,55 @@
       "x-side": "agent",
       "x-method": "_goose/unstable/providers/supported-models/list"
     },
+    "ProviderModelProbeRequest_unstable": {
+      "type": "object",
+      "properties": {
+        "providerId": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "providerId",
+        "model"
+      ],
+      "description": "Send one tiny chat request to a provider/model to check that it answers and\nhow long the round trip takes. Used by the model-picker speed test.",
+      "x-side": "agent",
+      "x-method": "_goose/unstable/providers/model/probe"
+    },
+    "ProviderModelProbeResponse_unstable": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        },
+        "elapsedMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "timeToFirstTokenMs": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "error": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "ok",
+        "elapsedMs"
+      ],
+      "x-side": "agent",
+      "x-method": "_goose/unstable/providers/model/probe"
+    },
     "ProviderCatalogListRequest_unstable": {
       "type": "object",
       "properties": {
@@ -7709,6 +7758,15 @@
                 {
                   "allOf": [
                     {
+                      "$ref": "#/$defs/ProviderModelProbeRequest_unstable"
+                    }
+                  ],
+                  "description": "Params for _goose/unstable/providers/model/probe",
+                  "title": "ProviderModelProbeRequest_unstable"
+                },
+                {
+                  "allOf": [
+                    {
                       "$ref": "#/$defs/ProviderCatalogListRequest_unstable"
                     }
                   ],
@@ -8668,6 +8726,14 @@
                         }
                       ],
                       "title": "ProviderSupportedModelsListResponse_unstable"
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/$defs/ProviderModelProbeResponse_unstable"
+                        }
+                      ],
+                      "title": "ProviderModelProbeResponse_unstable"
                     },
                     {
                       "allOf": [

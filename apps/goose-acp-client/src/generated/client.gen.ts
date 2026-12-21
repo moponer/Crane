@@ -152,6 +152,8 @@ import type {
   ProviderConfigSaveRequest_unstable,
   ProviderConfigStatusRequest_unstable,
   ProviderConfigStatusResponse_unstable,
+  ProviderModelProbeRequest_unstable,
+  ProviderModelProbeResponse_unstable,
   ProviderReadinessCheckRequest_unstable,
   ProviderReadinessCheckResponse_unstable,
   ProviderSecretDeleteRequest_unstable,
@@ -262,6 +264,7 @@ import {
   zProviderConfigChangeResponse_unstable,
   zProviderConfigReadResponse_unstable,
   zProviderConfigStatusResponse_unstable,
+  zProviderModelProbeResponse_unstable,
   zProviderReadinessCheckResponse_unstable,
   zProviderSecretsListResponse_unstable,
   zProviderSetupCatalogListResponse_unstable,
@@ -567,6 +570,18 @@ export class GooseExtClient {
     return zProviderSupportedModelsListResponse_unstable.parse(
       raw,
     ) as ProviderSupportedModelsListResponse_unstable;
+  }
+
+  async providersModelProbe_unstable(
+    params: ProviderModelProbeRequest_unstable,
+  ): Promise<ProviderModelProbeResponse_unstable> {
+    const raw = await this.conn.request(
+      "_goose/unstable/providers/model/probe",
+      params,
+    );
+    return zProviderModelProbeResponse_unstable.parse(
+      raw,
+    ) as ProviderModelProbeResponse_unstable;
   }
 
   async providersCatalogList_unstable(

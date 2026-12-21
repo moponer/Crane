@@ -1820,6 +1820,30 @@ pub struct ProviderSupportedModelsListResponse {
     pub models: Vec<String>,
 }
 
+/// Send one tiny chat request to a provider/model to check that it answers and
+/// how long the round trip takes. Used by the model-picker speed test.
+#[derive(Debug, Default, Clone, Serialize, Deserialize, JsonSchema, JsonRpcRequest)]
+#[request(
+    method = "_goose/unstable/providers/model/probe",
+    response = ProviderModelProbeResponse
+)]
+#[serde(rename_all = "camelCase")]
+pub struct ProviderModelProbeRequest {
+    pub provider_id: String,
+    pub model: String,
+}
+
+#[derive(Debug, Default, Clone, Serialize, Deserialize, JsonSchema, JsonRpcResponse)]
+#[serde(rename_all = "camelCase")]
+pub struct ProviderModelProbeResponse {
+    pub ok: bool,
+    pub elapsed_ms: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub time_to_first_token_ms: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub error: Option<String>,
+}
+
 /// Ask providers for their current models and save them. Responds after the
 /// refreshes finish. A provider that is already refreshing is skipped, not
 /// waited for.

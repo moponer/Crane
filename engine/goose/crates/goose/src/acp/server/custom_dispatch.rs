@@ -262,6 +262,14 @@ impl AcpConnection {
         self.on_list_provider_supported_models(req).await
     }
 
+    #[custom_method(ProviderModelProbeRequest)]
+    async fn dispatch_probe_provider_model(
+        &self,
+        req: ProviderModelProbeRequest,
+    ) -> Result<ProviderModelProbeResponse, agent_client_protocol::Error> {
+        self.on_probe_provider_model(req).await
+    }
+
     #[custom_method(ProviderCatalogListRequest)]
     async fn dispatch_list_provider_catalog(
         &self,

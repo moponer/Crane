@@ -4,6 +4,7 @@ import type {
   CustomProviderReadResponse_unstable,
   ProviderSecretDto,
   ProviderInventoryEntryDto,
+  ProviderModelProbeResponse_unstable,
   ProviderTemplateCatalogEntryDto,
   ProviderTemplateDto,
 } from '@aaif/goose-acp-client';
@@ -201,6 +202,14 @@ export async function acpListProviderModels(providerId: string) {
   const client = await getAcpClient();
   const { entries } = await client.goose.providersList_unstable({ providerIds: [providerId] });
   return entries.find((e) => e.providerId === providerId)?.models ?? [];
+}
+
+export async function acpProbeProviderModel(
+  providerId: string,
+  model: string
+): Promise<ProviderModelProbeResponse_unstable> {
+  const client = await getAcpClient();
+  return client.goose.providersModelProbe_unstable({ providerId, model });
 }
 
 export async function acpListProviderCatalogEntries(

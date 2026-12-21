@@ -146,6 +146,11 @@
       "responseType": "ProviderSupportedModelsListResponse_unstable"
     },
     {
+      "method": "_goose/unstable/providers/model/probe",
+      "requestType": "ProviderModelProbeRequest_unstable",
+      "responseType": "ProviderModelProbeResponse_unstable"
+    },
+    {
       "method": "_goose/unstable/providers/catalog/list",
       "requestType": "ProviderCatalogListRequest_unstable",
       "responseType": "ProviderCatalogListResponse_unstable"

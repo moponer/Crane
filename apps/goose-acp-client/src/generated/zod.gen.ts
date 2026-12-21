@@ -710,6 +710,22 @@ export const zProviderSupportedModelsListResponse_unstable = z.object({
 });
 
 /**
+ * Send one tiny chat request to a provider/model to check that it answers and
+ * how long the round trip takes. Used by the model-picker speed test.
+ */
+export const zProviderModelProbeRequest_unstable = z.object({
+    providerId: z.string(),
+    model: z.string()
+});
+
+export const zProviderModelProbeResponse_unstable = z.object({
+    ok: z.boolean(),
+    elapsedMs: z.int().gte(0),
+    timeToFirstTokenMs: z.int().gte(0).nullish(),
+    error: z.string().nullish()
+});
+
+/**
  * List custom-provider catalog entries. Omit `format` to list all formats.
  */
 export const zProviderCatalogListRequest_unstable = z.object({
@@ -2452,6 +2468,7 @@ export const zExtRequest = z.object({
             zGetSessionExtensionsRequest_unstable,
             zListProvidersRequest_unstable,
             zProviderSupportedModelsListRequest_unstable,
+            zProviderModelProbeRequest_unstable,
             zProviderCatalogListRequest_unstable,
             zProviderSetupCatalogListRequest_unstable,
             zProviderCatalogTemplateRequest_unstable,
@@ -2568,6 +2585,7 @@ export const zExtResponse = z.union([
                 zGetSessionExtensionsResponse_unstable,
                 zListProvidersResponse_unstable,
                 zProviderSupportedModelsListResponse_unstable,
+                zProviderModelProbeResponse_unstable,
                 zProviderCatalogListResponse_unstable,
                 zProviderSetupCatalogListResponse_unstable,
                 zProviderCatalogTemplateResponse_unstable,

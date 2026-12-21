@@ -404,7 +404,11 @@ fn custom_provider_models(
             // Precedence: a client-declared limit wins (it fronts the real model and
             // knows the true window), then the bundled catalog, then no limit so the
             // engine falls back to DEFAULT_CONTEXT_LIMIT.
-            if let Some(limit) = context_limits.get(&name).copied().filter(|limit| *limit > 0) {
+            if let Some(limit) = context_limits
+                .get(&name)
+                .copied()
+                .filter(|limit| *limit > 0)
+            {
                 return ModelInfo::new(&name).with_context_limit(limit);
             }
             existing
@@ -566,6 +570,59 @@ impl AcpConnection {
         Ok(ProviderSupportedModelsListResponse {
             provider_id: req.provider_id,
             models,
+        })
+    }
+
+    pub(super) async fn on_probe_provider_model(
+        &self,
+        req: ProviderModelProbeRequest,
+    ) -> Result<ProviderModelProbeResponse, agent_client_protocol::Error> {
+        let provider = self
+            .create_provider(&req.provider_id)
+            .await
+            .internal_err_ctx("Failed to initialize provider")?;
+        let model_config =
+            crate::model_config::model_config_from_user_config(&req.provider_id, &req.model)
+                .map_err(|error| {
+                    agent_client_protocol::Error::invalid_params().data(error.to_string())
+                })?
+                .with_thinking_effort(oi_kit_providers::thinking::ThinkingEffort::Off)
+                .with_max_tokens(Some(16));
+        let messages = vec![Message::user().with_text("Reply with OK.")];
+        let started = std::time::Instant::now();
+        let result = tokio::time::timeout(
+            std::time::Duration::from_secs(20),
+            provider.complete(
+                &model_config,
+                "You are a connectivity probe. Reply with only OK.",
+                &messages,
+                &[],
+            ),
+        )
+        .await;
+        let elapsed_ms = started.elapsed().as_millis().min(u64::MAX as u128) as u64;
+        Ok(match result {
+            Ok(Ok((_message, usage))) => ProviderModelProbeResponse {
+                ok: true,
+                elapsed_ms,
+                time_to_first_token_ms: usage
+                    .stats
+                    .as_ref()
+                    .and_then(|stats| stats.time_to_first_token_ms),
+                error: None,
+            },
+            Ok(Err(error)) => ProviderModelProbeResponse {
+                ok: false,
+                elapsed_ms,
+                time_to_first_token_ms: None,
+                error: Some(error.to_string().chars().take(240).collect()),
+            },
+            Err(_) => ProviderModelProbeResponse {
+                ok: false,
+                elapsed_ms,
+                time_to_first_token_ms: None,
+                error: Some("Timed out after 20s".to_string()),
+            },
         })
     }
 

@@ -9,6 +9,7 @@ import CustomProviderForm from '../providers/modal/subcomponents/forms/CustomPro
 import ProviderConfigurationModal from '../providers/modal/ProviderConfigurationModal';
 import ResetProviderSection from '../reset_provider/ResetProviderSection';
 import { SwitchModelModal } from './subcomponents/SwitchModelModal';
+import ModelRecommendation from './ModelRecommendation';
 import { useModelAndProvider } from '../../ModelAndProviderContext';
 import {
   acpCreateCustomProviderFromRequest,
@@ -317,6 +318,9 @@ export default function ModelsSection({ setView }: ModelsSectionProps) {
 
   return (
     <section id="models" className="space-y-6 pr-4">
+      {/* 推荐模型：先给可用模型测速，按响应快慢排序，来源（账号/自定义/本地网关）一目了然 */}
+      <ModelRecommendation providers={providers} />
+
       {/* 当前模型：一眼看到在用的是什么，切换/改配置都在这一屏内完成 */}
       <div className="rounded-xl border border-border-primary bg-background-secondary/40 p-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
