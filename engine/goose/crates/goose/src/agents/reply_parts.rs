@@ -520,8 +520,12 @@ pub use oi_kit_agent::tool_visibility::{is_tool_visible_to_app, is_tool_visible_
 ///
 /// The byte budget stays well under the account gateway's 16 MiB request limit
 /// so the text of a long conversation still fits beside the images.
-const DEFAULT_MAX_REQUEST_IMAGES: usize = 8;
-const DEFAULT_MAX_REQUEST_IMAGE_BYTES: usize = 8 * 1024 * 1024;
+const DEFAULT_MAX_REQUEST_IMAGES: usize = 4;
+const DEFAULT_MAX_REQUEST_IMAGE_BYTES: usize = 4 * 1024 * 1024;
+/// Base64 data URLs are ~4/3 the size of the raw bytes, so the decoded budget
+/// above is a third smaller on the wire.
+const IMAGE_RECOMPRESS_EDGE: u32 = 768;
+const IMAGE_RECOMPRESS_QUALITY: u8 = 75;
 
 fn request_image_limits() -> (usize, usize) {
     let config = Config::global();
@@ -544,6 +548,38 @@ fn omitted_image_placeholder() -> MessageContent {
     ))
 }
 
+/// Re-encodes a kept image at a smaller edge and lower JPEG quality.
+///
+/// Only shrinks: an image that is already small, or that is not a format the
+/// codec understands, is returned untouched. Any failure keeps the original so
+/// a broken decoder can never drop content the model was meant to see.
+fn shrink_image(image: &rmcp::model::ImageContent) -> Option<rmcp::model::ImageContent> {
+    use base64::Engine as _;
+    let engine = base64::engine::general_purpose::STANDARD;
+    let raw = engine.decode(&image.data).ok()?;
+    let decoded = image::load_from_memory(&raw).ok()?;
+    let (width, height) = (decoded.width(), decoded.height());
+    let longest = width.max(height);
+    if longest <= IMAGE_RECOMPRESS_EDGE {
+        return None;
+    }
+    let scale = IMAGE_RECOMPRESS_EDGE as f32 / longest as f32;
+    let resized = decoded.resize(
+        (width as f32 * scale).round().max(1.0) as u32,
+        (height as f32 * scale).round().max(1.0) as u32,
+        image::imageops::FilterType::Triangle,
+    );
+    let mut encoded: Vec<u8> = Vec::new();
+    let mut encoder =
+        image::codecs::jpeg::JpegEncoder::new_with_quality(&mut encoded, IMAGE_RECOMPRESS_QUALITY);
+    encoder.encode_image(&resized).ok()?;
+    let data = engine.encode(&encoded);
+    if data.len() >= image.data.len() {
+        return None;
+    }
+    Some(rmcp::model::ImageContent::new(data, "image/jpeg"))
+}
+
 /// Drops older images from the outgoing request so the body stays small.
 ///
 /// Newest images win: a follow-up question is almost always about the image
@@ -560,12 +596,22 @@ pub(crate) fn cap_request_images(messages: &[Message]) -> Vec<Message> {
         let mut dropped = false;
         for block in content.iter_mut().rev() {
             if let MessageContent::Image(image) = block {
-                let bytes = image.data.len();
-                let fits =
-                    kept_images < max_images && kept_bytes.saturating_add(bytes) <= max_bytes;
+                if kept_images >= max_images {
+                    *block = omitted_image_placeholder();
+                    dropped = true;
+                    continue;
+                }
+                let shrunk = shrink_image(image);
+                let bytes = shrunk
+                    .as_ref()
+                    .map_or(image.data.len(), |next| next.data.len());
+                let fits = kept_bytes.saturating_add(bytes) <= max_bytes;
                 if fits {
                     kept_images += 1;
                     kept_bytes += bytes;
+                    if let Some(next) = shrunk {
+                        *image = next;
+                    }
                 } else {
                     *block = omitted_image_placeholder();
                     dropped = true;

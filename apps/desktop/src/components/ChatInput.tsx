@@ -92,6 +92,31 @@ const moveQueuedMessageToFront = (
 const removeQueuedMessage = (messages: QueuedMessage[], messageId: string): QueuedMessage[] =>
   messages.filter((msg) => msg.id !== messageId);
 
+/**
+ * A single Enter press (or a click that lands on the form) can reach the queue
+ * twice: the keydown handler and the form submit both run while the run is
+ * still starting, and the run does not become "busy" until ACP answers. When
+ * that happens the same text is queued twice and gets sent twice.
+ *
+ * Identical content queued within this window is treated as the same message.
+ */
+const QUEUE_DUPLICATE_WINDOW_MS = 1500;
+
+export const isDuplicateQueueEntry = (
+  messages: QueuedMessage[],
+  content: string,
+  imageCount: number,
+  now: number
+): boolean => {
+  const last = messages[messages.length - 1];
+  if (!last) return false;
+  return (
+    last.content === content &&
+    last.images.length === imageCount &&
+    now - last.timestamp < QUEUE_DUPLICATE_WINDOW_MS
+  );
+};
+
 const MAX_IMAGES_PER_MESSAGE = 10;
 
 const TOKEN_LIMIT_DEFAULT = 128000; // used before a session has a backend-resolved limit
@@ -1172,6 +1197,17 @@ function ChatInput({
       timestamp: Date.now(),
       images: imageData,
     };
+    if (
+      isDuplicateQueueEntry(
+        queuedMessages,
+        newMessage.content,
+        newMessage.images.length,
+        newMessage.timestamp
+      )
+    ) {
+      clearInputState();
+      return true;
+    }
     setQueuedMessages((prev) => {
       const newQueue = [...prev, newMessage];
       // If adding to an empty queue, reset the paused state
