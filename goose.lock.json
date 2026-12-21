@@ -8,8 +8,8 @@
     "rustc": "1.99.0（engine/goose/rust-toolchain.toml 钉版）",
     "build_command": "cargo build --release -p goose-cli --bin goose --no-default-features --features \"rustls-tls,acp-http,scheduler,platform-apps,bundled-mcp,code-mode,tree-sitter,system-keyring,chat-recall,telemetry,otel,online-model-meta,live-voice\"",
     "build_excludes": "local-inference（需 LLVM/libclang 与 whisper bindgen）、aws-providers、update（goose 自更新）、cuda/vulkan",
-    "size_bytes": 147250176,
-    "sha256": "36f9b7c6ca597094a07a5b45e2ac075a2a17a23f45a329935e165763a4bddba7",
+    "size_bytes": 147202560,
+    "sha256": "388bf19746f9ec2875c3b59e3ea153dcbb18713115f326c99db67558fbc5fdd2",
     "verify": {
       "--version": "crane 1.61.1",
       "serve --help": "Start ACP server over HTTP and WebSocket",

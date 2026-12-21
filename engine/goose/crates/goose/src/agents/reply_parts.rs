@@ -511,24 +511,33 @@ pub(crate) async fn stream_response_from_provider(
 
 pub use oi_kit_agent::tool_visibility::{is_tool_visible_to_app, is_tool_visible_to_model};
 
-/// Every request re-sends the whole history, and images ride along as base64
-/// data URLs. A long session that pasted a few screenshots therefore keeps
-/// growing until the gateway refuses the body outright (Magpie answers
-/// "Request bodies must be at most 64 MiB"), which no token-based compaction
-/// can prevent: images cost almost no tokens but a lot of bytes. Keep only the
-/// most recent images that fit, and leave a text marker for the rest.
+/// An image answers the question asked in the turn it arrived with. Every later
+/// request re-sends the whole history as one body, so replaying old screenshots
+/// buys almost nothing — they cost a few tokens but a lot of bytes, and a long
+/// session eventually hits the gateway's body limit ("Request bodies must be at
+/// most 64 MiB"), which no token-based compaction can prevent.
 ///
-/// The byte budget stays well under the account gateway's 16 MiB request limit
-/// so the text of a long conversation still fits beside the images.
-const DEFAULT_MAX_REQUEST_IMAGES: usize = 4;
+/// Same conclusion the major agent clients reached: Claude Code and Codex only
+/// re-send images from the current turn, and the model reads earlier screenshots
+/// through whatever text the assistant wrote about them.
+///
+/// So: keep images from the last `GOOSE_IMAGE_TURNS` user prompts (default 1)
+/// within a byte budget, and replace the rest with a text marker.
+const DEFAULT_IMAGE_TURNS: usize = 1;
+const DEFAULT_MAX_REQUEST_IMAGES: usize = 8;
 const DEFAULT_MAX_REQUEST_IMAGE_BYTES: usize = 4 * 1024 * 1024;
 /// Base64 data URLs are ~4/3 the size of the raw bytes, so the decoded budget
 /// above is a third smaller on the wire.
 const IMAGE_RECOMPRESS_EDGE: u32 = 768;
 const IMAGE_RECOMPRESS_QUALITY: u8 = 75;
 
-fn request_image_limits() -> (usize, usize) {
+fn request_image_limits() -> (usize, usize, usize) {
     let config = Config::global();
+    let max_turns = config
+        .get_param::<usize>("GOOSE_IMAGE_TURNS")
+        .ok()
+        .filter(|turns| *turns > 0)
+        .unwrap_or(DEFAULT_IMAGE_TURNS);
     let max_images = config
         .get_param::<usize>("GOOSE_MAX_REQUEST_IMAGES")
         .ok()
@@ -539,7 +548,7 @@ fn request_image_limits() -> (usize, usize) {
         .ok()
         .filter(|limit| *limit > 0)
         .unwrap_or(DEFAULT_MAX_REQUEST_IMAGE_BYTES);
-    (max_images, max_bytes)
+    (max_turns, max_images, max_bytes)
 }
 
 fn omitted_image_placeholder() -> MessageContent {
@@ -586,16 +595,45 @@ fn shrink_image(image: &rmcp::model::ImageContent) -> Option<rmcp::model::ImageC
 /// just pasted, while screenshots from dozens of turns ago are context the
 /// text already summarises.
 pub(crate) fn cap_request_images(messages: &[Message]) -> Vec<Message> {
-    let (max_images, max_bytes) = request_image_limits();
+    let (max_turns, max_images, max_bytes) = request_image_limits();
+    // Count only prompts that actually carry images: a follow-up question about
+    // the screenshot just pasted must still see it, so the window only slides
+    // when a newer image arrives.
+    let image_prompt_indices: Vec<usize> = messages
+        .iter()
+        .enumerate()
+        .filter(|(_, message)| {
+            message.role == rmcp::model::Role::User
+                && message
+                    .content
+                    .iter()
+                    .any(|block| matches!(block, MessageContent::Image(_)))
+        })
+        .map(|(index, _)| index)
+        .collect();
+    let first_kept = image_prompt_indices
+        .len()
+        .saturating_sub(max_turns)
+        .min(image_prompt_indices.len());
+    let keep_from = image_prompt_indices
+        .get(first_kept)
+        .copied()
+        .unwrap_or(messages.len());
+
     let mut kept_images: usize = 0;
     let mut kept_bytes: usize = 0;
     let mut capped: Vec<Message> = Vec::with_capacity(messages.len());
 
-    for message in messages.iter().rev() {
+    for (index, message) in messages.iter().enumerate().rev() {
         let mut content = message.content.clone();
         let mut dropped = false;
         for block in content.iter_mut().rev() {
             if let MessageContent::Image(image) = block {
+                if index < keep_from {
+                    *block = omitted_image_placeholder();
+                    dropped = true;
+                    continue;
+                }
                 if kept_images >= max_images {
                     *block = omitted_image_placeholder();
                     dropped = true;
@@ -1393,6 +1431,7 @@ mod tests {
     #[test]
     fn cap_request_images_keeps_the_newest_images() {
         let _guard = env_lock::lock_env([
+            ("GOOSE_IMAGE_TURNS", Some("10")),
             ("GOOSE_MAX_REQUEST_IMAGES", Some("2")),
             ("GOOSE_MAX_REQUEST_IMAGE_BYTES", None::<&str>),
         ]);
@@ -1418,6 +1457,7 @@ mod tests {
     #[test]
     fn cap_request_images_respects_the_byte_budget() {
         let _guard = env_lock::lock_env([
+            ("GOOSE_IMAGE_TURNS", Some("10")),
             ("GOOSE_MAX_REQUEST_IMAGES", Some("10")),
             ("GOOSE_MAX_REQUEST_IMAGE_BYTES", Some("25")),
         ]);
@@ -1431,6 +1471,33 @@ mod tests {
 
         assert_eq!(image_blocks(&capped[0]), 0);
         assert_eq!(image_blocks(&capped[1]), 1);
+        assert_eq!(image_blocks(&capped[2]), 1);
+    }
+
+    #[test]
+    fn cap_request_images_drops_images_from_older_turns() {
+        let _guard = env_lock::lock_env([
+            ("GOOSE_IMAGE_TURNS", Some("1")),
+            ("GOOSE_MAX_REQUEST_IMAGES", Some("10")),
+            ("GOOSE_MAX_REQUEST_IMAGE_BYTES", None::<&str>),
+        ]);
+        let messages = vec![
+            image_message("first turn", 10),
+            Message::assistant().with_text("looked at it"),
+            image_message("second turn", 10),
+            Message::assistant().with_text("done"),
+            Message::user().with_text("no image here"),
+        ];
+
+        let capped = cap_request_images(&messages);
+
+        // The earlier screenshot is replaced, the text around it survives.
+        assert_eq!(image_blocks(&capped[0]), 0);
+        assert!(capped[0].content.iter().any(|block| matches!(
+            block,
+            MessageContent::Text(text) if text.text.contains("first turn")
+        )));
+        // The most recent image-bearing prompt still carries its image.
         assert_eq!(image_blocks(&capped[2]), 1);
     }
 
