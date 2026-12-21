@@ -43,6 +43,14 @@ export interface AccountLoginInput {
   mode?: 'login' | 'register';
 }
 
+export const DEFAULT_REMOTE_BASE_URL = 'https://hermix.cssso.com';
+
+/** Settings may leave baseUrl empty until the first successful sign-in. */
+export function resolveAccountBaseUrl(settingsBaseUrl: string): string {
+  const configured = (process.env.CRANE_REMOTE_BASE_URL ?? settingsBaseUrl ?? '').trim();
+  return configured || DEFAULT_REMOTE_BASE_URL;
+}
+
 export interface RemoteHostRuntimeOptions {
   version: string;
   getSettings: () => { remoteHost: RemoteHostSettings };
@@ -316,7 +324,7 @@ export class RemoteHostRuntime {
     }
     const settings = this.options.getSettings().remoteHost;
     const baseUrl = normalizeBaseUrl(
-      (process.env.CRANE_REMOTE_BASE_URL ?? settings.baseUrl ?? 'https://hermix.cssso.com').trim(),
+      resolveAccountBaseUrl(settings.baseUrl),
       process.env.CRANE_REMOTE_ALLOW_INSECURE_HTTP === '1'
     );
     const api = this.getAccountApi(baseUrl);

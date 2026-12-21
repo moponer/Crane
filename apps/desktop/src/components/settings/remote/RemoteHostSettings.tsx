@@ -335,9 +335,8 @@ export default function RemoteHostSettings() {
         toast.error(`${intl.formatMessage(i18n.loginFailed)} (${next.lastErrorCode})`);
       }
     } catch (error) {
-      toast.error(
-        `${intl.formatMessage(i18n.loginFailed)}: ${error instanceof Error ? error.message : String(error)}`
-      );
+      console.error('Remote host sign-in failed', error);
+      toast.error(intl.formatMessage(i18n.loginFailed));
     } finally {
       setBusy(false);
     }

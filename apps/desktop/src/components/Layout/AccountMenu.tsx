@@ -251,11 +251,8 @@ export default function AccountMenu({ collapsed = false }: { collapsed?: boolean
       setPassword('');
       setConfirmPassword('');
     } catch (err) {
-      const detail = err instanceof Error ? err.message.trim() : '';
-      const base = intl.formatMessage(
-        authMode === 'register' ? i18n.registerFailed : i18n.loginFailed
-      );
-      setError(detail ? `${base} (${detail})` : base);
+      console.error('Account sign-in failed', err);
+      setError(intl.formatMessage(authMode === 'register' ? i18n.registerFailed : i18n.loginFailed));
     } finally {
       setBusy(false);
     }
