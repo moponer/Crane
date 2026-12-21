@@ -9,9 +9,9 @@ function queued(content: string, timestamp: number, images = 0): QueuedMessage {
     content,
     timestamp,
     images: Array.from({ length: images }, () => ({
-      dataUrl: 'data:image/png;base64,AAAA',
+      data: 'AAAA',
       mimeType: 'image/png',
-    })) as QueuedMessage['images'],
+    })),
   };
 }
 

@@ -128,6 +128,18 @@ describe('ContextXrayDialog', () => {
     expect(screen.getByText('48k tokens before auto-compaction')).toBeInTheDocument();
   });
 
+  it('uses the provider-reported usage instead of the tokenizer estimate for the total', async () => {
+    getContextReport.mockResolvedValue(report);
+    const { rerender } = renderDialog();
+    await waitFor(() => expect(screen.getByText('1.8k')).toBeInTheDocument());
+
+    // The live usage update (same number as the header ring) says 2.5k.
+    rerender({ totalTokens: 2_500 });
+
+    await waitFor(() => expect(screen.getByText('2.5k')).toBeInTheDocument());
+    expect(screen.queryByText('1.8k')).not.toBeInTheDocument();
+  });
+
   it('drops the previous report when the session changes', async () => {
     getContextReport.mockResolvedValueOnce(report).mockReturnValueOnce(new Promise(() => {}));
     const { rerender } = renderDialog();

@@ -10,6 +10,26 @@ import { Skeleton } from '../ui/skeleton';
 import { BreakdownList } from './BreakdownList';
 import { CapacityMeter } from './CapacityMeter';
 
+/**
+ * The report counts with the o200k tokenizer, the provider counts with its own.
+ * The header ring shows the provider-reported number (the one the engine's
+ * auto-compaction also reads), so weigh the estimate to that total instead of
+ * showing a second, smaller number for the same context.
+ */
+function withProviderTotal(report: ContextReport, totalTokens: number): ContextReport {
+  const factor = report.totalTokens > 0 ? totalTokens / report.totalTokens : 0;
+  const scale = (value: number) => Math.max(0, Math.round(value * factor));
+  return {
+    ...report,
+    totalTokens,
+    segments: report.segments.map((segment) => ({
+      ...segment,
+      tokenCount: scale(segment.tokenCount),
+      parts: segment.parts?.map((part) => ({ ...part, tokenCount: scale(part.tokenCount) })),
+    })),
+  };
+}
+
 const i18n = defineMessages({
   title: {
     id: 'contextXray.title',
@@ -151,7 +171,13 @@ export function ContextXrayDialog({
   };
 
   const contextLimit = report?.model.contextLimit ?? 0;
-  const usedTokens = report?.totalTokens ?? 0;
+  // Live provider-reported usage wins: it is what the ring shows and what
+  // check_if_compaction_needed compares against. Fall back to the estimate.
+  const usedTokens = totalTokens > 0 ? totalTokens : (report?.totalTokens ?? 0);
+  const displayReport =
+    report && report.totalTokens > 0 && usedTokens !== report.totalTokens
+      ? withProviderTotal(report, usedTokens)
+      : report;
   const remainingTokens = Math.max(0, contextLimit - usedTokens);
   const thresholdPercent =
     typeof autoCompactThreshold === 'number' &&
@@ -225,12 +251,12 @@ export function ContextXrayDialog({
               <>
                 <div>
                   <div className="text-3xl font-semibold text-text-primary">
-                    {formatTokenCount(report.totalTokens)}
+                    {formatTokenCount(usedTokens)}
                   </div>
                   <div className="mt-1 text-sm text-text-secondary">
                     {intl.formatMessage(i18n.usage, {
                       limit: formatTokenCount(contextLimit),
-                      percent: formatPercent(report.totalTokens, contextLimit),
+                      percent: formatPercent(usedTokens, contextLimit),
                     })}
                   </div>
                 </div>
@@ -266,8 +292,8 @@ export function ContextXrayDialog({
                     {intl.formatMessage(i18n.autoCompactionPending)}
                   </p>
                 )}
-                <CapacityMeter report={report} />
-                <BreakdownList report={report} />
+                <CapacityMeter report={displayReport ?? report} />
+                <BreakdownList report={displayReport ?? report} />
                 <p className="text-xs text-text-tertiary">
                   {intl.formatMessage(i18n.tokenizerNote)}
                 </p>
