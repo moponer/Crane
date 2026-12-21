@@ -287,6 +287,8 @@ pub(crate) async fn stream_response_from_provider(
     let filtered_messages = Conversation::new_unvalidated(merge_consecutive_messages_for_request(
         filtered_messages.messages().clone(),
     ));
+    let filtered_messages =
+        Conversation::new_unvalidated(cap_request_images(filtered_messages.messages()));
 
     // Convert tool messages to text if toolshim is enabled
     let messages_for_provider = if config.toolshim {
@@ -508,6 +510,81 @@ pub(crate) async fn stream_response_from_provider(
 }
 
 pub use oi_kit_agent::tool_visibility::{is_tool_visible_to_app, is_tool_visible_to_model};
+
+/// Every request re-sends the whole history, and images ride along as base64
+/// data URLs. A long session that pasted a few screenshots therefore keeps
+/// growing until the gateway refuses the body outright (Magpie answers
+/// "Request bodies must be at most 64 MiB"), which no token-based compaction
+/// can prevent: images cost almost no tokens but a lot of bytes. Keep only the
+/// most recent images that fit, and leave a text marker for the rest.
+///
+/// The byte budget stays well under the account gateway's 16 MiB request limit
+/// so the text of a long conversation still fits beside the images.
+const DEFAULT_MAX_REQUEST_IMAGES: usize = 8;
+const DEFAULT_MAX_REQUEST_IMAGE_BYTES: usize = 8 * 1024 * 1024;
+
+fn request_image_limits() -> (usize, usize) {
+    let config = Config::global();
+    let max_images = config
+        .get_param::<usize>("GOOSE_MAX_REQUEST_IMAGES")
+        .ok()
+        .filter(|limit| *limit > 0)
+        .unwrap_or(DEFAULT_MAX_REQUEST_IMAGES);
+    let max_bytes = config
+        .get_param::<usize>("GOOSE_MAX_REQUEST_IMAGE_BYTES")
+        .ok()
+        .filter(|limit| *limit > 0)
+        .unwrap_or(DEFAULT_MAX_REQUEST_IMAGE_BYTES);
+    (max_images, max_bytes)
+}
+
+fn omitted_image_placeholder() -> MessageContent {
+    MessageContent::Text(rmcp::model::TextContent::new(
+        "[image omitted: too many images in this conversation]",
+    ))
+}
+
+/// Drops older images from the outgoing request so the body stays small.
+///
+/// Newest images win: a follow-up question is almost always about the image
+/// just pasted, while screenshots from dozens of turns ago are context the
+/// text already summarises.
+pub(crate) fn cap_request_images(messages: &[Message]) -> Vec<Message> {
+    let (max_images, max_bytes) = request_image_limits();
+    let mut kept_images: usize = 0;
+    let mut kept_bytes: usize = 0;
+    let mut capped: Vec<Message> = Vec::with_capacity(messages.len());
+
+    for message in messages.iter().rev() {
+        let mut content = message.content.clone();
+        let mut dropped = false;
+        for block in content.iter_mut().rev() {
+            if let MessageContent::Image(image) = block {
+                let bytes = image.data.len();
+                let fits =
+                    kept_images < max_images && kept_bytes.saturating_add(bytes) <= max_bytes;
+                if fits {
+                    kept_images += 1;
+                    kept_bytes += bytes;
+                } else {
+                    *block = omitted_image_placeholder();
+                    dropped = true;
+                }
+            }
+        }
+        if dropped {
+            capped.push(
+                Message::new(message.role.clone(), message.created, content)
+                    .with_metadata(message.metadata.clone()),
+            );
+        } else {
+            capped.push(message.clone());
+        }
+    }
+
+    capped.reverse();
+    capped
+}
 
 #[cfg(test)]
 mod tests {
@@ -1249,6 +1326,67 @@ mod tests {
     }
 
     type TestStreamItem = Result<(Option<Message>, Option<ProviderUsage>), ProviderError>;
+
+    fn image_message(text: &str, bytes: usize) -> Message {
+        Message::user()
+            .with_text(text)
+            .with_content(MessageContent::Image(rmcp::model::ImageContent::new(
+                "a".repeat(bytes),
+                "image/png",
+            )))
+    }
+
+    fn image_blocks(message: &Message) -> usize {
+        message
+            .content
+            .iter()
+            .filter(|block| matches!(block, MessageContent::Image(_)))
+            .count()
+    }
+
+    #[test]
+    fn cap_request_images_keeps_the_newest_images() {
+        let _guard = env_lock::lock_env([
+            ("GOOSE_MAX_REQUEST_IMAGES", Some("2")),
+            ("GOOSE_MAX_REQUEST_IMAGE_BYTES", None::<&str>),
+        ]);
+        let messages = vec![
+            image_message("old", 10),
+            Message::assistant().with_text("ok"),
+            image_message("middle", 10),
+            image_message("new", 10),
+        ];
+
+        let capped = cap_request_images(&messages);
+
+        assert_eq!(capped.len(), messages.len());
+        assert_eq!(image_blocks(&capped[0]), 0);
+        assert!(capped[0].content.iter().any(|block| matches!(
+            block,
+            MessageContent::Text(text) if text.text.contains("image omitted")
+        )));
+        assert_eq!(image_blocks(&capped[2]), 1);
+        assert_eq!(image_blocks(&capped[3]), 1);
+    }
+
+    #[test]
+    fn cap_request_images_respects_the_byte_budget() {
+        let _guard = env_lock::lock_env([
+            ("GOOSE_MAX_REQUEST_IMAGES", Some("10")),
+            ("GOOSE_MAX_REQUEST_IMAGE_BYTES", Some("25")),
+        ]);
+        let messages = vec![
+            image_message("a", 10),
+            image_message("b", 10),
+            image_message("c", 10),
+        ];
+
+        let capped = cap_request_images(&messages);
+
+        assert_eq!(image_blocks(&capped[0]), 0);
+        assert_eq!(image_blocks(&capped[1]), 1);
+        assert_eq!(image_blocks(&capped[2]), 1);
+    }
 
     struct SequencedProvider {
         responses: Mutex<std::collections::VecDeque<Result<Vec<TestStreamItem>, ProviderError>>>,
