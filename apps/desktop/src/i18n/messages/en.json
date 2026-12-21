@@ -6317,6 +6317,9 @@
   "switchModelModal.selectThinkingMode": {
     "defaultMessage": "Select thinking mode"
   },
+  "switchModelModal.selectingModelButton": {
+    "defaultMessage": "Switching…"
+  },
   "switchModelModal.thinkingBudget": {
     "defaultMessage": "Thinking Budget (tokens)"
   },

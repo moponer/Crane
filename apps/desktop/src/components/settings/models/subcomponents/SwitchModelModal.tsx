@@ -207,6 +207,10 @@ const i18n = defineMessages({
     id: 'switchModelModal.selectModelButton',
     defaultMessage: 'Select model',
   },
+  selectingModelButton: {
+    id: 'switchModelModal.selectingModelButton',
+    defaultMessage: 'Switching…',
+  },
   enterModelNotListed: {
     id: 'switchModelModal.enterModelNotListed',
     defaultMessage: 'Enter a model not listed...',
@@ -362,6 +366,7 @@ export const SwitchModelModal = ({
   });
   const [isValid, setIsValid] = useState(true);
   const [attemptedSubmit, setAttemptedSubmit] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [usePredefinedModels] = useState(shouldShowPredefinedModels());
   const [selectedPredefinedModel, setSelectedPredefinedModel] = useState<Model | null>(null);
   const [predefinedModels, setPredefinedModels] = useState<Model[]>([]);
@@ -468,10 +473,12 @@ export const SwitchModelModal = ({
   };
 
   const handleSubmit = async () => {
+    if (submitting) return;
     setAttemptedSubmit(true);
     const isFormValid = validateForm();
 
     if (isFormValid) {
+      setSubmitting(true);
       let modelObj: Model;
 
       if (usePredefinedModels && selectedPredefinedModel) {
@@ -499,7 +506,12 @@ export const SwitchModelModal = ({
         acpSaveThinkingEffort(effort).catch(console.warn);
       }
 
-      const success = await changeModel(sessionId, modelObj);
+      let success: boolean;
+      try {
+        success = await changeModel(sessionId, modelObj);
+      } finally {
+        setSubmitting(false);
+      }
       if (success) {
         trackModelChanged(modelObj.provider || '', modelObj.name);
         if (currentModel && currentProvider) {
@@ -1241,12 +1253,19 @@ export const SwitchModelModal = ({
             <ExternalLink size={14} className="mr-1" />
             {intl.formatMessage(i18n.quickStartGuide)}
           </a>
+          {attemptedSubmit && !isValid && (
+            <div className="text-sm text-text-danger sm:mr-2 sm:self-center">
+              {validationErrors.provider || validationErrors.model}
+            </div>
+          )}
           <div className="flex gap-2">
             <Button variant="outline" onClick={handleClose} type="button">
               {intl.formatMessage(i18n.cancel)}
             </Button>
-            <Button onClick={handleSubmit} disabled={!isValid}>
-              {intl.formatMessage(i18n.selectModelButton)}
+            {/* 不用 disabled：禁用态的 50% 透明度会让深色文字压在半透明绿底上几乎看不清，
+                提交中用 aria-busy + 文案提示，点击由 handleSubmit 自己拦。 */}
+            <Button onClick={handleSubmit} aria-busy={submitting}>
+              {intl.formatMessage(submitting ? i18n.selectingModelButton : i18n.selectModelButton)}
             </Button>
           </div>
         </DialogFooter>

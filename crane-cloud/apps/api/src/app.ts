@@ -82,12 +82,20 @@ export async function createCloudApp(pool: Pool, config: AppConfig): Promise<Clo
   fastify.addContentTypeParser(['application/x-www-form-urlencoded', 'multipart/form-data'], { parseAs: 'buffer' }, (_request, body, done) => done(null, body))
   fastify.setErrorHandler((error, request, reply) => {
     if (error instanceof z.ZodError) {
+      // 把具体字段带回去：客户端只看到 INVALID_MESSAGE 时无法自查，
+      // 服务端日志也只有一条无信息的 400。
+      const issues = error.issues.slice(0, 5).map(issue => ({
+        path: issue.path.join('.'),
+        message: issue.message,
+      }))
+      request.log.warn({ requestId: request.id, issues }, 'request body failed schema validation')
       return reply.code(400).send({
         error: {
           code: 'INVALID_MESSAGE',
-          message: 'INVALID_MESSAGE',
+          message: issues.map(issue => `${issue.path}: ${issue.message}`).join('; ') || 'INVALID_MESSAGE',
           requestId: request.id,
           retryable: false,
+          details: { issues },
         },
       })
     }

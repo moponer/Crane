@@ -6691,5 +6691,8 @@
   },
   "modelRecommendation.use": {
     "defaultMessage": "Use"
+  },
+  "switchModelModal.selectingModelButton": {
+    "defaultMessage": "Switching…"
   }
 }

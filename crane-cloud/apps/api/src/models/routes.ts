@@ -14,8 +14,10 @@ import { SseUsageParser, usageFromJson } from './usage.js'
 type GatewayKeys = Pick<AccountGatewayKeyService, 'secretFor' | 'invalidate'>
 
 const chatSchema = z.object({
-  model: z.string().max(64).optional(),
-  messages: z.array(z.unknown()).min(1).max(1000),
+  // 网关前面的模型 id 可能带分组前缀（group/…、our-free-model/…），
+  // 64 字符的上限会把合法请求判成 INVALID_MESSAGE。
+  model: z.string().max(200).optional(),
+  messages: z.array(z.unknown()).min(1).max(5000),
   stream: z.boolean().optional(),
 }).passthrough()
 const settingsSchema = z.object({

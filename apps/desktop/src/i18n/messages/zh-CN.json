@@ -6707,5 +6707,8 @@
   },
   "modelRecommendation.use": {
     "defaultMessage": "使用"
+  },
+  "switchModelModal.selectingModelButton": {
+    "defaultMessage": "切换中…"
   }
 }
