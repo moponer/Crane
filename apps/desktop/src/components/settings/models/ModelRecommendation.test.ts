@@ -44,6 +44,15 @@ describe('classifyModelSource', () => {
   it('labels local, custom and builtin providers separately', () => {
     expect(classifyModelSource(provider({ name: 'local' }))).toBe('local');
     expect(
+      classifyModelSource(
+        provider({
+          name: 'magpie',
+          provider_type: 'Custom',
+          metadata: { ...provider({}).metadata, display_name: 'Magpie 本地网关' },
+        })
+      )
+    ).toBe('local');
+    expect(
       classifyModelSource(provider({ name: 'my-gateway', provider_type: 'Custom' }))
     ).toBe('custom');
     expect(classifyModelSource(provider({ name: 'openai', provider_type: 'Builtin' }))).toBe(

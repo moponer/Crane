@@ -50,7 +50,13 @@ export type ModelSource = 'account' | 'custom' | 'local' | 'builtin';
 
 export function classifyModelSource(provider: ProviderDetails): ModelSource {
   if (provider.metadata.display_name === ACCOUNT_PROVIDER_NAME) return 'account';
-  if (provider.name === 'local') return 'local';
+  if (
+    provider.name === 'local' ||
+    provider.name === 'magpie' ||
+    provider.metadata.display_name.includes('本地网关')
+  ) {
+    return 'local';
+  }
   if (provider.provider_type === 'Custom') return 'custom';
   return 'builtin';
 }
