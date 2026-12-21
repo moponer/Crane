@@ -175,6 +175,9 @@ export default function ScreenshotOverlay() {
     setTool('select');
     setTextDraft(null);
     setHoverWindow(null);
+    // Prewarmed overlay windows are reused: a successful copy leaves busy
+    // true, so the next frame would open with Copy disabled unless reset here.
+    setBusy(false);
     imageRef.current = null;
     readySentRef.current = false;
     // Prewarmed overlay windows are reused across captures, so the one-shot
@@ -427,8 +430,8 @@ export default function ScreenshotOverlay() {
           imageDataUrl: canvas.toDataURL('image/png'),
           action,
         });
-        if (result?.ok) return;
         setBusy(false);
+        if (result?.ok) return;
         if (result?.error !== 'canceled') {
           setLoadError(result?.error ?? 'unknown');
         }

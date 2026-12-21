@@ -1,4 +1,4 @@
-import { act, render } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
   windowAt: vi.fn(),
   ready: vi.fn(),
   cancel: vi.fn(),
+  complete: vi.fn(),
 }));
 
 vi.mock('../../i18n', () => ({
@@ -26,6 +27,20 @@ vi.mock('../../utils/analytics', () => ({}));
 // real jsdom window (event listeners, Image, canvas) and the global test
 // window.electron stub intact.
 beforeEach(() => {
+  // jsdom has no 2D canvas: give buildExportCanvas enough to reach complete().
+  const ctx = new Proxy(
+    {},
+    {
+      get: (_target, prop) =>
+        prop === 'imageSmoothingEnabled' ? true : typeof prop === 'symbol' ? undefined : vi.fn(),
+      set: () => true,
+    }
+  );
+  HTMLCanvasElement.prototype.getContext = vi.fn(
+    () => ctx
+  ) as unknown as typeof HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.toDataURL = vi.fn(() => 'data:image/png;base64,AAA');
+
   Object.assign(window.electron as Record<string, unknown>, {
     screenshot: {
       getPayload: mocks.getPayload,
@@ -33,7 +48,7 @@ beforeEach(() => {
       windowAt: mocks.windowAt,
       ready: mocks.ready,
       cancel: mocks.cancel,
-      complete: vi.fn(),
+      complete: mocks.complete,
       start: vi.fn(),
     },
   });
@@ -103,5 +118,50 @@ describe('ScreenshotOverlay cursor-window preselect', () => {
     // Before the fix, autoSelectedRef stayed true and windowAt was never
     // called again for the second frame.
     expect(mocks.windowAt).toHaveBeenCalledWith(400, 300);
+  });
+});
+
+describe('ScreenshotOverlay copy after a reused frame', () => {
+  it('re-enables Copy when the prewarmed window receives the next frame', async () => {
+    // jsdom does not decode images; drive image.onload synchronously so
+    // imageRef.current is set and buildExportCanvas can produce a canvas.
+    class FakeImage {
+      onload: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      naturalWidth = 1;
+      naturalHeight = 1;
+      set src(_value: string) {
+        setTimeout(() => this.onload?.(), 0);
+      }
+    }
+    vi.stubGlobal('Image', FakeImage);
+
+    let deliverPayload: ((payload: ScreenshotDisplayPayload) => void) | undefined;
+    mocks.onPayload.mockImplementation((callback: (p: ScreenshotDisplayPayload) => void) => {
+      deliverPayload = callback;
+      return () => {};
+    });
+    // The copy invoke never settles here: busy stays true from this call, and
+    // only the next payload may clear it.
+    mocks.complete.mockReturnValue(new Promise(() => {}));
+
+    await renderOverlay();
+    const copyButton = await screen.findByRole('button', { name: 'Copy' });
+    expect(copyButton).not.toBeDisabled();
+
+    await act(async () => {
+      fireEvent.click(copyButton);
+    });
+    await waitFor(() => expect(mocks.complete).toHaveBeenCalled());
+    expect(screen.getByRole('button', { name: 'Copy' })).toBeDisabled();
+
+    await act(async () => {
+      deliverPayload?.(makePayload());
+    });
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 100));
+    });
+
+    expect(screen.getByRole('button', { name: 'Copy' })).not.toBeDisabled();
   });
 });
