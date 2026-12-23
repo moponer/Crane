@@ -330,7 +330,10 @@ impl StateMachineServicesConfig {
     }
 }
 
-const DEFAULT_MAX_SESSIONS: usize = 100;
+// A resident session keeps its provider and tool session loaded (extension
+// clients, MCP connections); 100 of them is gigabytes for a desktop app that
+// usually has a handful of sessions. Re-opening a session is cheap.
+const DEFAULT_MAX_SESSIONS: usize = 4;
 
 pub struct StateMachineServices {
     pub session_manager: Arc<SessionManager>,

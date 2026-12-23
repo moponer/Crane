@@ -284,11 +284,8 @@ pub(crate) async fn stream_response_from_provider(
         Conversation::new_unvalidated(messages.iter().cloned()).agent_visible_messages();
     let (filtered_messages, _) =
         fix_conversation(Conversation::new_unvalidated(projected_messages));
-    let filtered_messages = Conversation::new_unvalidated(merge_consecutive_messages_for_request(
-        filtered_messages.messages().clone(),
-    ));
-    let filtered_messages =
-        Conversation::new_unvalidated(cap_request_images(filtered_messages.messages()));
+    let merged_messages = merge_consecutive_messages_for_request(filtered_messages.messages().clone());
+    let filtered_messages = Conversation::new_unvalidated(cap_request_images(merged_messages));
 
     // Convert tool messages to text if toolshim is enabled
     let messages_for_provider = if config.toolshim {
@@ -594,7 +591,7 @@ fn shrink_image(image: &rmcp::model::ImageContent) -> Option<rmcp::model::ImageC
 /// Newest images win: a follow-up question is almost always about the image
 /// just pasted, while screenshots from dozens of turns ago are context the
 /// text already summarises.
-pub(crate) fn cap_request_images(messages: &[Message]) -> Vec<Message> {
+pub(crate) fn cap_request_images(mut messages: Vec<Message>) -> Vec<Message> {
     let (max_turns, max_images, max_bytes) = request_image_limits();
     // Count only prompts that actually carry images: a follow-up question about
     // the screenshot just pasted must still see it, so the window only slides
@@ -622,21 +619,20 @@ pub(crate) fn cap_request_images(messages: &[Message]) -> Vec<Message> {
 
     let mut kept_images: usize = 0;
     let mut kept_bytes: usize = 0;
-    let mut capped: Vec<Message> = Vec::with_capacity(messages.len());
 
-    for (index, message) in messages.iter().enumerate().rev() {
-        let mut content = message.content.clone();
-        let mut dropped = false;
-        for block in content.iter_mut().rev() {
+    // Mutate the owned messages in place: the content holds base64 images, so
+    // cloning every message just to drop a few blocks doubles the peak memory
+    // of a large conversation for no reason.
+    for index in (0..messages.len()).rev() {
+        let message = &mut messages[index];
+        for block in message.content.iter_mut().rev() {
             if let MessageContent::Image(image) = block {
                 if index < keep_from {
                     *block = omitted_image_placeholder();
-                    dropped = true;
                     continue;
                 }
                 if kept_images >= max_images {
                     *block = omitted_image_placeholder();
-                    dropped = true;
                     continue;
                 }
                 let shrunk = shrink_image(image);
@@ -652,22 +648,11 @@ pub(crate) fn cap_request_images(messages: &[Message]) -> Vec<Message> {
                     }
                 } else {
                     *block = omitted_image_placeholder();
-                    dropped = true;
                 }
             }
         }
-        if dropped {
-            capped.push(
-                Message::new(message.role.clone(), message.created, content)
-                    .with_metadata(message.metadata.clone()),
-            );
-        } else {
-            capped.push(message.clone());
-        }
     }
-
-    capped.reverse();
-    capped
+    messages
 }
 
 #[cfg(test)]
@@ -1442,7 +1427,7 @@ mod tests {
             image_message("new", 10),
         ];
 
-        let capped = cap_request_images(&messages);
+        let capped = cap_request_images(messages.clone());
 
         assert_eq!(capped.len(), messages.len());
         assert_eq!(image_blocks(&capped[0]), 0);
@@ -1467,7 +1452,7 @@ mod tests {
             image_message("c", 10),
         ];
 
-        let capped = cap_request_images(&messages);
+        let capped = cap_request_images(messages.clone());
 
         assert_eq!(image_blocks(&capped[0]), 0);
         assert_eq!(image_blocks(&capped[1]), 1);
@@ -1489,7 +1474,7 @@ mod tests {
             Message::user().with_text("no image here"),
         ];
 
-        let capped = cap_request_images(&messages);
+        let capped = cap_request_images(messages.clone());
 
         // The earlier screenshot is replaced, the text around it survives.
         assert_eq!(image_blocks(&capped[0]), 0);
