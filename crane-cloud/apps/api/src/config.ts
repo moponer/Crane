@@ -35,8 +35,8 @@ const envSchema = z.object({
    * 关闭后仍保留每分钟 20 次的通用限流，防止被打爆。
    */
   LOGIN_LOCKOUT: z.enum(['on', 'off']).default('on'),
-  /** 服务端模型健康探测的间隔（毫秒）；0 表示关闭定时探测。 */
-  MODEL_HEALTH_PROBE_INTERVAL_MS: z.coerce.number().int().min(0).max(86400000).default(1800000),
+  /** 服务端模型健康探测的间隔（毫秒）；0 表示关闭定时探测。实测一轮约 1.2 万 prompt token，默认 6 小时。 */
+  MODEL_HEALTH_PROBE_INTERVAL_MS: z.coerce.number().int().min(0).max(86400000).default(21600000),
 })
 
 export type AppConfig = Readonly<{
