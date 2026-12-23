@@ -11,6 +11,8 @@ export type AuditAction =
   | 'marketplace.reject'
   | 'marketplace.takedown'
   | 'marketplace.restore'
+  | 'model.probe'
+  | 'model.auto_disable'
 
 export interface AuditEntry {
   operator: string

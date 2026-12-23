@@ -26,6 +26,7 @@ export const testConfig: AppConfig = {
   adminPassword: undefined,
   loginLockout: true,
   updateAssetsDir: undefined,
+  modelHealthProbeIntervalMs: 0,
 }
 
 export function testDevice(role: 'host' | 'client', deviceId: string, keyByte: number): AccountDeviceDescriptor {

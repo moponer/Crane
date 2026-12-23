@@ -10,6 +10,7 @@ import { PostgresRemoteStore } from './store/postgres.js'
 import { RemoteGateway } from './gateway.js'
 import { ModelService } from './models/service.js'
 import { registerModelRoutes } from './models/routes.js'
+import { ModelHealthProbe } from './models/health.js'
 import { AccountGatewayKeyService } from './magpie/accountKeys.js'
 import { registerAdminRoutes } from './admin/routes.js'
 import { registerHomeRoute } from './home.js'
@@ -26,6 +27,7 @@ export type CloudApp = {
   fastify: FastifyInstance
   store: PostgresRemoteStore
   gateway: RemoteGateway
+  healthProbe: ModelHealthProbe
   close: () => Promise<void>
 }
 
@@ -138,6 +140,7 @@ export async function createCloudApp(pool: Pool, config: AppConfig): Promise<Clo
   )
   const wallet = new WalletService(pool)
   const models = new ModelService(pool, config, undefined, wallet)
+  const healthProbe = new ModelHealthProbe(pool, models, config)
   const market = new MarketplaceService(pool, config.publicUrl)
   const gatewayKeys = config.magpieWebKey ? new AccountGatewayKeyService(pool, config) : undefined
   registerModelRoutes(fastify, auth, models, config, pool, gatewayKeys)
@@ -145,7 +148,7 @@ export async function createCloudApp(pool: Pool, config: AppConfig): Promise<Clo
   registerUpdateRoutes(fastify, config)
   registerWalletRoutes(fastify, auth, wallet, models, pool)
   registerReconcileRoutes(fastify, config, new BillingReconciler(pool))
-  registerAdminRoutes(fastify, pool, store, gateway, models, config, wallet, market)
+  registerAdminRoutes(fastify, pool, store, gateway, models, config, wallet, market, healthProbe)
   registerMagpieAdminProxy(fastify, config)
   registerHomeRoute(fastify)
   registerRoutes(fastify, {
@@ -163,6 +166,7 @@ export async function createCloudApp(pool: Pool, config: AppConfig): Promise<Clo
     fastify,
     store,
     gateway,
+    healthProbe,
     close: async () => {
       gateway.close()
       await fastify.close()

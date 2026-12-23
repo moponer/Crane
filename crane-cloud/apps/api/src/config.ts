@@ -35,6 +35,8 @@ const envSchema = z.object({
    * 关闭后仍保留每分钟 20 次的通用限流，防止被打爆。
    */
   LOGIN_LOCKOUT: z.enum(['on', 'off']).default('on'),
+  /** 服务端模型健康探测的间隔（毫秒）；0 表示关闭定时探测。 */
+  MODEL_HEALTH_PROBE_INTERVAL_MS: z.coerce.number().int().min(0).max(86400000).default(1800000),
 })
 
 export type AppConfig = Readonly<{
@@ -62,6 +64,7 @@ export type AppConfig = Readonly<{
   adminPassword: string | undefined
   loginLockout: boolean
   updateAssetsDir: string | undefined
+  modelHealthProbeIntervalMs: number
 }>
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
@@ -103,5 +106,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     adminPassword: parsed.ADMIN_PASSWORD || undefined,
     loginLockout: parsed.LOGIN_LOCKOUT === 'on',
     updateAssetsDir: parsed.UPDATE_ASSETS_DIR || undefined,
+    modelHealthProbeIntervalMs: parsed.MODEL_HEALTH_PROBE_INTERVAL_MS,
   })
 }

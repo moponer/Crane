@@ -6,6 +6,7 @@ import { ApiError } from '../errors.js'
 import type { RemoteStore } from '../store/types.js'
 import type { RemoteGateway } from '../gateway.js'
 import type { ModelService } from '../models/service.js'
+import type { ModelHealthProbe } from '../models/health.js'
 import type { WalletService } from '../wallet/service.js'
 import type { MarketplaceService } from '../marketplace/service.js'
 import { marketplaceReviewSchema, marketplaceTakedownSchema } from '../marketplace/types.js'
@@ -26,7 +27,7 @@ async function magpieWebSession(config: AppConfig): Promise<string> {
   return cookie
 }
 
-export function registerAdminRoutes(app: FastifyInstance, pool: Pool, store: RemoteStore, gateway: RemoteGateway, models: ModelService, config: AppConfig, wallet: WalletService, market: MarketplaceService): void {
+export function registerAdminRoutes(app: FastifyInstance, pool: Pool, store: RemoteStore, gateway: RemoteGateway, models: ModelService, config: AppConfig, wallet: WalletService, market: MarketplaceService, healthProbe?: ModelHealthProbe): void {
   const audit = new AuditLog(pool)
   const operator = config.adminUser ?? 'admin'
   const recordAudit = (entry: Parameters<AuditLog['record']>[0]) =>
@@ -243,6 +244,8 @@ export function registerAdminRoutes(app: FastifyInstance, pool: Pool, store: Rem
     const { modelId } = z.object({ modelId: z.string().max(64) }).parse(request.params)
     const { enabled } = z.object({ enabled: z.boolean() }).strict().parse(request.body)
     await models.setEnabled(modelId, enabled)
+    // 手动重新启用给一次新的机会：从 0 次连续失败开始重新计数。
+    if (enabled && healthProbe) await healthProbe.resetFailures(modelId)
     return { status: 'ok' }
   })
 
@@ -257,6 +260,27 @@ export function registerAdminRoutes(app: FastifyInstance, pool: Pool, store: Rem
     const { modelId } = z.object({ modelId: z.string().max(64) }).parse(request.params)
     await models.remove(modelId)
     return { status: 'ok' }
+  })
+
+  // 服务端模型健康：定时探测各模型能否出字，连续失败到阈值自动下架（enabled=false），
+  // 之后 state()/resolve() 都不会再把这个模型下发给账号。
+  app.get('/v1/admin/models/health', async request => {
+    requireAdmin(request, config)
+    if (!healthProbe) throw new ApiError('MODEL_HEALTH_NOT_CONFIGURED', 503)
+    return { items: await healthProbe.snapshot() }
+  })
+
+  app.post('/v1/admin/models/health/probe', async request => {
+    requireAdmin(request, config)
+    if (!healthProbe) throw new ApiError('MODEL_HEALTH_NOT_CONFIGURED', 503)
+    const result = await healthProbe.run()
+    await recordAudit({
+      operator,
+      action: 'model.probe',
+      detail: { checked: result.checked, failed: result.failed, autoDisabled: result.autoDisabled },
+      ip: request.ip,
+    })
+    return result
   })
 
   // 扩展市场：投稿审核、下架与恢复。公开索引只消费 published 状态。

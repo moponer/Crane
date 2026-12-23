@@ -27,9 +27,26 @@ async function main(): Promise<void> {
   }, RECONCILE_INTERVAL_MS)
   timer.unref()
 
+  // 定时模型健康探测：连续失败的模型会自动下架（enabled=false），不再下发给账号。
+  let healthTimer: NodeJS.Timeout | undefined
+  if (config.modelHealthProbeIntervalMs > 0 && config.magpieBaseUrl) {
+    healthTimer = setInterval(() => {
+      void cloud.healthProbe
+        .run()
+        .then(result => {
+          if (result.autoDisabled.length > 0) {
+            cloud.fastify.log.warn({ result }, 'model health probe auto-disabled models')
+          }
+        })
+        .catch(error => cloud.fastify.log.error({ err: error }, 'model health probe failed'))
+    }, config.modelHealthProbeIntervalMs)
+    healthTimer.unref()
+  }
+
   const stop = async (signal: NodeJS.Signals) => {
     cloud.fastify.log.info({ signal }, 'crane cloud stopping')
     clearInterval(timer)
+    if (healthTimer) clearInterval(healthTimer)
     try {
       await cloud.close()
     } finally {
