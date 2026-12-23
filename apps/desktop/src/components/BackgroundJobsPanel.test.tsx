@@ -26,7 +26,7 @@ describe('BackgroundJobsPanel', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it('shows a running job, expands its output and stops it', async () => {
+  it('shows only an icon button and opens the job card on click', async () => {
     listMock.mockResolvedValue([
       {
         id: 'shell-abc',
@@ -50,7 +50,12 @@ describe('BackgroundJobsPanel', () => {
 
     render(<BackgroundJobsPanel sessionId="s1" />, { wrapper: IntlTestWrapper });
 
-    await screen.findByText('Background jobs');
+    const trigger = await screen.findByRole('button', { name: 'Background jobs' });
+    // The card is not inline until asked for.
+    expect(screen.queryByText('1 running')).not.toBeInTheDocument();
+    fireEvent.click(trigger);
+
+    await screen.findByText('1 running');
     expect(screen.getByText('1 running')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Show output' }));
     expect(screen.getByText('hello')).toBeInTheDocument();
