@@ -54,6 +54,8 @@ export interface LoadSessionMeta {
   userRecipeValues?: Record<string, string> | null;
   extensionResults?: ExtensionLoadResult[] | null;
   workingDir?: string;
+  /** How many earlier messages the engine skipped when replaying this load. */
+  replaySkipped?: number;
 }
 
 export interface AcpLoadSessionResult {
@@ -65,6 +67,14 @@ export interface AcpLoadSessionResult {
 
 const inFlightSessionLoads = new Map<string, Promise<AcpLoadSessionResult>>();
 
+/**
+ * Session load replays the conversation to the renderer as notifications. A
+ * long session can be hundreds of megabytes of text and base64 images, all of
+ * which would land in React state; replay only the most recent window and let
+ * the engine report how many earlier messages it skipped (`replaySkipped`).
+ */
+const SESSION_LOAD_REPLAY_TAIL = 200;
+
 function parseSessionResponseMeta(rawMeta: unknown): LoadSessionMeta {
   const meta = (rawMeta ?? {}) as LoadSessionMeta;
   return {
@@ -72,6 +82,7 @@ function parseSessionResponseMeta(rawMeta: unknown): LoadSessionMeta {
     userRecipeValues: meta.userRecipeValues,
     extensionResults: meta.extensionResults,
     workingDir: typeof meta.workingDir === 'string' ? meta.workingDir : undefined,
+    replaySkipped: typeof meta.replaySkipped === 'number' ? meta.replaySkipped : undefined,
   };
 }
 
@@ -214,6 +225,7 @@ async function loadAcpSession(sessionId: string): Promise<AcpLoadSessionResult> 
     sessionId,
     cwd: initialSessionInfo.cwd,
     mcpServers: [],
+    _meta: { replayTail: SESSION_LOAD_REPLAY_TAIL },
   });
   // Loading can populate missing provider/model metadata.
   const sessionInfoResponse = await client.goose.sessionInfo_unstable({ sessionId });
