@@ -6710,5 +6710,8 @@
   },
   "switchModelModal.selectingModelButton": {
     "defaultMessage": "切換中…"
+  },
+  "messageList.loadEarlier": {
+    "defaultMessage": "載入更早的訊息"
   }
 }

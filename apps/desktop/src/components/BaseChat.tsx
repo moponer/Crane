@@ -178,6 +178,7 @@ export default function BaseChat({
     stopStreaming,
     retrySessionLoad,
     refreshSession,
+    loadEarlierMessages,
     sessionLoadError,
     tokenState,
     notifications: toolCallNotifications,
@@ -196,6 +197,9 @@ export default function BaseChat({
 
   const sessionLoaded = session !== undefined;
   const isSubagentSession = session?.session_type === 'sub_agent';
+  // The engine replays only a trailing window (replayTail); older messages
+  // stay on disk until the user asks for them.
+  const hasEarlierMessages = (session?.message_count ?? 0) > messages.length;
   const liveVoiceChatBusy = chatState !== ChatState.Idle;
 
   // 思考阶段：最后一条是 assistant 且只有 thinking 块（还没输出正文/工具调用）。
@@ -642,6 +646,8 @@ export default function BaseChat({
                       onRenderingComplete={handleRenderingComplete}
                       onMessageUpdate={isSubagentSession ? undefined : onMessageUpdate}
                       submitElicitationResponse={submitElicitationResponse}
+                      hasEarlier={hasEarlierMessages}
+                      onLoadEarlier={loadEarlierMessages}
                     />
                   </div>
                 </SearchView>

@@ -218,6 +218,11 @@ export function useChatSession({
     [sessionId]
   );
 
+  const loadEarlierMessages = useCallback(
+    () => acpChatSessionController.loadEarlierMessages(sessionId),
+    [sessionId]
+  );
+
   // Load session on mount or sessionId change
   useEffect(() => {
     void retrySessionLoad();
@@ -435,6 +440,7 @@ export function useChatSession({
     stopStreaming,
     retrySessionLoad,
     refreshSession,
+    loadEarlierMessages,
     tokenState,
     notifications: notificationsMap,
     pauseQueueOnStop: false,

@@ -199,6 +199,18 @@ describe('acpChatSessionController.loadSession', () => {
       loadedSession()
     );
   });
+
+  it('loads an earlier window by replaying more trailing messages', async () => {
+    vi.mocked(acpChatSessionStore.getSnapshot).mockReturnValue({
+      ...snapshotWithActivePrompt(null),
+      messages: Array.from({ length: 200 }, () => userMessage()),
+    } as AcpChatSessionSnapshot);
+    vi.mocked(isAcpSessionLoadInFlight).mockReturnValue(false);
+
+    await acpChatSessionController.loadEarlierMessages(SESSION_ID);
+
+    expect(acpLoadSession).toHaveBeenCalledWith(SESSION_ID, { replayTail: 400 });
+  });
 });
 
 describe('acpChatSessionController.stop', () => {

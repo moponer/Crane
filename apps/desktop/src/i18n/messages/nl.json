@@ -6694,5 +6694,8 @@
   },
   "switchModelModal.selectingModelButton": {
     "defaultMessage": "Switching…"
+  },
+  "messageList.loadEarlier": {
+    "defaultMessage": "Load earlier messages"
   }
 }

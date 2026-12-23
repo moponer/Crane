@@ -196,13 +196,21 @@ export async function acpGetSessionListItem(sessionId: string): Promise<SessionL
   return sessionInfoToListItem(response.session);
 }
 
-export async function acpLoadSession(sessionId: string): Promise<AcpLoadSessionResult> {
+export interface AcpLoadSessionOptions {
+  /** How many trailing messages to replay. Defaults to the normal load window. */
+  replayTail?: number;
+}
+
+export async function acpLoadSession(
+  sessionId: string,
+  options?: AcpLoadSessionOptions
+): Promise<AcpLoadSessionResult> {
   const pendingLoad = inFlightSessionLoads.get(sessionId);
   if (pendingLoad) {
     return pendingLoad;
   }
 
-  const loadPromise = loadAcpSession(sessionId);
+  const loadPromise = loadAcpSession(sessionId, options?.replayTail ?? SESSION_LOAD_REPLAY_TAIL);
   inFlightSessionLoads.set(sessionId, loadPromise);
   try {
     return await loadPromise;
@@ -217,7 +225,10 @@ export function isAcpSessionLoadInFlight(sessionId: string): boolean {
   return inFlightSessionLoads.has(sessionId);
 }
 
-async function loadAcpSession(sessionId: string): Promise<AcpLoadSessionResult> {
+async function loadAcpSession(
+  sessionId: string,
+  replayTail: number
+): Promise<AcpLoadSessionResult> {
   const client = await getAcpClient();
   const initialSessionInfoResponse = await client.goose.sessionInfo_unstable({ sessionId });
   const initialSessionInfo = initialSessionInfoResponse.session;
@@ -225,7 +236,7 @@ async function loadAcpSession(sessionId: string): Promise<AcpLoadSessionResult> 
     sessionId,
     cwd: initialSessionInfo.cwd,
     mcpServers: [],
-    _meta: { replayTail: SESSION_LOAD_REPLAY_TAIL },
+    _meta: { replayTail },
   });
   // Loading can populate missing provider/model metadata.
   const sessionInfoResponse = await client.goose.sessionInfo_unstable({ sessionId });

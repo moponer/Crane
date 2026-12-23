@@ -44,6 +44,10 @@ const i18n = defineMessages({
     id: 'messageList.showAllMessages',
     defaultMessage: 'Show all',
   },
+  loadEarlier: {
+    id: 'messageList.loadEarlier',
+    defaultMessage: 'Load earlier messages',
+  },
 });
 
 const emptyToolCallNotifications = new Map<string, NotificationEvent[]>();
@@ -186,6 +190,8 @@ interface MessageListProps {
     elicitationId: string,
     userData: Record<string, unknown>
   ) => Promise<boolean>;
+  hasEarlier?: boolean;
+  onLoadEarlier?: () => void;
 }
 
 export default function MessageList({
@@ -198,6 +204,8 @@ export default function MessageList({
   onMessageUpdate,
   onRenderingComplete,
   submitElicitationResponse,
+  hasEarlier = false,
+  onLoadEarlier,
 }: MessageListProps) {
   const intl = useIntl();
   const [showAllMessages, setShowAllMessages] = useState(false);
@@ -253,6 +261,23 @@ export default function MessageList({
       ? getModelDisplayName(model.id)
       : intl.formatMessage(i18n.requestedModel, { model: getModelDisplayName(model.id) });
   const messageRows: React.ReactNode[] = [];
+
+  if (hasEarlier && onLoadEarlier) {
+    messageRows.push(
+      <div
+        key="load-earlier-messages"
+        className="my-6 flex items-center justify-center text-xs text-text-secondary"
+      >
+        <button
+          type="button"
+          className="underline underline-offset-2 hover:text-text-primary"
+          onClick={onLoadEarlier}
+        >
+          {intl.formatMessage(i18n.loadEarlier)}
+        </button>
+      </div>
+    );
+  }
 
   displayedMessages.forEach(({ message, index }, displayedIndex) => {
     if (hiddenMessageCount > 0 && displayedIndex === HEAD_MESSAGE_COUNT) {

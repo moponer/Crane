@@ -37,6 +37,8 @@ import {
 
 export interface AcpLoadSessionOptions {
   onSessionLoaded?: () => void;
+  /** How many trailing messages to replay; only the older-message page uses this. */
+  replayTail?: number;
 }
 
 export interface AcpSnapshotOptions {
@@ -56,6 +58,7 @@ export interface AcpChatSessionController {
     recipe?: AcpRecipeOptions
   ): Promise<Session>;
   loadSession(sessionId: string, options?: AcpLoadSessionOptions): Promise<void>;
+  loadEarlierMessages(sessionId: string): Promise<void>;
   restoreSession(sessionId: string): Promise<void>;
   submitMessage(
     sessionId: string,
@@ -162,7 +165,10 @@ async function loadSessionFromServer(
   }
 
   try {
-    const { sessionInfo, meta, modes } = await acpLoadSession(sessionId);
+    const { sessionInfo, meta, modes } =
+      options.replayTail === undefined
+        ? await acpLoadSession(sessionId)
+        : await acpLoadSession(sessionId, { replayTail: options.replayTail });
     const loadedSession = sessionInfoToSession(sessionInfo, meta);
     if (modes?.currentModeId) {
       loadedSession.goose_mode = modes.currentModeId as Session['goose_mode'];
@@ -179,6 +185,17 @@ async function loadSessionFromServer(
     console.error('Failed to load ACP session:', error);
     acpChatSessionActions.failSessionLoad(sessionId, formatAcpError(error));
   }
+}
+
+/**
+ * Load the next older window of messages. Session load replays a trailing
+ * window (replayTail); doubling it and reloading shows earlier messages.
+ */
+async function loadEarlierMessages(sessionId: string): Promise<void> {
+  const snapshot = acpChatSessionStore.getSnapshot(sessionId);
+  const loaded = snapshot?.messages.length ?? 0;
+  const nextTail = Math.max(loaded + 200, loaded * 2);
+  await loadSessionFromServer(sessionId, { replayTail: nextTail });
 }
 
 async function submitMessage(
@@ -345,6 +362,7 @@ async function updateMessage(
 export const acpChatSessionController: AcpChatSessionController = {
   createSession,
   loadSession,
+  loadEarlierMessages,
   restoreSession,
   submitMessage,
   stop,

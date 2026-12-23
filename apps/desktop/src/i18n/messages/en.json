@@ -2912,6 +2912,9 @@
   "messageList.hiddenMessages": {
     "defaultMessage": "{count,plural,one{# message hidden} other{# messages hidden}}"
   },
+  "messageList.loadEarlier": {
+    "defaultMessage": "Load earlier messages"
+  },
   "messageList.modelChanged": {
     "defaultMessage": "Model changed: {previousModel} → {currentModel}"
   },
