@@ -1,3 +1,6 @@
+use crate::agents::reply_parts::{
+    drop_tool_result_images, image_retention_turns, omitted_image_placeholder,
+};
 use crate::agents::Container;
 use crate::config::extensions::get_enabled_extensions_with_config;
 use crate::config::paths::Paths;
@@ -763,6 +766,12 @@ impl SessionManager {
         self.storage
             .update_message_metadata(id, message_id, f)
             .await
+    }
+
+    /// Replaces the images of prompts older than the retention window with a
+    /// text placeholder. See `SessionStorage::prune_stored_images`.
+    pub async fn prune_stored_images(&self, id: &str) -> Result<usize> {
+        self.storage.prune_stored_images(id).await
     }
 
     /// Patch `tool_meta` on a specific `ToolRequest` within a stored message.
@@ -3063,6 +3072,103 @@ impl SessionStorage {
         tx.commit().await?;
 
         Ok(())
+    }
+
+    /// Replaces stored images that the next request would not send with a text
+    /// placeholder, so the bytes leave the database instead of being re-read on
+    /// every load.
+    ///
+    /// Two scopes, mirroring `reply_parts::cap_request_images`:
+    /// - images nested in tool results belong to the turn that produced them
+    ///   (computer-use attaches a screenshot to every `get_app_state`); the
+    ///   current turn keeps them so a retry sees what the live turn saw;
+    /// - images a prompt pasted survive for the last `GOOSE_IMAGE_TURNS`
+    ///   image-bearing prompts.
+    ///
+    /// Only rows that serialize an image are read, so a large session is not
+    /// deserialized just to do this. Returns how many rows were rewritten.
+    async fn prune_stored_images(&self, session_id: &str) -> Result<usize> {
+        let pool = self.pool().await?;
+
+        let turn_start = sqlx::query_as::<_, (i64, i64)>(
+            "SELECT created_timestamp, id FROM messages \
+             WHERE session_id = ? AND role = 'user' \
+               AND content_json NOT LIKE '%\"type\":\"toolResponse\"%' \
+             ORDER BY created_timestamp DESC, id DESC LIMIT 1",
+        )
+        .bind(session_id)
+        .fetch_optional(pool)
+        .await?;
+
+        let rows = sqlx::query_as::<_, (i64, i64, String)>(
+            "SELECT id, created_timestamp, content_json FROM messages \
+             WHERE session_id = ? AND content_json LIKE '%\"type\":\"image\"%' \
+             ORDER BY created_timestamp, id",
+        )
+        .bind(session_id)
+        .fetch_all(pool)
+        .await?;
+
+        struct PrunableRow {
+            id: i64,
+            content: Vec<MessageContent>,
+            /// A row that needs no change is never rewritten.
+            dirty: bool,
+        }
+
+        let mut parsed: Vec<PrunableRow> = Vec::with_capacity(rows.len());
+        let mut image_prompts: Vec<usize> = Vec::new();
+        for (row_id, created, content_json) in rows {
+            let Ok(mut content) = serde_json::from_str::<Vec<MessageContent>>(&content_json) else {
+                continue;
+            };
+            let in_current_turn = turn_start.is_some_and(|(ts, id)| (created, row_id) >= (ts, id));
+            let dirty = !in_current_turn && drop_tool_result_images(&mut content);
+            // The request path counts only image-carrying user prompts.
+            if content
+                .iter()
+                .any(|block| matches!(block, MessageContent::Image(_)))
+            {
+                image_prompts.push(parsed.len());
+            }
+            parsed.push(PrunableRow {
+                id: row_id,
+                content,
+                dirty,
+            });
+        }
+
+        let keep_from = image_prompts.len().saturating_sub(image_retention_turns());
+        for index in image_prompts.into_iter().take(keep_from) {
+            let row = &mut parsed[index];
+            for block in row.content.iter_mut() {
+                if matches!(block, MessageContent::Image(_)) {
+                    *block = omitted_image_placeholder();
+                    row.dirty = true;
+                }
+            }
+        }
+
+        let updates: Vec<(i64, String)> = parsed
+            .into_iter()
+            .filter(|row| row.dirty)
+            .map(|row| serde_json::to_string(&row.content).map(|json| (row.id, json)))
+            .collect::<std::result::Result<_, _>>()?;
+        if updates.is_empty() {
+            return Ok(0);
+        }
+
+        let mut tx = pool.begin_with("BEGIN IMMEDIATE").await?;
+        for (row_id, json) in &updates {
+            sqlx::query("UPDATE messages SET content_json = ? WHERE id = ?")
+                .bind(json)
+                .bind(row_id)
+                .execute(&mut *tx)
+                .await?;
+        }
+        tx.commit().await?;
+
+        Ok(updates.len())
     }
 
     async fn update_tool_request_meta(
@@ -5909,6 +6015,45 @@ mod tests {
         .await
         .unwrap()
         .id
+    }
+
+    #[tokio::test]
+    async fn prune_stored_images_keeps_only_the_retention_window() {
+        let _guard = env_lock::lock_env([("GOOSE_IMAGE_TURNS", Some("1"))]);
+        let temp_dir = TempDir::new().unwrap();
+        let sm = SessionManager::new(temp_dir.path().to_path_buf());
+        let id = new_session(&sm).await;
+
+        for label in ["first", "second", "third"] {
+            let mut message = Message::user().with_text(label);
+            message
+                .content
+                .push(MessageContent::Image(rmcp::model::ImageContent::new(
+                    "QUJD",
+                    "image/png",
+                )));
+            sm.add_message(&id, &message).await.unwrap();
+        }
+
+        let pruned = sm.prune_stored_images(&id).await.unwrap();
+        assert_eq!(pruned, 2);
+
+        let session = sm.get_session(&id, true).await.unwrap();
+        let conversation = session.conversation.expect("stored conversation");
+        let kept: Vec<bool> = conversation
+            .messages()
+            .iter()
+            .map(|message| {
+                message
+                    .content
+                    .iter()
+                    .any(|block| matches!(block, MessageContent::Image(_)))
+            })
+            .collect();
+        assert_eq!(kept, vec![false, false, true]);
+
+        // A second pass finds nothing left to prune.
+        assert_eq!(sm.prune_stored_images(&id).await.unwrap(), 0);
     }
 
     async fn seed_ledger(

@@ -284,7 +284,8 @@ pub(crate) async fn stream_response_from_provider(
         Conversation::new_unvalidated(messages.iter().cloned()).agent_visible_messages();
     let (filtered_messages, _) =
         fix_conversation(Conversation::new_unvalidated(projected_messages));
-    let merged_messages = merge_consecutive_messages_for_request(filtered_messages.messages().clone());
+    let merged_messages =
+        merge_consecutive_messages_for_request(filtered_messages.messages().clone());
     let filtered_messages = Conversation::new_unvalidated(cap_request_images(merged_messages));
 
     // Convert tool messages to text if toolshim is enabled
@@ -548,10 +549,63 @@ fn request_image_limits() -> (usize, usize, usize) {
     (max_turns, max_images, max_bytes)
 }
 
-fn omitted_image_placeholder() -> MessageContent {
-    MessageContent::Text(rmcp::model::TextContent::new(
-        "[image omitted: too many images in this conversation]",
-    ))
+const OMITTED_IMAGE_TEXT: &str = "[image omitted: too many images in this conversation]";
+
+pub(crate) fn omitted_image_placeholder() -> MessageContent {
+    MessageContent::Text(rmcp::model::TextContent::new(OMITTED_IMAGE_TEXT))
+}
+
+/// The same marker for an image nested inside a tool result.
+pub(crate) fn omitted_tool_image_block() -> rmcp::model::ContentBlock {
+    rmcp::model::ContentBlock::Text(rmcp::model::TextContent::new(OMITTED_IMAGE_TEXT))
+}
+
+/// Index of the newest user prompt: everything before it belongs to an earlier
+/// turn.
+///
+/// Tool results carry screenshots too — computer-use answers every
+/// `get_app_state` with one — and in a measured session those were 32 MB of
+/// base64 against 1.6 MB of pasted images. They are as one-shot as a pasted
+/// image, but their scope is the turn they belong to, so they survive until the
+/// next user prompt arrives.
+pub(crate) fn current_turn_start(messages: &[Message]) -> usize {
+    messages
+        .iter()
+        .rposition(|message| {
+            message.role == rmcp::model::Role::User
+                && !message
+                    .content
+                    .iter()
+                    .any(|block| matches!(block, MessageContent::ToolResponse(_)))
+        })
+        .unwrap_or(0)
+}
+
+/// Replaces the images nested in tool results. Returns whether anything was
+/// dropped.
+pub(crate) fn drop_tool_result_images(content: &mut [MessageContent]) -> bool {
+    let mut dropped = false;
+    for block in content.iter_mut() {
+        let MessageContent::ToolResponse(response) = block else {
+            continue;
+        };
+        let Ok(result) = response.tool_result.as_mut() else {
+            continue;
+        };
+        for item in result.content.iter_mut() {
+            if matches!(item, rmcp::model::ContentBlock::Image(_)) {
+                *item = omitted_tool_image_block();
+                dropped = true;
+            }
+        }
+    }
+    dropped
+}
+
+/// How many image-bearing prompts keep their images. The request path and the
+/// storage cleanup both read this, so they never disagree about the window.
+pub(crate) fn image_retention_turns() -> usize {
+    request_image_limits().0
 }
 
 /// Re-encodes a kept image at a smaller edge and lower JPEG quality.
@@ -586,16 +640,11 @@ fn shrink_image(image: &rmcp::model::ImageContent) -> Option<rmcp::model::ImageC
     Some(rmcp::model::ImageContent::new(data, "image/jpeg"))
 }
 
-/// Drops older images from the outgoing request so the body stays small.
-///
-/// Newest images win: a follow-up question is almost always about the image
-/// just pasted, while screenshots from dozens of turns ago are context the
-/// text already summarises.
-pub(crate) fn cap_request_images(mut messages: Vec<Message>) -> Vec<Message> {
-    let (max_turns, max_images, max_bytes) = request_image_limits();
-    // Count only prompts that actually carry images: a follow-up question about
-    // the screenshot just pasted must still see it, so the window only slides
-    // when a newer image arrives.
+/// Index of the first message whose images survive: every image-carrying user
+/// prompt before it loses its bytes. Counting only prompts that carry images
+/// keeps a follow-up about the screenshot just pasted working — the window
+/// slides only when a newer image arrives.
+pub(crate) fn keep_from_index(messages: &[Message], max_turns: usize) -> usize {
     let image_prompt_indices: Vec<usize> = messages
         .iter()
         .enumerate()
@@ -612,10 +661,21 @@ pub(crate) fn cap_request_images(mut messages: Vec<Message>) -> Vec<Message> {
         .len()
         .saturating_sub(max_turns)
         .min(image_prompt_indices.len());
-    let keep_from = image_prompt_indices
+    image_prompt_indices
         .get(first_kept)
         .copied()
-        .unwrap_or(messages.len());
+        .unwrap_or(messages.len())
+}
+
+/// Drops older images from the outgoing request so the body stays small.
+///
+/// Newest images win: a follow-up question is almost always about the image
+/// just pasted, while screenshots from dozens of turns ago are context the
+/// text already summarises.
+pub(crate) fn cap_request_images(mut messages: Vec<Message>) -> Vec<Message> {
+    let (max_turns, max_images, max_bytes) = request_image_limits();
+    let keep_from = keep_from_index(&messages, max_turns);
+    let turn_start = current_turn_start(&messages);
 
     let mut kept_images: usize = 0;
     let mut kept_bytes: usize = 0;
@@ -625,6 +685,9 @@ pub(crate) fn cap_request_images(mut messages: Vec<Message>) -> Vec<Message> {
     // of a large conversation for no reason.
     for index in (0..messages.len()).rev() {
         let message = &mut messages[index];
+        if index < turn_start {
+            drop_tool_result_images(&mut message.content);
+        }
         for block in message.content.iter_mut().rev() {
             if let MessageContent::Image(image) = block {
                 if index < keep_from {
@@ -1411,6 +1474,69 @@ mod tests {
             .iter()
             .filter(|block| matches!(block, MessageContent::Image(_)))
             .count()
+    }
+
+    /// A user-role tool response carrying one screenshot, the way computer-use
+    /// answers `get_app_state`.
+    fn tool_image_message(text: &str, bytes: usize) -> Message {
+        let result = rmcp::model::CallToolResult::success(vec![
+            rmcp::model::ContentBlock::Text(rmcp::model::TextContent::new(text)),
+            rmcp::model::ContentBlock::Image(rmcp::model::ImageContent::new(
+                "a".repeat(bytes),
+                "image/png",
+            )),
+        ]);
+        Message::user().with_tool_response("call-1", Ok(result))
+    }
+
+    fn tool_image_blocks(message: &Message) -> usize {
+        message
+            .content
+            .iter()
+            .filter_map(|block| match block {
+                MessageContent::ToolResponse(response) => response.tool_result.as_ref().ok(),
+                _ => None,
+            })
+            .map(|result| {
+                result
+                    .content
+                    .iter()
+                    .filter(|item| matches!(item, rmcp::model::ContentBlock::Image(_)))
+                    .count()
+            })
+            .sum()
+    }
+
+    #[test]
+    fn cap_request_images_drops_tool_screenshots_from_older_turns() {
+        let _guard = env_lock::lock_env([
+            ("GOOSE_IMAGE_TURNS", Some("10")),
+            ("GOOSE_MAX_REQUEST_IMAGES", Some("10")),
+            ("GOOSE_MAX_REQUEST_IMAGE_BYTES", None::<&str>),
+        ]);
+        let messages = vec![
+            Message::user().with_text("look at the app"),
+            tool_image_message("app state", 10),
+            Message::assistant().with_text("done"),
+            // A new prompt ends the previous turn.
+            Message::user().with_text("next question"),
+            tool_image_message("fresh app state", 10),
+        ];
+
+        let capped = cap_request_images(messages.clone());
+
+        // The earlier turn's screenshot is gone; the current turn keeps its own.
+        assert_eq!(tool_image_blocks(&capped[1]), 0);
+        assert_eq!(tool_image_blocks(&capped[4]), 1);
+        // The tool text around it survives.
+        assert!(capped[1].content.iter().any(|block| matches!(
+            block,
+            MessageContent::ToolResponse(response)
+                if response.tool_result.as_ref().is_ok_and(|result| result
+                    .content
+                    .iter()
+                    .any(|item| matches!(item, rmcp::model::ContentBlock::Text(text) if text.text == "app state")))
+        )));
     }
 
     #[test]

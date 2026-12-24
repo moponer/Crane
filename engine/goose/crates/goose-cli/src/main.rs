@@ -3,6 +3,14 @@
 use anyhow::Result;
 use goose_cli::cli::cli;
 
+/// The engine is a long-lived desktop process whose live heap swings by hundreds
+/// of megabytes between a big conversation and an idle session. The Windows
+/// system heap keeps that peak committed, so Task Manager shows the peak
+/// forever. mimalloc purges free pages back to the OS, which is what makes the
+/// drop real instead of merely virtual.
+#[global_allocator]
+static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
+
 /// Enable ANSI/VT escape sequence processing on Windows Console Host.
 ///
 /// Without this, spinners and progress bars from cliclack/indicatif render as

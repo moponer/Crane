@@ -310,6 +310,16 @@ pub(crate) async fn run(
         }
     }
     let session = machine.finalize(&runtime, session_id, emit).await?;
+    // Only the request path capped images so far; the stored conversation kept
+    // every base64 screenshot and re-read them on each load. Do it once a turn
+    // ends, and never fail the turn over it.
+    if let Err(error) = runtime
+        .session_manager
+        .prune_stored_images(session_id)
+        .await
+    {
+        tracing::warn!(session_id, %error, "failed to prune stored images");
+    }
     let turn_usage = runtime.usage.into_inner().unwrap();
     let last_assistant_text = session
         .conversation()
