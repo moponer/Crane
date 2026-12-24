@@ -280,12 +280,21 @@ pub(crate) async fn stream_response_from_provider(
 ) -> Result<MessageStream, ProviderError> {
     let config = model_config.clone();
 
-    let projected_messages =
-        Conversation::new_unvalidated(messages.iter().cloned()).agent_visible_messages();
+    // Build the projected list directly instead of cloning the whole history into
+    // a temporary `Conversation` first: that temporary is a full second copy of
+    // the conversation, alive only until `agent_visible_messages` returns.
+    let projected_messages: Vec<Message> = messages
+        .iter()
+        .filter(|message| message.metadata.agent_visible)
+        .map(Message::agent_visible_content)
+        .filter(|message| !message.content.is_empty())
+        .collect();
     let (filtered_messages, _) =
         fix_conversation(Conversation::new_unvalidated(projected_messages));
+    // `merge_consecutive_messages_for_request` takes ownership, so move the
+    // messages out instead of cloning the whole conversation once more.
     let merged_messages =
-        merge_consecutive_messages_for_request(filtered_messages.messages().clone());
+        merge_consecutive_messages_for_request(filtered_messages.into_iter().collect());
     let filtered_messages = Conversation::new_unvalidated(cap_request_images(merged_messages));
 
     // Convert tool messages to text if toolshim is enabled

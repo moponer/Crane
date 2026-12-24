@@ -236,24 +236,25 @@ impl<'a> IntoIterator for &'a Conversation {
 /// Fix a conversation that we're about to send to an LLM. So the first and last
 /// messages should always be from the user.
 pub fn fix_conversation(conversation: Conversation) -> (Conversation, Vec<String>) {
-    let all_messages = conversation.messages();
-
     // Create a shadow map: track each message as either Visible or NonVisible with its index
     enum MessageSlot {
         Visible(usize),      // Index into agent_visible_messages
         NonVisible(Message), // Non-visible messages pass through unchanged
     }
 
+    // Take ownership rather than cloning every message: a conversation on its way to
+    // a provider holds base64 image data, and the caller drops the original right
+    // after this returns. Cloning it doubles the peak for no benefit.
     let mut agent_visible_messages = Vec::new();
-    let shadow_map: Vec<MessageSlot> = all_messages
-        .iter()
+    let shadow_map: Vec<MessageSlot> = conversation
+        .into_iter()
         .map(|msg| {
             if msg.metadata.agent_visible {
                 let idx = agent_visible_messages.len();
-                agent_visible_messages.push(msg.clone());
+                agent_visible_messages.push(msg);
                 MessageSlot::Visible(idx)
             } else {
-                MessageSlot::NonVisible(msg.clone())
+                MessageSlot::NonVisible(msg)
             }
         })
         .collect();
