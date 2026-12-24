@@ -1,16 +1,13 @@
-# 0018 — 旧图落库清理与 mimalloc 分配器
+# 0018 — 旧图落库清理
 
 - 日期：2026-12-24
 - 目标：
   - `crates/goose/src/agents/reply_parts.rs`
   - `crates/goose/src/session/session_manager.rs`
   - `crates/goose/src/agents/state_machine/session.rs`
-  - `crates/goose-cli/Cargo.toml`、`crates/goose-cli/src/main.rs`
-- 原因：长会话内存占用到 GB 级。两个具体来源：
-  1. 图片此前只在「发请求」时被裁剪，会话数据库里原样保留 base64 截图。
-     `get_conversation` 是全量 `SELECT ... WHERE session_id=?`（无 LIMIT），
-     每次打开/每轮都把整段会话反序列化成 `Vec<Message>`。
-  2. Windows 系统堆在峰值过后不把页归还给系统，任务管理器长期显示峰值。
+- 原因：长会话内存占用到 GB 级。图片此前只在「发请求」时被裁剪，会话数据库里
+  原样保留 base64 截图；`get_conversation` 是全量 `SELECT ... WHERE session_id=?`
+  （无 LIMIT），每次打开/每轮都把整段会话反序列化成 `Vec<Message>`。
 
 ## 实测：真正的字节在哪
 
@@ -57,21 +54,12 @@
 失败只记 `warn`，不影响本轮结果。当前轮的工具截图保留，
 所以重试时模型看到的仍是这一轮真实看到的内容。
 
-### 3. mimalloc 全局分配器
-
-`goose-cli` 增加 `mimalloc = "3.7.3"`，`main.rs` 声明
-`#[global_allocator] static GLOBAL: mimalloc::MiMalloc`。
-
-mimalloc v3 默认在页空出后 purge（decommit）回 OS，峰值过后 RSS 会真的下降，
-而不只是虚拟地址保留。
-
 ## 兼容性
 
 - 数据库 schema 不变，只改 `messages.content_json` 的内容。
 - 占位文本与请求侧一致，模型看到的历史与之前相同（旧轮次的工具截图此前
   也已经不发给模型，只是还占着库和内存）。
 - 可用 `GOOSE_IMAGE_TURNS` 调整粘贴图保留轮数（默认 1）。
-- 分配器只影响二进制，不影响 crate 的 public API。
 
 ## 验证
 
@@ -83,17 +71,49 @@ mimalloc v3 默认在页空出后 purge（decommit）回 OS，峰值过后 RSS �
 - `cargo check -p goose --all-targets` 通过。
 - `cargo check -p goose-cli --no-default-features --features "…"`（真实构建特性集）通过。
 - `pnpm --dir apps/desktop run engine:build -- --update-lock` →
-  147,634,176 字节，sha256
-  `d2ca6716f11565a11723d1cdcea2151de048471c46fe1b397769b58b01c65761`，
+  146,995,712 字节，sha256
+  `a4fd1e3bdc4dc31978100d43b519be18494710b4adff1092cb2d3c23d4a73ac4`，
   `engine:check` 一致。
 
-## 量化（改前数据，本地库）
+## 量化（本地库，按新规则重放）
 
-按新规则重放一遍，可释放 **33.5 MB**：工具截图 32.3 MB + 粘贴图 1.2 MB。
-最大单会话 `20261212_3` 释放 24.0 MB（其中工具截图 23.9 MB）。
+可释放 **33.5 MB**：工具截图 32.3 MB + 粘贴图 1.2 MB。最大单会话
+`20261212_3` 释放 24.0 MB（其中工具截图 23.9 MB）。
+
+## 实测：同一会话加载前后的峰值 RSS
+
+本机真实库，取最大会话 `20261212_3`（675 条消息、25.26 MB），复制两份内容一致的
+副本：一份保留原图，一份按新规则清理。同一个探测程序分别加载，每 20 ms 采样一次
+进程 RSS。
+
+| | 反序列化后 JSON | 峰值 RSS | 加载耗时 |
+|---|---:|---:|---:|
+| 保留原图 | 25.8 MB | 46.8 MB | 389 ms |
+| 清理后 | 1.8 MB | 18.2 MB | 140 ms |
+| 变化 | -93% | **-28.6 MB（-61%）** | -64% |
+
+注意：探测程序只做「从 SQLite 读出会话并反序列化」，不含 tokenizer 词表、
+provider、扩展连接与 state machine 副本。所以它证明的是**会话图片字节确实随
+会话进内存，清掉后这部分降 61%**，不等于整套进程从 2.4 GB 降到 0.9 GB。
+
+## 已否决：mimalloc 全局分配器
+
+试过给 `goose-cli` 加 `mimalloc = "3.7.3"` 与
+`#[global_allocator] static GLOBAL: mimalloc::MiMalloc`，理由是 mimalloc v3
+默认 purge 会把空页 decommit 回 OS。**实测反而更差，已全部还原。**
+
+同一份探测程序、两个只差分配器的 release 构建，分配后释放，再采样 RSS：
+
+| 负载 | 系统堆 peak → 释放后 | mimalloc peak → 释放后 |
+|---|---:|---:|
+| 200 × 3 MB 大块 | 635.6 → 3.2 MB | 637.6 → 4.4 MB |
+| 400 万 × 96~159 B 小块 | 673.1 → 5.5 MB | 659.2 → **66.1 MB** |
+
+Windows 上大块走 `VirtualAlloc`，`VirtualFree` 本来就立即归还；小块负载下
+mimalloc 反而留下 66 MB。结论：这个分配器在 Windows 上对「峰值后归还」没有
+收益，不采用。
 
 ## 未做
 
 - `get_conversation` 仍是全量读取。会话本身（文本 + 未清理的图）还是会整段
   进内存，只是图片部分被削掉了。真正的按需加载需要给会话存储加分页接口。
-- 尚未在真实长会话里量 RSS 前后对比；下一轮用同一会话复测。
