@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ChevronDown, ListTodo, Loader2 } from 'lucide-react';
+import { ChevronDown, Loader2 } from 'lucide-react';
 import type { BackgroundJobView } from '@aaif/goose-acp-client';
 import { defineMessages, useIntl } from '../i18n';
 import { cn } from '../utils';
@@ -42,9 +42,9 @@ function statusClass(job: BackgroundJobView): string {
 }
 
 /**
- * An icon-only button that opens the background jobs card. The card is not
- * rendered inline (it used to occupy a strip above the composer for the whole
- * time jobs existed); it only exists while the dialog is open.
+ * A text button that opens the background jobs card. It sits in the composer's
+ * top-right action row, left of the extensions button, so a running job never
+ * costs the input another row. The card only exists while the dialog is open.
  */
 export default function BackgroundJobsPanel({
   sessionId,
@@ -84,22 +84,20 @@ export default function BackgroundJobsPanel({
 
   return (
     <>
-      <div className="mx-6 mb-1 flex shrink-0 justify-end">
-        <button
-          type="button"
-          aria-label={intl.formatMessage(i18n.title)}
-          title={intl.formatMessage(i18n.title)}
-          onClick={() => setOpen(true)}
-          className="relative flex h-7 w-7 items-center justify-center rounded-md text-text-secondary transition-colors hover:bg-background-secondary hover:text-text-primary"
-        >
-          <ListTodo className="size-4" />
-          {runningCount > 0 ? (
-            <span className="absolute -right-0.5 -top-0.5 grid size-4 place-items-center rounded-full bg-background-info text-[10px] font-medium text-text-inverse">
-              {runningCount}
-            </span>
-          ) : null}
-        </button>
-      </div>
+      <button
+        type="button"
+        aria-label={intl.formatMessage(i18n.title)}
+        title={intl.formatMessage(i18n.title)}
+        onClick={() => setOpen(true)}
+        className="flex h-7 shrink-0 items-center gap-1 rounded-md px-1.5 text-xs text-text-tertiary transition-colors hover:bg-background-secondary hover:text-text-primary"
+      >
+        <span className="whitespace-nowrap">{intl.formatMessage(i18n.title)}</span>
+        {runningCount > 0 ? (
+          <span className="grid min-w-4 place-items-center rounded-full bg-background-info px-1 text-[10px] font-medium leading-4 text-text-inverse">
+            {runningCount}
+          </span>
+        ) : null}
+      </button>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="flex max-h-[70vh] flex-col sm:max-w-lg">

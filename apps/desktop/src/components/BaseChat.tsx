@@ -703,9 +703,6 @@ export default function BaseChat({
                 }
               />
             )}
-            {!terminalScreenRendered && (
-              <BackgroundJobsPanel sessionId={sessionId} active={isActiveSession} />
-            )}
             <ChatInputCard
               className={cn(
                 // 底边距收紧：卡内还有工具栏自身留白，外层只留 8px，
@@ -745,6 +742,11 @@ export default function BaseChat({
               appendQuote={pendingQuote}
               onAppendQuoteConsumed={handleAppendQuoteConsumed}
               composerStatus={composerStatus}
+              backgroundJobs={
+                terminalScreenRendered ? null : (
+                  <BackgroundJobsPanel sessionId={sessionId} active={isActiveSession} />
+                )
+              }
             />
           </ChatInputCard>
           </>

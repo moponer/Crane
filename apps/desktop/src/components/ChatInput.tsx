@@ -261,6 +261,8 @@ interface ChatInputProps {
   onAppendQuoteConsumed?: () => void;
   /** Inline status injected by the chat view (e.g. "Crane is working..."). */
   composerStatus?: React.ReactNode;
+  /** Background-job trigger; it sits in the action row, left of the extensions menu. */
+  backgroundJobs?: React.ReactNode;
 }
 
 function ChatInput({
@@ -299,6 +301,7 @@ function ChatInput({
   appendQuote,
   onAppendQuoteConsumed,
   composerStatus,
+  backgroundJobs,
 }: ChatInputProps) {
   const [_value, setValue] = useState(initialValue);
   const [displayValue, setDisplayValue] = useState(initialValue); // For immediate visual feedback
@@ -1627,6 +1630,8 @@ function ChatInput({
           )}
           {!isBottomBarNarrow && (
             <div className="flex shrink-0 items-center gap-0.5">
+          {backgroundJobs}
+
           <BottomMenuExtensionSelection
             sessionId={sessionId}
             nextChatExtensionDraft={nextChatExtensionDraft}
