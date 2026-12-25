@@ -52,7 +52,12 @@ impl AcpConnection {
             .internal_err()?;
 
         let goose_session = self
-            .prepare_session_for_activation(new_session.clone(), cwd, args.mcp_servers, true)
+            .prepare_session_for_activation(
+                new_session.clone(),
+                cwd,
+                args.mcp_servers,
+                SessionMessages::All,
+            )
             .await?;
 
         let extension_results = self.prepare_acp_session(cx, &goose_session).await?;

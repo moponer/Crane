@@ -497,6 +497,12 @@ impl SessionManager {
         self.storage.get_session(id, include_messages).await
     }
 
+    /// A session carrying only its newest `tail` messages. `message_count` keeps
+    /// the real total, so a client can still tell that earlier messages exist.
+    pub async fn get_session_tail(&self, id: &str, tail: usize) -> Result<Session> {
+        self.storage.get_session_tail(id, tail).await
+    }
+
     pub fn update(&self, id: &str) -> SessionUpdateBuilder<'_> {
         SessionUpdateBuilder::new(self, id.to_string())
     }
@@ -1932,27 +1938,7 @@ impl SessionStorage {
     }
 
     async fn get_session(&self, id: &str, include_messages: bool) -> Result<Session> {
-        let pool = self.pool().await?;
-        let mut session = sqlx::query_as::<_, Session>(
-            r#"
-        SELECT id, working_dir, name, description, user_set_name, session_type, created_at, updated_at, extension_data,
-               total_tokens, input_tokens, output_tokens,
-               cache_read_tokens, cache_write_tokens,
-               accumulated_total_tokens, accumulated_input_tokens, accumulated_output_tokens,
-               accumulated_cache_read_tokens, accumulated_cache_write_tokens,
-               accumulated_cost,
-               schedule_id, recipe_json, user_recipe_values_json,
-               provider_name, model_config_json, goose_mode,
-               archived_at, project_id, parent_session_id,
-               system_prompt_override, system_prompt_extras_json, container_id
-        FROM sessions
-        WHERE id = ?
-    "#,
-        )
-            .bind(id)
-            .fetch_optional(pool)
-            .await?
-            .ok_or_else(|| anyhow::anyhow!("Session not found"))?;
+        let mut session = self.get_session_record(id).await?;
 
         if include_messages {
             let conv = self.get_conversation(&session.id).await?;
@@ -1968,22 +1954,69 @@ impl SessionStorage {
                 .max();
             session.conversation = Some(conv);
         } else {
-            let sql = format!(
-                "SELECT COUNT(*) FILTER (WHERE {}), MAX({}) FROM messages WHERE session_id = ?",
-                user_visible_message_sql("metadata_json"),
-                normalized_message_timestamp_sql("created_timestamp")
-            );
-            let (count, last_message_timestamp): (i64, Option<i64>) =
-                sqlx::query_as(AssertSqlSafe(sql))
-                    .bind(&session.id)
-                    .fetch_one(pool)
-                    .await?;
-            session.message_count = count as usize;
-            session.last_message_at =
-                last_message_timestamp.and_then(message_timestamp_to_datetime);
+            let (message_count, last_message_at) = self.message_totals(&session.id).await?;
+            session.message_count = message_count;
+            session.last_message_at = last_message_at;
         }
 
         Ok(session)
+    }
+
+    /// A session with only its trailing `tail` messages.
+    ///
+    /// Replaying a window does not need the history in front of it, and a stored
+    /// message can carry base64 images, so loading a long session in full is
+    /// mostly paid for and then dropped. `message_count` stays the real total, so
+    /// a client can still tell that earlier messages exist.
+    async fn get_session_tail(&self, id: &str, tail: usize) -> Result<Session> {
+        let mut session = self.get_session_record(id).await?;
+        session.conversation = Some(self.get_conversation_tail(id, tail).await?);
+        let (message_count, last_message_at) = self.message_totals(id).await?;
+        session.message_count = message_count;
+        session.last_message_at = last_message_at;
+        Ok(session)
+    }
+
+    async fn get_session_record(&self, id: &str) -> Result<Session> {
+        let pool = self.pool().await?;
+        sqlx::query_as::<_, Session>(
+            r#"
+        SELECT id, working_dir, name, description, user_set_name, session_type, created_at, updated_at, extension_data,
+               total_tokens, input_tokens, output_tokens,
+               cache_read_tokens, cache_write_tokens,
+               accumulated_total_tokens, accumulated_input_tokens, accumulated_output_tokens,
+               accumulated_cache_read_tokens, accumulated_cache_write_tokens,
+               accumulated_cost,
+               schedule_id, recipe_json, user_recipe_values_json,
+               provider_name, model_config_json, goose_mode,
+               archived_at, project_id, parent_session_id,
+               system_prompt_override, system_prompt_extras_json, container_id
+        FROM sessions
+        WHERE id = ?
+    "#,
+        )
+        .bind(id)
+        .fetch_optional(pool)
+        .await?
+        .ok_or_else(|| anyhow::anyhow!("Session not found"))
+    }
+
+    async fn message_totals(&self, session_id: &str) -> Result<(usize, Option<DateTime<Utc>>)> {
+        let pool = self.pool().await?;
+        let sql = format!(
+            "SELECT COUNT(*) FILTER (WHERE {}), MAX({}) FROM messages WHERE session_id = ?",
+            user_visible_message_sql("metadata_json"),
+            normalized_message_timestamp_sql("created_timestamp")
+        );
+        let (count, last_message_timestamp): (i64, Option<i64>) =
+            sqlx::query_as(AssertSqlSafe(sql))
+                .bind(session_id)
+                .fetch_one(pool)
+                .await?;
+        Ok((
+            count as usize,
+            last_message_timestamp.and_then(message_timestamp_to_datetime),
+        ))
     }
 
     #[allow(clippy::too_many_lines)]
@@ -2206,10 +2239,76 @@ impl SessionStorage {
             .fetch_all(pool)
             .await?;
 
-        let mut messages = Vec::new();
-        for (role_str, content_json, created_timestamp, metadata_json, message_id) in
-            rows.into_iter()
-        {
+        Self::conversation_from_rows(rows)
+    }
+
+    /// The rows from the `visible_tail`-th newest user-visible message onward.
+    ///
+    /// The window is measured in messages a client can see, because that is what
+    /// a replay window counts. Measuring rows would shrink it unpredictably: one
+    /// prompt is usually followed by a dozen tool results, so a row budget of 400
+    /// can be a handful of visible exchanges.
+    ///
+    /// Replaying never reads the history in front of the window, and a stored
+    /// message can carry base64 images, so loading a long session in full is
+    /// paid for and then dropped.
+    async fn get_conversation_tail(
+        &self,
+        session_id: &str,
+        visible_tail: usize,
+    ) -> Result<Conversation> {
+        let pool = self.pool().await?;
+        if visible_tail == 0 {
+            return Ok(Conversation::empty());
+        }
+
+        let anchor_sql = format!(
+            "SELECT created_timestamp, id FROM messages \
+             WHERE session_id = ? AND {} \
+             ORDER BY created_timestamp DESC, id DESC LIMIT 1 OFFSET ?",
+            user_visible_message_sql("metadata_json")
+        );
+        let anchor: Option<(i64, i64)> = sqlx::query_as(AssertSqlSafe(anchor_sql))
+            .bind(session_id)
+            .bind((visible_tail - 1) as i64)
+            .fetch_optional(pool)
+            .await?;
+
+        let rows = match anchor {
+            // Everything from the anchor onwards, the anchor's own row included.
+            Some((created, row_id)) => {
+                sqlx::query_as::<_, (String, String, i64, Option<String>, Option<String>)>(
+                    "SELECT role, content_json, created_timestamp, metadata_json, message_id FROM messages \
+                     WHERE session_id = ? AND (created_timestamp > ? OR (created_timestamp = ? AND id >= ?)) \
+                     ORDER BY created_timestamp, id",
+                )
+                .bind(session_id)
+                .bind(created)
+                .bind(created)
+                .bind(row_id)
+                .fetch_all(pool)
+                .await?
+            }
+            // Fewer visible messages than asked for: the window is the whole session.
+            None => {
+                sqlx::query_as::<_, (String, String, i64, Option<String>, Option<String>)>(
+                    "SELECT role, content_json, created_timestamp, metadata_json, message_id FROM messages \
+                     WHERE session_id = ? ORDER BY created_timestamp, id",
+                )
+                .bind(session_id)
+                .fetch_all(pool)
+                .await?
+            }
+        };
+
+        Self::conversation_from_rows(rows)
+    }
+
+    fn conversation_from_rows(
+        rows: Vec<(String, String, i64, Option<String>, Option<String>)>,
+    ) -> Result<Conversation> {
+        let mut messages = Vec::with_capacity(rows.len());
+        for (role_str, content_json, created_timestamp, metadata_json, message_id) in rows {
             let role = match role_str.as_str() {
                 "user" => Role::User,
                 "assistant" => Role::Assistant,

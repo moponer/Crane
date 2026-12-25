@@ -105,9 +105,14 @@ fn replay_tail_from_meta(meta: Option<&Meta>) -> Option<usize> {
         .map(|v| v as usize)
 }
 
+/// Extra messages loaded in front of the replay window so `replay_start_index`
+/// can still find the turn boundary it needs to avoid splitting a tool pair.
+const REPLAY_BOUNDARY_BUFFER: usize = 200;
+
 fn replay_conversation_to_client(
     cx: &ConnectionTo<Client>,
     session: &Session,
+    messages_on_reload: SessionMessages,
     supports_goose_custom_notifications: bool,
     client_requests_tool_call_label_enrichment: bool,
     replay_tail: Option<usize>,
@@ -120,10 +125,19 @@ fn replay_conversation_to_client(
         .as_ref()
         .map(messages_for_acp_replay)
         .unwrap_or_default();
-    let skipped = replay_tail
+    // A tail load holds only the newest window, so everything in front of it was
+    // never read and has to be reported from the session's real message count.
+    // A full load holds everything, and the gap between that count and the
+    // replayed list is just messages replay drops as empty, not skipped history.
+    let skipped_before_window = match messages_on_reload {
+        SessionMessages::Tail(_) => session.message_count.saturating_sub(messages.len()),
+        SessionMessages::All => 0,
+    };
+    let skipped_in_window = replay_tail
         .map(|tail| replay_start_index(&messages, tail))
         .unwrap_or(0);
-    let messages = &messages[skipped..];
+    let skipped = skipped_before_window + skipped_in_window;
+    let messages = &messages[skipped_in_window..];
 
     let mut replay_tool_requests = HashMap::new();
 
@@ -372,11 +386,18 @@ impl AcpConnection {
         debug!(?args, "load session request");
 
         let session_id_str = args.session_id.0.to_string();
+        let replay_tail = replay_tail_from_meta(args.meta.as_ref());
 
-        let mut session = self
-            .services
-            .session_manager
-            .get_session(&session_id_str, true)
+        // Replay only reads the newest window, so load just that plus a buffer
+        // for the turn-boundary search. Loading the whole conversation would
+        // read every stored image and then drop most of it.
+        let messages_on_reload = match replay_tail {
+            Some(tail) => SessionMessages::Tail(tail + REPLAY_BOUNDARY_BUFFER),
+            None => SessionMessages::All,
+        };
+
+        let mut session = messages_on_reload
+            .load(&self.services.session_manager, &session_id_str)
             .await
             .map_err(|_| {
                 agent_client_protocol::Error::resource_not_found(Some(session_id_str.clone()))
@@ -387,15 +408,16 @@ impl AcpConnection {
         validate_absolute_cwd(&cwd)?;
 
         session = self
-            .prepare_session_for_activation(session, cwd, args.mcp_servers, true)
+            .prepare_session_for_activation(session, cwd, args.mcp_servers, messages_on_reload)
             .await?;
 
         let replayed_from = replay_conversation_to_client(
             cx,
             &session,
+            messages_on_reload,
             self.supports_goose_custom_notifications(),
             self.requests_tool_call_label_enrichment(),
-            replay_tail_from_meta(args.meta.as_ref()),
+            replay_tail,
         )?;
         let pending_confirmations = session
             .conversation

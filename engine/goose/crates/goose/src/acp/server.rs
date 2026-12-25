@@ -208,6 +208,30 @@ async fn resume_saved_provider_session(
     }
 }
 
+/// How much of a session's conversation to load along with its record.
+///
+/// Replaying a window does not need the history in front of it, and a stored
+/// message can carry base64 images, so loading a long session in full only to
+/// drop most of it is the largest avoidable cost of opening one.
+#[derive(Clone, Copy, Debug)]
+pub(super) enum SessionMessages {
+    All,
+    Tail(usize),
+}
+
+impl SessionMessages {
+    async fn load(
+        self,
+        session_manager: &crate::session::SessionManager,
+        session_id: &str,
+    ) -> anyhow::Result<Session> {
+        match self {
+            SessionMessages::All => session_manager.get_session(session_id, true).await,
+            SessionMessages::Tail(tail) => session_manager.get_session_tail(session_id, tail).await,
+        }
+    }
+}
+
 pub(super) const DEFAULT_PROVIDER_ID: &str = "goose";
 pub(super) const DEFAULT_PROVIDER_LABEL: &str = "Goose (Default)";
 const PROVIDER_CONFIG_STATUS_CHECK_CONCURRENCY: usize = 16;
@@ -1143,7 +1167,7 @@ impl AcpConnection {
         mut session: Session,
         cwd: std::path::PathBuf,
         mcp_servers: Vec<McpServer>,
-        include_messages_on_reload: bool,
+        messages_on_reload: SessionMessages,
     ) -> Result<Session, agent_client_protocol::Error> {
         let config = Config::global();
         let mut builder = self.services.session_manager.update(&session.id);
@@ -1189,10 +1213,8 @@ impl AcpConnection {
             // built for the old working directory and extensions, is dropped.
             self.services.providers.release(&session_id);
 
-            session = self
-                .services
-                .session_manager
-                .get_session(&session_id, include_messages_on_reload)
+            session = messages_on_reload
+                .load(&self.services.session_manager, &session_id)
                 .await
                 .internal_err_ctx("Failed to reload session")?;
         }
