@@ -35,21 +35,29 @@ releaseDate: "..."
    pnpm --dir apps/desktop run make:win32-installer
    ```
 
-2. 把安装包复制到服务器的更新目录（默认 `/var/lib/crane-cloud/updates`）：
+2. 把安装包复制到服务器的更新目录，路径以服务端 `.env` 的 `UPDATE_ASSETS_DIR` 为准
+   （生产为 `/www/wwwroot/crane-cloud/updates`）：
 
    ```bash
    scp Crane-win32-x64-setup.exe \
-     crane-cloud@<server>:/var/lib/crane-cloud/updates/Crane-win32-x64-setup.exe
+     <user>@<server>:/www/wwwroot/crane-cloud/updates/Crane-win32-x64-setup.exe
    ```
 
-3. 用管理员会话发布版本（会写入 `release.json` 并生成两个 yml）：
+   文件名必须保持 `Crane-win32-x64-setup.exe`：清单里写的就是这个名字，改名后
+   `/updates/<file>` 的严格白名单会 404。
+
+3. 用管理员身份发布版本（会写入 `release.json` 并生成两个 yml）：
 
    ```bash
    curl -X POST https://hermix.cssso.com/v1/admin/updates/publish \
      -H 'Content-Type: application/json' \
-     -b 'crane_admin=<admin-session-cookie>' \
-     -d '{"version":"1.61.10"}'
+     -H "x-crane-admin-key: $ADMIN_API_KEY" \
+     -d '{"version":"<version>"}'
    ```
+
+   也可以改用后台登录拿到的会话 Cookie（`-b 'crane_admin_session=<token>'`），
+   但 `x-crane-admin-key` 不需要先登录，脚本里更省事。两者都在服务端
+   `.env` 的 `ADMIN_API_KEY` / 管理账号下校验，见 `apps/api/src/admin/auth.ts`。
 
    返回 `version / installer / size / sha512`，核对 sha512 与安装包一致。
 
@@ -60,7 +68,7 @@ releaseDate: "..."
 `.env`：
 
 ```dotenv
-UPDATE_ASSETS_DIR=/var/lib/crane-cloud/updates
+UPDATE_ASSETS_DIR=/www/wwwroot/crane-cloud/updates
 ```
 
 留空表示不提供更新源（所有 `/updates/*` 返回 404）。目录需对运行用户可写；
